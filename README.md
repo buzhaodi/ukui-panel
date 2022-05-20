@@ -37,3 +37,4 @@ sudo make install
 ukui-panel has plugins configuration file in ~/.config/ukui/panel.conf   
 it decide the count and order of the ukui-panel's plugins  
 
+For more details, please see ukui panel.md

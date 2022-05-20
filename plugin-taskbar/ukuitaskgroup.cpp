@@ -156,7 +156,19 @@ UKUITaskGroup::UKUITaskGroup(QuickLaunchAction * act, IUKUIPanelPlugin * plugin,
     m_file = act->m_settingsMap["file"];
     m_exec = act->m_settingsMap["exec"];
     m_name = act->m_settingsMap["name"];
-    this->setStyle(new CustomStyle());
+//    this->setStyle(new CustomStyle());
+    setProperty("useButtonPalette",true);
+    setAutoRaise(true);
+    setSystemStyle();
+    const QByteArray id_style(ORG_UKUI_STYLE);
+    if (QGSettings::isSchemaInstalled(id_style)) {
+        m_styleGSettings = new QGSettings(id_style);
+        connect(m_styleGSettings, &QGSettings::changed, this, [=] (const QString &key) {
+            if (key==STYLE_NAME) {
+                setSystemStyle();
+            }
+        });
+    }
     repaint();
 }
 
@@ -218,6 +230,15 @@ UKUITaskGroup::~UKUITaskGroup()
 {
 }
 
+void UKUITaskGroup::setSystemStyle()
+{
+    QPalette pal = this->palette();
+    QColor col = pal.color(QPalette::Active, QPalette::BrightText);
+    col.setAlphaF(0.13);
+    pal.setColor(QPalette::Button, col);
+    this->setPalette(pal);
+}
+
 void UKUITaskGroup::initDesktopFileName(int window) {
     QDBusInterface iface(UKUI_PANEL_DAEMON,
                          UKUI_PANEL_DAEMON_PATH,
@@ -258,9 +279,9 @@ void UKUITaskGroup::contextMenuEvent(QContextMenuEvent *event)
         menu->addActions(m_act->addtitionalActions());
         menu->addSeparator();
         menu->addSeparator();
-        QAction *m_deleteAct = menu->addAction(QIcon::fromTheme("ukui-unfixed"), tr("delete from taskbar"));
+        QAction *m_deleteAct = menu->addAction(QIcon::fromTheme("ukui-unfixed-symbolic"), tr("delete from taskbar"));
         connect(m_deleteAct, SIGNAL(triggered()), this, SLOT(RemovefromTaskBar()));
-        QAction *mAddAct = menu->addAction(QIcon::fromTheme("ukui-fixed"), tr("add to taskbar"));
+        QAction *mAddAct = menu->addAction(QIcon::fromTheme("ukui-fixed-symbolic"), tr("add to taskbar"));
         connect(mAddAct, SIGNAL(triggered()), this, SLOT(AddtoTaskBar()));
         if (m_existSameQckBtn) {
             menu->removeAction(mAddAct);
@@ -336,9 +357,9 @@ QWidget * UKUITaskGroup::addWindow(WId id)
 void UKUITaskGroup::changeTaskButtonStyle()
 {
     if (m_visibleHash.size()>1) {
-        this->setStyle(new CustomStyle("taskbutton",true));
+//        this->setStyle(new CustomStyle("taskbutto",true));
     } else {
-        this->setStyle(new CustomStyle("taskbutton",false));
+//        this->setStyle(new CustomStyle("taskbutto",false));
     }
 }
 
@@ -1452,7 +1473,7 @@ QWidget * UKUITaskGroup::wl_addWindow(WId id)
     connect(btn, SIGNAL(clicked()), this, SLOT(onClicked(bool)));
     connect(btn, SIGNAL(windowMaximize()), this, SLOT(onChildButtonClicked()));
 
-    this->setStyle(new CustomStyle("taskbutton",true));
+//    this->setStyle(new CustomStyle("taskbutton",true));
     return btn;
 }
 
@@ -1475,4 +1496,27 @@ void UKUITaskGroup::wl_widgetUpdateTitle(QString caption)
     for (UKUITaskWidget *button : qAsConst(m_buttonHash) ) {
         button->wl_updateTitle(caption);
     }
+}
+
+void UKUITaskGroup::paintEvent(QPaintEvent *event)
+{
+    QToolButton::paintEvent(event);
+
+    QStyleOption option;
+    option.initFrom(this);
+    QPainter painter(this);
+    if(m_visibleHash.size() > 1) {
+        painter.setRenderHint(QPainter::Antialiasing, true);
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(option.palette.color(QPalette::Highlight));
+        painter.drawEllipse(option.rect.bottomLeft() + QPointF(option.rect.center().x()-3, -5.5), 2.5, 2.5);
+        painter.setBrush(option.palette.color(QPalette::Highlight)/*.light(125)*/);
+        painter.drawEllipse(option.rect.bottomLeft() + QPointF(option.rect.center().x()+3, -5.5), 2.5, 2.5);
+    } else if(m_visibleHash.size() == 1) {
+        painter.setRenderHint(QPainter::Antialiasing, true);
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(option.palette.color(QPalette::Highlight));
+        painter.drawEllipse(option.rect.bottomLeft() + QPointF(option.rect.center().x(), -5.5), 2.5, 2.5);
+    }
+    return;
 }

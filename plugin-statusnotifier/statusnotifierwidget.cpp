@@ -47,11 +47,12 @@ StatusNotifierWidget::StatusNotifierWidget(IUKUIPanelPlugin *plugin, QWidget *pa
     connect(mWatcher, &StatusNotifierWatcher::StatusNotifierItemUnregistered,
             this, &StatusNotifierWidget::itemRemoved);
 
-    mBtn = new StatusNotifierStorageArrow(this);
+    mBtn = new StatusNotifierStorageArrow(mPlugin, this);
     connect(mBtn,SIGNAL(addButton(QString)),this,SLOT(btnAddButton(QString)));
 
     mLayout = new UKUi::GridLayout(this);
     setLayout(mLayout);
+
     mLayout->addWidget(mBtn);
     const QByteArray id(UKUI_PANEL_SETTINGS);
     if(QGSettings::isSchemaInstalled(id))
@@ -76,7 +77,7 @@ void StatusNotifierWidget::itemAdded(QString serviceAndPath)
     QString serv = serviceAndPath.left(slash);
     QString path = serviceAndPath.mid(slash);
     StatusNotifierButton *button = new StatusNotifierButton(serv, path, mPlugin, this);
-    button->setStyle(new CustomStyle);
+
     connect(button, SIGNAL(switchButtons(StatusNotifierButton*,StatusNotifierButton*)), this, SLOT(switchButtons(StatusNotifierButton*,StatusNotifierButton*)));
     //QTimer::singleShot(200,this,[=](){resetLayout();});
     connect(button,&StatusNotifierButton::layoutReady,this,[=](){

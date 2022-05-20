@@ -22,13 +22,9 @@
 
 #define ORG_UKUI_STYLE            "org.ukui.style"
 #define STYLE_NAME                "styleName"
-#define STYLE_NAME_KEY_DARK       "ukui-dark"
-#define STYLE_NAME_KEY_DEFAULT    "ukui-default"
-#define STYLE_NAME_KEY_BLACK       "ukui-black"
-#define STYLE_NAME_KEY_LIGHT       "ukui-light"
-#define STYLE_NAME_KEY_WHITE       "ukui-white"
 
 TaskViewButton::TaskViewButton(IUKUIPanelPlugin *plugin,QWidget *parent):
+    QToolButton(parent),
     m_parent(parent),
     m_plugin(plugin)
 {
@@ -36,34 +32,36 @@ TaskViewButton::TaskViewButton(IUKUIPanelPlugin *plugin,QWidget *parent):
     setFocusPolicy(Qt::NoFocus);
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     this->setToolTip(tr("Show Taskview"));
-    this->setStyle(new CustomStyle());
-    
+    setProperty("useButtonPalette",true);
+    setAutoRaise(true);
+    setSystemStyle();
     const QByteArray id(ORG_UKUI_STYLE);
-        QStringList stylelist;
-        stylelist<<STYLE_NAME_KEY_DARK<<STYLE_NAME_KEY_BLACK;
-        if (QGSettings::isSchemaInstalled(id)) {
-            m_gsettings = new QGSettings(id);
-            if (stylelist.contains(m_gsettings->get(STYLE_NAME).toString())) {
-                this->setIcon(QIcon("/usr/share/ukui-panel/panel/img/taskview-light.svg"));
-            } else {
-                this->setIcon(QIcon("/usr/share/ukui-panel/panel/img/taskview-dark.svg"));
-            }
-        }
+    if (QGSettings::isSchemaInstalled(id)) {
+        m_gsettings = new QGSettings(id);
         connect(m_gsettings, &QGSettings::changed, this, [=] (const QString &key) {
             if (key==STYLE_NAME) {
-                if (stylelist.contains(m_gsettings->get(STYLE_NAME).toString())) {
-                    this->setIcon(QIcon("/usr/share/ukui-panel/panel/img/taskview-light.svg"));
-                } else {
-                    this->setIcon(QIcon("/usr/share/ukui-panel/panel/img/taskview-dark.svg"));
-                }
+                setSystemStyle();
             }
         });
+    }
+//    this->setStyle(new CustomStyle());
+    
+    this->setIcon(QIcon::fromTheme("ukui-taskview-black-symbolic",QIcon("/usr/share/ukui-panel/panel/img/taskview-dark.svg")));
+    this->setProperty("useIconHighlightEffect", 0x2);
     this->setIconSize(QSize(m_plugin->panel()->iconSize(),m_plugin->panel()->iconSize()));
     this->setContextMenuPolicy(Qt::PreventContextMenu);
 }
 TaskViewButton::~TaskViewButton(){
 }
 
+void TaskViewButton::setSystemStyle()
+{
+    QPalette pal = this->palette();
+    QColor col = pal.color(QPalette::Active, QPalette::BrightText);
+    col.setAlphaF(0.13);
+    pal.setColor(QPalette::Button, col);
+    this->setPalette(pal);
+}
 void TaskViewButton::realign()
 {
     if (m_plugin->panel()->isHorizontal()) {
@@ -109,10 +107,10 @@ void TaskViewButton::mousePressEvent(QMouseEvent *event)
     //调用命令
     if (Qt::LeftButton == b){
         QDBusInterface iface("org.ukui.KWin",
-                             "/WindowsView",
-                             "org.ukui.KWin.WindowsView",
+                             "/MultitaskView",
+                             "org.ukui.KWin.MultitaskView",
                              QDBusConnection::sessionBus());
-        iface.call("showWindowsView");
+        iface.call("show");
         system("ukui-window-switch --show-workspace");
     }
 

@@ -2,7 +2,8 @@
 此文档主要介绍任务栏的接口和主要功能实现逻辑。
 ```
 
-##任务栏介绍
+## 任务栏介绍
+
 任务栏采用插件加载机制，主要包含startbar(开始菜单)，taskbar(窗口切换区)，statusnotifier(托盘区)，calendar(日历)，nightmode(夜间模式)，showdesktop(显示桌面)这6个插件，下面依次介绍每个插件的功能：
  * startbar
 	此插件包含开始菜单按钮和显示任务试图按钮，当这两个按钮被左键点击时，任务栏会调用并执行开始菜单或多任务试图所对应的二进制文件，实现相应的功能。
@@ -22,7 +23,8 @@
 * showdesktop
 	显示桌面按钮的功能是在当前窗口和桌面之间进行切换。
 
-##任务栏的主要功能
+## 任务栏的主要功能
+
 * 调整位置和调整大小
 	任务栏有上下左右四个位置可供选择，每个位置有大中小三个尺寸，可通过右键点击任务栏空白处调出右键菜单进行调节，也可通过gsettings命令进行调节。
 	获取任务栏当前位置命令：gsettings get org.ukui.panel.settings panelposition ，其中0代表下，1代表上，2代表左，3代表右。
@@ -36,7 +38,8 @@
 * 锁定任务栏
 	点击任务栏右键菜单中的锁定任务栏选项后，任务栏将不能被修改位置和大小，不能设置隐藏。此状态存储于任务栏配置文件中的lockPanel中。
 
-##配置文件与用户设置
+## 配置文件与用户设置
+
 *  配置文件作用	
 	根目录任务栏配置文件地址：/usr/share/ukui/panel.conf
 	用户目录任务栏配置文件地址：~/.config/ukui/panel.conf
@@ -62,13 +65,16 @@ width-percent=true           【任务栏长度是否以百分比的形式显示
 其余字段为各个插件的显示位置和内容，如：3.1以上版本的任务栏的[taskbar]字段包含了固定在任务栏的应用有哪些，默认的是文件管理器，奇安信浏览器，WPS和软件商店
 [statusnotifier]字段包含了托盘应用哪些放在收纳栏里面（hideApp），哪些放在收纳栏外边（showApp）。
 
-##编译
+## 编译
+
 	在编译任务栏代码前需要安装debian/control文件中写到的编译依赖，安装完所有依赖后，新建一个build文件夹，在build目录下执行cmake .. && make -j12 && sudo make install进行编译，编译通过后执行./panel/ukui-panel运行。
 
-##调试
+## 调试
+
 	任务栏采用了ukui-log4qt模块的日志功能，输出的日志在用户目录下的.log文件夹内的ukui-panel.log中，如需调试可在终端输入tail -f ukui-panel.log命令，可实时查看任务栏的日志输出
 
-##运行
+## 运行
+
 任务栏的进程共有4个：
 ukui-panel    任务栏的GUI界面
 panel-daemon   任务栏后台进程，负责监听任务栏添加和删除应用，以及应用的分组显示
@@ -76,7 +82,8 @@ sni-daemon   SNI协议后台进程，负责托盘区图标的注册
 sni-xembed-proxy   将使用X协议注册的托盘图标转换成SNI协议
 任务栏的进程均为开机自启动进程
 
-##任务栏提供的DBUS接口
+## 任务栏提供的DBUS接口
+
 * 服务：com.ukui.panel.desktop
    路径：/
    接口：com.ukui.panel.desktop

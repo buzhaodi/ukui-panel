@@ -62,6 +62,12 @@ void ShowDesktop::translator(){
              qApp->installTranslator(m_translator);
          else
              qDebug() <<PLUGINNAME<<"Load translations file" << locale << "failed!";
+     } else if (locale == "bo_CN") {
+         if (m_translator->load(BO_QM_INSTALL)) {
+             qApp->installTranslator(m_translator);
+         } else {
+             qDebug() <<PLUGINNAME<<"Load translations file" << locale << "failed!";
+         }
      }
 }
 
@@ -92,7 +98,7 @@ void ShowDesktop::paintEvent(QPaintEvent *)
     opt.init(this);
     QPainter p(this);
     /*设置画笔的颜色，此处画笔作用与Line，所以必须在drawLine　之前调用*/
-    p.setPen(QColor(0x62,0x6C,0x6E,0xcc));
+    p.setPen(QColor(0x62,0x6C,0x6E,0x2f));
     switch (m_state) {
     case NORMAL:
 
@@ -105,8 +111,6 @@ void ShowDesktop::paintEvent(QPaintEvent *)
     default:
         break;
     }
-    p.setRenderHint(QPainter::Antialiasing);
-    p.drawRect(opt.rect);
     style()->drawPrimitive(QStyle::PE_Widget, &opt, &p, this);
 }
 

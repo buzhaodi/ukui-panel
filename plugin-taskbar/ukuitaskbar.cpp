@@ -1288,7 +1288,7 @@ void UKUITaskBar::addWindow_wl(QString iconName, QString caption, WId window)
                 group->m_existSameQckBtn = true;
                 pQuickBtn->m_existSameQckBtn = true;
                 group->wl_widgetUpdateTitle(caption);
-                group->setStyle(new CustomStyle("taskbutton"));
+//                group->setStyle(new CustomStyle("taskbutton"));
                 group->setToolButtonsStyle(m_buttonStyle);
                 group->setQckLchBtn(pQuickBtn);
                 group->m_fileName = groupDesktopName;
@@ -1299,7 +1299,7 @@ void UKUITaskBar::addWindow_wl(QString iconName, QString caption, WId window)
         if (isNeedAddNewWidget) {
             m_layout->addWidget(group);
             group->wl_widgetUpdateTitle(caption);
-            group->setStyle(new CustomStyle("taskbutton"));
+//            group->setStyle(new CustomStyle("taskbutton"));
             group->setToolButtonsStyle(m_buttonStyle);
         }
     }

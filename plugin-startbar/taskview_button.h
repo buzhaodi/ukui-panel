@@ -39,6 +39,8 @@ private:
     IUKUIPanelPlugin * m_plugin;
     QGSettings *m_gsettings;
     bool m_isDarkStyle;
+private slots:
+    void setSystemStyle();
 
 };
 

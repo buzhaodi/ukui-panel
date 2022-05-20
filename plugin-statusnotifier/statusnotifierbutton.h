@@ -45,12 +45,7 @@
 
 #define ORG_UKUI_STYLE  "org.ukui.style"
 #define ICON_THEME_NAME "iconThemeName"
-#define STYLE_NAME                "styleName"
-#define STYLE_NAME_KEY_DARK       "ukui-dark"
-#define STYLE_NAME_KEY_DEFAULT    "ukui-default"
-#define STYLE_NAME_KEY_BLACK       "ukui-black"
-#define STYLE_NAME_KEY_LIGHT       "ukui-light"
-#define STYLE_NAME_KEY_WHITE       "ukui-white"
+#define STYLE_NAME "styleName"
 
 
 #if QT_VERSION < QT_VERSION_CHECK(5, 5, 0)
@@ -130,6 +125,7 @@ private:
     bool mParamInit=false;
     QGSettings *mThemeSettings;
     QPoint mCursorLeftPos;
+    const qreal mBtnAlphaF = 0.13; //按钮背景透明度暂时使用UKUI3.1版本的透明度
 
 
 signals:
@@ -155,6 +151,7 @@ protected:
     void resizeEvent(QResizeEvent *event);
     void enterEvent(QEvent *event);
     void leaveEvent(QEvent *event);
+    void paintEvent(QPaintEvent *event);
 
     void refetchIcon(Status status);
     void resetIcon();

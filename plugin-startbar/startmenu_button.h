@@ -55,6 +55,7 @@ private:
     IUKUIPanelPlugin * m_plugin;
     QString version;
     QWidget *m_parent;
+    QGSettings *m_gsettings;
 
     void getOsRelease();
     QString getCanHibernateResult();
@@ -70,6 +71,7 @@ private slots:
     void SessionShutdown();
     void SessionSuspend();
     void SessionHibernate();
+    void setSystemStyle();
 };
 
 #endif // STARTMENUBUTTON_H

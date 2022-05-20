@@ -27,6 +27,8 @@
 #define UKUI_PANEL_SETTINGS              "org.ukui.panel.settings"
 #define SHOW_STATUSNOTIFIER_BUTTON       "statusnotifierbutton"
 #define PANEL_POSITION_KEY  "panelposition"
+#define ORG_UKUI_STYLE  "org.ukui.style"
+#define STYLE_NAME "styleName"
 
 class StatusNotifierWidget;
 
@@ -34,7 +36,7 @@ class StatusNotifierStorageArrow : public QToolButton
 {
     Q_OBJECT
 public:
-    StatusNotifierStorageArrow(StatusNotifierWidget *parent = nullptr);
+    StatusNotifierStorageArrow(IUKUIPanelPlugin* plugin, StatusNotifierWidget *parent = nullptr);
     ~StatusNotifierStorageArrow();
 protected:
     void mousePressEvent(QMouseEvent *e);
@@ -43,14 +45,18 @@ protected:
     void dragEnterEvent(QDragEnterEvent *event);
     void dragLeaveEvent(QDragLeaveEvent *event);
     void resizeEvent(QResizeEvent *event);
-
+    void paintEvent(QPaintEvent *event);
 private:
     void setArrowIcon();
+    void systemThemeChanges();
 
 private:
     QGSettings *mGsettings;
     StatusNotifierWidget *mParent;
     int mPanelPosition;
+    IUKUIPanelPlugin* mPlugin;
+    QGSettings *mThemeSettings;
+    const qreal mBtnAlphaF = 0.13; //按钮背景透明度暂时使用UKUI3.1版本的透明度
 
 signals:
     void addButton(QString button);

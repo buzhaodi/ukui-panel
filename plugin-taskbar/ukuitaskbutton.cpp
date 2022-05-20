@@ -76,6 +76,9 @@
 #define ICON_SIZE_KEY       "iconsize"
 #define PANEL_POSITION_KEY  "panelposition"
 
+#define ORG_UKUI_STYLE            "org.ukui.style"
+#define STYLE_NAME                "styleName"
+
 bool UKUITaskButton::m_draggging = false;
 
 /************************************************
@@ -113,6 +116,18 @@ UKUITaskButton::UKUITaskButton(QString appName,const WId window, UKUITaskBar * t
     setMinimumHeight(1);
     setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     setAcceptDrops(true);
+    setProperty("useButtonPalette",true);
+    setAutoRaise(true);
+    setSystemStyle();
+    const QByteArray id_style(ORG_UKUI_STYLE);
+    if (QGSettings::isSchemaInstalled(id_style)) {
+        m_styleGSettings = new QGSettings(id_style);
+        connect(m_styleGSettings, &QGSettings::changed, this, [=] (const QString &key) {
+            if (key==STYLE_NAME) {
+                setSystemStyle();
+            }
+        });
+    }
 
     updateText();
     updateIcon();
@@ -843,9 +858,30 @@ UKUITaskButton::UKUITaskButton(QuickLaunchAction * act, IUKUIPanelPlugin * plugi
     m_DNDTimer->setInterval(700);
     connect(m_DNDTimer, SIGNAL(timeout()), this, SLOT(activateWithDraggable()));
     m_fileName=act->m_settingsMap["desktop"];
-    this->setStyle(new CustomStyle());
+//    this->setStyle(new CustomStyle());
+    setProperty("useButtonPalette",true);
+    setAutoRaise(true);
+    setSystemStyle();
+    const QByteArray id_style(ORG_UKUI_STYLE);
+    if (QGSettings::isSchemaInstalled(id_style)) {
+        m_styleGSettings = new QGSettings(id_style);
+        connect(m_styleGSettings, &QGSettings::changed, this, [=] (const QString &key) {
+            if (key==STYLE_NAME) {
+                setSystemStyle();
+            }
+        });
+    }
     repaint();
 
+}
+
+void UKUITaskButton::setSystemStyle()
+{
+    QPalette pal = this->palette();
+    QColor col = pal.color(QPalette::Active, QPalette::BrightText);
+    col.setAlphaF(0.13);
+    pal.setColor(QPalette::Button, col);
+    this->setPalette(pal);
 }
 
 

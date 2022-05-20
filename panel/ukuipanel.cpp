@@ -202,7 +202,7 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
     m_hideTimer.setInterval(PANEL_HIDE_DELAY);
     connect(&m_hideTimer, SIGNAL(timeout()), this, SLOT(hidePanelWork()));
 
-    connectToServer();
+    QTimer::singleShot(60 * 1000,[this] { connectToServer();});
     m_showDelayTimer.setSingleShot(true);
     m_showDelayTimer.setInterval(PANEL_SHOW_DELAY);
     connect(&m_showDelayTimer, &QTimer::timeout, [this] { showPanel(m_animationTime > 0); });
@@ -309,7 +309,8 @@ void UKUIPanel::setPanelHide(bool model)
         hide();
     } else {
         show();
-    }
+        realign();
+    }   
 }
 
 void UKUIPanel::readSettings()
@@ -1265,16 +1266,14 @@ void UKUIPanel::showPopupMenu(Plugin *plugin)
         connect(shownightmode, &QAction::triggered, [this] { showNightModeButton(); });
     }
 
-    m_menu->addAction(XdgIcon::fromTheme(QLatin1String("configure")),
-                    tr("Show Desktop"),
+    m_menu->addAction(tr("Show Desktop"),
                     this, SLOT(showDesktop())
                     );
 
     m_menu->addSeparator();
 
     if(QFileInfo::exists(QString("/usr/bin/ukui-system-monitor"))) {
-        m_menu->addAction(XdgIcon::fromTheme(QLatin1String("configure")),
-                        tr("Show System Monitor"),
+        m_menu->addAction(tr("Show System Monitor"),
                         this, SLOT(systeMonitor())
                         );
     }

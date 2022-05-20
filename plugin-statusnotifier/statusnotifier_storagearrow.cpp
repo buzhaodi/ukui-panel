@@ -19,14 +19,26 @@
 #include "statusnotifier_storagearrow.h"
 #include "statusnotifierbutton.h"
 #include "../panel/customstyle.h"
+#include <QApplication>
 
-StatusNotifierStorageArrow::StatusNotifierStorageArrow(StatusNotifierWidget *parent)
+StatusNotifierStorageArrow::StatusNotifierStorageArrow(IUKUIPanelPlugin* plugin, StatusNotifierWidget *parent):
+mPlugin(plugin)
 {
     mParent=parent;
     this->setParent(parent);
     this->setAcceptDrops(true);
-    this->setStyle(new CustomStyle);
+
+    systemThemeChanges();
+    //设置按钮属性
+    this->setProperty("useButtonPalette",true);
+    this->setAutoRaise(true);
+    QPalette pal = qApp->palette();
+    QColor col = pal.color(QPalette::Active, QPalette::ButtonText);
+    col.setAlphaF(mBtnAlphaF);
+    pal.setColor(QPalette::Button, col);
+    this->setPalette(pal);
     this->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+
     const QByteArray id(UKUI_PANEL_SETTINGS);
     if(QGSettings::isSchemaInstalled(id)){
         mGsettings = new QGSettings(id);
@@ -46,7 +58,10 @@ StatusNotifierStorageArrow::StatusNotifierStorageArrow(StatusNotifierWidget *par
 
 StatusNotifierStorageArrow::~StatusNotifierStorageArrow()
 {
-
+    if(mThemeSettings) {
+        delete(mThemeSettings);
+        mThemeSettings = NULL;
+    }
 }
 
 void StatusNotifierStorageArrow::dropEvent(QDropEvent *event){
@@ -117,6 +132,24 @@ void StatusNotifierStorageArrow::setArrowIcon()
     }
 }
 
+void StatusNotifierStorageArrow::systemThemeChanges()
+{
+    //主题变化 重新设置按钮背景颜色属性
+    const QByteArray styleId(ORG_UKUI_STYLE);
+    if(QGSettings::isSchemaInstalled(styleId)){
+        mThemeSettings = new QGSettings(styleId);
+        connect(mThemeSettings, &QGSettings::changed, this, [=] (const QString &key){
+            if(key == STYLE_NAME) {
+                QPalette pal = qApp->palette();
+                QColor col = pal.color(QPalette::Active, QPalette::ButtonText);
+                col.setAlphaF(mBtnAlphaF);
+                pal.setColor(QPalette::Button, col);
+                this->setPalette(pal);
+            }
+        });
+    }
+}
+
 void StatusNotifierStorageArrow::resizeEvent(QResizeEvent *event){
     if (mParent->Direction)
     {
@@ -128,6 +161,16 @@ void StatusNotifierStorageArrow::resizeEvent(QResizeEvent *event){
     }
 
     QToolButton::resizeEvent(event);
+}
+
+void StatusNotifierStorageArrow::paintEvent(QPaintEvent *event)
+{
+    if (mPlugin->panel()->isHorizontal()) {
+        this->setFixedSize(mPlugin->panel()->panelSize()*0.7-4, mPlugin->panel()->panelSize()-4);
+    } else {
+        this->setFixedSize(mPlugin->panel()->panelSize()-4, mPlugin->panel()->panelSize()*0.7-4);
+    }
+    QToolButton::paintEvent(event);
 }
 
 void StatusNotifierStorageArrow::mouseMoveEvent(QMouseEvent *e)

@@ -186,6 +186,7 @@ private:
     // must be activated so that the use can continue dragging to the window
     QTimer * m_DNDTimer;
     QGSettings *m_gsettings;
+    QGSettings *m_styleGSettings;
 
 
     ///////////////////////////////////
@@ -200,6 +201,7 @@ private:
     void modifyQuicklaunchMenuAction(bool direction);
 private slots:
     void activateWithDraggable();
+    void setSystemStyle();
 
 
 signals:

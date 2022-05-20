@@ -278,6 +278,12 @@ void IndicatorCalendar::translator(){
              qApp->installTranslator(m_translator);
          else
              qDebug() <<PLUGINNAME<<"Load translations file" << locale << "failed!";
+     } else if (locale == "bo_CN") {
+         if (m_translator->load(BO_QM_INSTALL)) {
+             qApp->installTranslator(m_translator);
+         } else {
+             qDebug() <<PLUGINNAME<<"Load translations file" << locale << "failed!";
+         }
      }
 }
 

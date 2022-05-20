@@ -86,6 +86,12 @@ void NightMode::translator(){
              qApp->installTranslator(m_translator);
          else
              qDebug() <<PLUGINNAME<<"Load translations file" << locale << "failed!";
+     } else if (locale == "bo_CN") {
+         if (m_translator->load(BO_QM_INSTALL)) {
+             qApp->installTranslator(m_translator);
+         } else {
+             qDebug() <<PLUGINNAME<<"Load translations file" << locale << "failed!";
+         }
      }
 }
 
@@ -114,15 +120,7 @@ NightModeButton::NightModeButton( IUKUIPanelPlugin *plugin, QWidget* parent):
     if(QGSettings::isSchemaInstalled(gtkstyleid)) {
         m_gtkstyleGsettings = new QGSettings(gtkstyleid);
     }
-    
-    QDBusInterface iproperty("org.ukui.KWin",
-                             "/ColorCorrect",
-                             "org.ukui.kwin.ColorCorrect",
-                             QDBusConnection::sessionBus());
 
-    if (!iproperty.isValid()) {
-        this->setVisible(false);
-    }
     QDBusConnection::sessionBus().connect(QString(),
                                           QString("/ColorCorrect"),
                                           "org.ukui.kwin.ColorCorrect",

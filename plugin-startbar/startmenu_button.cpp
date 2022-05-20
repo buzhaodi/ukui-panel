@@ -18,20 +18,44 @@
 
 #include "startmenu_button.h"
 
+#define ORG_UKUI_STYLE            "org.ukui.style"
+#define STYLE_NAME                "styleName"
+
 StartMenuButton::StartMenuButton(IUKUIPanelPlugin *plugin, QWidget* parent ):
     QToolButton(parent),
     m_parent(parent),
     m_plugin(plugin)
 {
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    setProperty("useButtonPalette",true);
+    setAutoRaise(true);
+    setSystemStyle();
+    const QByteArray id(ORG_UKUI_STYLE);
+    if (QGSettings::isSchemaInstalled(id)) {
+        m_gsettings = new QGSettings(id);
+        connect(m_gsettings, &QGSettings::changed, this, [=] (const QString &key) {
+            if (key==STYLE_NAME) {
+                setSystemStyle();
+            }
+        });
+    }
     this->setIcon(QIcon::fromTheme("kylin-startmenu",QIcon("/usr/share/ukui-panel/panel/img/startmenu.svg")));
-    this->setStyle(new CustomStyle());
+//    this->setStyle(new CustomStyle());
     QTimer::singleShot(5000,[this] {this->setToolTip(tr("UKUI Menu")); });
     this->setIconSize(QSize(m_plugin->panel()->iconSize(),m_plugin->panel()->iconSize()));
 }
 
 StartMenuButton::~StartMenuButton()
 {
+}
+
+void StartMenuButton::setSystemStyle()
+{
+    QPalette pal = this->palette();
+    QColor col = pal.color(QPalette::Active, QPalette::BrightText);
+    col.setAlphaF(0.13);
+    pal.setColor(QPalette::Button, col);
+    this->setPalette(pal);
 }
 
 /*plugin-startmenu refresh function*/

@@ -81,6 +81,9 @@
 #define PEONY_HOME              "/usr/share/applications/peony-home.desktop"
 #define PEONY_MAIN              "/usr/share/applications/peony.desktop"
 
+#define ORG_UKUI_STYLE            "org.ukui.style"
+#define STYLE_NAME                "styleName"
+
 
 class QVBoxLayout;
 class IUKUIPanelPlugin;
@@ -154,6 +157,7 @@ protected:
     void setLayOutForPostion();
 
     void draggingTimerTimeout();
+    void paintEvent(QPaintEvent *);
 
 private slots:
     void onClicked(bool checked);
@@ -167,6 +171,7 @@ private slots:
     void handleSavedEvent();
     void AddtoTaskBar();
     void RemovefromTaskBar();
+    void setSystemStyle();
 
 signals:
     void groupBecomeEmpty(QString name);
@@ -219,6 +224,7 @@ private:
     TaskGroupStatus m_quickLanuchStatus;
     CustomStyle m_toolButtonStyle;
     QGSettings *m_gsettings;
+    QGSettings *m_styleGSettings;
 
     bool m_isWaylandGroup;
 
