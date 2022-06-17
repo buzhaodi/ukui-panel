@@ -51,6 +51,7 @@
 #include <QtDBus>
 
 #include <KWindowSystem/KWindowSystem>
+#include "windowmanager/windowmanager.h"
 #include <KWindowSystem/NETWM>
 //#include <glib.h>
 //#include <gio/gio.h>
@@ -623,7 +624,7 @@ void UKUIPanel::setPanelGeometry(bool animate)
             m_animation->start();
         } else {
             setMargins();
-            setGeometry(rect);
+            kdk::WindowManager::setGeometry(this->windowHandle(), rect);
         }
     }
     QDBusMessage message =QDBusMessage::createSignal("/panel/position", "org.ukui.panel", "UKuiPanelPosition");
@@ -1118,7 +1119,7 @@ bool UKUIPanel::event(QEvent *event)
         // Qt::WA_X11NetWmWindowTypeDock becomes ineffective in Qt 5
         // See QTBUG-39887: https://bugreports.qt-project.org/browse/QTBUG-39887
         // Let's use KWindowSystem for that
-        KWindowSystem::setType(effectiveWinId(), NET::Dock);
+        //KWindowSystem::setType(effectiveWinId(), NET::Dock);
 
         updateWmStrut(); // reserve screen space for the panel
         KWindowSystem::setOnAllDesktops(effectiveWinId(), true);

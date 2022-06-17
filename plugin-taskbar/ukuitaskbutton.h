@@ -46,6 +46,11 @@
 #include <QPainter>
 #include <QMenu>
 
+#include <QProcess>
+
+#include <windowmanager/windowmanager.h>
+using namespace kdk;
+
 class QPainter;
 class QPalette;
 class QMimeData;
@@ -79,24 +84,28 @@ class UKUITaskButton : public QToolButton
     Q_PROPERTY(Qt::Corner origin READ origin WRITE setOrigin)
 
 public:
-    explicit UKUITaskButton(QString appName,const WId window, UKUITaskBar * taskBar, QWidget *parent = 0);
-    explicit UKUITaskButton(QString iconName, QString caption, const WId window, UKUITaskBar * taskbar, QWidget *parent = 0);
+    explicit UKUITaskButton(QString appName,const WindowId& window, UKUITaskBar * taskBar, QWidget *parent = 0);
     UKUITaskButton(QuickLaunchAction * act, IUKUIPanelPlugin * plugin, QWidget* parent = 0);
     virtual ~UKUITaskButton();
 
     bool isApplicationHidden() const;
     bool isApplicationActive() const;
     WId windowId() const { return m_window; }
+    WindowId sdkWindowId() const { return m_sdkWindow; }
 
     bool hasUrgencyHint() const { return m_urgencyHint; }
     void setUrgencyHint(bool set);
+    void setSdkUrgencyHint(bool set);
 
     bool isOnDesktop(int desktop) const;
     bool isOnCurrentScreen() const;
     bool isMinimized() const;
     void updateText();
+    void updateSdkText();
     void setLeaderWindow(WId leaderWindow);
+    void setLeaderWindow(const WindowId& leaderWindow);
     bool isLeaderWindow(WId compare) { return m_window == compare; }
+    bool isLeaderWindow(const WindowId& compare) { return m_sdkWindow == compare; }
 
     Qt::Corner origin() const;
     virtual void setAutoRotation(bool value, IUKUIPanel::Position position);
@@ -123,7 +132,7 @@ public:
     QString m_caption;
 
 public slots:
-    void raiseApplication();
+    void raiseSdkApplication();
     void minimizeApplication();
     void maximizeApplication();
     void deMaximizeApplication();
@@ -137,6 +146,8 @@ public slots:
     void setOrigin(Qt::Corner);
 
     void updateIcon();
+    void updateSdkIcon();
+    QString getAndroidAppIcon(const WindowId& window);
 
     //////
 
@@ -171,6 +182,7 @@ private:
     bool m_statFlag = true;
 
     WId m_window;
+    WindowId m_sdkWindow;
     QString m_appName;
     bool m_urgencyHint;
     QPoint m_dragStartPosition;
@@ -186,7 +198,6 @@ private:
     // must be activated so that the use can continue dragging to the window
     QTimer * m_DNDTimer;
     QGSettings *m_gsettings;
-    QGSettings *m_styleGSettings;
 
 
     ///////////////////////////////////
@@ -198,10 +209,11 @@ private:
     CustomStyle m_toolButtonStyle;
     QGSettings *m_gsettingsQuickLaunch;
 
+    QProcess *m_cmdProcess;
+
     void modifyQuicklaunchMenuAction(bool direction);
 private slots:
-    void activateWithDraggable();
-    void setSystemStyle();
+    void activateSdkWithDraggable();
 
 
 signals:

@@ -70,9 +70,10 @@ bool UKUITaskWidget::m_draggging = false;
 /************************************************
 
 ************************************************/
-UKUITaskWidget::UKUITaskWidget(const WId window, UKUITaskBar * taskbar, QWidget *parent) :
+
+UKUITaskWidget::UKUITaskWidget(const WindowId& window, UKUITaskBar * taskbar, QWidget *parent) :
     QWidget(parent),
-    m_window(window),
+    m_sdkWindow(window),
     m_urgencyHint(false),
     m_origin(Qt::TopLeftCorner),
     m_drawPixmap(false),
@@ -93,8 +94,8 @@ UKUITaskWidget::UKUITaskWidget(const WId window, UKUITaskBar * taskbar, QWidget 
     setWindowFlags(Qt::FramelessWindowHint);   //设置无边框窗口
 
     //for layout
-    m_closeBtn =  new UKUITaskCloseButton(m_window, this);
-//    m_closeBtn->setIcon(QIcon::fromTheme("window-close-symbolic"));
+    m_closeBtn =  new UKUITaskCloseButton(m_sdkWindow, this);
+    m_closeBtn->setIcon(QIcon::fromTheme("window-close-symbolic"));
     m_closeBtn->setIconSize(QSize(19,19));
     m_closeBtn->setFixedSize(QSize(19,19));
     m_titleLabel = new QLabel(this);
@@ -148,95 +149,16 @@ UKUITaskWidget::UKUITaskWidget(const WId window, UKUITaskBar * taskbar, QWidget 
     m_vWindowsLayout->addWidget(m_thumbnailLabel, Qt::AlignCenter, Qt::AlignCenter);
     m_vWindowsLayout->setSizeConstraint(QLayout::SetMinAndMaxSize);
     this->setLayout(m_vWindowsLayout);
-    updateText();
-    updateIcon();
+    updateSdkText();
+    updateSdkIcon();
     m_DNDTimer->setSingleShot(true);
     m_DNDTimer->setInterval(700);
-    connect(m_DNDTimer, SIGNAL(timeout()), this, SLOT(activateWithDraggable()));
-    connect(UKUi::Settings::globalSettings(), SIGNAL(iconThemeChanged()), this, SLOT(updateIcon()));
-    connect(m_parentTaskBar, &UKUITaskBar::iconByClassChanged, this, &UKUITaskWidget::updateIcon);
-    connect(m_closeBtn, SIGNAL(sigClicked()), this, SLOT(closeApplication()));
+    connect(m_DNDTimer, SIGNAL(timeout()), this, SLOT(activateSdkWithDraggable()));
+    connect(UKUi::Settings::globalSettings(), SIGNAL(iconThemeChanged()), this, SLOT(updateSdkIcon()));
+    connect(m_parentTaskBar, &UKUITaskBar::iconByClassChanged, this, &UKUITaskWidget::updateSdkIcon);
+    connect(m_closeBtn, SIGNAL(sigClicked()), this, SLOT(closeSdkApplication()));
 }
 
-UKUITaskWidget::UKUITaskWidget(QString iconName, const WId window, UKUITaskBar * taskbar, QWidget *parent) :
-    QWidget(parent),
-    m_parentTaskBar(taskbar),
-    m_window(window),
-    m_DNDTimer(new QTimer(this))
-{
-    m_isWaylandWidget = true;
-    //setMinimumWidth(400);
-    //setMinimumHeight(400);
-    m_status=NORMAL;
-    setAttribute(Qt::WA_TranslucentBackground);//设置窗口背景透明
-    setWindowFlags(Qt::FramelessWindowHint);   //设置无边框窗口
-
-    //for layout
-    m_closeBtn =  new UKUITaskCloseButton(m_window, this);
-//    m_closeBtn->setIcon(QIcon::fromTheme("window-close-symbolic"));
-    m_closeBtn->setIconSize(QSize(19,19));
-    m_closeBtn->setFixedSize(QSize(19,19));
-    m_titleLabel = new QLabel(this);
-    m_titleLabel->setMargin(0);
-    //    m_titleLabel->setContentsMargins(0,0,0,10);
-    //    m_titleLabel->adjustSize();
-    //    m_titleLabel->setStyleSheet("QLabel{background-color: red;}");
-
-    m_thumbnailLabel = new QLabel(this);
-    m_appIcon = new QLabel(this);
-    m_vWindowsLayout = new QVBoxLayout(this);
-    m_topBarLayout = new QHBoxLayout(this);
-    m_topBarLayout->setContentsMargins(0,0,0,0);
-    //    m_topBarLayout->setAlignment(Qt::AlignVCenter);
-    //    m_topBarLayout->setDirection(QBoxLayout::LeftToRight);
-
-    m_titleLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-    m_appIcon->setAlignment(Qt::AlignLeft);
-    m_appIcon->setScaledContents(false);
-
-
-    // 自动缩放图片
-    //	titleLabel->setScaledContents(true);
-    m_thumbnailLabel->setScaledContents(true);
-
-    // 设置控件缩放方式
-    QSizePolicy sizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
-    sizePolicy.setHorizontalPolicy(QSizePolicy::Expanding);
-    m_titleLabel->setSizePolicy(sizePolicy);
-    m_appIcon->setSizePolicy(sizePolicy);
-    sizePolicy.setVerticalPolicy(QSizePolicy::Expanding);
-
-    //    m_titleLabel->setAttribute(Qt::WA_TranslucentBackground, true);
-    //    m_appIcon->setAttribute(Qt::WA_TranslucentBackground, true);
-    //    m_appIcon->resize(QSize(32,32));
-
-    // 设置控件最大尺寸
-    //m_titleLabel->setFixedHeight(32);
-    m_titleLabel->setMinimumWidth(1);
-    m_thumbnailLabel->setMinimumSize(QSize(1, 1));
-    m_thumbnailLabel->setMaximumSize(QSize(this->width()*2,this->height()*8));
-
-    m_titleLabel->setContentsMargins(0, 0, 5, 0);
-    //    m_topBarLayout->setSpacing(5);
-    m_topBarLayout->addWidget(m_appIcon, 0, Qt::AlignLeft | Qt::AlignVCenter);
-    m_topBarLayout->addWidget(m_titleLabel, 10, Qt::AlignLeft);
-    m_topBarLayout->addWidget(m_closeBtn, 0, Qt::AlignRight);
-    //    m_topBarLayout->addStretch();
-//    m_topBarLayout->addWidget(m_closeBtn, 0, Qt::AlignRight | Qt::AlignVCenter);
-    //    m_vWindowsLayout->setAlignment(Qt::AlignCenter);
-    m_vWindowsLayout->addLayout(m_topBarLayout);
-    m_vWindowsLayout->addWidget(m_thumbnailLabel, Qt::AlignCenter, Qt::AlignCenter);
-    m_vWindowsLayout->setSizeConstraint(QLayout::SetMinAndMaxSize);
-    this->setLayout(m_vWindowsLayout);
-    updateText();
-    updateIcon();
-    m_DNDTimer->setSingleShot(true);
-    m_DNDTimer->setInterval(700);
-    connect(m_DNDTimer, SIGNAL(timeout()), this, SLOT(activateWithDraggable()));
-    connect(UKUi::Settings::globalSettings(), SIGNAL(iconThemeChanged()), this, SLOT(updateIcon()));
-    connect(m_parentTaskBar, &UKUITaskBar::iconByClassChanged, this, &UKUITaskWidget::updateIcon);
-    connect(m_closeBtn, SIGNAL(sigClicked()), this, SLOT(closeApplication()));
-}
 /************************************************
 
 ************************************************/
@@ -268,6 +190,20 @@ void UKUITaskWidget::updateText()
     //    setToolTip(title);
 }
 
+void UKUITaskWidget::updateSdkText()
+{
+    QString title = WindowManager::getWindowTitle(m_sdkWindow);
+
+    m_titleLabel->setToolTip(title);
+    QTimer::singleShot(0,this,[=](){
+        QString formatAppName = m_titleLabel->fontMetrics().elidedText(title,Qt::ElideRight, m_titleLabel->width());
+        m_titleLabel->setText(formatAppName);
+        QPalette pa;
+        pa.setColor(QPalette::WindowText,Qt::white);
+        m_titleLabel->setPalette(pa);
+    });
+}
+
 /************************************************
 
  ************************************************/
@@ -287,10 +223,62 @@ void UKUITaskWidget::updateIcon()
     //setIcon(ico.isNull() ? XdgIcon::defaultApplicationIcon() : ico);
 }
 
+void UKUITaskWidget::updateSdkIcon()
+{
+    QIcon ico;
+    if (m_parentTaskBar->isIconByClass()) {
+        ico = QIcon::fromTheme(WindowManager::getWindowGroup(m_sdkWindow));
+    }
+    if (ico.isNull()) {
+        ico = WindowManager::getWindowIcon(m_sdkWindow);
+        if (ico.isNull()) {
+            ico = QIcon::fromTheme(getAndroidAppIcon(m_sdkWindow));
+        }
+    }
+
+    m_appIcon->setPixmap(ico.pixmap(QSize(19,19)));
+    setIcon(ico);
+}
+
+QString UKUITaskWidget::getAndroidAppIcon(const WindowId& windowId)
+{
+    QString iconName;
+    QString appName;
+    quint32 winPid = WindowManager::getPid(windowId);
+    QString cmd = "ps -p " + QString::number(winPid) + " -f | grep " + QString::number(winPid);
+    QStringList options;
+    options << "-c" << cmd;
+    m_cmdProcess = new QProcess(this);
+    m_cmdProcess->start("/bin/bash", options);
+    m_cmdProcess->waitForStarted();
+    m_cmdProcess->waitForFinished();
+    QString cmdRet = QString (m_cmdProcess->readAllStandardOutput());
+    QStringList strlist = cmdRet.split(" ", QString::SkipEmptyParts);
+    for (int i = 0; i < strlist.size(); i++) {
+        if (strlist.at(i) == "-p") {
+            appName = strlist.at(i+1);
+            break;
+        }
+    }
+    iconName = QDir::homePath() + "/.local/share/icons/" + appName + ".svg";
+    if (!QFile(iconName).exists()) {
+        iconName = QDir::homePath() + "/.local/share/icons/" + appName + ".png";
+        if (!QFile(iconName).exists()) {
+            iconName = "application-x-desktop";
+        }
+    }
+    return iconName;
+}
+
 
 void UKUITaskWidget::setPixmap(QPixmap _pixmap)
 {
     m_pixmap = _pixmap;
+}
+
+void UKUITaskWidget::setIcon(QIcon m_icon)
+{
+    m_icon = m_icon;
 }
 
 QPixmap UKUITaskWidget::getPixmap()
@@ -388,7 +376,7 @@ void UKUITaskWidget::mouseReleaseEvent(QMouseEvent* event)
         //        if (isChecked())
         //            minimizeApplication();
         //        else
-        raiseApplication();
+        raiseSdkApplication();
     }
     m_status = NORMAL;
     update();
@@ -497,6 +485,14 @@ void UKUITaskWidget::activateWithDraggable()
     KWindowSystem::forceActiveWindow(m_window);
 }
 
+void UKUITaskWidget::activateSdkWithDraggable()
+{
+    // raise app in any time when there is a drag
+    // in progress to allow drop it into an app
+    raiseSdkApplication();
+    WindowManager::activateWindow(m_sdkWindow);
+}
+
 /************************************************
 
  ************************************************/
@@ -533,12 +529,52 @@ void UKUITaskWidget::raiseApplication()
     setUrgencyHint(false);
 }
 
+void UKUITaskWidget::raiseSdkApplication()
+{
+    KWindowSystem::clearState(m_window, NET::Hidden);
+//    if (m_isWaylandWidget) {
+//        QDBusMessage message = QDBusMessage::createSignal("/", "com.ukui.kwin", "request");
+//        QList<QVariant> args;
+//        quint32 m_wid=windowId();
+//        args.append(m_wid);
+//        args.append(WAYLAND_GROUP_ACTIVATE);
+//        repaint();
+//        message.setArguments(args);
+//        QDBusConnection::sessionBus().send(message);
+//        emit windowMaximize();
+
+//        setUrgencyHint(false);
+//        return;
+//    }
+
+//    KWindowInfo info(m_window, NET::WMDesktop | NET::WMState | NET::XAWMState);
+    WindowInfo info = WindowManager::getwindowInfo(m_sdkWindow);
+    if (parentTaskBar()->raiseOnCurrentDesktop() && info.isMinimized()) {
+        WindowManager::activateWindow(m_sdkWindow);
+//        KWindowSystem::setOnDesktop(m_window, KWindowSystem::currentDesktop());
+    } else {
+//        int winDesktop = info.desktop();
+//        if (KWindowSystem::currentDesktop() != winDesktop) {
+//            KWindowSystem::setCurrentDesktop(winDesktop);
+//        }
+    }
+    WindowManager::activateWindow(m_sdkWindow);
+    emit windowMaximize();
+
+    setSdkUrgencyHint(false);
+}
+
 /************************************************
 
  ************************************************/
 void UKUITaskWidget::minimizeApplication()
 {
     KWindowSystem::minimizeWindow(m_window);
+}
+
+void UKUITaskWidget::minimizeSdkApplication()
+{
+    WindowManager::minimizeWindow(m_sdkWindow);
 }
 
 /************************************************
@@ -631,6 +667,12 @@ void UKUITaskWidget::closeApplication()
         QDBusConnection::sessionBus().send(message);
     }
     NETRootInfo(QX11Info::connection(), NET::CloseWindow).closeWindowRequest(m_window);
+}
+
+void UKUITaskWidget::closeSdkApplication()
+{
+    // FIXME: Why there is no such thing in KWindowSystem??
+    WindowManager::closeWindow(m_sdkWindow);
 }
 
 /************************************************
@@ -742,9 +784,33 @@ void UKUITaskWidget::setUrgencyHint(bool set)
     update();
 }
 
+void UKUITaskWidget::setSdkUrgencyHint(bool set)
+{
+    if (m_urgencyHint == set) {
+        return;
+    }
+
+    if (!set) {
+
+        WindowManager::activateWindow(m_sdkWindow);
+    }
+
+    m_urgencyHint = set;
+    setProperty("urgent", set);
+    style()->unpolish(this);
+    style()->polish(this);
+    update();
+}
+
 /************************************************
 
  ************************************************/
+bool UKUITaskWidget::isSdkOnDesktop(QString &desktop) const
+{
+    WindowInfo info = WindowManager::getwindowInfo(m_sdkWindow);
+    return info.isOnDesktop(desktop);
+}
+
 bool UKUITaskWidget::isOnDesktop(int desktop) const
 {
     return KWindowInfo(m_window, NET::WMDesktop).isOnDesktop(desktop);
@@ -760,6 +826,13 @@ bool UKUITaskWidget::isMinimized() const
     return KWindowInfo(m_window,NET::WMState | NET::XAWMState).isMinimized();
 }
 
+bool UKUITaskWidget::isSdkMinimized() const
+{
+    WindowInfo info = WindowManager::getwindowInfo(m_sdkWindow);
+    qDebug()<<Q_FUNC_INFO<<info.isMinimized();
+    return info.isMinimized();
+}
+
 bool UKUITaskWidget::isFocusState() const
 {
     qDebug()<<"KWindowInfo(m_window,NET::WMState).state():"<<KWindowInfo(m_window,NET::WMState).state();
@@ -768,6 +841,13 @@ bool UKUITaskWidget::isFocusState() const
 #else
     return isApplicationActive();
 #endif
+}
+
+bool UKUITaskWidget::isSdkFocusState() const
+{
+    WindowInfo info = WindowManager::getwindowInfo(m_sdkWindow);
+    qDebug()<<Q_FUNC_INFO<<info.isActive();
+    return info.isActive();
 }
 
 Qt::Corner UKUITaskWidget::origin() const
@@ -911,7 +991,7 @@ bool UKUITaskWidget::hasDragAndDropHover() const
 }
 void UKUITaskWidget::updateTitle()
 {
-    updateText();
+    updateSdkText();
 }
 
 void UKUITaskWidget::setThumbNail(QPixmap _pixmap)

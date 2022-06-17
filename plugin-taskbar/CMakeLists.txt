@@ -1,5 +1,7 @@
 set(PLUGIN "taskbar")
 
+#set(PROJECT plugin-taskbar)
+
 set(HEADERS
     ukuitaskbar.h
     ukuitaskbutton.h
@@ -22,11 +24,16 @@ set(SOURCES
     quicklaunchaction.cpp
 )
 
+#project(${PROJECT})
+
 find_package(X11 REQUIRED)
 
 find_package(PkgConfig)
 pkg_check_modules(GIOUNIX2 REQUIRED gio-unix-2.0)
 pkg_check_modules(GLIB2 REQUIRED glib-2.0 gio-2.0)
+pkg_check_modules(KYSDKWIDGETWAYLANDHELPER_PKG kysdk-waylandhelper)
+find_package(KF5WindowSystem)
+find_package(KF5Wayland)
 include_directories(${GLIB2_INCLUDE_DIRS})
 #for <QDBusInterface>
 include_directories(${_Qt5DBus_OWN_INCLUDE_DIRS})
@@ -34,6 +41,15 @@ include_directories(
     ${UKUI_INCLUDE_DIRS}
     "${CMAKE_CURRENT_SOURCE_DIR}/../panel"
     ${GIOUNIX2_INCLUDE_DIRS}
+    ${KYSDKWIDGETWAYLANDHELPER_PKG_INCLUDE_DIRS}
+)
+
+link_directories(
+    ${KYSDKWIDGETWAYLANDHELPER_PKG_LIBRARY_DIRS}
+)
+
+link_libraries(
+    ${KYSDKWIDGETWAYLANDHELPER_PKG_LIBRARIES}
 )
 
 set(LIBRARIES
@@ -41,7 +57,9 @@ set(LIBRARIES
     ${GIOUNIX2_LIBRARIES}
     ${X11_LIBRARIES}
     Qt5X11Extras
-    -lukui-com4cxx
+    KF5::WaylandClient
+    KF5::WaylandServer
+    KF5::WindowSystem
 )
 
 install(FILES

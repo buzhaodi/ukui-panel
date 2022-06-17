@@ -42,9 +42,8 @@
 #include <QFileInfo>
 #include <QtX11Extras/QX11Info>
 #include <kstartupinfo.h>
-#include <ukuisdk/kylin-com4cxx.h>
 
-//#define USE_STARTUP_INFO true
+#define USE_STARTUP_INFO false
 
 /*用xdg的方式解析*/
 QuickLaunchAction::QuickLaunchAction(const XdgDesktopFile * xdg,
@@ -105,31 +104,9 @@ void pid_callback(GDesktopAppInfo *appinfo, GPid pid, gpointer user_data) {
 }
 #endif
 
-bool QuickLaunchAction::getCurrentMode()
-{
-    static QString projectCode = nullptr;
-    QString deviceName = "V10SP1";
-    bool isTabletmode = false;
-
-    if (nullptr == projectCode) {
-        QString arg = QString::fromStdString(KDKGetPrjCodeName());
-        projectCode = arg.toLower();
-    }
-    if (QString::compare(projectCode,deviceName) == 0) {
-        QString feature = QString::fromStdString(KDKGetOSRelease("V10SP1"));
-        if (feature == "3") {
-            isTabletmode = true; //XC
-        } else {
-            isTabletmode = false;//主线
-        }
-    }
-    return isTabletmode;
-}
-
 /*解析Exec字段*/
 void QuickLaunchAction::execAction(QString additionalAction)
 {
-    m_tabletMode = getCurrentMode();
     UKUITaskBar *uqk = qobject_cast<UKUITaskBar*>(parent());
     QString exec(data().toString());
     bool showQMessage = false;
@@ -162,38 +139,21 @@ void QuickLaunchAction::execAction(QString additionalAction)
                     data.setDescription("Launch by ukui-panel");
                     KStartupInfo::sendStartup(*startInfoId, data);
 
-
-                    if (m_tabletMode) {
-                        QDBusInterface iface("com.kylin.AppManager",
-                                             "/com/kylin/AppManager",
-                                             "com.kylin.AppManager",
-                                             QDBusConnection::sessionBus());
-                        iface.call("LaunchApp",exec);
-                    } else {
-                        GDesktopAppInfo * appinfo=g_desktop_app_info_new_from_filename(xdg.fileName().toStdString().data());
-                        needCleanup = !g_desktop_app_info_launch_uris_as_manager(appinfo, nullptr, nullptr,
-                                                                                 GSpawnFlags::G_SPAWN_DEFAULT, nullptr, nullptr,
-                                                                                 pid_callback, (gpointer)startInfoId, nullptr);
-                        if (needCleanup) {
-                            showQMessage =true;
-                            delete startInfoId;
-                            g_object_unref(appinfo);
-                        }
-                    }
-#else
-                    if (m_tabletMode) {
-                        QDBusInterface iface("com.kylin.AppManager",
-                                             "/com/kylin/AppManager",
-                                             "com.kylin.AppManager",
-                                             QDBusConnection::sessionBus());
-                        iface.call("LaunchApp",exec);
-                    } else {
-                        GDesktopAppInfo * appinfo=g_desktop_app_info_new_from_filename(xdg.fileName().toStdString().data());
-                        if (!g_app_info_launch_uris(G_APP_INFO(appinfo),nullptr, nullptr, nullptr)) {
-                            showQMessage =true;
-                        }
+                    GDesktopAppInfo * appinfo=g_desktop_app_info_new_from_filename(xdg.fileName().toStdString().data());
+                    needCleanup = !g_desktop_app_info_launch_uris_as_manager(appinfo, nullptr, nullptr, 
+                                                                             GSpawnFlags::G_SPAWN_DEFAULT, nullptr, nullptr, 
+                                                                             pid_callback, (gpointer)startInfoId, nullptr);
+                    if (needCleanup) {
+                        showQMessage =true;
+                        delete startInfoId;
                         g_object_unref(appinfo);
                     }
+#else
+                    GDesktopAppInfo * appinfo=g_desktop_app_info_new_from_filename(xdg.fileName().toStdString().data());
+                    if (!g_app_info_launch_uris(G_APP_INFO(appinfo),nullptr, nullptr, nullptr)) {
+                        showQMessage =true;
+                    }
+                    g_object_unref(appinfo);
 #endif
                 } else {
                     if (!xdg.actionActivate(additionalAction, QStringList{})) {

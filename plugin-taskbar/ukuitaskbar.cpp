@@ -115,7 +115,7 @@ UKUITaskBar::UKUITaskBar(IUKUIPanelPlugin *plugin, QWidget *parent) :
 
     //往任务栏中加入快速启动按钮
     refreshQuickLaunch();
-    realign();
+    realignSdk();
 
     settingsChanged();
     setAcceptDrops(true);
@@ -125,34 +125,32 @@ UKUITaskBar::UKUITaskBar(IUKUIPanelPlugin *plugin, QWidget *parent) :
         m_settings=new QGSettings(id);
     }
 
-    m_androidIconHash = matchAndroidIcon();
-
     const QByteArray id_Theme("org.ukui.style");
     if (QGSettings::isSchemaInstalled(id_Theme)) {
         m_changeTheme = new QGSettings(id_Theme);
     }
+
     connect(m_changeTheme, &QGSettings::changed, this, [=] (const QString &key) {
                 if (key=="iconThemeName") {
                     sleep(1);
-                    for(auto it= m_knownWindows.begin(); it != m_knownWindows.end();it++) {
+                    for(auto it= m_knownSdkWindows.begin(); it != m_knownSdkWindows.end();it++) {
                         UKUITaskGroup *group = it.value();
-                        group->updateIcon();
+                        group->updateSdkIcon();
                     }
                 }
                 if (key == PANEL_POSITION_KEY) {
-                    realign();
+                    realignSdk();
                 }
             });
 
-    connect(m_signalMapper, static_cast<void (QSignalMapper::*)(int)>(&QSignalMapper::mapped), this, &UKUITaskBar::activateTask);
+    connect(m_signalMapper, static_cast<void (QSignalMapper::*)(int)>(&QSignalMapper::mapped), this, &UKUITaskBar::activateSdkTask);
 
-    connect(KWindowSystem::self(), static_cast<void (KWindowSystem::*)(WId, NET::Properties, NET::Properties2)>(&KWindowSystem::windowChanged)
-            , this, &UKUITaskBar::onWindowChanged);
-    connect(KWindowSystem::self(), &KWindowSystem::windowAdded, this, &UKUITaskBar::onWindowAdded);
-    connect(KWindowSystem::self(), &KWindowSystem::windowRemoved, this, &UKUITaskBar::onWindowRemoved);
-    connect(KWindowSystem::self(), SIGNAL(currentDesktopChanged(int)), this, SLOT(onDesktopChanged()));
+    connect(WindowManager::self(), &WindowManager::windowChanged, this, &UKUITaskBar::onWindowChanged);
+    connect(WindowManager::self(), &WindowManager::windowAdded, this, &UKUITaskBar::onWindowAdded);
+    connect(WindowManager::self(), &WindowManager::windowRemoved, this, &UKUITaskBar::onWindowRemoved);
+    connect(WindowManager::self(), &WindowManager::currentDesktopChanged, this, &UKUITaskBar::onDesktopChanged);
 
-    saveSettings();
+    saveSdkSettings();
 
     /**/
     QDBusConnection::sessionBus().unregisterService("com.ukui.panel.plugins.service");
@@ -161,30 +159,6 @@ UKUITaskBar::UKUITaskBar(IUKUIPanelPlugin *plugin, QWidget *parent) :
 
     QDBusConnection::sessionBus().connect(QString(), QString("/taskbar/quicklaunch"), "org.ukui.panel.taskbar", "AddToTaskbar", this, SLOT(addToTaskbar(QString)));
     QDBusConnection::sessionBus().connect(QString(), QString("/taskbar/quicklaunch"), "org.ukui.panel.taskbar", "RemoveFromTaskbar", this, SLOT(removeFromTaskbar(QString)));
-
-    /*监听系统应用的目录以及安卓兼容应用的目录*/
-    m_fsWatcher=new QFileSystemWatcher(this);
-    m_fsWatcher->addPath(m_desfktopFilePath);
-    m_fsWatcher->addPath(m_androidDesktopFilePath);
-    directoryUpdated(m_desfktopFilePath);
-    directoryUpdated(m_androidDesktopFilePath);
-    connect(m_fsWatcher,&QFileSystemWatcher::directoryChanged,[this](){
-        directoryUpdated(m_desfktopFilePath);
-        directoryUpdated(m_androidDesktopFilePath);
-    });
-
-    //xc平板监听平板模式下任务栏固定应用改变
-    QDBusConnection::sessionBus().connect("com.kylin.statusmanager.interface","/",
-                             "com.kylin.statusmanager.interface","mode_change_signal",
-                             this,SLOT(readPanelConfig(bool)));
-
-    if (m_layout->count() == 0) {
-        m_layout->addWidget(m_placeHolder);
-    } else {
-        m_placeHolder->setFixedSize(0,0);
-    }
-
-    QDBusConnection::sessionBus().connect(QString(), QString("/"), "com.ukui.panel", "event", this, SLOT(wlKwinSigHandler(quint32,int, QString, QString)));
 }
 
 /************************************************
@@ -212,20 +186,13 @@ QString UKUITaskBar::readFile(const QString &filename)
 
 void UKUITaskBar::onDesktopChanged()
 {
-    for (auto i = m_knownWindows.begin(); m_knownWindows.end() != i; ++i) {
+    for (auto i = m_knownSdkWindows.begin(); m_knownSdkWindows.end() != i; ++i) {
         (*i)->onDesktopChanged();
         if ((*i)->m_existSameQckBtn) {
             UKUITaskGroup* btn = (*i)->getOwnQckBtn();
             if (m_vBtn.contains(btn))
                 btn->setVisible((*i)->isHidden());
         }
-    }
-}
-
-void UKUITaskBar::readPanelConfig(bool isTabletMode)
-{
-    if (!isTabletMode) {
-        refreshQuickLaunch();
     }
 }
 
@@ -259,7 +226,7 @@ void UKUITaskBar::refreshQuickLaunch()
         if (!desktop.isEmpty()) {
             XdgDesktopFile xdg;
             if (xdg.load(desktop)) {
-                addButton(new QuickLaunchAction(&xdg, this));
+                addSdkButton(new QuickLaunchAction(&xdg, this));
             }
         } else {
             qDebug()<<"error desktop file";
@@ -293,44 +260,53 @@ QList<QMap<QString, QVariant> > UKUITaskBar::copyQuicklaunchConfig()
     return array;
 }
 
-bool UKUITaskBar::acceptWindow(WId window) const
+//bool UKUITaskBar::acceptWindow(WId window) const
+//{
+//    QFlags<NET::WindowTypeMask> ignoreList;
+//    ignoreList |= NET::DesktopMask;
+//    ignoreList |= NET::DockMask;
+//    ignoreList |= NET::SplashMask;
+//    ignoreList |= NET::ToolbarMask;
+//    ignoreList |= NET::MenuMask;
+//    ignoreList |= NET::PopupMenuMask;
+//    ignoreList |= NET::NotificationMask;
+
+//    KWindowInfo info(window, NET::WMWindowType | NET::WMState, NET::WM2TransientFor);
+//    if (!info.valid()) {
+//        return false;
+//    }
+
+//    if (NET::typeMatchesMask(info.windowType(NET::AllTypesMask), ignoreList)) {
+//        return false;
+//    }
+
+//    if (info.state() & NET::SkipTaskbar) {
+//        return false;
+//    }
+
+//    // WM_TRANSIENT_FOR hint not set - normal window
+//    WId transFor = info.transientFor();
+//    if (transFor == 0 || transFor == window || transFor == (WId) QX11Info::appRootWindow()) {
+//        return true;
+//    }
+
+//    info = KWindowInfo(transFor, NET::WMWindowType);
+
+//    QFlags<NET::WindowTypeMask> normalFlag;
+//    normalFlag |= NET::NormalMask;
+//    normalFlag |= NET::DialogMask;
+//    normalFlag |= NET::UtilityMask;
+
+//    return !NET::typeMatchesMask(info.windowType(NET::AllTypesMask), normalFlag);
+//}
+
+bool UKUITaskBar::acceptWindow(const WindowId& window) const
 {
-    QFlags<NET::WindowTypeMask> ignoreList;
-    ignoreList |= NET::DesktopMask;
-    ignoreList |= NET::DockMask;
-    ignoreList |= NET::SplashMask;
-    ignoreList |= NET::ToolbarMask;
-    ignoreList |= NET::MenuMask;
-    ignoreList |= NET::PopupMenuMask;
-    ignoreList |= NET::NotificationMask;
-
-    KWindowInfo info(window, NET::WMWindowType | NET::WMState, NET::WM2TransientFor);
-    if (!info.valid()) {
+    QString windowTitle = WindowManager::getWindowTitle(window);
+    if (windowTitle == "UKUI Panel" || windowTitle == "桌面") {
         return false;
     }
-
-    if (NET::typeMatchesMask(info.windowType(NET::AllTypesMask), ignoreList)) {
-        return false;
-    }
-
-    if (info.state() & NET::SkipTaskbar) {
-        return false;
-    }
-
-    // WM_TRANSIENT_FOR hint not set - normal window
-    WId transFor = info.transientFor();
-    if (transFor == 0 || transFor == window || transFor == (WId) QX11Info::appRootWindow()) {
-        return true;
-    }
-
-    info = KWindowInfo(transFor, NET::WMWindowType);
-
-    QFlags<NET::WindowTypeMask> normalFlag;
-    normalFlag |= NET::NormalMask;
-    normalFlag |= NET::DialogMask;
-    normalFlag |= NET::UtilityMask;
-
-    return !NET::typeMatchesMask(info.windowType(NET::AllTypesMask), normalFlag);
+    return true;
 }
 
 void UKUITaskBar::dragEnterEvent(QDragEnterEvent* event)
@@ -403,16 +379,16 @@ void UKUITaskBar::buttonMove(UKUITaskGroup * dst, UKUITaskGroup * src, QPoint co
     m_layout->moveItem(src_index, dst_index, true);
 }
 
-void UKUITaskBar::groupBecomeEmptySlot()
+void UKUITaskBar::groupSdkBecomeEmptySlot()
 {
     //group now contains no buttons - clean up in hash and delete the group
     UKUITaskGroup * const group = qobject_cast<UKUITaskGroup*>(sender());
     Q_ASSERT(group);
 
-    for (auto i = m_knownWindows.begin(); m_knownWindows.end() != i; ) {
+    for (auto i = m_knownSdkWindows.begin(); m_knownSdkWindows.end() != i; ) {
         if (group == *i) {
-            m_swid.removeOne(i.key());
-            i = m_knownWindows.erase(i);
+            m_sdkSwid.removeOne(i.key());
+            i = m_knownSdkWindows.erase(i);
             break;
         } else {
             ++i;
@@ -432,18 +408,18 @@ void UKUITaskBar::groupBecomeEmptySlot()
     group->deleteLater();
 }
 
-void UKUITaskBar::addWindow(WId window)
+void UKUITaskBar::addWindow(const WindowId& window)
 {
     // If grouping disabled group behaves like regular button
-    const QString group_id = m_groupingEnabled ? KWindowInfo(window, 0, NET::WM2WindowClass).windowClassClass() : QString("%1").arg(window);
+    const QString group_id = m_groupingEnabled ? WindowManager::getWindowGroup(window) : QString("%1").arg(window.toInt());
     if (m_ignoreWindow.contains(group_id)) {
         return;
     }
 
     UKUITaskGroup *group = nullptr;
     bool isNeedAddNewWidget = true;
-    auto i_group = m_knownWindows.find(window);
-    if (m_knownWindows.end() != i_group) {
+    auto i_group = m_knownSdkWindows.find(window.toInt());
+    if (m_knownSdkWindows.end() != i_group) {
         if ((*i_group)->groupName() == group_id) {
             group = *i_group;
         } else {
@@ -451,27 +427,23 @@ void UKUITaskBar::addWindow(WId window)
         }
     }
 
-    /*check if window belongs to some existing group
-     * 安卓兼容应用的组名为kydroid-display-window
-     * 需要将安卓兼容目录的分组特性关闭
-    */
-
     QStringList andriod_window_list;
     andriod_window_list<<"kydroid-display-window"<<"kylin-kmre-window"<<"";
     if (!group && m_groupingEnabled && !andriod_window_list.contains(group_id)) {
-        for (auto i = m_knownWindows.cbegin(), i_e = m_knownWindows.cend(); i != i_e; ++i) {
+        for (auto i = m_knownSdkWindows.cbegin(), i_e = m_knownSdkWindows.cend(); i != i_e; ++i) {
             if ((*i)->groupName() == group_id) {
                 group = *i;
                 break;
             }
         }
     }
+
     if (!group) {
         group = new UKUITaskGroup(group_id, window, this);
-        connect(group, SIGNAL(groupBecomeEmpty(QString)), this, SLOT(groupBecomeEmptySlot()));
-        connect(group, SIGNAL(t_saveSettings()), this, SLOT(saveSettingsSlot()));
-        connect(group, SIGNAL(WindowAddtoTaskBar(QString)), this, SLOT(WindowAddtoTaskBar(QString)));
-        connect(group, SIGNAL(WindowRemovefromTaskBar(QString)), this, SLOT(WindowRemovefromTaskBar(QString)));
+        connect(group, SIGNAL(groupBecomeEmpty(QString)), this, SLOT(groupSdkBecomeEmptySlot()));
+        connect(group, SIGNAL(t_saveSettings()), this, SLOT(saveSdkSettingsSlot()));
+//        connect(group, SIGNAL(WindowAddtoTaskBar(QString)), this, SLOT(WindowSdkAddtoTaskBar(QString)));
+//        connect(group, SIGNAL(WindowRemovefromTaskBar(QString)), this, SLOT(WindowRemovefromTaskBar(QString)));
         connect(group, SIGNAL(visibilityChanged(bool)), this, SLOT(refreshPlaceholderVisibility()));
         connect(group, &UKUITaskGroup::popupShown, this, &UKUITaskBar::popupShown);
         connect(group, &UKUITaskButton::dragging, this, [this] (QObject * dragSource, QPoint const & pos) {
@@ -496,40 +468,41 @@ void UKUITaskBar::addWindow(WId window)
         }
         group->setToolButtonsStyle(m_buttonStyle);
     }
-    m_knownWindows[window] = group;
-    m_swid.push_back(window);
-
+    m_knownSdkWindows[window.toInt()] = group;
+    m_sdkSwid.push_back(window.toInt());
     group->addWindow(window);
     group->groupName();
-    group->updateIcon();
+    group->updateSdkIcon();
 }
 
-auto UKUITaskBar::removeWindow(windowMap_t::iterator pos) -> windowMap_t::iterator
+auto UKUITaskBar::removeWindow(windowSdkMap_t::iterator pos) -> windowSdkMap_t::iterator
 {
-    WId const window = pos.key();
+    qint32 const windowid = pos.key();
     UKUITaskGroup * const group = *pos;
-    m_swid.removeOne(window);
-    auto ret = m_knownWindows.erase(pos);
+    m_sdkSwid.removeOne(windowid);
+    auto ret = m_knownSdkWindows.erase(pos);
+    WindowId window = WindowId(windowid);
     group->onWindowRemoved(window);
-    //if (countOfButtons() <= 32) m_tmpWidget->setHidden(true);
     return ret;
 }
 
 void UKUITaskBar::refreshTaskList()
 {
-    QList<WId> new_list;
+//    QList<WId> new_list;
+    QList<qint32> new_list;
     // Just add new windows to groups, deleting is up to the groups
-    const auto wnds = KWindowSystem::stackingOrder();
-    for (auto const wnd: wnds) {
-        if (acceptWindow(wnd)) {
-            new_list << wnd;
-            addWindow(wnd);
+//    const auto wnds = KWindowSystem::stackingOrder();
+    const auto wnds = WindowManager::windows();
+    for (int i = 0; i < wnds.size(); i++) {
+        if (acceptWindow(wnds.at(i))) {
+            new_list << wnds.at(i).toInt();
+            addWindow(wnds.at(i));
         }
     }
   //  m_layout->addWidget(m_tmpWidget);
 
     //emulate windowRemoved if known window not reported by KWindowSystem
-    for (auto i = m_knownWindows.begin(), i_e = m_knownWindows.end(); i != i_e; ) {
+    for (auto i = m_knownSdkWindows.begin(), i_e = m_knownSdkWindows.end(); i != i_e; ) {
         if (0 > new_list.indexOf(i.key())) {
             i = removeWindow(i);
         } else {
@@ -541,30 +514,30 @@ void UKUITaskBar::refreshTaskList()
 }
 
 
-void UKUITaskBar::onWindowChanged(WId window, NET::Properties prop, NET::Properties2 prop2)
+void UKUITaskBar::onWindowChanged(const WindowId& window)
 {
-    auto i = m_knownWindows.find(window);
-    if (m_knownWindows.end() != i) {
-        if (!(*i)->onWindowChanged(window, prop, prop2) && acceptWindow(window)) {
+    auto i = m_knownSdkWindows.find(window.toInt());
+    if (m_knownSdkWindows.end() != i) {
+        if (!(*i)->onWindowChanged(window) && acceptWindow(window)) {
             // window is removed from a group because of class change, so we should add it again
             addWindow(window);
         }
     }
 }
 
-void UKUITaskBar::onWindowAdded(WId window)
+
+void UKUITaskBar::onWindowAdded(const WindowId& window)
 {
-    qDebug()<<"window    is :  ******"<<window;
-    auto const pos = m_knownWindows.find(window);
-    if (m_knownWindows.end() == pos && acceptWindow(window)) {
+    auto const pos = m_knownSdkWindows.find(window.toInt());
+    if (m_knownSdkWindows.end() == pos && acceptWindow(window)) {
         addWindow(window);
     }
 }
 
-void UKUITaskBar::onWindowRemoved(WId window)
+void UKUITaskBar::onWindowRemoved(const WindowId& window)
 {
-    auto const pos = m_knownWindows.find(window);
-    if (m_knownWindows.end() != pos) {
+    auto const pos = m_knownSdkWindows.find(window.toInt());
+    if (m_knownSdkWindows.end() != pos) {
         removeWindow(pos);
     }
 }
@@ -583,7 +556,7 @@ void UKUITaskBar::refreshButtonRotation()
 void UKUITaskBar::refreshPlaceholderVisibility()
 {
     bool haveVisibleWindow = false;
-    for (auto i = m_knownWindows.cbegin(), i_e = m_knownWindows.cend(); i_e != i; ++i) {
+    for (auto i = m_knownSdkWindows.cbegin(), i_e = m_knownSdkWindows.cend(); i_e != i; ++i) {
         if ((*i)->isVisible()) {
             haveVisibleWindow = true;
             break;
@@ -641,15 +614,15 @@ void UKUITaskBar::settingsChanged()
 
     // Delete all groups if grouping feature toggled and start over
     if (groupingEnabledOld != m_groupingEnabled) {
-        for (int i = m_knownWindows.size() - 1; 0 <= i; --i) {
-            UKUITaskGroup * group = m_knownWindows.value(m_swid.value(i));
+        for (int i = m_knownSdkWindows.size() - 1; 0 <= i; --i) {
+            UKUITaskGroup * group = m_knownSdkWindows.value(m_sdkSwid.value(i));
             if (nullptr != group) {
                 m_layout->takeAt(i);
                 group->deleteLater();
             }
         }
-        m_knownWindows.clear();
-        m_swid.clear();
+        m_knownSdkWindows.clear();
+        m_sdkSwid.clear();
     }
 
     if (showOnlyOneDesktopTasksOld != m_showOnlyOneDesktopTasks
@@ -672,7 +645,8 @@ void UKUITaskBar::setShowGroupOnHover(bool bFlag)
 }
 
 int i = 0;
-void UKUITaskBar::realign()
+
+void UKUITaskBar::realignSdk()
 {
     m_layout->setEnabled(false);
     refreshButtonRotation();
@@ -721,7 +695,7 @@ void UKUITaskBar::realign()
         }
     }
 
-    for(auto it= m_knownWindows.begin(); it != m_knownWindows.end();it++) {
+    for(auto it= m_knownSdkWindows.begin(); it != m_knownSdkWindows.end();it++) {
         UKUITaskGroup *group = it.value();
         group->setIconSize(QSize(iconsize,iconsize));
     }
@@ -779,15 +753,14 @@ void UKUITaskBar::changeEvent(QEvent* event)
     QFrame::changeEvent(event);
 }
 
-
-void UKUITaskBar::activateTask(int pos)
+void UKUITaskBar::activateSdkTask(int pos)
 {
-    for (int i = 0; i < m_knownWindows.size(); ++i) {
-        UKUITaskGroup * g = m_knownWindows.value(m_swid.value(i));
+    for (int i = 0; i < m_knownSdkWindows.size(); ++i) {
+        UKUITaskGroup * g = m_knownSdkWindows.value(m_sdkSwid.value(i));
         if (g && g->isVisible()) {
             pos--;
             if (pos == 0) {
-                g->raiseApplication();
+                g->raiseSdkApplication();
                 break;
             }
         }
@@ -876,9 +849,8 @@ void UKUITaskBar::mousePressEvent(QMouseEvent *)
 ////////////////////////////////////////////////////////////////////
 /// About Quick Launch Functions
 ///
-///
 
-void UKUITaskBar::addButton(QuickLaunchAction* action)
+void UKUITaskBar::addSdkButton(QuickLaunchAction* action)
 {
     bool isNeedAddNewWidget = true;
     m_layout->setEnabled(false);
@@ -889,7 +861,7 @@ void UKUITaskBar::addButton(QuickLaunchAction* action)
      * 后跟随主题框架之后置灰效果消失，可能与此属性相关
      */
     //        btn->setMenu(Qt::InstantPopup);
-    for (auto it = m_knownWindows.begin(); it!=m_knownWindows.end(); ++it) {
+    for (auto it = m_knownSdkWindows.begin(); it!=m_knownSdkWindows.end(); ++it) {
         UKUITaskGroup *group = *it;
         if(btn->m_fileName == group->m_fileName
            &&(m_layout->indexOf(group) >= 0)) {
@@ -913,8 +885,8 @@ void UKUITaskBar::addButton(QuickLaunchAction* action)
     connect(btn, &UKUITaskButton::dragging, this, [this] (QObject * dragSource, QPoint const & pos) {
             switchButtons(qobject_cast<UKUITaskGroup *>(sender()), qobject_cast<UKUITaskGroup *>(dragSource));//, pos);
             });
-    connect(btn, SIGNAL(buttonDeleted()), this, SLOT(buttonDeleted()));
-    connect(btn, SIGNAL(t_saveSettings()), this, SLOT(saveSettingsSlot()));
+    connect(btn, SIGNAL(buttonDeleted()), this, SLOT(buttonSdkDeleted()));
+    connect(btn, SIGNAL(t_saveSettings()), this, SLOT(saveSdkSettingsSlot()));
     m_layout->setEnabled(true);
 }
 
@@ -933,7 +905,7 @@ void UKUITaskBar::switchButtons(UKUITaskGroup *dst_button, UKUITaskGroup *src_bu
         return;
     }
     m_layout->moveItem(src, dst, true);
-    saveSettings();
+    saveSdkSettings();
 }
 
 bool UKUITaskBar::checkButton(QuickLaunchAction* action)
@@ -984,7 +956,7 @@ void UKUITaskBar::removeButton(QuickLaunchAction* action)
     }
 
     btn->deleteLater();
-    saveSettings();
+    saveSdkSettings();
 }
 
 void UKUITaskBar::removeButton(QString file)
@@ -1003,12 +975,12 @@ void UKUITaskBar::removeButton(QString file)
     }
 }
 
-void UKUITaskBar::WindowAddtoTaskBar(QString arg)
+void UKUITaskBar::WindowSdkAddtoTaskBar(QString arg)
 {
-    for(auto it= m_knownWindows.begin(); it != m_knownWindows.end();it++) {
+    for(auto it= m_knownSdkWindows.begin(); it != m_knownSdkWindows.end();it++) {
         UKUITaskGroup *group = it.value();
             if (arg.compare(group->groupName()) == 0) {
-                addToTaskbar(group->m_fileName);
+                addSdkToTaskbar(group->m_fileName);
                 break;
         }
     }
@@ -1023,7 +995,7 @@ void UKUITaskBar::WindowRemovefromTaskBar(QString arg)
             m_vBtn.removeOne(pQuickBtn);
             pQuickBtn->deleteLater();
             m_layout->removeWidget(pQuickBtn);
-            saveSettings();
+            saveSdkSettings();
             break;
         }
     }
@@ -1065,7 +1037,6 @@ void UKUITaskBar::directoryUpdated(const QString &path)
     }
 }
 
-
 void UKUITaskBar::addToTaskbar(QString arg)
 {
     const auto url=QUrl(arg);
@@ -1074,7 +1045,7 @@ void UKUITaskBar::addToTaskbar(QString arg)
     XdgDesktopFile xdg;
     if (xdg.load(fileName)) {
         if (!checkButton(new QuickLaunchAction(&xdg, this))) {
-            addButton(new QuickLaunchAction(&xdg, this));
+            addSdkButton(new QuickLaunchAction(&xdg, this));
             m_placeHolder->hide();
         }
     } else {
@@ -1083,7 +1054,27 @@ void UKUITaskBar::addToTaskbar(QString arg)
                                  tr("File/URL '%1' cannot be embedded into QuickLaunch for now").arg(fileName)
                                  );
     }
-    saveSettings();
+    saveSdkSettings();
+}
+
+void UKUITaskBar::addSdkToTaskbar(QString arg)
+{
+    const auto url=QUrl(arg);
+    QString fileName(url.isLocalFile() ? url.toLocalFile() : url.url());
+    QFileInfo fi(fileName);
+    XdgDesktopFile xdg;
+    if (xdg.load(fileName)) {
+        if (!checkButton(new QuickLaunchAction(&xdg, this))) {
+            addSdkButton(new QuickLaunchAction(&xdg, this));
+            m_placeHolder->hide();
+        }
+    } else {
+        qWarning() << "XdgDesktopFile" << fileName << "is not valid";
+        QMessageBox::information(this, tr("Drop Error"),
+                                 tr("File/URL '%1' cannot be embedded into QuickLaunch for now").arg(fileName)
+                                 );
+    }
+    saveSdkSettings();
 }
 
 void UKUITaskBar::removeFromTaskbar(QString arg)
@@ -1095,7 +1086,7 @@ void UKUITaskBar::removeFromTaskbar(QString arg)
 
 void UKUITaskBar::doInitGroupButton(QString sname)
 {
-    for(auto it= m_knownWindows.begin(); it != m_knownWindows.end();it++) {
+    for(auto it= m_knownSdkWindows.begin(); it != m_knownSdkWindows.end();it++) {
         UKUITaskGroup *group = it.value();
         if (group->m_existSameQckBtn) {
             if (sname == group->m_fileName) {
@@ -1107,7 +1098,7 @@ void UKUITaskBar::doInitGroupButton(QString sname)
     }
 }
 
-void UKUITaskBar::buttonDeleted()
+void UKUITaskBar::buttonSdkDeleted()
 {
     UKUITaskGroup *btn = qobject_cast<UKUITaskGroup*>(sender());
     if (!btn) {
@@ -1115,7 +1106,7 @@ void UKUITaskBar::buttonDeleted()
     }
     for (auto it = m_vBtn.begin(); it != m_vBtn.end(); it++) {
         if (*it == btn) {
-            for (auto it= m_knownWindows.begin(); it != m_knownWindows.end(); it++) {
+            for (auto it= m_knownSdkWindows.begin(); it != m_knownSdkWindows.end(); it++) {
                 UKUITaskGroup *group = it.value();
                 if (group->m_existSameQckBtn) {
                     if (btn->m_fileName == group->m_fileName) {
@@ -1130,15 +1121,16 @@ void UKUITaskBar::buttonDeleted()
     }
     m_layout->removeWidget(btn);
     btn->deleteLater();
-    saveSettings();
+    saveSdkSettings();
 }
 
-void UKUITaskBar::saveSettingsSlot()
+
+void UKUITaskBar::saveSdkSettingsSlot()
 {
-    saveSettings();
+    saveSdkSettings();
 }
 
-void UKUITaskBar::saveSettings()
+void UKUITaskBar::saveSdkSettings()
 {
     PluginSettings *settings = m_plugin->settings();
     settings->remove("apps");
@@ -1146,7 +1138,7 @@ void UKUITaskBar::saveSettings()
     int size = m_layout->count();
     for (int j = 0; j < size; ++j) {
         UKUITaskGroup *b = qobject_cast<UKUITaskGroup*>(m_layout->itemAt(j)->widget());
-        if (!(m_vBtn.contains(b) || m_knownWindows.contains(m_knownWindows.key(b)))) {
+        if (!(m_vBtn.contains(b) || m_knownSdkWindows.contains(m_knownSdkWindows.key(b)))) {
             continue;
         }
         if (!b->m_statFlag && b->m_existSameQckBtn) {
@@ -1181,131 +1173,6 @@ int UKUITaskBar::indexOfButton(UKUITaskGroup* button) const
 int UKUITaskBar::countOfButtons() const
 {
     return m_layout->count();
-}
-
-void UKUITaskBar::wlKwinSigHandler(quint32 wl_winId, int opNo, QString wl_iconName, QString wl_caption)
-{
-    qDebug()<<"UKUITaskBar::wlKwinSigHandler"<<wl_winId<<opNo<<wl_iconName<<wl_caption;
-    if (!opNo) {
-//        addWindow_wl(wl_iconName, wl_caption, wl_winId);
-    }
-    switch (opNo) {
-        case 1:
-            m_knownWindows.find(wl_winId).value()->setActivateState_wl(false);
-            break;
-        case 2:
-            onWindowRemoved(wl_winId);
-            break;
-        case 3:
-            m_knownWindows.find(wl_winId).value()->setActivateState_wl(true);
-            break;
-        case 4:
-            addWindow_wl(wl_iconName, wl_caption, wl_winId);
-            m_knownWindows.find(wl_winId).value()->wl_widgetUpdateTitle(wl_caption);
-            break;
-    }
-}
-
-void UKUITaskBar::addWindow_wl(QString iconName, QString caption, WId window)
-{
-    // If grouping disabled group behaves like regular button
-//    QString temp_group_id=caption;
-//    QStringList strList = temp_group_id.split(" ");
-
-    const QString group_id = captionExchange(caption);
-    if (QIcon::fromTheme(group_id).isNull()) {
-        iconName = QDir::homePath() + "/.local/share/icons/" + group_id + ".svg";
-        if (!QFile(iconName).exists()) {
-            iconName = QDir::homePath() + "/.local/share/icons/" + group_id + ".png";
-            if (!QFile(iconName).exists()) {
-                iconName = group_id;
-            }
-        }
-    } else {
-        iconName = group_id;
-    }
-    UKUITaskGroup *group = nullptr;
-    auto i_group = m_knownWindows.find(window);
-    if (m_knownWindows.end() != i_group) {
-        if ((*i_group)->groupName() == group_id) {
-            group = *i_group;
-        } else {
-            (*i_group)->onWindowRemoved(window);
-        }
-    }
-
-    if (!group && m_groupingEnabled && group_id.compare("kylin-video")) {
-        for (auto i = m_knownWindows.cbegin(), i_e = m_knownWindows.cend(); i != i_e; ++i) {
-            if ((*i)->groupName() == group_id) {
-                group = *i;
-                break;
-            }
-        }
-    }
-
-    if (!group) {
-        group = new UKUITaskGroup(iconName, caption, window, this);
-        m_placeHolder->hide();
-        connect(group, SIGNAL(groupBecomeEmpty(QString)), this, SLOT(groupBecomeEmptySlot()));
-        connect(group, SIGNAL(visibilityChanged(bool)), this, SLOT(refreshPlaceholderVisibility()));
-        connect(group, &UKUITaskGroup::popupShown, this, &UKUITaskBar::popupShown);
-        connect(group, &UKUITaskButton::dragging, this, [this] (QObject * dragSource, QPoint const & pos) {
-                buttonMove(qobject_cast<UKUITaskGroup *>(sender()), qobject_cast<UKUITaskGroup *>(dragSource), pos);
-                });
-
-        //wayland临时图标适配主题代码处理
-        /*********************************************/
-        if (QIcon::fromTheme(group_id).hasThemeIcon(group_id)) {
-            group->setIcon(QIcon::fromTheme(group_id));
-        } else {
-            group->setIcon(QIcon::fromTheme(iconName));
-        }
-
-        connect(m_changeTheme, &QGSettings::changed, this, [=] (const QString &key) {
-                    if (key=="iconThemeName") {
-                        sleep(1);
-                        if (QIcon::fromTheme(group_id).hasThemeIcon(group_id)) {
-                            group->setIcon(QIcon::fromTheme(group_id));
-                        } else {
-                            group->setIcon(QIcon::fromTheme(iconName));
-                        }
-                    }
-                });
-        /*********************************************/
-
-//        group->setFixedSize(panel()->panelSize(),panel()->panelSize());
-        //group->setFixedSize(40,40);
-        QString groupDesktopName = "/usr/share/applications/" + group_id + ".desktop";
-        bool isNeedAddNewWidget = true;
-        for (auto it = m_vBtn.begin(); it!=m_vBtn.end(); ++it) {
-            UKUITaskGroup *pQuickBtn = *it;
-            if(pQuickBtn->m_fileName == groupDesktopName
-               &&(m_layout->indexOf(pQuickBtn) >= 0 )) {
-                m_layout->addWidget(group);
-                m_layout->moveItem(m_layout->indexOf(group), m_layout->indexOf(pQuickBtn));
-                pQuickBtn->setHidden(true);
-                isNeedAddNewWidget = false;
-                group->m_existSameQckBtn = true;
-                pQuickBtn->m_existSameQckBtn = true;
-                group->wl_widgetUpdateTitle(caption);
-//                group->setStyle(new CustomStyle("taskbutton"));
-                group->setToolButtonsStyle(m_buttonStyle);
-                group->setQckLchBtn(pQuickBtn);
-                group->m_fileName = groupDesktopName;
-                break;
-            }
-        }
-
-        if (isNeedAddNewWidget) {
-            m_layout->addWidget(group);
-            group->wl_widgetUpdateTitle(caption);
-//            group->setStyle(new CustomStyle("taskbutton"));
-            group->setToolButtonsStyle(m_buttonStyle);
-        }
-    }
-
-    m_knownWindows[window] = group;
-    group->wl_addWindow(window);
 }
 
 
