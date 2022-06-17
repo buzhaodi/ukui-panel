@@ -62,7 +62,7 @@ UKUIGroupPopup::UKUIGroupPopup(UKUITaskGroup *group):
 
     connect(&m_closeTimer, &QTimer::timeout, this, &UKUIGroupPopup::closeTimerSlot);
     m_closeTimer.setSingleShot(true);
-    m_closeTimer.setInterval(400);
+    m_closeTimer.setInterval(0);
     setMaximumWidth(QApplication::screens().at(0)->size().width());
     setMaximumHeight(QApplication::screens().at(0)->size().height());
 }
@@ -139,7 +139,7 @@ void UKUIGroupPopup::dragLeaveEvent(QDragLeaveEvent *event)
 void UKUIGroupPopup::leaveEvent(QEvent *event)
 {
     if (!m_rightclick) {
-        QTimer::singleShot(300, this,SLOT(closeWindowDelay()));
+        QTimer::singleShot(0, this,SLOT(closeWindowDelay()));
         m_rightclick = false;
     } else {
         m_rightclick = false;

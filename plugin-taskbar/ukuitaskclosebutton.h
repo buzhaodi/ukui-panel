@@ -21,15 +21,19 @@
 
 #include <QPushButton>
 #include <QMouseEvent>
+#include <windowmanager/windowmanager.h>
+using namespace kdk;
 class UKUITaskCloseButton : public QPushButton
 {
     Q_OBJECT
 public:
     explicit UKUITaskCloseButton(const WId window, QWidget *parent = 0);
+    explicit UKUITaskCloseButton(const WindowId& window, QWidget *parent = 0);
     void mousePressEvent(QMouseEvent *event);
     void mouseReleaseEvent(QMouseEvent *event);
 private:
     WId m_window;
+    WindowId m_sdkWindow;
 signals:
     void sigClicked();
 };

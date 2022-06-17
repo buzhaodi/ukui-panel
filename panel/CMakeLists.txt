@@ -114,6 +114,11 @@ pkg_check_modules(Gsetting REQUIRED gsettings-qt)
 include_directories(${GLIB2_INCLUDE_DIRS})
 include_directories(${GIO2_INCLUDE_DIRS})
 include_directories(${Gsetting_INCLUDE_DIRS})
+
+find_package(PkgConfig REQUIRED)
+find_package(KF5WindowSystem)
+pkg_check_modules(KYSDKWAYLANDHELPER_PKG kysdk-waylandhelper)
+
 #ADD_DEFINITIONS(-DQT_NO_KEYWORDS)
 target_link_libraries(${PROJECT}
     ${LIBRARIES}
@@ -126,6 +131,9 @@ target_link_libraries(${PROJECT}
     ${Gsetting_LIBRARIES}
 )
 
+target_include_directories(${PROJECT} PRIVATE ${KYSDKWAYLANDHELPER_PKG_INCLUDE_DIRS})
+target_link_directories(${PROJECT} PRIVATE ${KYSDKWAYLANDHELPER_PKG_LIBRARY_DIRS} KF5::WindowSystem)
+target_link_libraries(${PROJECT} ${KYSDKWAYLANDHELPER_PKG_LIBRARIES})
 
 target_compile_definitions(${PROJECT}
     PRIVATE
@@ -191,4 +199,3 @@ install(FILES
 set(PLUGIN panel)
 include(../cmake/UkuiPluginTranslationTs.cmake)
 ukui_plugin_translate_ts(${PLUGIN})
-

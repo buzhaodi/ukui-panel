@@ -28,6 +28,10 @@
 #include <QVBoxLayout>
 #include <QStyle>
 #include <KWindowInfo>
+#include <QProcess>
+
+#include <windowmanager/windowmanager.h>
+using namespace kdk;
 
 class QPainter;
 class QPalette;
@@ -43,8 +47,7 @@ class UKUITaskWidget : public QWidget
     Q_PROPERTY(Qt::Corner origin READ origin WRITE setOrigin)
 
 public:
-    explicit UKUITaskWidget(const WId window, UKUITaskBar * taskBar, QWidget *parent = 0);
-    explicit UKUITaskWidget(QString iconName, const WId window, UKUITaskBar * taskbar, QWidget *parent = 0);
+    explicit UKUITaskWidget(const WindowId& window, UKUITaskBar * taskBar, QWidget *parent = 0);
     virtual ~UKUITaskWidget();
 
     bool isApplicationHidden() const;
@@ -53,15 +56,20 @@ public:
 
     bool hasUrgencyHint() const { return m_urgencyHint; }
     void setUrgencyHint(bool set);
+    void setSdkUrgencyHint(bool set);
 
     bool isOnDesktop(int desktop) const;
+    bool isSdkOnDesktop(QString &desktop) const;
     bool isOnCurrentScreen() const;
     bool isMinimized() const;
+    bool isSdkMinimized() const;
     bool isFocusState() const;
+    bool isSdkFocusState() const;
     void setThumbFixedSize(int w);
     void setThumbScale(bool val);
     void setThumbMaximumSize(int w);
     void updateText();
+    void updateSdkText();
 
     Qt::Corner origin() const;
     virtual void setAutoRotation(bool value, IUKUIPanel::Position position);
@@ -79,20 +87,25 @@ public:
     void removeThumbNail();
     void addThumbNail();
     void setPixmap(QPixmap m_pixmap);
+    void setIcon(QIcon m_icon);
     int getWidth();
     QPixmap getPixmap();
 
     void wl_updateTitle(QString caption);
     void wl_updateIcon(QString iconName);
+    QString getAndroidAppIcon(const WindowId& windowId);
 
 public slots:
     void raiseApplication();
+    void raiseSdkApplication();
     void minimizeApplication();
+    void minimizeSdkApplication();
     void maximizeApplication();
     void deMaximizeApplication();
     void shadeApplication();
     void unShadeApplication();
     void closeApplication();
+    void closeSdkApplication();
     void moveApplicationToDesktop();
     void moveApplication();
     void resizeApplication();
@@ -111,6 +124,7 @@ public slots:
     void setOrigin(Qt::Corner);
 
     void updateIcon();
+    void updateSdkIcon();
 
 protected:
     virtual void dragEnterEvent(QDragEnterEvent *event);
@@ -133,10 +147,12 @@ protected:
 
 private:
     WId m_window;
+    WindowId m_sdkWindow;
     bool m_urgencyHint;
     QPoint m_dragStartPosition;
     Qt::Corner m_origin;
     QPixmap m_pixmap;
+    QIcon m_icon;
     bool m_drawPixmap;
     UKUITaskBar * m_parentTaskBar;
     IUKUIPanelPlugin * m_plugin;
@@ -147,6 +163,7 @@ private:
     QVBoxLayout *m_vWindowsLayout;
     QHBoxLayout *m_topBarLayout;
 
+    QProcess *m_cmdProcess;
 
     // Timer for when draggind something into a button (the button's window
     // must be activated so that the use can continue dragging to the window
@@ -158,6 +175,7 @@ private:
 
 private slots:
     void activateWithDraggable();
+    void activateSdkWithDraggable();
     void closeGroup();
 
 signals:
@@ -169,5 +187,6 @@ signals:
 };
 
 typedef QHash<WId,UKUITaskWidget*> UKUITaskButtonHash;
+typedef QHash<qint64, UKUITaskWidget*> UKUISdkTaskButtonHash;
 
 #endif // UKUITASKWIDGET_H

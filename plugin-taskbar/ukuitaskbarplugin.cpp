@@ -44,7 +44,7 @@ UKUITaskBarPlugin::~UKUITaskBarPlugin()
 
 void UKUITaskBarPlugin::realign()
 {
-    m_taskBar->realign();
+    m_taskBar->realignSdk();
 }
 
 void UKUITaskBarPlugin::translator()
@@ -53,12 +53,6 @@ void UKUITaskBarPlugin::translator()
     QString locale = QLocale::system().name();
     if (locale == "zh_CN") {
         if (m_translator->load(QM_INSTALL)) {
-            qApp->installTranslator(m_translator);
-        } else {
-            qDebug() <<PLUGINNAME<<"Load translations file" << locale << "failed!";
-        }
-    } else if (locale == "bo_CN") {
-        if (m_translator->load(BO_QM_INSTALL)) {
             qApp->installTranslator(m_translator);
         } else {
             qDebug() <<PLUGINNAME<<"Load translations file" << locale << "failed!";
