@@ -88,8 +88,8 @@ QuickLaunchAction::QuickLaunchAction(const XdgDesktopFile * xdg,
     }
 }
 
-//#if USE_STARTUP_INFO
-#if HAVE_STARTUP_ICON_GEOMETRY
+#if USE_STARTUP_INFO
+//#if HAVE_STARTUP_ICON_GEOMETRY
 void pid_callback(GDesktopAppInfo *appinfo, GPid pid, gpointer user_data) {
     KStartupInfoId* startInfoId = static_cast<KStartupInfoId*>(user_data);
     KStartupInfoData data;
@@ -120,7 +120,8 @@ void QuickLaunchAction::execAction(QString additionalAction)
             XdgDesktopFile xdg;
             if (xdg.load(exec)) {
                 if (additionalAction.isEmpty()) {
-#if HAVE_STARTUP_ICON_GEOMETRY
+//#if HAVE_STARTUP_ICON_GEOMETRY
+#if USE_STARTUP_INFO
                     bool needCleanup = true;
                     QWidget * pw = static_cast<QWidget*>(parent());
                     float scale = qApp->devicePixelRatio();
