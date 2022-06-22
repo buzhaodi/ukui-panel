@@ -38,6 +38,7 @@
 #include <QPushButton>
 #include <QLabel>
 #include <qgsettings.h>
+#include "windowmanager/windowmanager.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class gpartedInterface; }
