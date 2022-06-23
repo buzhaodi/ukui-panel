@@ -107,22 +107,15 @@ void pid_callback(GDesktopAppInfo *appinfo, GPid pid, gpointer user_data) {
 
 bool QuickLaunchAction::getCurrentMode()
 {
-    static QString projectCode = nullptr;
-    QString deviceName = "v10sp1";
     bool isTabletmode = false;
 
-    if (nullptr == projectCode) {
-        QString arg = QString::fromStdString(KDKGetPrjCodeName());
-        projectCode = arg.toLower();
+    QString feature = QString::fromStdString(KDKGetOSRelease("PRODUCT_FEATURES"));
+    if (feature == "3") {
+        isTabletmode = true;
+    } else {
+        isTabletmode = false;
     }
-    if (QString::compare(projectCode,deviceName) == 0) {
-        QString feature = QString::fromStdString(KDKGetOSRelease("PRODUCT_FEATURES"));
-        if (feature == "3") {
-            isTabletmode = true; //XC
-        } else {
-            isTabletmode = false;//主线
-        }
-    }
+
     return isTabletmode;
 }
 
