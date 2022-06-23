@@ -1,0 +1,115 @@
+From: cckylin-cibot <cckylin-cibot@kylinos.cn>
+Date: Thu, 23 Jun 2022 06:09:33 +0000
+Subject: =?utf-8?b?ITcgd2F5bGFuZOeJiOmAgumFjeW6lOeUqOeuoeeQhuaOpeWPow==?=
+
+---
+ plugin-taskbar/quicklaunchaction.cpp | 63 +++++++++++++++++++++++++++++-------
+ plugin-taskbar/quicklaunchaction.h   |  2 ++
+ 2 files changed, 54 insertions(+), 11 deletions(-)
+
+diff --git a/plugin-taskbar/quicklaunchaction.cpp b/plugin-taskbar/quicklaunchaction.cpp
+index 41afd45..6c04e19 100644
+--- a/plugin-taskbar/quicklaunchaction.cpp
++++ b/plugin-taskbar/quicklaunchaction.cpp
+@@ -42,6 +42,7 @@
+ #include <QFileInfo>
+ #include <QtX11Extras/QX11Info>
+ #include <kstartupinfo.h>
++#include <ukuisdk/kylin-com4cxx.h>
+ 
+ #define USE_STARTUP_INFO false
+ 
+@@ -104,9 +105,31 @@ void pid_callback(GDesktopAppInfo *appinfo, GPid pid, gpointer user_data) {
+ }
+ #endif
+ 
++bool QuickLaunchAction::getCurrentMode()
++{
++    static QString projectCode = nullptr;
++    QString deviceName = "v10sp1";
++    bool isTabletmode = false;
++
++    if (nullptr == projectCode) {
++        QString arg = QString::fromStdString(KDKGetPrjCodeName());
++        projectCode = arg.toLower();
++    }
++    if (QString::compare(projectCode,deviceName) == 0) {
++        QString feature = QString::fromStdString(KDKGetOSRelease("PRODUCT_FEATURES"));
++        if (feature == "3") {
++            isTabletmode = true; //XC
++        } else {
++            isTabletmode = false;//主线
++        }
++    }
++    return isTabletmode;
++}
++
+ /*解析Exec字段*/
+ void QuickLaunchAction::execAction(QString additionalAction)
+ {
++    m_tabletMode = getCurrentMode();
+     UKUITaskBar *uqk = qobject_cast<UKUITaskBar*>(parent());
+     QString exec(data().toString());
+     bool showQMessage = false;
+@@ -140,19 +163,37 @@ void QuickLaunchAction::execAction(QString additionalAction)
+                     data.setDescription("Launch by ukui-panel");
+                     KStartupInfo::sendStartup(*startInfoId, data);
+ 
+-                    GDesktopAppInfo * appinfo=g_desktop_app_info_new_from_filename(xdg.fileName().toStdString().data());
+-                    needCleanup = !g_desktop_app_info_launch_uris_as_manager(appinfo, nullptr, nullptr, 
+-                                                                             GSpawnFlags::G_SPAWN_DEFAULT, nullptr, nullptr, 
+-                                                                             pid_callback, (gpointer)startInfoId, nullptr);
+-                    if (needCleanup) {
+-                        showQMessage =true;
+-                        delete startInfoId;
+-                        g_object_unref(appinfo);
++
++                    if (m_tabletMode) {
++                        QDBusInterface iface("com.kylin.AppManager",
++                                             "/com/kylin/AppManager",
++                                             "com.kylin.AppManager",
++                                             QDBusConnection::sessionBus());
++                        iface.call("LaunchApp",exec);
++                    } else {
++                        GDesktopAppInfo * appinfo=g_desktop_app_info_new_from_filename(xdg.fileName().toStdString().data());
++                        needCleanup = !g_desktop_app_info_launch_uris_as_manager(appinfo, nullptr, nullptr,
++                                                                                 GSpawnFlags::G_SPAWN_DEFAULT, nullptr, nullptr,
++                                                                                 pid_callback, (gpointer)startInfoId, nullptr);
++                        if (needCleanup) {
++                            showQMessage =true;
++                            delete startInfoId;
++                            g_object_unref(appinfo);
++                        }
+                     }
+ #else
+-                    GDesktopAppInfo * appinfo=g_desktop_app_info_new_from_filename(xdg.fileName().toStdString().data());
+-                    if (!g_app_info_launch_uris(G_APP_INFO(appinfo),nullptr, nullptr, nullptr)) {
+-                        showQMessage =true;
++                    if (m_tabletMode) {
++                        QDBusInterface iface("com.kylin.AppManager",
++                                             "/com/kylin/AppManager",
++                                             "com.kylin.AppManager",
++                                             QDBusConnection::sessionBus());
++                        iface.call("LaunchApp",exec);
++                    } else {
++                        GDesktopAppInfo * appinfo=g_desktop_app_info_new_from_filename(xdg.fileName().toStdString().data());
++                        if (!g_app_info_launch_uris(G_APP_INFO(appinfo),nullptr, nullptr, nullptr)) {
++                            showQMessage =true;
++                        }
++                        g_object_unref(appinfo);
+                     }
+                     g_object_unref(appinfo);
+ #endif
+diff --git a/plugin-taskbar/quicklaunchaction.h b/plugin-taskbar/quicklaunchaction.h
+index db30021..8aa9854 100644
+--- a/plugin-taskbar/quicklaunchaction.h
++++ b/plugin-taskbar/quicklaunchaction.h
+@@ -70,6 +70,8 @@ private:
+     QString m_data;
+     bool m_valid;
+     QList<QAction *> m_addtitionalActions;
++    bool m_tabletMode;
++    bool getCurrentMode();
+ };
+ 
+ #endif
