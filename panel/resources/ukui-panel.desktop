@@ -2,7 +2,7 @@
 Name=ukui-panel
 comment=Panel
 Comment[zh_CN]=任务栏
-Exec=ukui-panel
+Exec=/usr/bin/ukui-panel
 Terminal=false
 Type=Application
 Icon=panel
