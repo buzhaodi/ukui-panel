@@ -43,6 +43,7 @@
 
 #include "MacroFile.h"
 #include "UnionVariable.h"
+#include "windowmanager/windowmanager.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class ejectInterface; }

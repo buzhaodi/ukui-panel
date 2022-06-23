@@ -19,6 +19,7 @@
 #define INTERACTIVEDIALOG_H
 
 #include "MacroFile.h"
+#include "windowmanager/windowmanager.h"
 
 #include <QWidget>
 #include <QtWidgets>

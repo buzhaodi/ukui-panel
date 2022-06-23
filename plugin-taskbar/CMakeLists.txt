@@ -31,7 +31,7 @@ find_package(X11 REQUIRED)
 find_package(PkgConfig)
 pkg_check_modules(GIOUNIX2 REQUIRED gio-unix-2.0)
 pkg_check_modules(GLIB2 REQUIRED glib-2.0 gio-2.0)
-pkg_check_modules(KYSDKWIDGETWAYLANDHELPER_PKG kysdk-waylandhelper)
+pkg_check_modules(KYSDKWAYLANDHELPER_PKG kysdk-waylandhelper)
 find_package(KF5WindowSystem)
 find_package(KF5Wayland)
 include_directories(${GLIB2_INCLUDE_DIRS})
@@ -41,15 +41,15 @@ include_directories(
     ${UKUI_INCLUDE_DIRS}
     "${CMAKE_CURRENT_SOURCE_DIR}/../panel"
     ${GIOUNIX2_INCLUDE_DIRS}
-    ${KYSDKWIDGETWAYLANDHELPER_PKG_INCLUDE_DIRS}
+    ${KYSDKWAYLANDHELPER_PKG_INCLUDE_DIRS}
 )
 
 link_directories(
-    ${KYSDKWIDGETWAYLANDHELPER_PKG_LIBRARY_DIRS}
+    ${KYSDKWAYLANDHELPER_PKG_LIBRARY_DIRS}
 )
 
 link_libraries(
-    ${KYSDKWIDGETWAYLANDHELPER_PKG_LIBRARIES}
+    ${KYSDKWAYLANDHELPER_PKG_LIBRARIES}
 )
 
 set(LIBRARIES
@@ -57,8 +57,6 @@ set(LIBRARIES
     ${GIOUNIX2_LIBRARIES}
     ${X11_LIBRARIES}
     Qt5X11Extras
-    KF5::WaylandClient
-    KF5::WaylandServer
     KF5::WindowSystem
 )
 
