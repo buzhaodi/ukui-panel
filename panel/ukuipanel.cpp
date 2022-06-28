@@ -1119,7 +1119,7 @@ bool UKUIPanel::event(QEvent *event)
         // Qt::WA_X11NetWmWindowTypeDock becomes ineffective in Qt 5
         // See QTBUG-39887: https://bugreports.qt-project.org/browse/QTBUG-39887
         // Let's use KWindowSystem for that
-        //KWindowSystem::setType(effectiveWinId(), NET::Dock);
+        KWindowSystem::setType(effectiveWinId(), NET::Dock);
 
         updateWmStrut(); // reserve screen space for the panel
         KWindowSystem::setOnAllDesktops(effectiveWinId(), true);

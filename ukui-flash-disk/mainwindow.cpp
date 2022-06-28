@@ -34,6 +34,7 @@
 #include "clickLabel.h"
 #include "MacroFile.h"
 #include "datacdrom.h"
+#include "windowmanager/windowmanager.h"
 
 #if UDFAUTOMOUNT
 static void mount_cdrom (GDrive* drive, gpointer u);
@@ -1704,33 +1705,35 @@ void MainWindow::moveBottomRight()
     //    reply.value();
     qInfo()<<reply.value().at(4).toInt();
     QVariantList position_list=reply.value();
+    QRect rect;
 
     switch(reply.value().at(4).toInt()){
     case 1:
         //任务栏位于上方
-        this->setGeometry(position_list.at(0).toInt()+position_list.at(2).toInt()-this->width()-MARGIN,
-                          position_list.at(1).toInt()+MARGIN,
-                          this->width(),this->height());
+        rect = QRect(position_list.at(0).toInt()+position_list.at(2).toInt()-this->width()-MARGIN,
+                     position_list.at(1).toInt()+MARGIN,
+                     this->width(),this->height());
         break;
         //任务栏位于左边
     case 2:
-        this->setGeometry(position_list.at(0).toInt()+MARGIN,
-                          position_list.at(1).toInt()+reply.value().at(3).toInt()-this->height()-MARGIN,
-                          this->width(),this->height());
+        rect = QRect(position_list.at(0).toInt()+MARGIN,
+                     position_list.at(1).toInt()+reply.value().at(3).toInt()-this->height()-MARGIN,
+                     this->width(),this->height());
         break;
         //任务栏位于右边
     case 3:
-        this->setGeometry(position_list.at(0).toInt()+position_list.at(2).toInt()-this->width()-MARGIN,
-                          position_list.at(1).toInt()+reply.value().at(3).toInt()-this->height()-MARGIN,
-                          this->width(),this->height());
+        rect = QRect(position_list.at(0).toInt()+position_list.at(2).toInt()-this->width()-MARGIN,
+                     position_list.at(1).toInt()+reply.value().at(3).toInt()-this->height()-MARGIN,
+                     this->width(),this->height());
         break;
         //任务栏位于下方
     default:
-        this->setGeometry(position_list.at(0).toInt()+position_list.at(2).toInt()-this->width()-MARGIN,
-                          position_list.at(1).toInt()+reply.value().at(3).toInt()-this->height()-MARGIN,
-                          this->width(),this->height());
+        rect = QRect(position_list.at(0).toInt()+position_list.at(2).toInt()-this->width()-MARGIN,
+                     position_list.at(1).toInt()+reply.value().at(3).toInt()-this->height()-MARGIN,
+                     this->width(),this->height());
         break;
     }
+    kdk::WindowManager::setGeometry(this->windowHandle(), rect);
 }
 
 /*
@@ -2357,33 +2360,34 @@ void MainWindow::moveBottomNoBase()
     } else {
         // reply获取的参数共5个，分别是 主屏可用区域的起点x坐标，主屏可用区域的起点y坐标，主屏可用区域的宽度，主屏可用区域高度，任务栏位置
         QVariantList position_list=reply.value();
-
+        QRect rect;
         switch(reply.value().at(4).toInt()){
         case 1:
             // 任务栏位于上方
-            ui->centralWidget->setGeometry(position_list.at(0).toInt()+position_list.at(2).toInt()-ui->centralWidget->width()-MARGIN,
-                                           position_list.at(1).toInt()+MARGIN,
-                                           ui->centralWidget->width(),ui->centralWidget->height());
+            rect = QRect(position_list.at(0).toInt()+position_list.at(2).toInt()-ui->centralWidget->width()-MARGIN,
+                         position_list.at(1).toInt()+MARGIN,
+                         ui->centralWidget->width(),ui->centralWidget->height());
             break;
             // 任务栏位于左边
         case 2:
-            ui->centralWidget->setGeometry(position_list.at(0).toInt()+MARGIN,
-                                           position_list.at(1).toInt()+reply.value().at(3).toInt()-ui->centralWidget->height()-MARGIN,
-                                           ui->centralWidget->width(),this->height());
+            rect = QRect(position_list.at(0).toInt()+MARGIN,
+                         position_list.at(1).toInt()+reply.value().at(3).toInt()-ui->centralWidget->height()-MARGIN,
+                         ui->centralWidget->width(),this->height());
             break;
             // 任务栏位于右边
         case 3:
-            ui->centralWidget->setGeometry(position_list.at(0).toInt()+position_list.at(2).toInt()-ui->centralWidget->width()-MARGIN,
-                                           position_list.at(1).toInt()+reply.value().at(3).toInt()-ui->centralWidget->height()-MARGIN,
-                                           ui->centralWidget->width(),ui->centralWidget->height());
+            rect = QRect(position_list.at(0).toInt()+position_list.at(2).toInt()-ui->centralWidget->width()-MARGIN,
+                         position_list.at(1).toInt()+reply.value().at(3).toInt()-ui->centralWidget->height()-MARGIN,
+                         ui->centralWidget->width(),ui->centralWidget->height());
             break;
             // 任务栏位于下方
         default:
-            ui->centralWidget->setGeometry(position_list.at(0).toInt()+position_list.at(2).toInt()-ui->centralWidget->width()-MARGIN,
-                                           position_list.at(1).toInt()+reply.value().at(3).toInt()-ui->centralWidget->height()-MARGIN,
-                                           ui->centralWidget->width(),ui->centralWidget->height());
+            rect = QRect(position_list.at(0).toInt()+position_list.at(2).toInt()-ui->centralWidget->width()-MARGIN,
+                         position_list.at(1).toInt()+reply.value().at(3).toInt()-ui->centralWidget->height()-MARGIN,
+                         ui->centralWidget->width(),ui->centralWidget->height());
             break;
         }
+        kdk::WindowManager::setGeometry(ui->centralWidget->windowHandle(), rect);
     }
 }
 
