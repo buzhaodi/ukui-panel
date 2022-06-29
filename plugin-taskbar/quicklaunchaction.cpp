@@ -188,7 +188,6 @@ void QuickLaunchAction::execAction(QString additionalAction)
                         }
                         g_object_unref(appinfo);
                     }
-                    g_object_unref(appinfo);
 #endif
                 } else {
                     if (!xdg.actionActivate(additionalAction, QStringList{})) {
