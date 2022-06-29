@@ -105,24 +105,9 @@ void pid_callback(GDesktopAppInfo *appinfo, GPid pid, gpointer user_data) {
 }
 #endif
 
-bool QuickLaunchAction::getCurrentMode()
-{
-    bool isTabletmode = false;
-
-    QString feature = QString::fromStdString(KDKGetOSRelease("PRODUCT_FEATURES"));
-    if (feature == "3") {
-        isTabletmode = true;
-    } else {
-        isTabletmode = false;
-    }
-
-    return isTabletmode;
-}
-
 /*解析Exec字段*/
 void QuickLaunchAction::execAction(QString additionalAction)
 {
-    m_tabletMode = getCurrentMode();
     UKUITaskBar *uqk = qobject_cast<UKUITaskBar*>(parent());
     QString exec(data().toString());
     bool showQMessage = false;
@@ -157,13 +142,16 @@ void QuickLaunchAction::execAction(QString additionalAction)
                     KStartupInfo::sendStartup(*startInfoId, data);
 
 
-                    if (m_tabletMode) {
-                        QDBusInterface iface("com.kylin.AppManager",
-                                             "/com/kylin/AppManager",
-                                             "com.kylin.AppManager",
-                                             QDBusConnection::sessionBus());
-                        iface.call("LaunchApp",exec);
-                    } else {
+
+                    QDBusInterface iface("com.kylin.AppManager",
+                                         "/com/kylin/AppManager",
+                                         "com.kylin.AppManager",
+                                         QDBusConnection::sessionBus());
+                    QDBusReply<bool> reply;
+                    if (iface.isValid()) {
+                        reply = iface.call("LaunchApp",exec);
+                    }
+                    if (!iface.isValid() || !reply.isValid() || !reply) {
                         GDesktopAppInfo * appinfo=g_desktop_app_info_new_from_filename(xdg.fileName().toStdString().data());
                         needCleanup = !g_desktop_app_info_launch_uris_as_manager(appinfo, nullptr, nullptr,
                                                                                  GSpawnFlags::G_SPAWN_DEFAULT, nullptr, nullptr,
@@ -175,13 +163,15 @@ void QuickLaunchAction::execAction(QString additionalAction)
                         }
                     }
 #else
-                    if (m_tabletMode) {
-                        QDBusInterface iface("com.kylin.AppManager",
-                                             "/com/kylin/AppManager",
-                                             "com.kylin.AppManager",
-                                             QDBusConnection::sessionBus());
-                        iface.call("LaunchApp",exec);
-                    } else {
+                    QDBusInterface iface("com.kylin.AppManager",
+                                         "/com/kylin/AppManager",
+                                         "com.kylin.AppManager",
+                                         QDBusConnection::sessionBus());
+                    QDBusReply<bool> reply;
+                    if (iface.isValid()) {
+                        reply = iface.call("LaunchApp",exec);
+                    }
+                    if (!iface.isValid() || !reply.isValid() || !reply) {
                         GDesktopAppInfo * appinfo=g_desktop_app_info_new_from_filename(xdg.fileName().toStdString().data());
                         if (!g_app_info_launch_uris(G_APP_INFO(appinfo),nullptr, nullptr, nullptr)) {
                             showQMessage =true;
