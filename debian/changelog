@@ -2,5 +2,6 @@ ukui-panel (3.14.0.1-ok2~0630) yangtze; urgency=medium
 
   * 修改为quilt格式
   * 通过AppManager判断是否具有平板特性
+  * wayland适配desktop文件修改
 
  -- Xie Wei <xiewei@kylinos.cn>  Fri, 20 May 2022 16:38:45 +0800
