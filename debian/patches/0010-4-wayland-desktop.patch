@@ -1,0 +1,44 @@
+From: cckylin-cibot <cckylin-cibot@kylinos.cn>
+Date: Thu, 30 Jun 2022 08:30:17 +0000
+Subject: =?utf-8?b?ITQgd2F5bGFuZOmAgumFjWRlc2t0b3Dmlofku7bkv67mlLk=?=
+
+---
+ panel/CMakeLists.txt               | 6 ++++++
+ panel/resources/ukui-panel.desktop | 3 ++-
+ 2 files changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/panel/CMakeLists.txt b/panel/CMakeLists.txt
+index ccea40c..0aed8cf 100644
+--- a/panel/CMakeLists.txt
++++ b/panel/CMakeLists.txt
+@@ -171,6 +171,12 @@ install(FILES
+     COMPONENT Runtime
+ )
+ 
++install(FILES
++    resources/ukui-panel.desktop
++    DESTINATION "/usr/share/applications/"
++    COMPONENT Runtime
++)
++
+ install(DIRECTORY
+ 	./img/
+     DESTINATION "${PACKAGE_DATA_DIR}/panel/img"
+diff --git a/panel/resources/ukui-panel.desktop b/panel/resources/ukui-panel.desktop
+index 4d5fe8a..785f5a6 100644
+--- a/panel/resources/ukui-panel.desktop
++++ b/panel/resources/ukui-panel.desktop
+@@ -2,7 +2,7 @@
+ Name=ukui-panel
+ comment=Panel
+ Comment[zh_CN]=任务栏
+-Exec=ukui-panel
++Exec=/usr/bin/ukui-panel
+ Terminal=false
+ Type=Application
+ Icon=panel
+@@ -10,3 +10,4 @@ X-UKUI-AutoRestart=true
+ OnlyShowIn=UKUI
+ NoDisplay=true
+ X-UKUI-Autostart-Phase=Panel
++X-KDE-Wayland-Interfaces=org_kde_plasma_window_management,org_kde_plasma_activation_feedback,org_kde_kwin_keystate,org_kde_kwin_fake_input,zkde_screencast_unstable_v1
