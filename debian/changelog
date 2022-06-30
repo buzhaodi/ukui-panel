@@ -1,6 +1,8 @@
-ukui-panel (3.14.0.1-ok2~0629) yangtze; urgency=medium
+ukui-panel (3.14.0.1-ok2~0630.1) yangtze; urgency=medium
 
   * 修改为quilt格式
-  * 只判断是否具有平板特性，不判断具体版本
+  * 通过AppManager判断是否具有平板特性
+  * wayland适配desktop文件修改
+  * 修复wayland下日历位置错误问题
 
  -- Xie Wei <xiewei@kylinos.cn>  Fri, 20 May 2022 16:38:45 +0800
