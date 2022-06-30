@@ -662,26 +662,24 @@ void CalendarActiveLabel::changeWidowpos()
     switch (mPlugin->panel()->position()) {
     case IUKUIPanel::PositionBottom:
         rect.setRect(totalWidth-mViewWidht-4,totalHeight-mPlugin->panel()->panelSize()-mViewHeight-4-changeHight,mViewWidht,mViewHeight);
-        kdk::WindowManager::setGeometry(w->windowHandle(),rect);
         break;
     case IUKUIPanel::PositionTop:
         rect.setRect(totalWidth-mViewWidht-4,qApp->primaryScreen()->geometry().y()+mPlugin->panel()->panelSize()+4,mViewWidht,mViewHeight);
-        kdk::WindowManager::setGeometry(w->windowHandle(),rect);
         break;
     case IUKUIPanel::PositionLeft:
         rect.setRect(qApp->primaryScreen()->geometry().x()+mPlugin->panel()->panelSize()+4,totalHeight-mViewHeight-4-changeHight,mViewWidht,mViewHeight);
-        kdk::WindowManager::setGeometry(w->windowHandle(),rect);
         break;
     case IUKUIPanel::PositionRight:
         rect.setRect(totalWidth-mPlugin->panel()->panelSize()-mViewWidht-4,totalHeight-mViewHeight-4-changeHight,mViewWidht,mViewHeight);
-        kdk::WindowManager::setGeometry(w->windowHandle(),rect);
         break;
     default:
         rect.setRect(qApp->primaryScreen()->geometry().x()+mPlugin->panel()->panelSize()+4,totalHeight-mViewHeight,mViewWidht,mViewHeight);
-        kdk::WindowManager::setGeometry(w->windowHandle(),rect);
         break;
     }
+    qDebug() << rect;
     w->show();
+    kdk::WindowManager::setGeometry(w->windowHandle(),rect);
+
 }
 
 void CalendarActiveLabel::contextMenuEvent(QContextMenuEvent *event)
