@@ -328,7 +328,7 @@ void LunarCalendarItem::drawLunar(QPainter *painter)
     int day;
     QString strHoliday;
     QLocale locale = (QLocale::system().name() == "zh_CN" ? (QLocale::Chinese) : (QLocale::English));
-    qDebug()<<"LunarCalendarItem语言模式:"<<locale;
+    //qDebug()<<"LunarCalendarItem语言模式:"<<locale;
     painter->save();
 
     if (!showLunar) {
