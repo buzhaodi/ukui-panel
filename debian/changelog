@@ -1,4 +1,10 @@
-ukui-panel (3.14.0.1-ok2~0704) yangtze; urgency=medium
+ukui-panel (3.14.0.1-ok2~0702) yangtze; urgency=medium
+
+  * 合并日历主线代码
+
+ -- Xin Li <lixin@kylinos.cn>  Fri, 01 Jul 2022 10:14:53 +0800
+
+ukui-panel (3.14.0.1-ok2~0630.1) yangtze; urgency=medium
 
   * 修改为quilt格式
   * 通过AppManager判断是否具有平板特性

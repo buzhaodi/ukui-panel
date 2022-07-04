@@ -127,7 +127,8 @@ public:
     int16_t mViewHeight = 600 ;
 
     int changeHight = 0;
-    void changeWidowpos();
+    //Restore true:重置到今天页面 false:
+    void changeWidowpos(bool restore = false);
 
 protected:
     /**

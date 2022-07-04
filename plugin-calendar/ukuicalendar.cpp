@@ -644,7 +644,8 @@ void CalendarActiveLabel::mousePressEvent(QMouseEvent *event)
         } else {
             //点击时间标签日历隐藏，特殊处理
             if(w->isHidden()){
-                changeWidowpos();
+                //还原成初始状态
+                changeWidowpos(true);
             }else{
                 w->hide();
             }
@@ -654,7 +655,7 @@ void CalendarActiveLabel::mousePressEvent(QMouseEvent *event)
     }
 }
 
-void CalendarActiveLabel::changeWidowpos()
+void CalendarActiveLabel::changeWidowpos(bool restore)
 {
     int totalHeight = qApp->primaryScreen()->size().height() + qApp->primaryScreen()->geometry().y();
     int totalWidth = qApp->primaryScreen()->size().width() + qApp->primaryScreen()->geometry().x();
@@ -677,9 +678,11 @@ void CalendarActiveLabel::changeWidowpos()
         break;
     }
     qDebug() << rect;
+    if(restore) {
+        Q_EMIT(w->onShowToday());
+    }
     w->show();
     kdk::WindowManager::setGeometry(w->windowHandle(),rect);
-
 }
 
 void CalendarActiveLabel::contextMenuEvent(QContextMenuEvent *event)

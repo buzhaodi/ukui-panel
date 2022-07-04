@@ -58,6 +58,7 @@
 #include <QtDBus/QDBusReply>
 #include <unistd.h>
 
+#include <kysdk/applications/kborderlessbutton.h>
 
 class QLabel;
 class statelabel;
@@ -137,7 +138,7 @@ public:
 
     explicit LunarCalendarWidget(QWidget *parent = 0);
     ~LunarCalendarWidget();
-
+    void getFontInfo(QString &fontName, int &fontSize);
 private:
     QLabel *datelabel;
     QLabel *timelabel;
@@ -153,8 +154,8 @@ private:
     QHBoxLayout *labLayout;
     m_PartLineWidget *lineUp;
     m_PartLineWidget *lineDown;
-    statelabel *btnPrevYear;
-    statelabel *btnNextYear;
+    kdk::KBorderlessButton *btnPrevYear;
+    kdk::KBorderlessButton *btnNextYear;
     QLabel *yijichooseLabel;
     QCheckBox *yijichoose;
     QVBoxLayout *yijiLayout;
@@ -166,7 +167,7 @@ private:
     QWidget *widgetYearBody;
     QWidget *widgetmonthBody;
     QProcess *myProcess;
-
+    QWidget *m_widgetTop = nullptr;
     QString timemodel = 0;
     bool yijistate = false;
     bool lunarstate =false;
@@ -229,11 +230,17 @@ private:
     QGSettings *style_settings;
     bool dark_style;
 
-    QStringList getLocale();
+    QStringList getLocale(QString &language, QString &locale);
     void setLocaleCalendar();
+    void changeMonth(bool forward);
+    void changeYear(bool forward);
 
+    int m_currentType = 0;//0:日，1:月, 2:年
+    void changeMode(int mode);
+    QString m_fontName;
+    int m_fontSize = 0;
 protected :
-    void wheelEvent(QWheelEvent *event);
+    void wheelEvent(QWheelEvent *event)override;
 
 private Q_SLOTS:
     void initWidget();
@@ -249,8 +256,6 @@ private Q_SLOTS:
     void customButtonsClicked(int x);
     void yearWidgetChange();
     void monthWidgetChange();
-
-
 public:
     CalendarStyle getCalendarStyle()    const;
     QDate getDate()                     const;
