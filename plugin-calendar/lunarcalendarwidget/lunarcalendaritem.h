@@ -85,7 +85,7 @@ public:
         SelectType_Image = 3        //图片背景
     };
 
-    explicit LunarCalendarItem(QWidget *parent = 0);
+    explicit LunarCalendarItem(QString font, QWidget *parent = 0);
     QMap<QString,QMap<QString,QString>> worktime;
     QString handleJsMap(QString year,QString month2day);              //处理js解析出的数据
 
@@ -111,6 +111,7 @@ private:
     SelectType selectType;          //选中模式
 
     QDate date;                     //当前日期
+    QDate m_clickDate;              //选中日期
     QString lunar;                  //农历信息
     DayType dayType;                //当前日类型
 
@@ -134,7 +135,7 @@ private:
     QColor selectBgColor;           //选中日期背景颜色
     QColor hoverBgColor;            //悬停日期背景颜色
 
-
+    QFont m_font;
 
 public:
 //    QString getHoliday(int month,int day);
@@ -169,7 +170,14 @@ public:
 
     QSize sizeHint()                const;
     QSize minimumSizeHint()         const;
-
+    void setFont(const QFont &font){
+        m_font = font;
+        repaint();
+    }
+    void setClickedDate(QDate date){
+        m_clickDate = date;
+        repaint();
+    }
 public Q_SLOTS:
     //设置是否选中
     void setSelect(bool select);

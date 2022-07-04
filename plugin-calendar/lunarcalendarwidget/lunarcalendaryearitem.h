@@ -61,7 +61,7 @@ public:
     };
 
 
-    explicit LunarCalendarYearItem(QWidget *parent = 0);
+    explicit LunarCalendarYearItem(QString fontName, QWidget *parent = 0);
     QMap<QString,QMap<QString,QString>> worktime;
 
 protected:
@@ -108,7 +108,7 @@ private:
     QColor selectBgColor;           //选中日期背景颜色
     QColor hoverBgColor;            //悬停日期背景颜色
 
-
+    QFont m_font;
 
 public:
     bool getSelect()                const;
@@ -142,7 +142,10 @@ public:
 
     QSize sizeHint()                const;
     QSize minimumSizeHint()         const;
-
+    void setFont(const QFont &font){
+        m_font = font;
+        repaint();
+    }
 public Q_SLOTS:
     //设置是否选中
     void setSelect(bool select);

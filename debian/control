@@ -37,7 +37,8 @@ Build-Depends: debhelper-compat (= 12),
 	       libxcb-shape0-dev,
                libkysdk-waylandhelper,
                libkysdk-waylandhelper-dev,
-               libukui-common-dev
+               libukui-common-dev,
+               libkysdk-qtwidgets-dev
 Standards-Version: 4.5.0
 Rules-Requires-Root: no
 Vcs-Browser: https://github.com/ukui/ukui-panel
