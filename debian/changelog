@@ -6,5 +6,6 @@ ukui-panel (3.14.0.1-ok2~0704) yangtze; urgency=medium
   * 修复wayland下日历位置错误问题
   * bug修复
     - #125312 托盘图标颜色未反白
+    - #126789 托盘日历同步商业版代码，修复显示错误问题
 
  -- Xie Wei <xiewei@kylinos.cn>  Fri, 20 May 2022 16:38:45 +0800
