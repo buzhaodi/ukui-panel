@@ -1,0 +1,37 @@
+From: cckylin-cibot <cckylin-cibot@kylinos.cn>
+Date: Mon, 11 Jul 2022 09:19:57 +0000
+Subject: =?utf-8?b?ITE1ICN1cHN0cmVhbTog5Yig6Zmk5aSa5L2Z55qEd2lkZ2V0ICogI3Vw?=
+ =?utf-8?b?c3RyZWFtOiDliKDpmaTlpJrkvZnnmoR3aWRnZXQgKiDlsIbliKTmlq3lubPmnb8=?=
+ =?utf-8?b?54m55oCn5o6l5Y+j5pS55Li65Yik5patQXBwTWFuYWdlcuaOpeWPo+aYr+WQpg==?=
+ =?utf-8?b?5a2Y5Zyo?=
+
+---
+ panel/ukuipanel.cpp | 14 +++-----------
+ 1 file changed, 3 insertions(+), 11 deletions(-)
+
+diff --git a/panel/ukuipanel.cpp b/panel/ukuipanel.cpp
+index 4a65fdd..1751f48 100644
+--- a/panel/ukuipanel.cpp
++++ b/panel/ukuipanel.cpp
+@@ -181,18 +181,10 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
+     PanelCommission::panelConfigFileReset(true);
+     qDebug()<<"Panel :: PanelCommission config finished";
+ 
+-
+-    //UKUIPanel (inherits QFrame) -> lav (QGridLayout) -> UKUIPanelWidget (QFrame) -> UKUIPanelLayout
+-    UKUIPanelWidget = new QFrame(this);
+-    UKUIPanelWidget->setObjectName("BackgroundWidget");
+-    QGridLayout* lav = new QGridLayout();
+-    lav->setContentsMargins(0, 0, 0, 0);
+-    setLayout(lav);
+-    this->layout()->addWidget(UKUIPanelWidget);
+-
+-    m_layout = new UKUIPanelLayout(UKUIPanelWidget);
++    m_layout = new UKUIPanelLayout(this);
++    m_layout->setContentsMargins(0, 0, 0, 0);
+     connect(m_layout, &UKUIPanelLayout::pluginMoved, this, &UKUIPanel::pluginMoved);
+-    UKUIPanelWidget->setLayout(m_layout);
++    this->setLayout(m_layout);
+     m_layout->setLineCount(m_lineCount);
+ 
+     mDelaySave.setSingleShot(true);
