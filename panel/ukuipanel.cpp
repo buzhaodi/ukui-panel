@@ -181,18 +181,10 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
     PanelCommission::panelConfigFileReset(true);
     qDebug()<<"Panel :: PanelCommission config finished";
 
-
-    //UKUIPanel (inherits QFrame) -> lav (QGridLayout) -> UKUIPanelWidget (QFrame) -> UKUIPanelLayout
-    UKUIPanelWidget = new QFrame(this);
-    UKUIPanelWidget->setObjectName("BackgroundWidget");
-    QGridLayout* lav = new QGridLayout();
-    lav->setContentsMargins(0, 0, 0, 0);
-    setLayout(lav);
-    this->layout()->addWidget(UKUIPanelWidget);
-
-    m_layout = new UKUIPanelLayout(UKUIPanelWidget);
+    m_layout = new UKUIPanelLayout(this);
+    m_layout->setContentsMargins(0, 0, 0, 0);
     connect(m_layout, &UKUIPanelLayout::pluginMoved, this, &UKUIPanel::pluginMoved);
-    UKUIPanelWidget->setLayout(m_layout);
+    this->setLayout(m_layout);
     m_layout->setLineCount(m_lineCount);
 
     mDelaySave.setSingleShot(true);
