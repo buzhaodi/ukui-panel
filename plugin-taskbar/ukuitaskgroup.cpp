@@ -1379,7 +1379,9 @@ void UKUITaskGroup::showAllWindowByThumbnail()
                 btn->setThumbScale(true);
             }
         }
-        btn->setThumbNail(btn->windowIcon().pixmap(100,100));
+
+        QIcon ico = KWindowSystem::icon(it.key());
+        btn->setThumbNail(ico.pixmap(QSize(160,160)));
         btn->updateTitle();
         btn->setFixedSize((int)imgWidth, (int)imgHeight);
         m_widget->layout()->setContentsMargins(0,0,0,0);
