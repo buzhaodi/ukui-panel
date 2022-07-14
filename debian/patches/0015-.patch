@@ -1,0 +1,23 @@
+From: buxiaoqing <buxiaoqing@kylinos.cn>
+Date: Thu, 14 Jul 2022 21:22:21 +0800
+Subject: =?utf-8?b?6aKE6KeI5Zu+5pi+56S65Zu+5qCH?=
+
+---
+ plugin-taskbar/ukuitaskgroup.cpp | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/plugin-taskbar/ukuitaskgroup.cpp b/plugin-taskbar/ukuitaskgroup.cpp
+index de02962..50c4767 100644
+--- a/plugin-taskbar/ukuitaskgroup.cpp
++++ b/plugin-taskbar/ukuitaskgroup.cpp
+@@ -1379,7 +1379,9 @@ void UKUITaskGroup::showAllWindowByThumbnail()
+                 btn->setThumbScale(true);
+             }
+         }
+-        btn->setThumbNail(btn->windowIcon().pixmap(100,100));
++
++        QIcon ico = KWindowSystem::icon(it.key());
++        btn->setThumbNail(ico.pixmap(QSize(160,160)));
+         btn->updateTitle();
+         btn->setFixedSize((int)imgWidth, (int)imgHeight);
+         m_widget->layout()->setContentsMargins(0,0,0,0);
