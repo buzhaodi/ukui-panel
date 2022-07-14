@@ -19,6 +19,7 @@
 #pragma execution_character_set("utf-8")
 
 #include "lunarcalendarwidget.h"
+#include "calendarcolor.h"
 
 #include<QDebug>
 #include <QJsonParseError>
@@ -31,6 +32,8 @@
 #define FIRST_DAY_KEY "firstday"
 
 #define ORG_UKUI_STYLE            "org.ukui.style"
+#define SYSTEM_FONT_SIZE "systemFontSize"
+#define SYSTEM_FONT      "systemFont"
 #define STYLE_NAME                "styleName"
 #define STYLE_NAME_KEY_DARK       "ukui-dark"
 #define STYLE_NAME_KEY_DEFAULT    "ukui-default"
@@ -121,6 +124,34 @@ LunarCalendarWidget::LunarCalendarWidget(QWidget *parent) : QWidget(parent)
 #endif
     }
 
+
+    //切换主题
+    const QByteArray style_id(ORG_UKUI_STYLE);
+    QStringList stylelist;
+    stylelist<<STYLE_NAME_KEY_DARK<<STYLE_NAME_KEY_BLACK;
+    if(QGSettings::isSchemaInstalled(style_id)) {
+        style_settings = new QGSettings(style_id);
+        dark_style=stylelist.contains(style_settings->get(STYLE_NAME).toString());
+        setColor(dark_style);
+        m_fontName = style_settings->get(SYSTEM_FONT).toString();
+        qDebug() << m_fontName;
+        m_font.setFamily(m_fontName);
+    }
+
+    connect(style_settings, &QGSettings::changed, this, [=] (const QString &key){
+        if(key==STYLE_NAME){
+            dark_style=stylelist.contains(style_settings->get(STYLE_NAME).toString());
+            _timeUpdate();
+            setColor(dark_style);
+        }else if(key == SYSTEM_FONT){
+            m_fontName = style_settings->get(SYSTEM_FONT).toString();
+            qDebug() << m_fontName;
+            m_font.setFamily(m_fontName);
+        }else{
+            qDebug()<<"key!=STYLE_NAME";
+        }
+    });
+
     btnYear = new QPushButton;
     btnMonth = new QPushButton;
     btnToday = new QPushButton;
@@ -168,41 +199,22 @@ LunarCalendarWidget::LunarCalendarWidget(QWidget *parent) : QWidget(parent)
      }
 
 
-    //切换主题
-    const QByteArray style_id(ORG_UKUI_STYLE);
-    QStringList stylelist;
-    stylelist<<STYLE_NAME_KEY_DARK<<STYLE_NAME_KEY_BLACK;
-    if(QGSettings::isSchemaInstalled(style_id)){
-        style_settings = new QGSettings(style_id);
-        dark_style=stylelist.contains(style_settings->get(STYLE_NAME).toString());
-        setColor(dark_style);
-        }
-    connect(style_settings, &QGSettings::changed, this, [=] (const QString &key){
-        if(key==STYLE_NAME){
-            dark_style=stylelist.contains(style_settings->get(STYLE_NAME).toString());
-            _timeUpdate();
-            setColor(dark_style);
-        }else{
-            qDebug()<<"key!=STYLE_NAME";
-        }
-    });
-
-//    //实时监听系统字体的改变
-//    const QByteArray id("org.ukui.style");
-//    QGSettings * fontSetting = new QGSettings(id, QByteArray(), this);
-//    connect(fontSetting, &QGSettings::changed,[=](QString key) {
-//        if ("systemFont" == key || "systemFontSize" ==key) {
-//            QFont font = this->font();
-//            btnToday->setFont(font);
-//            cboxYearandMonth->setFont(font);
-//            for (int i = 0; i < 42; i++) {
-//                dayItems.value(i)->setFont(font);
-//                dayItems.value(i)->repaint();
-//            }
-//            for (int i = 0; i < 7; i++) {
-//                labWeeks.value(i)->setFont(font);
-//                labWeeks.value(i)->repaint();
-//            }
+//    //切换主题
+//    const QByteArray style_id(ORG_UKUI_STYLE);
+//    QStringList stylelist;
+//    stylelist<<STYLE_NAME_KEY_DARK<<STYLE_NAME_KEY_BLACK;
+//    if(QGSettings::isSchemaInstalled(style_id)){
+//        style_settings = new QGSettings(style_id);
+//        dark_style=stylelist.contains(style_settings->get(STYLE_NAME).toString());
+//        setColor(dark_style);
+//        }
+//    connect(style_settings, &QGSettings::changed, this, [=] (const QString &key){
+//        if(key==STYLE_NAME){
+//            dark_style=stylelist.contains(style_settings->get(STYLE_NAME).toString());
+//            _timeUpdate();
+//            setColor(dark_style);
+//        }else{
+//            qDebug()<<"key!=STYLE_NAME";
 //        }
 //    });
 
@@ -220,7 +232,12 @@ LunarCalendarWidget::LunarCalendarWidget(QWidget *parent) : QWidget(parent)
     //监听手动更改时间,后期找到接口进行替换
 //    QTimer::singleShot(1000,this,[=](){ListenForManualSetTime();});
 }
-
+void LunarCalendarWidget::getFontInfo(QString &fontName, int &fontSize)
+{
+    qDebug() << __FILE__ <<__FUNCTION__;
+    fontName = m_fontName;
+    fontSize = m_fontSize;
+}
 LunarCalendarWidget::~LunarCalendarWidget()
 {
 }
@@ -244,26 +261,6 @@ void LunarCalendarWidget::setColor(bool mdark_style)
 
         bgImage = ":/image/bg_calendar.png";
         selectType = SelectType_Rect;
-
-        borderColor = QColor(180, 180, 180);
-        weekColor = QColor(255, 255, 255);
-        superColor = QColor(255, 129, 6);
-        lunarColor = QColor(233, 90, 84);
-
-        currentTextColor = QColor(255, 255, 255);
-        otherTextColor = QColor(125, 125, 125);
-        selectTextColor = QColor(255, 255, 255);
-        hoverTextColor = QColor(0, 0, 0);
-
-        currentLunarColor = QColor(150, 150, 150);
-        otherLunarColor = QColor(200, 200, 200);
-        selectLunarColor = QColor(255, 255, 255);
-        hoverLunarColor = QColor(250, 250, 250);
-
-        currentBgColor = QColor(0, 0, 0);
-        otherBgColor = QColor(240, 240, 240);
-        selectBgColor = QColor(80, 100, 220);
-        hoverBgColor = QColor(80, 190, 220);
     }else{
         weekTextColor = QColor(255, 255, 255);
         weekBgColor = QColor(0, 0, 0);
@@ -274,26 +271,6 @@ void LunarCalendarWidget::setColor(bool mdark_style)
 
         bgImage = ":/image/bg_calendar.png";
         selectType = SelectType_Rect;
-
-        borderColor = QColor(180, 180, 180);
-        weekColor = QColor(0, 0, 0);
-        superColor = QColor(255, 129, 6);
-        lunarColor = QColor(233, 90, 84);
-
-        currentTextColor = QColor(0, 0, 0);
-        otherTextColor = QColor(125, 125, 125);
-        selectTextColor = QColor(255, 255, 255);
-        hoverTextColor = QColor(0, 0, 0);
-
-        currentLunarColor = QColor(150, 150, 150);
-        otherLunarColor = QColor(200, 200, 200);
-        selectLunarColor = QColor(255, 255, 255);
-        hoverLunarColor = QColor(250, 250, 250);
-
-        currentBgColor = QColor(250, 250, 250);
-        otherBgColor = QColor(240, 240, 240);
-        selectBgColor = QColor(80, 100, 220);
-        hoverBgColor = QColor(80, 190, 220);
     }
        initStyle();
 }
@@ -308,7 +285,7 @@ void LunarCalendarWidget::_timeUpdate() {
         _time = locale.toString(time,"hh:mm:ss");
     }
 
-    QFont font;
+    QFont font(m_fontName);
     datelabel->setText(_time);
     font.setPointSize(22);
     datelabel->setFont(font);
@@ -351,34 +328,29 @@ void LunarCalendarWidget::initWidget()
     setObjectName("lunarCalendarWidget");
 
     //顶部widget
-    QWidget *widgetTop = new QWidget;
-    widgetTop->setObjectName("widgetTop");
-    widgetTop->setMinimumHeight(35);
+    m_widgetTop = new QWidget;
+    m_widgetTop->setObjectName("widgetTop");
+    m_widgetTop->setMinimumHeight(35);
 
     //上个月的按钮
-    btnPrevYear = new statelabel;
+    btnPrevYear = new kdk::KBorderlessButton;
     btnPrevYear->setObjectName("btnPrevYear");
-    btnPrevYear->setFixedWidth(35);
+    btnPrevYear->setFixedWidth(24);
     btnPrevYear->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Expanding);
-    QPixmap pixmap1 = QIcon::fromTheme("strIconPath", QIcon::fromTheme("pan-up-symbolic")).pixmap(QSize(24, 24));
-    PictureToWhite pictToWhite1;
-    btnPrevYear->setPixmap(pictToWhite1.drawSymbolicColoredPixmap(pixmap1));
     btnPrevYear->setProperty("useIconHighlightEffect", 0x2);
+    btnPrevYear->setIcon(QIcon::fromTheme("ukui-up-symbolic"));
 
 
     //下个月按钮
-    btnNextYear = new statelabel;
+    btnNextYear = new kdk::KBorderlessButton;
     btnNextYear->setObjectName("btnNextYear");
-    btnNextYear->setFixedWidth(35);
+    btnNextYear->setFixedWidth(24);
     btnNextYear->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Expanding);
-    QPixmap pixmap2 = QIcon::fromTheme("strIconPath", QIcon::fromTheme("pan-down-symbolic")).pixmap(QSize(24, 24));
-    PictureToWhite pictToWhite2;
-    btnNextYear->setPixmap(pictToWhite2.drawSymbolicColoredPixmap(pixmap2));
     btnNextYear->setProperty("useIconHighlightEffect", 0x2);
+    btnNextYear->setIcon(QIcon::fromTheme("ukui-down-symbolic"));
 
-
+    m_font.setFamily(m_fontName);
     m_font.setPointSize(12);
-
     //转到年显示
     btnYear->setObjectName("btnYear");
     btnYear->setFocusPolicy(Qt::NoFocus);
@@ -386,7 +358,9 @@ void LunarCalendarWidget::initWidget()
     btnYear->setFont(m_font);
     btnYear->setText(tr("Year"));
     btnYear->setToolTip(tr("Year"));
-    btnYear->setStyle(new CustomStyle_pushbutton("ukui-default"));
+    btnYear->setFixedSize(60,36);
+
+    //btnYear->setStyle(new CustomStyle_pushbutton("ukui-default"));
     connect(btnYear,&QPushButton::clicked,this,&LunarCalendarWidget::yearWidgetChange);
 
     //转到月显示
@@ -396,7 +370,8 @@ void LunarCalendarWidget::initWidget()
     btnMonth->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
     btnMonth->setText(tr("Month"));
     btnMonth->setToolTip(tr("Month"));
-    btnMonth->setStyle(new CustomStyle_pushbutton("ukui-default"));
+    btnMonth->setFixedSize(60,36);
+    //btnMonth->setStyle(new CustomStyle_pushbutton("ukui-default"));
     connect(btnMonth,&QPushButton::clicked,this,&LunarCalendarWidget::monthWidgetChange);
 
     //转到今天
@@ -404,10 +379,11 @@ void LunarCalendarWidget::initWidget()
     btnToday->setFocusPolicy(Qt::NoFocus);
     btnToday->setFont(m_font);
     //btnToday->setFixedWidth(40);
-    btnToday->setStyle(new CustomStyle_pushbutton("ukui-default"));
+    //btnToday->setStyle(new CustomStyle_pushbutton("ukui-default"));
     btnToday->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
     btnToday->setText(tr("Today"));
     btnToday->setToolTip(tr("Today"));
+    btnToday->setFixedSize(60,36);
 
     //年份与月份下拉框 暂不用此
     cboxYearandMonth = new QComboBox;
@@ -422,40 +398,24 @@ void LunarCalendarWidget::initWidget()
     }
 
     cboxYearandMonthLabel = new QLabel();
-    cboxYearandMonthLabel->setFixedWidth(100);
+    cboxYearandMonthLabel->setFixedWidth(80);
     cboxYearandMonthLabel->setFont(m_font);
 
-    //中间用个空widget隔开
-//    QWidget *widgetBlank1 = new QWidget;
-//    widgetBlank1->setFixedWidth(180);
-//    QWidget *widgetBlank2 = new QWidget;
-//    widgetBlank2->setFixedWidth(5);
-//    QWidget *widgetBlank3 = new QWidget;
-//    widgetBlank3->setFixedWidth(40);
-
     //顶部横向布局
-    QHBoxLayout *layoutTop = new QHBoxLayout(widgetTop);
+    QHBoxLayout *layoutTop = new QHBoxLayout(m_widgetTop);
     layoutTop->setContentsMargins(0, 0, 0, 9);
-//    layoutTop->addItem(new QSpacerItem(5,1));//去掉按钮间的间隔限制
-
     layoutTop->addWidget(cboxYearandMonthLabel);
-    layoutTop->addStretch();
     layoutTop->addWidget(btnNextYear);
     layoutTop->addWidget(btnPrevYear);
-
-
     layoutTop->addStretch();
     layoutTop->addWidget(btnYear);
     layoutTop->addWidget(btnMonth);
     layoutTop->addWidget(btnToday);
-    layoutTop->addStretch();
-//    layoutTop->addItem(new QSpacerItem(10,1));//去掉按钮间的间隔限制
 
     //时间
     widgetTime->setMinimumHeight(50);
     timeShow->addWidget(datelabel);//, Qt::AlignHCenter);
     timeShow->addWidget(timelabel);//,Qt::AlignHCenter);
-
 
     //星期widget
     widgetWeek = new QWidget;
@@ -475,7 +435,6 @@ void LunarCalendarWidget::initWidget()
         labWeeks.append(lab);
     }
 
-
     //日期标签widget
     widgetDayBody = new QWidget;
     widgetDayBody->setObjectName("widgetDayBody");
@@ -488,7 +447,7 @@ void LunarCalendarWidget::initWidget()
 
     //逐个添加日标签
     for (int i = 0; i < 42; i++) {
-        LunarCalendarItem *lab = new LunarCalendarItem;
+        LunarCalendarItem *lab = new LunarCalendarItem(m_fontName);
         lab->worktime = worktime;
         connect(lab, SIGNAL(clicked(QDate, LunarCalendarItem::DayType)), this, SLOT(clicked(QDate, LunarCalendarItem::DayType)));
         layoutBodyDay->addWidget(lab, i / 7, i % 7);
@@ -507,7 +466,7 @@ void LunarCalendarWidget::initWidget()
 
     //逐个添加年标签
     for (int i = 0; i < 12; i++) {
-        LunarCalendarYearItem *labYear = new LunarCalendarYearItem;
+        LunarCalendarYearItem *labYear = new LunarCalendarYearItem(m_fontName);
         connect(labYear, SIGNAL(yearMessage(QDate, LunarCalendarYearItem::DayType)), this, SLOT(updateYearClicked(QDate, LunarCalendarYearItem::DayType)));
         layoutBodyYear->addWidget(labYear, i / 3, i % 3);
         yearItems.append(labYear);
@@ -526,14 +485,14 @@ void LunarCalendarWidget::initWidget()
 
     //逐个添加月标签
     for (int i = 0; i < 12; i++) {
-        LunarCalendarMonthItem *labMonth = new LunarCalendarMonthItem;
+        LunarCalendarMonthItem *labMonth = new LunarCalendarMonthItem(m_fontName);
         connect(labMonth, SIGNAL(monthMessage(QDate, LunarCalendarMonthItem::DayType)), this, SLOT(updateMonthClicked(QDate, LunarCalendarMonthItem::DayType)));
         layoutBodyMonth->addWidget(labMonth, i / 3, i % 3);
         monthItems.append(labMonth);
     }
     widgetmonthBody->hide();
 
-    QFont font;
+    QFont font(m_fontName);
     font.setPointSize(12);
     labWidget = new QWidget();
     labBottom = new QLabel();
@@ -543,18 +502,18 @@ void LunarCalendarWidget::initWidget()
 
 
     labBottom->setFont(font);
+    labBottom->setAlignment(Qt::AlignLeft|Qt::AlignVCenter);
     yijichoose = new QCheckBox();
 
     labLayout = new QHBoxLayout();
     labLayout->addWidget(labBottom);
-    labLayout->addItem(new QSpacerItem(100,5,QSizePolicy::Expanding,QSizePolicy::Minimum));
+    labLayout->addStretch();
     labLayout->addWidget(yijichooseLabel);
     labLayout->addWidget(yijichoose);
     labWidget->setLayout(labLayout);
 
     yijiLayout = new QVBoxLayout;
     yijiWidget = new QWidget;
-//    yijiWidget->setFixedHeight(60);
 
     yiLabel = new QLabel();
     jiLabel = new QLabel();
@@ -582,7 +541,7 @@ void LunarCalendarWidget::initWidget()
     verLayoutCalendar->addItem(new QSpacerItem(10,10));
     verLayoutCalendar->addWidget(lineUp);
     verLayoutCalendar->addItem(new QSpacerItem(10,10));
-    verLayoutCalendar->addWidget(widgetTop);
+    verLayoutCalendar->addWidget(m_widgetTop);
     verLayoutCalendar->addWidget(widgetWeek);
     verLayoutCalendar->addWidget(widgetDayBody, 1);
     verLayoutCalendar->addWidget(widgetYearBody, 1);
@@ -592,10 +551,32 @@ void LunarCalendarWidget::initWidget()
     verLayoutCalendar->addWidget(yijiWidget);
 
     //绑定按钮和下拉框信号
-//    connect(btnPrevYear, SIGNAL(clicked(bool)), this, SLOT(showPreviousYear()));
-//    connect(btnNextYear, SIGNAL(clicked(bool)), this, SLOT(showNextYear()));
-    connect(btnPrevYear, SIGNAL(labelclick()), this, SLOT(showPreviousMonth()));
-    connect(btnNextYear, SIGNAL(labelclick()), this, SLOT(showNextMonth()));
+    connect(btnPrevYear, &kdk::KBorderlessButton::clicked, this, [=]() {
+        switch (m_currentType) {
+        case 0:
+            showPreviousMonth(true);
+            break;
+        case 2:
+            changeYear(false);
+            break;
+        case 1:
+        default:
+            break;
+        }
+    });
+    connect(btnNextYear, &kdk::KBorderlessButton::clicked, this, [=](){
+        switch (m_currentType) {
+        case 0:
+            showNextMonth(true);
+            break;
+        case 2:
+            changeYear(true);
+            break;
+        case 1:
+        default:
+            break;
+        }
+    });
     connect(btnToday, SIGNAL(clicked(bool)), this, SLOT(showToday()));
     connect(cboxYearandMonth, SIGNAL(currentIndexChanged(QString)), this, SLOT(yearChanged(QString)));
 //    connect(cboxMonth, SIGNAL(currentIndexChanged(QString)), this, SLOT(monthChanged(QString)));
@@ -604,10 +585,19 @@ void LunarCalendarWidget::initWidget()
 //设置日历的地区
 void LunarCalendarWidget::setLocaleCalendar()
 {
-
+#if 0
     QStringList res = getLocale();
     qDebug()<<"设置区域:"<<res.at(0);
     int isCN = res.at(0) == "zh_CN.UTF-8" ? 1 : 0;
+#else
+    QString language;
+    QString locale;
+    QStringList res = getLocale(language,locale);
+    qDebug() << language << locale;
+    qDebug()<<"设置区域:"<<res.at(0);
+    //int isCN = res.at(0) == "zh_CN.UTF-8" ? 1 : 0;
+    bool isCN = language.contains("zh_CN");
+#endif
     if(isCN){
         if (FirstdayisSun) {
               labWeeks.at(0)->setText("周日");
@@ -648,14 +638,14 @@ void LunarCalendarWidget::setLocaleCalendar()
 }
 
 //获取指定地区的编号代码
-QStringList LunarCalendarWidget::getLocale()
+QStringList LunarCalendarWidget::getLocale(QString &language, QString &locale)
 {
     //判断区域(美国/中国)
     QString objpath;
     unsigned int uid = getuid();
     objpath = objpath +"/org/freedesktop/Accounts/User"+QString::number(uid);
     QString formats;
-    QString language;
+    QString lang;
     QStringList result;
 
     QDBusInterface localeInterface("org.freedesktop.Accounts",
@@ -668,15 +658,17 @@ QStringList LunarCalendarWidget::getLocale()
         propertyMap = reply.value();
         if (propertyMap.keys().contains("FormatsLocale")) {
             formats = propertyMap.find("FormatsLocale").value().toString();
+            locale = formats;
         }
-        if(language.isEmpty() && propertyMap.keys().contains("Language")) {
-            language = propertyMap.find("Language").value().toString();
+        if(lang.isEmpty() && propertyMap.keys().contains("Language")) {
+            lang = propertyMap.find("Language").value().toString();
+            language = lang;
         }
     } else {
         qDebug() << "reply failed";
     }
     result.append(formats);
-    result.append(language);
+    result.append(lang);
     return result;
 
 }
@@ -744,12 +736,14 @@ void LunarCalendarWidget::yearWidgetChange()
         widgetWeek->hide();
         widgetDayBody->hide();
         widgetmonthBody->hide();
+        changeMode(2);
     }
     else{
         widgetYearBody->hide();
         widgetWeek->show();
         widgetDayBody->show();
         widgetmonthBody->hide();
+        changeMode(0);
     }
 
 }
@@ -761,15 +755,27 @@ void LunarCalendarWidget::monthWidgetChange()
         widgetWeek->hide();
         widgetDayBody->hide();
         widgetmonthBody->show();
+        changeMode(1);
     }
     else{
         widgetYearBody->hide();
         widgetWeek->show();
         widgetDayBody->show();
         widgetmonthBody->hide();
+        changeMode(0);
     }
 }
-
+void LunarCalendarWidget::changeMode(int mode)
+{
+    m_currentType = mode;
+    if(mode == 1) {
+        btnNextYear->setEnabled(false);
+        btnPrevYear->setEnabled(false);
+    } else {
+        btnNextYear->setEnabled(true);
+        btnPrevYear->setEnabled(true);
+    }
+}
 
 //初始化日期面板
 void LunarCalendarWidget::initDate()
@@ -828,6 +834,7 @@ void LunarCalendarWidget::initDate()
         QDate date(tempYear, tempMonth, tempDay);
         QString lunar = LunarCalendarInfo::Instance()->getLunarDay(tempYear, tempMonth, tempDay);
         dayItems.at(index)->setDate(date, lunar, LunarCalendarItem::DayType_MonthPre);
+        dayItems.at(index)->setFont(m_fontName);
     }
 
     //纠正12月份后面部分偏差,12月份后面部分是下一年1月份
@@ -851,6 +858,7 @@ void LunarCalendarWidget::initDate()
     //重新置为当前年月
     tempYear = year;
     tempMonth = month;
+    QFont font(m_fontName);
 
     //显示当前月
     for (int i = week; i < (countDay + week); i++) {
@@ -869,7 +877,36 @@ void LunarCalendarWidget::initDate()
     for (int i=0;i<12;i++){
         yearItems.at(i)->setDate(date.addYears(i));
         monthItems.at(i)->setDate(date.addMonths(i));
+        yearItems.at(i)->setFont(font);
+        monthItems.at(i)->setFont(font);
     }
+    auto it = dayItems.begin();
+    for(;it!=dayItems.end();it++){
+        (*it)->setFont(font);
+    }
+
+    auto itw = labWeeks.begin();
+    for(;itw!=labWeeks.end();itw++){
+       (*itw)->setFont(font);
+    }
+
+    labBottom->setFont(m_font);
+    labBottom->repaint();
+
+    yijichooseLabel->setFont(m_font);
+    yijichooseLabel->repaint();
+
+    yiLabel->setFont(m_font);
+    jiLabel->setFont(m_font);
+    yijiWidget->repaint();
+
+    btnYear->setFont(m_font);
+    btnYear->repaint();
+    btnToday->setFont(m_font);
+    btnToday->repaint();
+    btnMonth->setFont(m_font);
+    btnMonth->repaint();
+    m_widgetTop->repaint();
 }
 
 void LunarCalendarWidget::customButtonsClicked(int x)
@@ -919,7 +956,7 @@ void LunarCalendarWidget::downLabelHandle(const QDate &date)
                                                         strLunarMonth,
                                                         strLunarDay);
 
-    QString labBottomarg =  "     " + strLunarYear + "  " + strLunarMonth + strLunarDay;
+    QString labBottomarg = strLunarYear + "  " + strLunarMonth + strLunarDay;
     labBottom->setText(labBottomarg);
 
 }
@@ -948,14 +985,14 @@ void LunarCalendarWidget::yijihandle(const QDate &date)
         QString yiString;
         QString jiString;
         if (item["y"].toString() == "."){
-            yiString = "     宜：";
+            yiString = "宜：";
         }else {
-            yiString = "     宜：" + item["y"].toString();
+            yiString = "宜：" + item["y"].toString();
         }
         if (item["j"].toString() == "."){
-            jiString = "     忌：";
+            jiString = "忌：";
         }else {
-            jiString = "     忌：" + item["j"].toString();
+            jiString = "忌：" + item["j"].toString();
         }
 
         yiLabel->setText(yiString);
@@ -996,11 +1033,15 @@ void LunarCalendarWidget::clicked(const QDate &date, const LunarCalendarItem::Da
 {
     this->date = date;
     clickDate = date;
-    dayChanged(this->date,clickDate);
-    if (LunarCalendarItem::DayType_MonthPre == dayType)
+    if (LunarCalendarItem::DayType_MonthPre == dayType){
         showPreviousMonth(false);
-    else if (LunarCalendarItem::DayType_MonthNext == dayType)
+    }
+    else if (LunarCalendarItem::DayType_MonthNext == dayType) {
         showNextMonth(false);
+    }
+    else{
+        dayChanged(this->date,clickDate);
+    }
 }
 
 void LunarCalendarWidget::updateYearClicked(const QDate &date, const LunarCalendarYearItem::DayType &dayType)
@@ -1032,6 +1073,7 @@ void LunarCalendarWidget::updateMonthClicked(const QDate &date, const LunarCalen
     clickDate = date;
     changeDate(date);
     dayChanged(date,clickDate);
+    changeMode(0);
 }
 
 void LunarCalendarWidget::changeDate(const QDate &date)
@@ -1169,6 +1211,9 @@ void LunarCalendarWidget::dayChanged(const QDate &date,const QDate &m_date)
 void LunarCalendarWidget::dateChanged(int year, int month, int day)
 {
     //如果原有天大于28则设置为1,防止出错
+    if(year <= 1970 || year >=2099){
+        return ;
+    }
     date.setDate(year, month, day > 28 ? 1 : day);
     initDate();
 }
@@ -1340,7 +1385,6 @@ void LunarCalendarWidget::showPreviousMonth(bool date_clicked)
                month = 12;
                year--;
     }
-
     dateChanged(year, month, day);
 //    dayChanged(this->date,clickDate);
 }
@@ -1374,7 +1418,9 @@ void LunarCalendarWidget::showToday()
     widgetDayBody->show();
     widgetWeek->show();
     date = QDate::currentDate();
+    changeMode(0);
     initDate();
+    clickDate = date;
     dayChanged(this->date,clickDate);
 }
 
@@ -1574,12 +1620,74 @@ void LunarCalendarWidget::setHoverBgColor(const QColor &hoverBgColor)
         initStyle();
     }
 }
+void LunarCalendarWidget::changeMonth(bool forward)
+{
+    int year = date.year();
+    int month = date.month();
+    int day = date.day();
+    if (year <= 1901 && month == 1) {
+        return;
+    }
+    if(forward){
+        month +=3;
+        if(month > 12) {
+            year += 1;
+            month -=12;
+        }
+    }else{
+        month -=3;
+        if(month<=0){
+            year -=1;
+            month +=12;
+        }
+    }
 
-void LunarCalendarWidget::wheelEvent(QWheelEvent *event) {
-    if (event->delta() > 0)
-        showPreviousMonth();
+    dateChanged(year, month, day);
+}
+void LunarCalendarWidget::changeYear(bool forward)
+{
+    int year = date.year();
+    int month = date.month();
+    int day = date.day();
+    if (year <= 1901 || year >= 2099) {
+        return;
+    }
+
+    if(forward)
+        year +=3;
     else
-        showNextMonth();
+        year -=3;
+
+    dateChanged(year, month, day);
+}
+void LunarCalendarWidget::wheelEvent(QWheelEvent *event) {
+    qDebug() <<__FILE__ << __FUNCTION__ << m_currentType;
+    switch (m_currentType) {
+    case 0:
+        if (event->delta() > 0) {
+            showPreviousMonth();
+        } else {
+            showNextMonth();
+        }
+        break;
+
+    case 2:
+        if (event->delta() > 0) {
+            //向前三年
+            changeYear(false);
+        } else {
+            //向后三年
+            changeYear(true);
+        }
+        break;
+    default:
+
+    case 1:
+        break;
+    }
+
+    return QWidget::wheelEvent(event);
+
 }
 
 

@@ -171,6 +171,12 @@ install(FILES
     COMPONENT Runtime
 )
 
+install(FILES
+    resources/ukui-panel.desktop
+    DESTINATION "/usr/share/applications/"
+    COMPONENT Runtime
+)
+
 install(DIRECTORY
 	./img/
     DESTINATION "${PACKAGE_DATA_DIR}/panel/img"

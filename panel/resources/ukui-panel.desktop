@@ -2,7 +2,7 @@
 Name=ukui-panel
 comment=Panel
 Comment[zh_CN]=任务栏
-Exec=ukui-panel
+Exec=/usr/bin/ukui-panel
 Terminal=false
 Type=Application
 Icon=panel
@@ -10,3 +10,4 @@ X-UKUI-AutoRestart=true
 OnlyShowIn=UKUI
 NoDisplay=true
 X-UKUI-Autostart-Phase=Panel
+X-KDE-Wayland-Interfaces=org_kde_plasma_window_management,org_kde_plasma_activation_feedback,org_kde_kwin_keystate,org_kde_kwin_fake_input,zkde_screencast_unstable_v1
