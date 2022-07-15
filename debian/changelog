@@ -1,4 +1,4 @@
-ukui-panel (3.14.0.1-ok2~0714) yangtze; urgency=medium
+ukui-panel (3.14.0.1-ok2~0715) yangtze; urgency=medium
 
   * 修改为quilt格式
   * 通过AppManager判断是否具有平板特性
@@ -6,6 +6,7 @@ ukui-panel (3.14.0.1-ok2~0714) yangtze; urgency=medium
   * 修复wayland下日历位置错误问题
   * 修复任务栏日期右键菜单位置错误问题
   * 使用图标代替窗口预览
+  * 任务栏隐藏不使用动画，直接设置位置
   * bug修复
     - #125312 托盘图标颜色未反白
     - #126789 托盘日历同步商业版代码，修复显示错误问题
