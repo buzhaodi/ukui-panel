@@ -694,8 +694,7 @@ void CalendarActiveLabel::contextMenuEvent(QContextMenuEvent *event)
                    tr("Time and Date Setting"),
                    this, SLOT(setControlTime())
                   );
-    kdk::WindowManager::setGeometry(menuCalender->windowHandle(),
-                                    mPlugin->panel()->calculatePopupWindowPos(mapToGlobal(event->pos()), menuCalender->sizeHint()));
+    menuCalender->setGeometry(mPlugin->panel()->calculatePopupWindowPos(mapToGlobal(event->pos()), menuCalender->sizeHint()));
     menuCalender->show();
 }
 

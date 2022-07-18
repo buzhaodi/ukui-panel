@@ -181,18 +181,10 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
     PanelCommission::panelConfigFileReset(true);
     qDebug()<<"Panel :: PanelCommission config finished";
 
-
-    //UKUIPanel (inherits QFrame) -> lav (QGridLayout) -> UKUIPanelWidget (QFrame) -> UKUIPanelLayout
-    UKUIPanelWidget = new QFrame(this);
-    UKUIPanelWidget->setObjectName("BackgroundWidget");
-    QGridLayout* lav = new QGridLayout();
-    lav->setContentsMargins(0, 0, 0, 0);
-    setLayout(lav);
-    this->layout()->addWidget(UKUIPanelWidget);
-
-    m_layout = new UKUIPanelLayout(UKUIPanelWidget);
+    m_layout = new UKUIPanelLayout(this);
+    m_layout->setContentsMargins(0, 0, 0, 0);
     connect(m_layout, &UKUIPanelLayout::pluginMoved, this, &UKUIPanel::pluginMoved);
-    UKUIPanelWidget->setLayout(m_layout);
+    this->setLayout(m_layout);
     m_layout->setLineCount(m_lineCount);
 
     mDelaySave.setSingleShot(true);
@@ -509,13 +501,7 @@ void UKUIPanel::priScreenChanged(int x, int y, int width, int height)
     realign();
 }
 
-/*
- The setting frame of the old panel does not follow the main screen
- but can be displayed on any screen
- but the current desktop environment of ukui is set to follow the main screen
- All default parameters desktop()->screenGeometry are 0
- */
-void UKUIPanel::setPanelGeometry(bool animate)
+QRect UKUIPanel::caculPanelGeometry()
 {
     QRect currentScreen;
     QRect rect;
@@ -524,33 +510,10 @@ void UKUIPanel::setPanelGeometry(bool animate)
 
     if (isHorizontal()) {
         rect.setHeight(qMax(PANEL_MINIMUM_SIZE, m_panelSize));
-        if (m_lengthInPercents)
-            rect.setWidth(currentScreen.width() * m_length / 100.0);
-        else{
-            if (m_length <= 0)
-                rect.setWidth(currentScreen.width() + m_length);
-            else
-                rect.setWidth(m_length);
-        }
+        rect.setWidth(currentScreen.width());
         rect.setWidth(qMax(rect.size().width(), m_layout->minimumSize().width()));
 
-        // Horiz ......................
-        switch (m_alignment)
-        {
-        case UKUIPanel::AlignmentLeft:
-            rect.moveLeft(currentScreen.left());
-            break;
-
-        case UKUIPanel::AlignmentCenter:
-            rect.moveCenter(currentScreen.center());
-            break;
-
-        case UKUIPanel::AlignmentRight:
-            rect.moveRight(currentScreen.right());
-            break;
-        }
-
-        // Vert .......................
+        // Horiz panel***************************
         if (m_position == IUKUIPanel::PositionTop) {
             if (m_hidden)
                 rect.moveBottom(currentScreen.top() + PANEL_HIDE_SIZE);
@@ -566,34 +529,9 @@ void UKUIPanel::setPanelGeometry(bool animate)
     } else {
         // Vert panel ***************************
         rect.setWidth(qMax(PANEL_MINIMUM_SIZE, m_panelSize));
-        if (m_lengthInPercents)
-            rect.setHeight(currentScreen.height() * m_length / 100.0);
-        else {
-            if (m_length <= 0)
-                rect.setHeight(currentScreen.height() + m_length);
-            else
-                rect.setHeight(m_length);
-        }
-
+        rect.setHeight(currentScreen.height());
         rect.setHeight(qMax(rect.size().height(), m_layout->minimumSize().height()));
 
-        // Vert .......................
-        switch (m_alignment)
-        {
-        case UKUIPanel::AlignmentLeft:
-            rect.moveTop(currentScreen.top());
-            break;
-
-        case UKUIPanel::AlignmentCenter:
-            rect.moveCenter(currentScreen.center());
-            break;
-
-        case UKUIPanel::AlignmentRight:
-            rect.moveBottom(currentScreen.bottom());
-            break;
-        }
-
-        // Horiz ......................
         if (m_position == IUKUIPanel::PositionLeft) {
             if (m_hidden)
                 rect.moveRight(currentScreen.left() + PANEL_HIDE_SIZE);
@@ -606,26 +544,27 @@ void UKUIPanel::setPanelGeometry(bool animate)
                 rect.moveRight(currentScreen.right());
         }
     }
+    return rect;
+}
+
+/*
+ The setting frame of the old panel does not follow the main screen
+ but can be displayed on any screen
+ but the current desktop environment of ukui is set to follow the main screen
+ All default parameters desktop()->screenGeometry are 0
+ */
+void UKUIPanel::setPanelGeometry(bool animate)
+{
+    QRect currentScreen;
+    QRect rect;
+
+    currentScreen=QGuiApplication::screens().at(0)->geometry();
+    rect = caculPanelGeometry();
+
     if (rect != geometry()) {
         setFixedSize(rect.size());
-        if (animate) {
-            if (m_animation == nullptr) {
-                m_animation = new QPropertyAnimation(this, "geometry");
-                m_animation->setEasingCurve(QEasingCurve::Linear);
-                //Note: for hiding, the margins are set after animation is finished
-                connect(m_animation, &QAbstractAnimation::finished, [this] { if (m_hidden) setMargins(); });
-            }
-            m_animation->setDuration(m_animationTime);
-            m_animation->setStartValue(geometry());
-            m_animation->setEndValue(rect);
-            //Note: for showing-up, the margins are removed instantly
-            if (!m_hidden)
-                setMargins();
-            m_animation->start();
-        } else {
-            setMargins();
-            kdk::WindowManager::setGeometry(this->windowHandle(), rect);
-        }
+        setMargins();
+        kdk::WindowManager::setGeometry(this->windowHandle(), rect);
     }
     QDBusMessage message =QDBusMessage::createSignal("/panel/position", "org.ukui.panel", "UKuiPanelPosition");
     QList<QVariant> args;
@@ -637,6 +576,24 @@ void UKUIPanel::setPanelGeometry(bool animate)
     args.append(m_gsettings->get(PANEL_POSITION_KEY).toInt());
     message.setArguments(args);
     QDBusConnection::sessionBus().send(message);
+}
+
+void UKUIPanel::setPanelAnimation(QRect startrect, QRect endrect)
+{
+    if (m_animation == nullptr) {
+        m_animation = new QPropertyAnimation(this, "geometry");
+        m_animation->setEasingCurve(QEasingCurve::Linear);
+        //Note: for hiding, the margins are set after animation is finished
+        connect(m_animation, &QAbstractAnimation::finished, [this] { if (m_hidden) setMargins(); });
+    }
+    m_animation->setDuration(m_animationTime);
+    m_animation->setStartValue(startrect);
+    m_animation->setEndValue(endrect);
+    //Note: for showing-up, the margins are removed instantly
+    if (!m_hidden) {
+        setMargins();
+    }
+    m_animation->start();
 }
 
 /*设置边距*/

@@ -1,16 +1,15 @@
-ukui-panel (3.14.0.1-ok2~0702) yangtze; urgency=medium
-
-  * 合并日历主线代码
-
- -- Xin Li <lixin@kylinos.cn>  Fri, 01 Jul 2022 10:14:53 +0800
-
-ukui-panel (3.14.0.1-ok2~0630.1) yangtze; urgency=medium
-
+ukui-panel (3.14.0.1-ok2~0715) yangtze; urgency=medium
   * 修改为quilt格式
   * 通过AppManager判断是否具有平板特性
   * wayland适配desktop文件修改
   * 修复wayland下日历位置错误问题
+  * 修复任务栏日期右键菜单位置错误问题
+  * 使用图标代替窗口预览
+  * 任务栏隐藏不使用动画，直接设置位置
   * bug修复
     - #125312 托盘图标颜色未反白
+    - #126789 托盘日历同步商业版代码，修复显示错误问题
+    - #127655 【托盘】选择隐藏任务栏后任务栏还在
+    - #129638 【任务栏】任务栏右键菜单"关于麒麟"需要改为"关于开放麒麟"
 
  -- Xie Wei <xiewei@kylinos.cn>  Fri, 20 May 2022 16:38:45 +0800

@@ -85,7 +85,7 @@
     <message>
         <location filename="../ukuipanel.cpp" line="1471"/>
         <source>About Kylin</source>
-        <translation>关于麒麟</translation>
+        <translation>关于开放麒麟</translation>
     </message>
     <message>
         <location filename="../ukuipanel.cpp" line="1636"/>
