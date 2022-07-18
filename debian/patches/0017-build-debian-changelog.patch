@@ -1,0 +1,20 @@
+From: Xin Li <lixin@kylinos.cn>
+Date: Mon, 18 Jul 2022 15:47:35 +0800
+Subject: =?utf-8?b?YnVpbGQoZGViaWFuKTog5L+u5pS5Y2hhbmdlbG9n?=
+
+---
+ plugin-calendar/lunarcalendarwidget/frmlunarcalendarwidget.cpp | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/plugin-calendar/lunarcalendarwidget/frmlunarcalendarwidget.cpp b/plugin-calendar/lunarcalendarwidget/frmlunarcalendarwidget.cpp
+index df83425..5b773b5 100644
+--- a/plugin-calendar/lunarcalendarwidget/frmlunarcalendarwidget.cpp
++++ b/plugin-calendar/lunarcalendarwidget/frmlunarcalendarwidget.cpp
+@@ -60,6 +60,7 @@ frmLunarCalendarWidget::frmLunarCalendarWidget(QWidget *parent) : QWidget(parent
+         ckShowLunar_stateChanged(false);
+         cboxWeekNameFormat_currentIndexChanged(false);
+     }
++    setProperty("useStyleWindowManager",false);
+ }
+ 
+ frmLunarCalendarWidget::~frmLunarCalendarWidget()
