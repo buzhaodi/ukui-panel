@@ -1,0 +1,20 @@
+From: sunzhen <13820329802@163.com>
+Date: Mon, 18 Jul 2022 16:31:22 +0800
+Subject: =?utf-8?b?6YWN5ZCIU0RLICx3b3JrYXJvdW5kIEJVRyMxMjUzNTQ=?=
+
+---
+ panel/ukuipanel.cpp | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/panel/ukuipanel.cpp b/panel/ukuipanel.cpp
+index e9cb995..5eb2163 100644
+--- a/panel/ukuipanel.cpp
++++ b/panel/ukuipanel.cpp
+@@ -564,6 +564,7 @@ void UKUIPanel::setPanelGeometry(bool animate)
+     if (rect != geometry()) {
+         setFixedSize(rect.size());
+         setMargins();
++        this->windowHandle()->setProperty("noHide",true);
+         kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+     }
+     QDBusMessage message =QDBusMessage::createSignal("/panel/position", "org.ukui.panel", "UKuiPanelPosition");
