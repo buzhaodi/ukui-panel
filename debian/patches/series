@@ -15,3 +15,4 @@
 0015-.patch
 0016-changelog-BUG.patch
 0017-build-debian-changelog.patch
+0018-18-fixbug-wayland-U.patch
