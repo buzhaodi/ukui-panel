@@ -2275,6 +2275,7 @@ void MainWindow::MainWindowShow(bool isUpdate)
     }
     moveBottomNoBase();
     ui->centralWidget->show();
+    moveBottomNoBase();
 }
 
 void MainWindow::ifgetPinitMount()
