@@ -1380,7 +1380,7 @@ void UKUITaskGroup::showAllWindowByThumbnail()
             }
         }
 
-        QIcon ico = KWindowSystem::icon(it.key());
+        QIcon ico = WindowManager::getWindowIcon((WindowId)(it.key()));
         btn->setThumbNail(ico.pixmap(QSize(160,160)));
         btn->updateTitle();
         btn->setFixedSize((int)imgWidth, (int)imgHeight);
