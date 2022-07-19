@@ -1,0 +1,22 @@
+From: =?utf-8?b?5L2V5py05bCn?= <18373370753@163.com>
+Date: Tue, 19 Jul 2022 07:38:12 +0000
+Subject: =?utf-8?b?ITI0IOS/ruaUueWktOaWh+S7tueahOWPmOmHj+WjsOaYjiBNZXJnZSBw?=
+ =?utf-8?b?dWxsIHJlcXVlc3QgITI0IGZyb20g5Y2c6JCn5bqGL29wZW5reWxpbi95YW5ndHpl?=
+
+---
+ plugin-taskbar/ukuitaskbutton.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/plugin-taskbar/ukuitaskbutton.h b/plugin-taskbar/ukuitaskbutton.h
+index 50ae722..c786c6f 100644
+--- a/plugin-taskbar/ukuitaskbutton.h
++++ b/plugin-taskbar/ukuitaskbutton.h
+@@ -203,7 +203,7 @@ private:
+     ///////////////////////////////////
+     QuickLaunchAction *m_act;
+     QAction *m_deleteAct;
+-    QuicklaunchMenu *m_menu;
++    QMenu *m_menu;
+     QPoint m_dragStart;
+     TaskButtonStatus m_quickLanuchStatus;
+     CustomStyle m_toolButtonStyle;
