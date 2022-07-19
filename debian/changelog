@@ -1,4 +1,9 @@
 ukui-panel (3.14.0.1-ok2~0719) yangtze; urgency=medium
+  * 新增x下跳过任务栏的属性
+
+-- Xin Li <lixin@kylinos.cn> Mon, 18 Jul 2022 15:23:35 +800
+
+ukui-panel (3.14.0.1-ok2~0719) yangtze; urgency=medium
   * Bug #130143 : wayland 下日历窗口可以挪动
   * BUG #125354：修复多次点击侧边栏，侧边栏显示偏离正确位置过多
   * BUG #128674: 插入移动U盘或硬盘或光驱后，未在右下角显示设备信息
