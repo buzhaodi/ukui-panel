@@ -288,6 +288,11 @@ bool UKUITaskBar::acceptWindow(WId window) const
     if (windowTitle == "UKUI Panel" || windowTitle == "桌面") {
         return false;
     }
+    //临时方案：任务栏屏蔽掉没有窗口图标的窗口
+    QIcon windowIcon = WindowManager::getWindowIcon(window);
+    if (windowIcon.name() == "" || windowIcon.name() == NULL) {
+        return false;
+    }
 
     // WM_TRANSIENT_FOR hint not set - normal window
     WId transFor = info.transientFor();
