@@ -59,6 +59,7 @@ private Q_SLOTS:
 Q_SIGNALS:
     void yijiChangeUp();
     void yijiChangeDown();
+    void onShowToday();
 };
 
 #endif // FRMLUNARCALENDARWIDGET_H

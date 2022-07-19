@@ -31,6 +31,7 @@ frmLunarCalendarWidget::frmLunarCalendarWidget(QWidget *parent) : QWidget(parent
     ui->setupUi(this);
     connect(ui->lunarCalendarWidget,&LunarCalendarWidget::yijiChangeUp,this,&frmLunarCalendarWidget::changeUpSize);
     connect(ui->lunarCalendarWidget,&LunarCalendarWidget::yijiChangeDown,this,&frmLunarCalendarWidget::changeDownSize);
+    connect(this, &frmLunarCalendarWidget::onShowToday,ui->lunarCalendarWidget,&LunarCalendarWidget::showToday);
     this->initForm();
     this->setWindowFlags(Qt::FramelessWindowHint | Qt::X11BypassWindowManagerHint);//去掉标题栏
 //    this->setWindowFlags(Qt::Popup);
@@ -59,6 +60,7 @@ frmLunarCalendarWidget::frmLunarCalendarWidget(QWidget *parent) : QWidget(parent
         ckShowLunar_stateChanged(false);
         cboxWeekNameFormat_currentIndexChanged(false);
     }
+    setProperty("useStyleWindowManager",false);
 }
 
 frmLunarCalendarWidget::~frmLunarCalendarWidget()
