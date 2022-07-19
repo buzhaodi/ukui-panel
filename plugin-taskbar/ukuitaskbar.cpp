@@ -307,10 +307,10 @@ bool UKUITaskBar::acceptWindow(const WindowId& window) const
         return false;
     }
     //临时方案：任务栏屏蔽掉没有窗口图标的窗口
-    QIcon windowIcon = WindowManager::getWindowIcon(window);
-    if (windowIcon.name() == "" || windowIcon.name() == NULL) {
-        return false;
-    }
+//    QIcon windowIcon = WindowManager::getWindowIcon(window);
+//    if (windowIcon.name() == "" || windowIcon.name() == NULL) {
+//        return false;
+//    }
 
     return true;
 }
