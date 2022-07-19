@@ -107,7 +107,7 @@ void StartMenuButton::contextMenuEvent(QContextMenuEvent *event)
                                this, SLOT(SessionSwitch())
                                );                                     //切换用户
     }
-    pUserAction->addAction(QIcon::fromTheme("ukui-system-logout-symbolic"),
+    pUserAction->addAction(QIcon::fromTheme("ukui-system-logout-symbolic",QIcon::fromTheme("system-shutdown-symbolic"),
                            tr("Logout"),
                            this, SLOT(SessionLogout())
                            );                                     //注销
@@ -125,7 +125,7 @@ void StartMenuButton::contextMenuEvent(QContextMenuEvent *event)
                                    this, SLOT(SessionSuspend())
                                    );                                   //睡眠
     }
-    pPowerSupply->addAction(QIcon::fromTheme("ukui-system-restart-symbolic"),
+    pPowerSupply->addAction(QIcon::fromTheme("ukui-system-restart-symbolic",QIcon::fromTheme("system-reboot-symbolic"),
                             tr("Restart"),
                             this, SLOT(SessionReboot())
                             );                                      //重启
