@@ -239,7 +239,7 @@ void UKUITaskGroup::contextMenuEvent(QContextMenuEvent *event)
         return;
     }
 
-    QMenu * menu = new QMenu(tr("Group"));
+    QMenu * menu = new QMenu(this);
     menu->setAttribute(Qt::WA_DeleteOnClose);
     if (!m_fileName.isEmpty() && !m_isWaylandGroup) {
         menu->addAction(m_act);
@@ -278,24 +278,9 @@ void UKUITaskGroup::AddtoTaskBar()
  ************************************************/
 void UKUITaskGroup::closeGroup()
 {
-    if (m_isWaylandGroup) {
-        closeGroup_wl();
-        return;
+     for (UKUISdkTaskButtonHash::const_iterator it = m_sdkButtonHash.begin(); it != m_sdkButtonHash.end(); ++it) {
+        WindowManager::closeWindow(it.key());
     }
-#if (QT_VERSION < QT_VERSION_CHECK(5,7,0))
-    for(auto it=m_buttonHash.begin();it!=m_buttonHash.end();it++)
-    {
-    UKUITaskWidget *button =it.value();
-  if (button->isOnDesktop(KWindowSystem::currentDesktop()))
-            button->closeApplication();
-    }
-#else
-    for (UKUITaskWidget *button : qAsConst(m_sdkButtonHash) ) {
-        if (button->isOnDesktop(KWindowSystem::currentDesktop())) {
-            button->closeApplication();
-        }
-    }
-#endif
 }
 
 /************************************************

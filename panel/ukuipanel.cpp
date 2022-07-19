@@ -301,7 +301,9 @@ void UKUIPanel::setPanelHide(bool model)
     if (model) {
         hide();
     } else {
+        setAttribute(Qt::WA_X11NetWmWindowTypeDock);
         show();
+        KWindowSystem::setType(effectiveWinId(), NET::Dock);
         realign();
     }   
 }

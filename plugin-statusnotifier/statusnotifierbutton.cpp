@@ -399,10 +399,9 @@ void StatusNotifierButton::systemThemeChanges()
 
 void StatusNotifierButton::updataItemMenu()
 {
-    mMenu = mMenuImporter->menu();
     if (mMenu && !mMenu->isEmpty()){
         mPlugin->willShowWindow(mMenu);
-        mMenu->exec(mPlugin->panel()->calculatePopupWindowPos(mCursorLeftPos, mMenu->sizeHint()).topLeft()); //任务栏显示右键菜单
+        mMenu->exec(mMenuImporter->menu()->actions(), mPlugin->panel()->calculatePopupWindowPos(mCursorLeftPos, mMenu->sizeHint()).topLeft(), nullptr, this); //任务栏显示右键菜单
     }
     else{
         interface->ContextMenu(mCursorLeftPos.x(), mCursorLeftPos.y()); //应用显示右键菜单

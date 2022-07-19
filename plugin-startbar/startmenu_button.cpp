@@ -87,12 +87,12 @@ void StartMenuButton::mousePressEvent(QMouseEvent* event)
 
 void StartMenuButton::contextMenuEvent(QContextMenuEvent *event)
 {
-    rightPressMenu=new QMenu();
+    rightPressMenu=new QMenu(this);
     rightPressMenu->setAttribute(Qt::WA_DeleteOnClose);
 
-    QMenu *pUserAction=new QMenu(tr("User Action"));              //用户操作
-    QMenu *pSleepHibernate=new QMenu(tr("Sleep or Hibernate"));   //重启或休眠
-    QMenu *pPowerSupply=new QMenu(tr("Power Supply"));            //电源
+    QMenu *pUserAction=new QMenu(tr("User Action"), this);              //用户操作
+    QMenu *pSleepHibernate=new QMenu(tr("Sleep or Hibernate"), this);   //重启或休眠
+    QMenu *pPowerSupply=new QMenu(tr("Power Supply"), this);            //电源
     rightPressMenu->addMenu(pUserAction);
     rightPressMenu->addMenu(pSleepHibernate);
     rightPressMenu->addMenu(pPowerSupply);
