@@ -284,16 +284,6 @@ bool UKUITaskBar::acceptWindow(WId window) const
         return false;
     }
 
-    QString windowTitle = WindowManager::getWindowTitle(window);
-    if (windowTitle == "UKUI Panel" || windowTitle == "桌面") {
-        return false;
-    }
-    //临时方案：任务栏屏蔽掉没有窗口图标的窗口
-    QIcon windowIcon = WindowManager::getWindowIcon(window);
-    if (windowIcon.name() == "" || windowIcon.name() == NULL) {
-        return false;
-    }
-
     // WM_TRANSIENT_FOR hint not set - normal window
     WId transFor = info.transientFor();
     if (transFor == 0 || transFor == window || transFor == (WId) QX11Info::appRootWindow()) {
@@ -308,6 +298,21 @@ bool UKUITaskBar::acceptWindow(WId window) const
     normalFlag |= NET::UtilityMask;
 
     return !NET::typeMatchesMask(info.windowType(NET::AllTypesMask), normalFlag);
+}
+
+bool UKUITaskBar::acceptWindow(const WindowId& window) const
+{
+    QString windowTitle = WindowManager::getWindowTitle(window);
+    if (windowTitle == "UKUI Panel" || windowTitle == "桌面") {
+        return false;
+    }
+    //临时方案：任务栏屏蔽掉没有窗口图标的窗口
+    QIcon windowIcon = WindowManager::getWindowIcon(window);
+    if (windowIcon.name() == "" || windowIcon.name() == NULL) {
+        return false;
+    }
+
+    return true;
 }
 
 void UKUITaskBar::dragEnterEvent(QDragEnterEvent* event)

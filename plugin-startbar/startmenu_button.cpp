@@ -90,9 +90,9 @@ void StartMenuButton::contextMenuEvent(QContextMenuEvent *event)
     rightPressMenu=new QMenu(this);
     rightPressMenu->setAttribute(Qt::WA_DeleteOnClose);
 
-    QMenu *pUserAction=new QMenu(tr("User Action"), this);              //用户操作
-    QMenu *pSleepHibernate=new QMenu(tr("Sleep or Hibernate"), this);   //重启或休眠
-    QMenu *pPowerSupply=new QMenu(tr("Power Supply"), this);            //电源
+    QMenu *pUserAction=new QMenu(tr("User Action"),this);              //用户操作
+    QMenu *pSleepHibernate=new QMenu(tr("Sleep or Hibernate"),this);   //重启或休眠
+    QMenu *pPowerSupply=new QMenu(tr("Power Supply"),this);            //电源
     rightPressMenu->addMenu(pUserAction);
     rightPressMenu->addMenu(pSleepHibernate);
     rightPressMenu->addMenu(pPowerSupply);
@@ -107,7 +107,7 @@ void StartMenuButton::contextMenuEvent(QContextMenuEvent *event)
                                this, SLOT(SessionSwitch())
                                );                                     //切换用户
     }
-    pUserAction->addAction(QIcon::fromTheme("ukui-system-logout-symbolic",QIcon::fromTheme("system-shutdown-symbolic"),
+    pUserAction->addAction(QIcon::fromTheme("ukui-system-logout-symbolic"),
                            tr("Logout"),
                            this, SLOT(SessionLogout())
                            );                                     //注销
@@ -125,7 +125,7 @@ void StartMenuButton::contextMenuEvent(QContextMenuEvent *event)
                                    this, SLOT(SessionSuspend())
                                    );                                   //睡眠
     }
-    pPowerSupply->addAction(QIcon::fromTheme("ukui-system-restart-symbolic",QIcon::fromTheme("system-reboot-symbolic"),
+    pPowerSupply->addAction(QIcon::fromTheme("ukui-system-restart-symbolic"),
                             tr("Restart"),
                             this, SLOT(SessionReboot())
                             );                                      //重启
