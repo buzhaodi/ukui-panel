@@ -17,3 +17,4 @@
 0017-build-debian-changelog.patch
 0018-18-fixbug-wayland-U.patch
 0019-SDK-workaround-BUG-125354.patch
+0020-22-taskbar.patch
