@@ -948,7 +948,7 @@ void UKUITaskButton::modifyQuicklaunchMenuAction(bool direction)
     m_deleteAct = new QAction(QIcon::fromTheme("ukui-unfixed"), tr("delete from quicklaunch"), this);
     connect(m_deleteAct, SIGNAL(triggered()), this, SLOT(selfRemove()));
     //addAction(m_deleteAct);
-    m_menu = new QuicklaunchMenu();
+    m_menu = new QMenu(this);
     m_menu->addAction(m_act);
     m_menu->addActions(m_act->addtitionalActions());
     m_menu->addSeparator();

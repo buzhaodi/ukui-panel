@@ -87,7 +87,7 @@ void StartMenuButton::mousePressEvent(QMouseEvent* event)
 
 void StartMenuButton::contextMenuEvent(QContextMenuEvent *event)
 {
-    rightPressMenu=new QMenu();
+    rightPressMenu=new QMenu(this);
     rightPressMenu->setAttribute(Qt::WA_DeleteOnClose);
 
     QMenu *pUserAction=new QMenu(tr("User Action"));              //用户操作
