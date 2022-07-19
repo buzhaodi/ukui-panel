@@ -203,7 +203,7 @@ private:
     ///////////////////////////////////
     QuickLaunchAction *m_act;
     QAction *m_deleteAct;
-    QuicklaunchMenu *m_menu;
+    QMenu *m_menu;
     QPoint m_dragStart;
     TaskButtonStatus m_quickLanuchStatus;
     CustomStyle m_toolButtonStyle;
