@@ -238,7 +238,7 @@ private:
     bool m_cycleOnWheelScroll; //!< flag for processing the wheelEvent
 
     bool acceptWindow(const WindowId& window) const;
-//    bool acceptWindow(WId window) const;
+    bool acceptWindow(WId window) const;
     void setButtonStyle(Qt::ToolButtonStyle buttonStyle);
     void settingsChanged();
     QList<QMap<QString, QVariant> > copyQuicklaunchConfig();
