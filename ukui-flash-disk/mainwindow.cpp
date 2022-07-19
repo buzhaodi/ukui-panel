@@ -2273,8 +2273,8 @@ void MainWindow::MainWindowShow(bool isUpdate)
         hign = 0;
         ui->centralWidget->setFixedSize(0, 0);
     }
-    moveBottomNoBase();
     ui->centralWidget->show();
+    moveBottomNoBase();
 }
 
 void MainWindow::ifgetPinitMount()

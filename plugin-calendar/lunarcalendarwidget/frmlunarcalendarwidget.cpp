@@ -60,6 +60,7 @@ frmLunarCalendarWidget::frmLunarCalendarWidget(QWidget *parent) : QWidget(parent
         ckShowLunar_stateChanged(false);
         cboxWeekNameFormat_currentIndexChanged(false);
     }
+    setProperty("useStyleWindowManager",false);
 }
 
 frmLunarCalendarWidget::~frmLunarCalendarWidget()

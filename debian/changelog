@@ -1,5 +1,13 @@
-ukui-panel (3.14.0.1-ok2~0715) yangtze; urgency=medium
+ukui-panel (3.14.0.1-ok2~0718.1) yangtze; urgency=medium
+  * Bug #130143 : wayland 下日历窗口可以挪动
+  * BUG #125354：修复多次点击侧边栏，侧边栏显示偏离正确位置过多
+  * 需求：无
+  * 其他改动：无
+  * 影响域：无
 
+-- Xin Li <lixin@kylinos.cn> Mon, 18 Jul 2022 15:23:35 +800
+
+ukui-panel (3.14.0.1-ok2~0715) yangtze; urgency=medium
   * 修改为quilt格式
   * 通过AppManager判断是否具有平板特性
   * wayland适配desktop文件修改

@@ -566,6 +566,7 @@ void UKUIPanel::setPanelGeometry(bool animate)
     if (rect != geometry()) {
         setFixedSize(rect.size());
         setMargins();
+        this->windowHandle()->setProperty("noHide",true);
         kdk::WindowManager::setGeometry(this->windowHandle(), rect);
     }
     QDBusMessage message =QDBusMessage::createSignal("/panel/position", "org.ukui.panel", "UKuiPanelPosition");
