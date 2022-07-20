@@ -735,7 +735,6 @@ void UKUITaskBar::realignSdk()
     } else {
         verticalScrollBar()->setMaximum(m_allFrame->height() - this->height());
     }
-
 }
 
 void UKUITaskBar::wheelEvent(QWheelEvent* event)
