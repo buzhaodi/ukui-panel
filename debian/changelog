@@ -1,3 +1,10 @@
+ukui-panel (3.14.0.1-ok2~0720.2) yangtze; urgency=medium
+
+  * BUG #130312 切换平板再切回PC，已经打开的应用窗口消失
+  * 其他改动：taskbar刷新逻辑优化；屏蔽窗口的逻辑优化
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 20 Jul 2022 17:55:39 +0800
+
 ukui-panel (3.14.0.1-ok2~0720.1) yangtze; urgency=medium
 
   * Bug #130143 : wayland 下日历窗口可以挪动
