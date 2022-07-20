@@ -676,7 +676,7 @@ void UKUITaskBar::realignSdk()
     if (panel->isHorizontal()) {
         this->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
         this->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-        this->setMinimumHeight(panel->panelSize());
+        this->setMinimumSize(m_layout->count() * panel->panelSize(),panel->panelSize());
         m_allFrame->setMinimumSize(QSize((m_layout->count()+5)*panel->panelSize(),panel->panelSize()));
         if (m_allFrame->width() < this->width()) {
             m_allFrame->setFixedWidth(this->width());
@@ -687,7 +687,7 @@ void UKUITaskBar::realignSdk()
     } else {
         this->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         this->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-        this->setMinimumWidth(panel->panelSize());
+        this->setMinimumSize(panel->panelSize(), m_layout->count() * panel->panelSize());
         m_allFrame->setMinimumSize(QSize(panel->panelSize(),(m_layout->count()+3)*panel->panelSize()));
         if (m_allFrame->height() < this->height()) {
             m_allFrame->setFixedHeight(this->height());
@@ -734,6 +734,7 @@ void UKUITaskBar::realignSdk()
     } else {
         verticalScrollBar()->setMaximum(m_allFrame->height() - this->height());
     }
+
 }
 
 void UKUITaskBar::wheelEvent(QWheelEvent* event)
