@@ -1,4 +1,4 @@
-ukui-panel (3.14.0.1-ok2~0720.3) yangtze; urgency=medium
+ukui-panel (3.14.0.1-ok2~0720.4) yangtze; urgency=medium
 
   * BUG 127825 【wayland】【开始菜单】右键点击开始菜单，查看弹出的菜单显示，重启和注销没有图标
 
