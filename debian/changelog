@@ -1,3 +1,9 @@
+ukui-panel (3.14.0.1-ok2~0720.3) yangtze; urgency=medium
+
+  * BUG 127825 【wayland】【开始菜单】右键点击开始菜单，查看弹出的菜单显示，重启和注销没有图标
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 20 Jul 2022 17:55:39 +0800
+
 ukui-panel (3.14.0.1-ok2~0720.2) yangtze; urgency=medium
 
   * BUG #130312 切换平板再切回PC，已经打开的应用窗口消失
