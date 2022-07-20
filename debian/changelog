@@ -1,4 +1,11 @@
-ukui-panel (3.14.0.1-ok2~0720) yangtze; urgency=medium
+ukui-panel (3.14.0.1-ok2~0720.2) yangtze; urgency=medium
+
+  * BUG #130312 切换平板再切回PC，已经打开的应用窗口消失
+  * 其他改动：taskbar刷新逻辑优化；屏蔽窗口的逻辑优化
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 20 Jul 2022 17:55:39 +0800
+
+ukui-panel (3.14.0.1-ok2~0720.1) yangtze; urgency=medium
 
   * Bug #130143 : wayland 下日历窗口可以挪动
   * BUG #125354：修复多次点击侧边栏，侧边栏显示偏离正确位置过多
@@ -10,7 +17,7 @@ ukui-panel (3.14.0.1-ok2~0720) yangtze; urgency=medium
   * BUG #127691 【搜狗输入法】右键点击任务栏输入法窗口后，弹出的菜单显示位置不在任务栏
   * BUG #130312 切换平板再切回PC，已经打开的应用图标消失
   * 需求：无
-  * 其他改动：新增x下跳过任务栏的属性;新增黑名单屏蔽窗口功能；适配跳过任务栏接口
+  * 其他改动：新增x下跳过任务栏的属性;新增黑名单屏蔽窗口功能；适配跳过任务栏接口；逻辑优化
   * 影响域：无
 
  -- handsome_feng <jianfengli@ubuntukylin.com>  Tue, 19 Jul 2022 15:47:57 +0800
