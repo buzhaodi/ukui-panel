@@ -428,7 +428,8 @@ void UKUITaskBar::addWindow(const WindowId& window)
 {
     // If grouping disabled group behaves like regular button
     const QString group_id = m_groupingEnabled ? WindowManager::getWindowGroup(window) : QString("%1").arg(window.toInt());
-    if (m_ignoreWindow.contains(group_id)) {
+    qDebug()<<"****** group_id is "<<group_id;
+    if (m_ignoreWindow.contains(group_id) || group_id == "") {
         return;
     }
 
