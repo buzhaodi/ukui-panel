@@ -159,6 +159,10 @@ UKUITaskBar::UKUITaskBar(IUKUIPanelPlugin *plugin, QWidget *parent) :
 
     QDBusConnection::sessionBus().connect(QString(), QString("/taskbar/quicklaunch"), "org.ukui.panel.taskbar", "AddToTaskbar", this, SLOT(addToTaskbar(QString)));
     QDBusConnection::sessionBus().connect(QString(), QString("/taskbar/quicklaunch"), "org.ukui.panel.taskbar", "RemoveFromTaskbar", this, SLOT(removeFromTaskbar(QString)));
+
+    QDBusConnection::sessionBus().connect("com.kylin.statusmanager.interface","/",
+                             "com.kylin.statusmanager.interface","mode_change_signal",
+                             this,SLOT(readPanelConfig(bool)));
 }
 
 /************************************************
@@ -171,6 +175,13 @@ UKUITaskBar::~UKUITaskBar()
         m_vBtn.erase(it);
     }
     m_vBtn.clear();
+}
+
+void UKUITaskBar::readPanelConfig(bool isTabletMode)
+{
+    if(!isTabletMode) {
+        refreshQuickLaunch();
+    }
 }
 
 QString UKUITaskBar::readFile(const QString &filename)
@@ -306,11 +317,10 @@ bool UKUITaskBar::acceptWindow(const WindowId& window) const
     if (windowTitle == "UKUI Panel" || windowTitle == "桌面") {
         return false;
     }
-    //临时方案：任务栏屏蔽掉没有窗口图标的窗口
-//    QIcon windowIcon = WindowManager::getWindowIcon(window);
-//    if (windowIcon.name() == "" || windowIcon.name() == NULL) {
-//        return false;
-//    }
+    bool isSkipTaskbar = kdk::WindowManager::skipTaskBar(window);
+    if(isSkipTaskbar) {
+        return false;
+    }
 
     return true;
 }
@@ -666,6 +676,7 @@ void UKUITaskBar::realignSdk()
     if (panel->isHorizontal()) {
         this->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
         this->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        this->setMinimumHeight(panel->panelSize());
         m_allFrame->setMinimumSize(QSize((m_layout->count()+5)*panel->panelSize(),panel->panelSize()));
         if (m_allFrame->width() < this->width()) {
             m_allFrame->setFixedWidth(this->width());
@@ -676,6 +687,7 @@ void UKUITaskBar::realignSdk()
     } else {
         this->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         this->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+        this->setMinimumWidth(panel->panelSize());
         m_allFrame->setMinimumSize(QSize(panel->panelSize(),(m_layout->count()+3)*panel->panelSize()));
         if (m_allFrame->height() < this->height()) {
             m_allFrame->setFixedHeight(this->height());
@@ -717,8 +729,11 @@ void UKUITaskBar::realignSdk()
     emit showOnlySettingChanged();
     emit refreshIconGeometry();
 
-    horizontalScrollBar()->setMaximum(m_allFrame->width() - this->width());
-    verticalScrollBar()->setMaximum(m_allFrame->height() - this->height());
+    if (panel->isHorizontal()) {
+        horizontalScrollBar()->setMaximum(m_allFrame->width() - this->width());
+    } else {
+        verticalScrollBar()->setMaximum(m_allFrame->height() - this->height());
+    }
 }
 
 void UKUITaskBar::wheelEvent(QWheelEvent* event)

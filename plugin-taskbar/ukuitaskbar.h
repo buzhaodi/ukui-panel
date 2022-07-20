@@ -173,6 +173,8 @@ private slots:
     void activateSdkTask(int pos);
     void onDesktopChanged();
 
+    void readPanelConfig(bool isTabletMode);
+
     ////////////////////////////
     /// quicklaunch slots
     ///
