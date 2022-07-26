@@ -1,8 +1,8 @@
-ukui-panel (3.20.0.0-ok1~0726) yangtze; urgency=medium
+ukui-panel (3.20.0.0-ok1~0726.1) yangtze; urgency=medium
 
   * BUG:无
     需求：无
-    其他改动：修改版本号
+    其他改动：修改版本号,删除ukui-flash-disk代码
     其他改动说明：对代码无影响
 
  -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 20 Jul 2022 17:55:39 +0800
