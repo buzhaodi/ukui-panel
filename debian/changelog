@@ -1,3 +1,12 @@
+ukui-panel (3.20.0.0-ok1~0726) yangtze; urgency=medium
+
+  * BUG:无
+    需求：无
+    其他改动：修改版本号
+    其他改动说明：对代码无影响
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 20 Jul 2022 17:55:39 +0800
+
 ukui-panel (3.14.0.1-ok2~0720.4) yangtze; urgency=medium
 
   * BUG 127825 【wayland】【开始菜单】右键点击开始菜单，查看弹出的菜单显示，重启和注销没有图标
