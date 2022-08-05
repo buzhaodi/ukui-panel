@@ -1,0 +1,103 @@
+From: buxiaoqing <buxiaoqing@kylinos.cn>
+Date: Fri, 5 Aug 2022 10:41:46 +0800
+Subject: =?utf-8?b?5aKe5Yqg5aSa5Lu75Yqh6KeG5Zu+6ZyA6KaB5bGP6JS955qE5Lik5Liq?=
+ =?utf-8?b?5Lit5paH5ZCN55qE56qX5Y+j?=
+
+---
+ panel/resources/panel-commission.ini |  2 +-
+ panel/ukuipanel.cpp                  | 26 +++++++++++++++-----------
+ 2 files changed, 16 insertions(+), 12 deletions(-)
+
+diff --git a/panel/resources/panel-commission.ini b/panel/resources/panel-commission.ini
+index 888f5f2..630c096 100755
+--- a/panel/resources/panel-commission.ini
++++ b/panel/resources/panel-commission.ini
+@@ -13,4 +13,4 @@ CalendarVersion=new
+ trayname=ukui-volume-control-applet-qt,kylin-nm,ukui-sidebar,indicator-china-weather,ukui-flash-disk,fcitx,sogouimebs-qimpanel,fcitx-qimpanel,explorer.exe,ukui-power-manager-tray,baidu-qimpanel,iflyime-qim,hedronagent,CTJManageTool
+ 
+ [IgnoreWindow]
+-ignoreWindow=ukui-menu,ukui-sidebar,ukui-search,bluetooth,Form,kylin-nm,ukui-notifications,ukui-power-manager-tray,ukui-volume-control-applet-qt,ukui-flash-disk,ukui-screensaver-dialog
++ignoreWindow=ukui-menu,ukui-sidebar,ukui-search,bluetooth,Form,kylin-nm,ukui-notifications,ukui-power-manager-tray,ukui-volume-control-applet-qt,ukui-flash-disk,ukui-screensaver-dialog,网络工具,蓝牙
+diff --git a/panel/ukuipanel.cpp b/panel/ukuipanel.cpp
+index 6f83078..7fb2da2 100644
+--- a/panel/ukuipanel.cpp
++++ b/panel/ukuipanel.cpp
+@@ -304,6 +304,8 @@ void UKUIPanel::setPanelHide(bool model)
+         setAttribute(Qt::WA_X11NetWmWindowTypeDock);
+         show();
+         KWindowSystem::setType(effectiveWinId(), NET::Dock);
++        QRect rect = caculPanelGeometry();
++        kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+         realign();
+     }   
+ }
+@@ -527,7 +529,6 @@ QRect UKUIPanel::caculPanelGeometry()
+             else
+                 rect.moveBottom(currentScreen.bottom());
+         }
+-        qDebug()<<"ukui-panel Rect is :"<<rect;
+     } else {
+         // Vert panel ***************************
+         rect.setWidth(qMax(PANEL_MINIMUM_SIZE, m_panelSize));
+@@ -546,6 +547,7 @@ QRect UKUIPanel::caculPanelGeometry()
+                 rect.moveRight(currentScreen.right());
+         }
+     }
++    qDebug()<<"ukui-panel Rect is :"<<rect;
+     return rect;
+ }
+ 
+@@ -634,16 +636,12 @@ void UKUIPanel::realign()
+     emit realigned();
+     if (!isVisible())
+         return;
+-#if 0
+     qDebug() << "** Realign *********************";
+-    qDebug() << "PanelSize:   " << mPanelSize;
+-    qDebug() << "IconSize:      " << mIconSize;
+-    qDebug() << "LineCount:     " << mLineCount;
+-    qDebug() << "Length:        " << mLength << (mLengthInPercents ? "%" : "px");
+-    qDebug() << "Alignment:     " << (mAlignment == 0 ? "center" : (mAlignment < 0 ? "left" : "right"));
+-    qDebug() << "Position:      " << positionToStr(mPosition) << "on" << mScreenNum;
+-    qDebug() << "Plugins count: " << mPlugins.count();
+-#endif
++    qDebug() << "PanelSize:   " << m_panelSize;
++    qDebug() << "IconSize:      " << m_iconSize;
++    qDebug() << "LineCount:     " << m_lineCount;
++    qDebug() << "Position:      " << m_position;
++    qDebug() << "geometry:      " << this->geometry();
+ 
+     setPanelGeometry();
+ 
+@@ -821,16 +819,21 @@ void UKUIPanel::adjustPanel()
+         m_gsettings->set(PANEL_SIZE_KEY,PANEL_SIZE_SMALL);
+         m_gsettings->set(ICON_SIZE_KEY,ICON_SIZE_SMALL);
+         setIconSize(ICON_SIZE_SMALL,true);
++        setPanelSize(PANEL_SIZE_SMALL, true);
+     });
+     connect(pmenuaction_m,&QAction::triggered,[this] {
+         m_gsettings->set(PANEL_SIZE_KEY,PANEL_SIZE_MEDIUM);
+         m_gsettings->set(ICON_SIZE_KEY,ICON_SIZE_MEDIUM);
+         setIconSize(ICON_SIZE_MEDIUM,true);
++        setPanelSize(PANEL_SIZE_MEDIUM, true);
++
+     });
+     connect(pmenuaction_l,&QAction::triggered,[this] {
+         m_gsettings->set(PANEL_SIZE_KEY,PANEL_SIZE_LARGE);
+         m_gsettings->set(ICON_SIZE_KEY,ICON_SIZE_LARGE);
+         setIconSize(ICON_SIZE_LARGE,true);
++        setPanelSize(PANEL_SIZE_LARGE, true);
++
+     });
+     pmenu_panelsize->setDisabled(m_lockPanel);
+ 
+@@ -1025,7 +1028,8 @@ void UKUIPanel::setPosition(int screen, IUKUIPanel::Position position, bool save
+ 
+     realign();
+     m_gsettings->set(PANEL_POSITION_KEY,position);
+-    setPanelGeometry(true);
++    QRect rect = caculPanelGeometry();
++    kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+ }
+ 
+ /************************************************

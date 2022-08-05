@@ -1,3 +1,12 @@
+ukui-panel (3.20.0.0-ok1~0805) yangtze; urgency=medium
+
+  * BUG:132829 使用过程中任务栏偏移到屏幕中间
+  * BUG:130980 125404 任务栏无法调整位置为上
+    其他改动：增加多任务试图需要屏蔽的中文名的窗口
+    其他改动影响域：对任务栏无影响，多任务视图多屏蔽了两个窗口
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 03 Aug 2022 20:38:48 +0800
+
 ukui-panel (3.20.0.0-ok1~0726.1) yangtze; urgency=medium
 
   * BUG:无
