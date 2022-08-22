@@ -1,10 +1,29 @@
-ukui-panel (3.14.0.1-ok2~0822) yangtze; urgency=medium
 
+ukui-panel (3.14.0.1-ok2~0822) yangtze; urgency=medium
+  
   * 更新debian/control文件
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 03 Aug 2022 20:38:48 +0800
+
+
+ukui-panel (3.14.0.1-ok2~0805) yangtze; urgency=medium
+
+  * BUG:132829 使用过程中任务栏偏移到屏幕中间
+  * BUG:130980 125404 任务栏无法调整位置为上
+    其他改动：增加多任务试图需要屏蔽的中文名的窗口
+    其他改动影响域：对任务栏无影响，多任务视图多屏蔽了两个窗口
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 03 Aug 2022 20:38:48 +0800
+
+ukui-panel (3.14.0.1-ok2~0726.1) yangtze; urgency=medium
+
+  * BUG:无
+    需求：无
+    其他改动：修改版本号,删除ukui-flash-disk代码
+    其他改动说明：对代码无影响
 
  -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 20 Jul 2022 17:55:39 +0800
 
-
+ukui-panel (3.14.0.1-ok2~0720.4) yangtze; urgency=medium
 
 ukui-panel (3.14.0.1-ok2~0720.2) yangtze; urgency=medium
 
