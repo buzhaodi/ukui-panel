@@ -1,3 +1,10 @@
+
+ukui-panel (3.14.0.1-ok2~0822) yangtze; urgency=medium
+  
+  * 更新debian/control文件
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 03 Aug 2022 20:38:48 +0800
+
+
 ukui-panel (3.14.0.1-ok2~0805) yangtze; urgency=medium
 
   * BUG:132829 使用过程中任务栏偏移到屏幕中间
@@ -17,10 +24,6 @@ ukui-panel (3.14.0.1-ok2~0726.1) yangtze; urgency=medium
  -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 20 Jul 2022 17:55:39 +0800
 
 ukui-panel (3.14.0.1-ok2~0720.4) yangtze; urgency=medium
-
-  * BUG 127825 【wayland】【开始菜单】右键点击开始菜单，查看弹出的菜单显示，重启和注销没有图标
-
- -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 20 Jul 2022 17:55:39 +0800
 
 ukui-panel (3.14.0.1-ok2~0720.2) yangtze; urgency=medium
 
