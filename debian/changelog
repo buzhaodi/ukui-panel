@@ -1,0 +1,474 @@
+ukui-panel (3.20.1.13) v101; urgency=medium
+
+  * BUG：#130798 【GXB】【SW】【日历】藏文，日历的星期是英文
+  * 需求：无
+  * 其他改动：无
+  * 其他改动说明：无
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Fri, 14 Oct 2022 13:49:54 +0800
+
+ukui-panel (3.20.1.12) v101; urgency=medium
+
+  * BUG：#142957 【传书】任务栏预览框关闭按键显示不全
+  * BUG：#137678 【整机生态-SP1-2209】【超翔TF830】【任务栏】任务栏点击图标不放，拖拽后，任务栏图标状态错误
+  * BUG：#140579 【HWE-Base1】【蓝牙】任务栏上蓝牙图标显示异常且点击无反应
+  * BUG：#143639 【任务栏-托盘】【前场问题】建行-安全准入(scclient)任务栏图标显示异常
+  * BUG：#140386 【rc6走查】【任务栏】右键菜单内容未按照设计稿实现
+  * 需求：无
+  * 其他改动：无
+  * 其他改动说明：无
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Fri, 14 Oct 2022 13:48:11 +0800
+
+ukui-panel (3.20.1.11) v101; urgency=medium
+
+  * BUG:#135838 【系统主题】系统主题切换时，任务栏生效不同步
+  * BUG:#141777 【系统主题】切换主题时任务栏图标同步卡顿
+  * BUG:#128830 输入法右键菜单存在半透明边框
+  * BUG:#140398 周几改成星期几
+  * BUG:#140360 托盘三态按照设计稿实现
+  * 需求：无
+  * 其他改动：无
+  * 其他改动说明：无
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Mon, 26 Sep 2022 09:39:25 +0800
+
+ukui-panel (3.20.1.10) v101; urgency=medium
+
+  * BUG:140369 【rc6走查】【任务栏】预览窗三态未按照设计稿实现
+  * BUG:126598 【云桌面】【任务栏】当任务栏固定窗口填满时，继续固定应用窗口或打开应用，无法显示完整
+  * 需求：无
+  * 其他改动：无
+  * 其他改动说明：无
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Fri, 23 Sep 2022 10:54:06 +0800
+
+ukui-panel (3.20.1.9) v101; urgency=medium
+  
+  * BUG:140375 【rc6走查】【任务栏】未支持拖拽尺寸
+  * BUG:140374 【rc6走查】【任务栏】未支持拖拽方位
+  * BUG:140364 【rc6走查】【任务栏】应用窗口状态提示未按照设计稿实现
+  * BUG:140367 【rc6走查】【任务栏】预览窗样式未按照设计稿实现
+  * 需求：无
+  * 其他改动：无
+  * 其他改动说明：无
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 21 Sep 2022 09:30:35 +0800
+
+ukui-panel (3.20.1.8) v101; urgency=medium
+
+  * BUG:139515 【开始菜单】点击开始菜单无反应
+  * BUG:137124
+    【冒烟1级】【窗口列表】任务栏在左右侧时重启后固定应用图标不能全部显示
+  * BUG:135962 【窗口列表】任务栏显示功能异常
+  * BUG：130400 【任务栏】打开任意软件，将鼠标悬浮在任务栏的该软件图标上，任务栏消失（或消失再出现）
+  * 需求：无
+  * 其他改动：无
+  * 其他改动说明：无
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Thu, 15 Sep 2022 16:50:06 +0800
+
+ukui-panel (3.20.1.7) v101; urgency=medium
+
+  * BUG#130442 【窗口管理器】【自动化】当打开软件商店或者文件管理器时，已经打开的应用窗口会闪一下（第一次打开时必现）
+  * 需求：无
+  * 其他改动：无
+  * 其他改动说明：无 
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Fri, 02 Sep 2022 17:52:20 +0800
+
+ukui-panel (3.20.1.6) v101; urgency=medium
+
+  * BUG:102108 【v10-sp1-1227在线升级推送】【0521+1227升级推送】升级后点击任务栏微信图标无反应，无法将主界面显示到桌面
+  * BUG:125050 【多任务视图】在多个工作区打开文件管理器，关闭任意工作区的文件管理器，任务栏图标消失
+  * BUG:134286 【整机生态-SP1-2209】【任务栏】任务栏打开应用窗口异常，焦点捕捉不到
+  * BUG:133110 【多任务视图】在桌面1打开程序后，在桌面2打开相同程序，点击桌面2任务栏的程序，会自动跳转至桌面1
+  * BUG:137684 【整机生态-SP1-2209】【超翔TF830】【任务栏】当文件夹打开多个，切换任务栏图标，图标展示错误
+  * 需求：无，完成任务106951
+  * 其他改动：无
+  * 其他改动说明：无
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Thu, 01 Sep 2022 10:20:25 +0800
+
+ukui-panel (3.20.1.5) v101; urgency=medium
+
+  * BUG:136774 调节字体时，任务栏日期显示不完全
+  * BUG:137124 【冒烟1级】【窗口列表】任务栏在左右侧时重启后固定应用图标不能全部显示
+  * BUG:135962 【窗口列表】任务栏显示功能异常
+  * BUG:127304 【窗口切换】任务栏小窗口没有进行实时预览
+  * BUG:123042 【窗口管理器】loongarch64机器无预览效果
+  * BUG:132483 【任务栏】多开窗口，鼠标悬浮在任务栏图标上，列表预览图颜色与主题不符，边界有白框
+  * BUG:131912 【整机生态-SP1-2209】【任务栏】任务栏预览界面显示异常
+  * BUG:130400 【任务栏】打开任意软件，将鼠标悬浮在任务栏的该软件图标上，任务栏消失（或消失再出现）
+  * BUG:93088 【用例145964】【任务栏】预览窗口不适配透明度
+  * BUG:117950 【UKUI 3.1.4 走查】【设计】【任务栏】预览窗未跟随深浅主题切换
+  * BUG:133159 【任务栏】【x100】【通有】窗口的预览框底部被任务栏遮挡
+  * BUG:125691 【UKUI 3.20 走查】【任务栏】日期字号未根据控制面板调整
+  * BUG:123493 【NR定制】【现场】【任务栏】调整字号12 15 16，任务栏中日期的字号不跟随变化
+  * BUG:135472 【日历】字体第三档时任务栏时间显示异常
+  * BUG:134381 【日历】字体大小修改后，桌面右下角时间日期字体显示异常
+  * BUG:132698 【时间和日期】【x100】【通有】切换字体后，任务栏时间显示不全
+  * 需求：无
+  * 其他改动：无
+  * 其他改动说明：无
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Thu, 25 Aug 2022 14:46:18 +0800
+
+ukui-panel (3.20.1.4) v101; urgency=medium
+
+  * BUG:130400 【任务栏】打开任意软件，将鼠标悬浮在任务栏的该软件图标上，任务栏消失（或消失再出现）
+  * BUG:131912 【整机生态-SP1-2209】【任务栏】任务栏预览界面显示异常
+  * BUG:127304 【窗口切换】任务栏小窗口没有进行实时预览
+  * 其他改动：从任务栏点击图标激活和最小化无窗管动画问题修复
+  * 其他改动影响域：设置了图标位置便于窗管获取动画的起始位置，对任务栏功能无影响
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Fri, 19 Aug 2022 16:21:35 +0800
+
+ukui-panel (3.20.1.3) v101; urgency=medium
+
+  * BUG: #117112 【开始菜单】开始菜单右键注销和重启图标缺失
+  * BUG: #125074 【开始菜单】右键开始菜单注销和重启图标缺失
+  * BUG: #128698 【任务栏】右键点击开始菜单-电源，重启与注销没有图标
+  * 需求：无
+  * 其他改动：无
+  * 其他改动说明：无 
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Thu, 11 Aug 2022 11:32:27 +0800
+
+ukui-panel (3.20.1.1) v101; urgency=medium
+  
+  *BUG 号:
+  *需求号:
+  *其他改动说明:解决编译问题，加入libkysdk-waylandhelper-dev依赖
+
+ -- yinjie-zhang <zhangyinjie@kylinos.cn>  Fri, 22 Jul 2022 14:26:17 +0800
+
+ukui-panel (3.20.1.0) v101; urgency=medium
+
+  *BUG 号:#125691 日期字号跟随系统字体大小，UI遵循设计图
+  *需求号:#12958 动态预览功能
+  *其他改动说明:日历：Mavis触控需求合入主线，修复2209bug和ukui3.2需求
+
+ -- yinjie-zhang <zhangyinjie@kylinos.cn>  Thu, 21 Jul 2022 13:58:27 +0800
+
+ukui-panel (3.20.0.5) v101; urgency=medium
+
+  * BUG: 解决126162 【快速启动栏】任务栏中置顶、未置顶、从任务栏取消固定图标不显示  * BUG：解决125288 【主题】【图标主题】【任务栏】对于已固定到任务栏的图标，在未开启窗口时"从任务栏取消固定"左侧图标不显示(必现)
+  * 需求：无
+  * 其他改动：无
+  * 其他改动说明：无
+
+ -- buxiqoqing <buxiaoqing@kylinos.cn>  Thu, 30 Jun 2022 15:44:22 +0800
+
+ukui-panel (3.20.0.4) v101; urgency=medium
+
+  * BUG：解决113258 【日历】两次修改字体，日历界面字体未同步更新
+  * 需求：无
+  * 其他改动：无
+  * 其他改动说明：无
+
+ -- hepuyao <hepuyao@kylinos.cn>  Tue, 28 Jun 2022 01:55:12 +0800
+
+ukui-panel (3.1.0-14.2) v101; urgency=medium
+
+  * 解决BUG#92324 【任务栏】任务栏右键取消勾选显示任务视图按钮无效
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Thu, 25 Nov 2021 10:27:18 +0800
+
+ukui-panel (3.1.0-14.1) v101; urgency=medium
+
+  * 解决BUG#76872，75964，88966
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Sat, 20 Nov 2021 10:50:14 +0800
+
+ukui-panel (3.1.0-10.4) v101; urgency=medium
+
+  * 解决bug#88606 【开始菜单】应用右键的固定到任务栏失效
+
+ -- hepuyao <hepuyao@kylinos.cn>  Wed, 03 Nov 2021 09:58:24 +0800
+
+ukui-panel (3.1.0-7.1) v101; urgency=medium
+
+  * 解决bug#77699
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Fri, 17 Sep 2021 09:37:28 +0800
+
+ukui-panel (3.1.0-1.1) v101; urgency=medium
+
+  * 0710 新需求
+
+ -- hepuyao <hepuyao@kylinos.cn>  Wed, 30 Jun 2021 21:25:21 +0800
+
+ukui-panel (3.0.1-80) v101; urgency=medium
+
+  * 解决bug#45664 quicklaunch插件部分翻译未生效的问题
+    解决bug#47196 【任务栏】部分应用任务栏预览窗口未自适应
+    解决bug#43504 【开始菜单】控制面板中切换图标主题为经典模式后，麒麟传书的图标不一致；微信桌面图标不显示；任务栏中的显示预览窗口图标不显示
+    解决bug#50971【任务栏】打开多个相同的应用，任务栏点击关闭单个窗口，导致任务栏闪退
+    解决bug#50946 【任务栏】悬浮任务栏麒麟影音图标，对预览图右键，导致任务栏闪退
+    
+    其他改动:添加双屏异常时候的打印信息
+ -- hepuyao <hepuyao@kylinos.cn>  Mon, 26 Apr 2021 19:17:37 +0800
+
+ukui-panel (3.0.1-79) v101; urgency=medium
+
+  * 解决托盘图标显示异常的问题
+
+ --  <hepuyao@kylinos.cn>  Mon, 26 Apr 2021 09:00:37 +0800
+
+ukui-panel (3.0.1-78hw4) v101; urgency=medium
+
+  * 解决华为冒烟测试问题：4358441 时间和日期刷新不及时的问题
+  * 解决华为冒烟测试问题：4358216 日历需要点击两次的问题
+  * 其他改动说明  ：增加了一个任务栏变化的时候的dbus信号
+                    解决麒麟影音的显示问题
+
+  *影响域：影响时间与日期的显示
+           影响日历的弹出功能
+           影响开始菜单位置的显示
+
+ -- hepuyao <hepuyao@kylinos.cn>  Thu, 22 Apr 2021 19:34:18 +0800
+
+ukui-panel (3.0.1-77) v101; urgency=medium
+
+  * 解决u盘弹出位置错误的问题 bug#45607
+    影响域：影响u盘弹出位置，包括单屏和双屏
+
+ -- hepuyao <hepuyao@kylinos.cn>  Tue, 13 Apr 2021 07:38:13 +0800
+
+ukui-panel (3.0.1-72) v101; urgency=medium
+
+  * 解决bug#38710 电源托盘图标位置更新
+
+ -- hepuyao <hepuyao@kylinos.cn>  Mon, 22 Mar 2021 10:58:26 +0800
+
+ukui-panel (3.0.1-71) v101; urgency=medium
+
+  * 任务栏隐藏QTool类型窗口显示
+
+ -- hepuyao <hepuyao@kylinos.cn>  Mon, 22 Mar 2021 09:08:30 +0800
+
+ukui-panel (3.0.1-69) v101; urgency=medium
+
+  * 屏蔽UtilityMask 属性窗口
+    华为990 夜间模式，休眠的特殊处理
+
+ -- hepuyao <hepuyao@kylinos.cn>  Fri, 19 Mar 2021 11:22:37 +0800
+
+ukui-panel (3.0.1-68) v101; urgency=medium
+
+  * u盘管理工具更新，解决usb接入不识别的问题，解决U盘为dev/sda卷时不识别的问题
+
+ -- hepuyao <hepuyao@kylinos.cn>  Mon, 15 Mar 2021 01:09:44 +0800
+
+ukui-panel (3.0.1-66) v101; urgency=medium
+
+  * u盘管理工具更新 解决bug#41579 40744 31019 40451
+
+ --  <hepuyao@kylinos.cn>  Fri, 12 Mar 2021 10:52:23 +0800
+
+ukui-panel (3.0.1-65) v101; urgency=medium
+
+  * 解决 #40253 任务栏崩溃问题
+         #40306 任务栏时间刷新格式不及时的问题
+
+ -- hepuyao <hepuyao@kylinos.cn>  Thu, 04 Mar 2021 20:36:10 +0800
+
+ukui-panel (3.0.1-64) v101; urgency=medium
+
+  * 支持华为990上双屏
+
+ -- hepuyao <hepuyao@kylinos.cn>  Thu, 25 Feb 2021 18:51:27 +0800
+
+ukui-panel (3.0.1-62) v101; urgency=medium
+
+  * 暂时屏蔽任务栏消息通知区域 移入 任务栏/收纳功能
+
+ -- hepuyao <hepuyao@kylinos.cn>  Sun, 21 Feb 2021 10:12:23 +0800
+
+ukui-panel (3.0.1-61) v101; urgency=medium
+
+  * 快速启动栏应用更新
+
+ -- hepuyao <hepuyao@kylinos.cn>  Fri, 19 Feb 2021 14:22:16 +0800
+
+ukui-panel (3.0.1-60) v101; urgency=medium
+
+  * 任务栏消息通知区域图标新增 移入 任务栏/收纳 功能
+
+ --  <hepuyao@kylinos.cn>  Sun, 07 Feb 2021 19:20:23 +0800
+
+ukui-panel (3.0.1-59) v101; urgency=medium
+
+  * 任务栏隐藏的时候发出信号 Link#31042
+    增加预览右键置顶选项
+
+ --  hepuyao <hepuyao@kylinos.cn>  Sat, 30 Jan 2021 10:04:40 +0800
+
+ukui-panel (3.0.1-58) v101; urgency=medium
+
+  * 解决任务栏异常退出的时候输入法可能无法显示的问题 #35498
+  * 解决可能出现的任务栏收纳栏中没有应用但是存在收纳箭头的问题 #33259
+
+ --  <hepuyao@kylinos.cn>  Thu, 28 Jan 2021 10:34:27 +0800
+
+ukui-panel (3.0.1-55) v101; urgency=medium
+
+  * 解决任务栏第一次进入系统点击收纳按钮的崩溃问题
+
+ -- hepuyao <hepuyao@kylinos.cn>  Fri, 22 Jan 2021 16:02:22 +0800
+
+ukui-panel (3.0.1-54) v101; urgency=medium
+
+  * solve the problem : nightmode SetUp icon is error
+
+ -- hepuyao <hepuyao@kylinos.cn>  Thu, 21 Jan 2021 19:24:50 +0800
+
+ukui-panel (3.0.1-53) v101; urgency=medium
+
+  * solve the plugin-tray Storage Widget can't click
+
+ -- hepuyao <hepuyao@kylinos.cn>  Thu, 21 Jan 2021 15:31:44 +0800
+
+ukui-panel (3.0.1-52) v101; urgency=medium
+
+  * 解决文件夹添加造成的编译报错的问题
+
+ -- hepuyao <hepuyao@kylinos.cn>  Thu, 21 Jan 2021 13:36:07 +0800
+
+ukui-panel (3.0.1-51) v101; urgency=medium
+
+  * 针对华为990 开始菜单，侧边栏，飞行模式的特殊处理
+
+ -- hepuyao <hepuyao@kylinos.cn>  Thu, 20 Jan 2021 17:17:38 +0800
+
+ukui-panel (3.0.1-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Sat, 01 Aug 2020 03:11:43 +0000
+
+ukui-panel (3.0.0-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian:
+    - Update ukui-panel.postinst.
+    - Update copyright.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Mon, 27 Jul 2020 01:05:06 +0000
+
+ukui-panel (2.0.7-1) unstable; urgency=medium
+
+  * New upstream bugfix release:
+    - Fix that panel stuck after invoke ukui-control-center.
+    - Fix that night mode causes the screen flicker.
+    - Don't exit if ukui-window-switch does not exist.
+  * debian/control:
+    - Add ukui-window-switch to suggests.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Thu, 16 Apr 2020 16:33:48 +0800
+
+ukui-panel (2.0.6-1) unstable; urgency=medium
+
+  * New upstream bugfix release:
+    - Fix that the applet window not autohide.
+    - Fix the i18n issue in night mode and calendar.
+    - Fix the coffliction between preview window and warkspace.
+    - Fix the wrong position of right-click menu.
+    - Fix the missing icon of disk.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Thu, 09 Apr 2020 17:35:53 +0800
+
+ukui-panel (2.0.5-1) unstable; urgency=medium
+
+  * New upstream bugfix release.
+    - Fix that disk popup window don't disappear.
+    - Fix calendar i18n issue.
+    - Fix the sorting issue of applets.
+    - Fix that sometimes applets disappear.
+    - Fix the wrong time of calendar.
+    - Fix the error when select holiday.
+    - Fix that panel doesn't follow the primary screen.
+    - Fix the wrong position of preview windows.
+    - Fix the error when adding application to quick launch area.
+    - Fix the wrong gsettings key.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Mon, 06 Apr 2020 19:53:00 +0800
+
+ukui-panel (2.0.4-1) unstable; urgency=medium
+
+  * New upstream bugfix-only release.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Mon, 30 Mar 2020 21:34:53 +0800
+
+ukui-panel (2.0.3-1) unstable; urgency=medium
+
+  * New upstream bugfix-only release.
+  * debian/control:
+    - Update the vcs location.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Mon, 23 Mar 2020 12:35:10 +0800
+
+ukui-panel (2.0.2-1) unstable; urgency=medium
+
+  * New upstream release:
+    - Update the UI of calendar by new design.
+    - Update the UI of plugin ukui-flash-disk.
+    - Fix the wrong position when panel changed direction.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Sat, 21 Mar 2020 16:52:54 +0800
+
+ukui-panel (2.0.1-1) unstable; urgency=medium
+
+  * New upstream release:
+    - Fix build under Arch.
+    - Fix the error when click calendar.
+    - Fix the error when show preview.
+    - Adjust the style.
+    - Add dbus interface.
+    - Add disk plugin.
+    - Add close button to preview.
+    - Add tray storage area.
+  * debian/control:
+    - Add libpoppler-dev, libpopplet-qt5-dev and libpeony-dev to
+      build-depends.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Thu, 12 Mar 2020 10:45:13 +0800
+
+ukui-panel (2.0.0-1) unstable; urgency=medium
+
+  * New upstream release.
+    - Migrate from gtk to qt.
+  * Debian/{control,compat}:
+    - Use debhelper-compat notation.
+    - Bump standards-version to 4.5.0.
+    - Set Rules-Requires-Root to no.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Sun, 02 Feb 2020 14:07:37 +0800
+
+ukui-panel (1.1.6-1) unstable; urgency=medium
+
+  * Change the default grouping type of window-list.
+  * Fix that window-list disappears after multi restart.
+  * Update the copyright.
+  * debian/control:
+    - Bump standards-version to 4.4.0.
+    - Drop mate-polkit.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Wed, 07 Aug 2019 11:25:09 +0800
+
+ukui-panel (1.1.5-1) unstable; urgency=medium
+
+  * Update es.po, fr.po, pt.po, ru.po.
+  * Update the theme when system theme changes.
+  * Fix the bug that window-list disappears accidentally.
+  * Fix the bug that the icon stuck after multiple clicks.
+  * Fix the bug that can't move the applet to the right of window-list.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Thu, 27 Dec 2018 20:12:06 +0800
+
+ukui-panel (1.1.4-1) unstable; urgency=medium
+
+  * Initial release. (Closes: #903943)
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Tue, 17 Jul 2018 11:15:52 +0800

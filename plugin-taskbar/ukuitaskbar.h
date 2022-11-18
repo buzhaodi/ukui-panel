@@ -113,6 +113,10 @@ public:
     inline UKUITaskBarIcon* fetchIcon()const{return m_taskbarIcon;}
     void pubAddButton(QuickLaunchAction* action) { addButton(action); }
     void pubSaveSettings() { saveSettings(); }
+    QString isComputerOrTrash(QString urlName);
+    bool pubCheckIfExist(QString name);
+    bool CheckIfExist(QString arg);
+    bool isDesktopFile(QString urlName);
 
     ///quicklaunch func
 
@@ -136,10 +140,14 @@ signals:
     void refreshIconGeometry();
 
 protected:
+    virtual void dragEnterEvent(QDragEnterEvent * event);
+    virtual void dragMoveEvent(QDragMoveEvent * event);
+
     void enterEvent(QEvent *);
     void leaveEvent(QEvent *);
     void mousePressEvent(QMouseEvent *);
     void mouseMoveEvent(QMouseEvent *e);
+    void dropEvent(QDropEvent *e);
 
 private slots:
 

@@ -713,6 +713,7 @@ void UKUITaskGroup::handleSavedEvent()
 void UKUITaskGroup::dragEnterEvent(QDragEnterEvent *event)
 {
     // only show the popup if we aren't dragging a taskgroup
+
     if (!event->mimeData()->hasFormat(mimeDataFormat())) {
         setPopupVisible(true);
     }
@@ -744,6 +745,58 @@ void UKUITaskGroup::mouseMoveEvent(QMouseEvent* event)
     // if dragging the taskgroup, do not show the popup
     setPopupVisible(false, true);
     UKUITaskButton::mouseMoveEvent(event);
+}
+
+void UKUITaskGroup::dropEvent(QDropEvent *event)
+{
+    const auto urls = event->mimeData()->urls().toSet();
+    qDebug()<<">>>>>>>>> urls:"<<urls;
+    for (const QUrl &url : urls)
+    {
+        XdgDesktopFile xdg;
+        QString urlName(url.isLocalFile() ? url.toLocalFile() : url.url());
+        qDebug()<<"~~~~~~~~~~~~~~~~ urlname"<<urlName;
+        QFileInfo ur(urlName);
+        QString fileName("/usr/share/applications/");
+
+        fileName.append(urlName.section('/', -1, -1));
+        qDebug()<<">>>>>>>>>>>>>>> fileName:"<<fileName;
+        fileName = m_parent->isComputerOrTrash(urlName);
+        urlName = m_parent->isComputerOrTrash(urlName);
+
+        if (m_parent->pubCheckIfExist(urlName)) return;
+        if (m_parent->pubCheckIfExist(fileName)) return;
+        if (m_parent->isDesktopFile(urlName)) {
+            if (ur.isSymLink()){
+                if (xdg.load(urlName) && xdg.isSuitable()) {
+                   if (m_parent->pubCheckIfExist(xdg.fileName())) return;
+                   m_parent->pubAddButton(new QuickLaunchAction(&xdg, this));
+                }
+            } else {
+                if (xdg.load(fileName) && xdg.isSuitable()) {
+                   if (m_parent->pubCheckIfExist(urlName)) return;
+                   m_parent->pubAddButton(new QuickLaunchAction(&xdg, this));
+                }
+            }
+//bxq        } else if (ur.exists() && ur.isExecutable() && !ur.isDir() || ur.isSymLink()) {
+//            if (ur.size() <= 153600)
+//                xdg.load(urlName);
+//            taskbar->pubAddButton(new QuickLaunchAction(urlName, this));
+//        } else if (ur.exists()) {
+//            if (ur.size() <= 153600)
+//                xdg.load(urlName);
+//            taskbar->pubAddButton(new QuickLaunchAction(urlName, this));
+//            //taskbar->pubAddButton(new QuickLaunchAction(urlName, urlName, "", this));
+        } else {
+            qWarning() << "XdgDesktopFile" << urlName << "is not valid";
+            QMessageBox::information(this, tr("Drop Error"),
+                                     tr("File/URL '%1' cannot be embedded into QuickLaunch for now").arg(urlName)
+                                     );
+        }
+    }
+    m_parent->pubSaveSettings();
+    emit t_saveSettings();
+    UKUITaskButton::dropEvent(event);
 }
 /************************************************
 

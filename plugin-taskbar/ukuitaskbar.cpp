@@ -472,6 +472,145 @@ bool UKUITaskBar::acceptWindow(WId window) const
     return !NET::typeMatchesMask(info.windowType(NET::AllTypesMask), normalFlag);
 }
 
+QString UKUITaskBar::isComputerOrTrash(QString urlName) {
+    if (!urlName.compare("computer:///"))
+        return QString("/usr/share/applications/peony-computer.desktop");
+    if (!urlName.compare("trash:///"))
+        return QString("/usr/share/applications/peony-trash.desktop");
+    return urlName;
+}
+
+bool UKUITaskBar::pubCheckIfExist(QString name) {
+
+    for (int i = 0; i < m_vBtn.size(); i++) {
+        QString cmpName;
+//bxq        cmpName = (!m_vBtn.value(i)->m_fileName.isEmpty() ? m_vBtn.value(i)->m_fileName :
+//                   (!m_vBtn.value(i)->file.isEmpty() ? m_vBtn.value(i)->file :
+//                    (!m_vBtn.value(i)->name.isEmpty() ? m_vBtn.value(i)->name : m_vBtn.value(i)->exec)));
+        cmpName = m_vBtn.value(i)->m_fileName;
+        if (cmpName.isEmpty()) return false;
+        if (cmpName.compare(name) == 0) return true;
+    }
+    return false;
+}
+
+bool UKUITaskBar::CheckIfExist(QString arg)
+{
+    if(countOfButtons() > 0)
+    {
+        const auto url = QUrl(arg);
+        QString fileName(url.isLocalFile() ? url.toLocalFile() : url.url());
+        XdgDesktopFile xdg;
+        xdg.load(fileName);
+        bool ifExist;
+        ifExist = checkButton(new QuickLaunchAction(&xdg, this));
+        return ifExist;
+    }
+    return 0;
+}
+
+void UKUITaskBar::dropEvent(QDropEvent *e)
+{
+    qDebug()<<"<<<<<<<<<<<<<<<< taskbar dropevent";
+    const auto urls = e->mimeData()->urls().toSet();
+    for (const QUrl &url : urls)
+    {
+        XdgDesktopFile xdg;
+        QString urlName(url.isLocalFile() ? url.toLocalFile() : url.url());
+        QFileInfo ur(urlName);
+        QString fileName("/usr/share/applications/");
+        qDebug()<<"<<<<<<<<<<<  taskbar filename before"<<fileName;
+        qDebug()<<"<<<<<<<<<<<  taskbar desktop"<<urlName.section('/', -1, -1);
+        fileName.append(urlName.section('/', -1, -1));
+        //fileName = isComputerOrTrash(urlName);
+        urlName = isComputerOrTrash(urlName);
+        qDebug()<<"<<<<<<<<<<<  taskbar filename after"<<fileName;
+        qDebug()<<"<<<<<<<<<<<  taskbar urlname"<<urlName;
+
+        if (CheckIfExist(urlName)) return;
+        if (CheckIfExist(fileName)) return;
+        if (isDesktopFile(urlName)) {
+            if (ur.isSymLink()){
+                if (xdg.load(urlName) && xdg.isSuitable()) {
+                   if (CheckIfExist(xdg.fileName())) return;
+                   addButton(new QuickLaunchAction(&xdg, this));
+                }
+            } else {
+                if (xdg.load(fileName) && xdg.isSuitable()) {
+                   if (CheckIfExist(urlName)) return;
+                   addButton(new QuickLaunchAction(&xdg, this));
+                }
+            }
+//        } else if (ur.exists() && ur.isExecutable() && !ur.isDir() || ur.isSymLink()) {
+//            if (ur.size() <= 153600)
+//                xdg.load(urlName);
+//            addButton(new QuickLaunchAction(urlName, this));
+//        } else if (ur.exists()) {
+//            if (ur.size() <= 153600)
+//                xdg.load(urlName);
+//            addButton(new QuickLaunchAction(urlName, this));
+//            //taskbar->pubAddButton(new QuickLaunchAction(urlName, urlName, "", this));
+        } else {
+            qWarning() << "XdgDesktopFile" << urlName << "is not valid";
+            QMessageBox::information(this, tr("Drop Error"),
+                                     tr("File/URL '%1' cannot be embedded into QuickLaunch for now").arg(urlName)
+                                     );
+        }
+    }
+    saveSettings();
+}
+
+void UKUITaskBar::dragEnterEvent(QDragEnterEvent* event)
+{
+    const auto urls = event->mimeData()->urls().toSet();
+    for (const QUrl &url : urls)
+    {
+        QString urlName(url.isLocalFile() ? url.toLocalFile() : url.url());
+        QString fileName("/usr/share/applications/");
+
+        fileName.append(urlName.section('/', -1, -1));
+        fileName = isComputerOrTrash(urlName);
+        urlName = isComputerOrTrash(urlName);
+        if (CheckIfExist(urlName)) return;
+        if (CheckIfExist(fileName)) return;
+        if (!isDesktopFile(urlName)) return;
+
+    }
+
+    if (event->mimeData()->hasFormat(UKUITaskGroup::mimeDataFormat()))
+    {
+        event->acceptProposedAction();
+        buttonMove(nullptr, qobject_cast<UKUITaskGroup *>(event->source()), event->pos());
+    } else
+        event->ignore();
+    if (event->mimeData()->hasUrls())
+    {
+        event->acceptProposedAction();
+        return;
+    }
+
+    if (event->source() && event->source()->parent() == this)
+    {
+        event->acceptProposedAction();
+    }
+    QWidget::dragEnterEvent(event);
+}
+
+/************************************************
+
+ ************************************************/
+void UKUITaskBar::dragMoveEvent(QDragMoveEvent * event)
+{
+    //we don't get any dragMoveEvents if dragEnter wasn't accepted
+
+    buttonMove(nullptr, qobject_cast<UKUITaskGroup *>(event->source()), event->pos());
+    QWidget::dragMoveEvent(event);
+}
+
+bool UKUITaskBar::isDesktopFile(QString urlName) {
+   return urlName.section('/', -1, -1).section('.', -1, -1) == QString("desktop");
+}
+
 void UKUITaskBar::buttonMove(UKUITaskGroup * dst, UKUITaskGroup * src, QPoint const & pos)
 {
     int src_index;
@@ -769,7 +908,6 @@ void UKUITaskBar::settingsChanged()
     refreshTaskList();
 }
 
-int i = 0;
 void UKUITaskBar::realign()
 {
     refreshButtonRotation();
@@ -1115,6 +1253,7 @@ void UKUITaskBar::addToTaskbar(QString arg)
 {
     const auto url=QUrl(arg);
     QString fileName(url.isLocalFile() ? url.toLocalFile() : url.url());
+    qDebug()<<"<<<<<<<<<<<  taskbar addToTaskbar filename"<<fileName;
     QFileInfo fi(fileName);
     XdgDesktopFile xdg;
     if (xdg.load(fileName)) {

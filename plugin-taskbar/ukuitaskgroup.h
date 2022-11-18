@@ -132,6 +132,7 @@ protected:
     void contextMenuEvent(QContextMenuEvent * event);
     void mouseMoveEvent(QMouseEvent * event);
     void mouseReleaseEvent(QMouseEvent *event);
+    void dropEvent(QDropEvent *event);
     int recalculateFrameWidth() const;
 
     void draggingTimerTimeout();
