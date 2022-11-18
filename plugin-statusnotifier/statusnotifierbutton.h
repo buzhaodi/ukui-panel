@@ -46,6 +46,11 @@
 #define ORG_UKUI_STYLE  "org.ukui.style"
 #define ICON_THEME_NAME "iconThemeName"
 #define STYLE_NAME "styleName"
+#define STYLE_NAME_KEY_DARK       "ukui-dark"
+#define STYLE_NAME_KEY_BLACK       "ukui-black"
+#define STYLE_NAME_KEY_LIGHT       "ukui-light"
+#define STYLE_NAME_KEY_WHITE       "ukui-white"
+#define STYLE_NAME_KEY_DEFAULT    "ukui-default"
 
 
 #if QT_VERSION < QT_VERSION_CHECK(5, 5, 0)
@@ -92,7 +97,6 @@ public:
     };
     QString hideAbleStatusNotifierButton();
     static QString mimeDataFormat() { return QLatin1String("x-ukui/statusnotifier-button"); }
-    QImage getBlackThemeIcon(QImage image);
 
 public slots:
     void newIcon();
@@ -105,6 +109,7 @@ public:
     QString mId;
     bool mIdStatus=false;
     bool mIconStatus=false;
+    QString m_toolTipTitle;
 
 private:
     SniAsync *interface;
@@ -125,8 +130,10 @@ private:
     bool mParamInit=false;
     QGSettings *mThemeSettings;
     QPoint mCursorLeftPos;
-    const qreal mBtnAlphaF = 0.13; //按钮背景透明度暂时使用UKUI3.1版本的透明度
-
+    const qreal mBlackHoverBtnAlphaF = 0.1;  //深色主题下按钮悬停和按下透明度
+    const qreal mBlackPressBtnAlphaF = 0.05;
+    const qreal mLightHoverBtnAlphaF = 0.05;  //浅色主题下按钮悬停和按下透明度
+    const qreal mLightPressBtnAlphaF = 0.1;
 
 signals:
     void switchButtons(StatusNotifierButton *from, StatusNotifierButton *to);
@@ -159,6 +166,8 @@ protected:
 private:
     void systemThemeChanges();
     void updataItemMenu();
+    void setHoverBtnProperty();
+    void setPressBtnProperty();
 
 };
 

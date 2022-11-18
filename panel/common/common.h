@@ -73,7 +73,6 @@
 #define ICON_SIZE_KEY       "iconsize"
 #define PANEL_POSITION_KEY  "panelposition"
 #define SHOW_TASKVIEW       "showtaskview"
-#define SHOW_NIGHTMODE      "shownightmode"
 
 #define TRANSPARENCY_SETTINGS       "org.ukui.control-center.personalise"
 #define TRANSPARENCY_KEY            "transparency"

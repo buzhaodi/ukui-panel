@@ -25,6 +25,19 @@ set(SOURCES
 find_package(X11 REQUIRED)
 
 find_package(PkgConfig)
+
+set(LIBRARIES
+    ${X11_LIBRARIES}
+    Qt5X11Extras
+    Qt::Quick
+    Qt5::QuickWidgets
+)
+
+find_package(QT NAMES Qt6 Qt5 COMPONENTS Core Quick Widgets QuickWidgets REQUIRED)
+find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Quick Widgets QuickWidgets REQUIRED)
+find_package(Qt${QT_VERSION_MAJOR} COMPONENTS QuickWidgets REQUIRED)
+
+
 pkg_check_modules(GIOUNIX2 REQUIRED gio-unix-2.0)
 pkg_check_modules(GLIB2 REQUIRED glib-2.0 gio-2.0)
 include_directories(${GLIB2_INCLUDE_DIRS})
@@ -35,13 +48,13 @@ include_directories(
     "${CMAKE_CURRENT_SOURCE_DIR}/../panel"
     ${GIOUNIX2_INCLUDE_DIRS}
 )
+include_directories(/usr/include/ukui-kwin/)
 
 set(LIBRARIES
     Qt5Xdg
     ${GIOUNIX2_LIBRARIES}
     ${X11_LIBRARIES}
     Qt5X11Extras
-    -lukui-com4cxx
 )
 
 install(FILES
@@ -51,6 +64,8 @@ install(FILES
     PERMISSIONS OWNER_EXECUTE OWNER_WRITE OWNER_READ GROUP_EXECUTE GROUP_READ GROUP_WRITE WORLD_READ WORLD_WRITE WORLD_EXECUTE
     GROUP_EXECUTE GROUP_READ
 )
+install(FILES ./preview.qml
+    DESTINATION "/usr/share/ukui/ukui-panel/plugin-taskbar")
 
 include(../cmake/UkuiPluginTranslationTs.cmake)
 ukui_plugin_translate_ts(${PLUGIN})

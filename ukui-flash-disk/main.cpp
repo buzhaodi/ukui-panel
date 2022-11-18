@@ -31,6 +31,11 @@
 #include "MainController.h"
 #include "fdapplication.h"
 
+bool isFileExists(const string& name) {
+  struct stat buffer;
+  return (stat(name.c_str(), &buffer) == 0);
+}
+
 int main(int argc, char *argv[])
 {
     initUkuiLog4qt("ukui-flash-disk");
@@ -47,7 +52,11 @@ int main(int argc, char *argv[])
     QGuiApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
     QString id = QString("ukui-flash-disk_%1_%2").arg(getuid()).arg(QLatin1String(getenv("DISPLAY")));
     FDApplication a(id, argc, argv);
+    string path = "/usr/share/ukui/ukui-panel/kylin-device-daemon.lock";
 
+    if(isFileExists(path)){
+        exit(0);
+    }
     // Process does not exit implicitly
     a.setQuitOnLastWindowClosed(false);
     if (a.isRunning()) {

@@ -78,14 +78,12 @@ public:
         SelectType_Image = 3        //图片背景
     };
 
-    explicit LunarCalendarMonthItem(QWidget *parent = 0);
+    explicit LunarCalendarMonthItem(QString fontName, QWidget *parent = 0);
     QMap<QString,QMap<QString,QString>> worktime;
-
+    void onEnter();
+    void onLeave();
+    void onSelected();
 protected:
-    void enterEvent(QEvent *);
-    void leaveEvent(QEvent *);
-    void mousePressEvent(QMouseEvent *);
-    void mouseReleaseEvent(QMouseEvent *);
     void paintEvent(QPaintEvent *);
     void drawBg(QPainter *painter);
     void drawBgCurrent(QPainter *painter, const QColor &color);
@@ -125,7 +123,7 @@ private:
     QColor selectBgColor;           //选中日期背景颜色
     QColor hoverBgColor;            //悬停日期背景颜色
 
-
+    QFont m_font;
 
 public:
     bool getSelect()                const;
@@ -159,7 +157,10 @@ public:
 
     QSize sizeHint()                const;
     QSize minimumSizeHint()         const;
-
+    void setFont(const QFont &font){
+        m_font = font;
+        repaint();
+    }
 public Q_SLOTS:
     //设置是否选中
     void setSelect(bool select);

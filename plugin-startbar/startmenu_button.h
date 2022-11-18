@@ -61,6 +61,7 @@ private:
     QString getCanHibernateResult();
     QString getCanSuspendResult();
     bool hasMultipleUsers();
+    bool canSwitch();
 
 private slots:
     void ScreenServer();

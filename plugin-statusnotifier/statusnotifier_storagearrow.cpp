@@ -21,23 +21,20 @@
 #include "../panel/customstyle.h"
 #include <QApplication>
 
-StatusNotifierStorageArrow::StatusNotifierStorageArrow(IUKUIPanelPlugin* plugin, StatusNotifierWidget *parent):
+StatusNotifierStorageArrow::StatusNotifierStorageArrow(IUKUIPanelPlugin* plugin, QWidget *parent):
 mPlugin(plugin)
 {
     mParent=parent;
     this->setParent(parent);
     this->setAcceptDrops(true);
 
+
     systemThemeChanges();
     //设置按钮属性
     this->setProperty("useButtonPalette",true);
     this->setAutoRaise(true);
-    QPalette pal = qApp->palette();
-    QColor col = pal.color(QPalette::Active, QPalette::ButtonText);
-    col.setAlphaF(mBtnAlphaF);
-    pal.setColor(QPalette::Button, col);
-    this->setPalette(pal);
     this->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    setHoverBtnProperty();
 
     const QByteArray id(UKUI_PANEL_SETTINGS);
     if(QGSettings::isSchemaInstalled(id)){
@@ -89,8 +86,15 @@ void StatusNotifierStorageArrow::dragLeaveEvent(QDragLeaveEvent *event)
 
 void StatusNotifierStorageArrow::mousePressEvent(QMouseEvent *e)
 {
+   setPressBtnProperty();
+}
+
+void StatusNotifierStorageArrow::mouseReleaseEvent(QMouseEvent *e)
+{
+    setHoverBtnProperty();
+
     if(e->button() == Qt::LeftButton){
-        if(mParent->Direction){
+        if(mPlugin->panel()->isHorizontal()){
             if(mGsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()){
                 setIcon(QIcon::fromTheme("ukui-start-symbolic"));
                 mGsettings->set(SHOW_STATUSNOTIFIER_BUTTON,false);
@@ -111,11 +115,12 @@ void StatusNotifierStorageArrow::mousePressEvent(QMouseEvent *e)
             }
         }
     }
+    QToolButton::mouseReleaseEvent(e);
 }
 
 void StatusNotifierStorageArrow::setArrowIcon()
 {
-    if(mParent->Direction){
+    if(mPlugin->panel()->isHorizontal()){
         if(mGsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()){
             setIcon(QIcon::fromTheme("ukui-end-symbolic"));
         }
@@ -140,18 +145,14 @@ void StatusNotifierStorageArrow::systemThemeChanges()
         mThemeSettings = new QGSettings(styleId);
         connect(mThemeSettings, &QGSettings::changed, this, [=] (const QString &key){
             if(key == STYLE_NAME) {
-                QPalette pal = qApp->palette();
-                QColor col = pal.color(QPalette::Active, QPalette::ButtonText);
-                col.setAlphaF(mBtnAlphaF);
-                pal.setColor(QPalette::Button, col);
-                this->setPalette(pal);
+                setHoverBtnProperty();
             }
         });
     }
 }
 
 void StatusNotifierStorageArrow::resizeEvent(QResizeEvent *event){
-    if (mParent->Direction)
+    if (mPlugin->panel()->isHorizontal())
     {
         this->setIconSize(QSize(this->width()*0.5,this->width()*0.5));
     }
@@ -166,9 +167,9 @@ void StatusNotifierStorageArrow::resizeEvent(QResizeEvent *event){
 void StatusNotifierStorageArrow::paintEvent(QPaintEvent *event)
 {
     if (mPlugin->panel()->isHorizontal()) {
-        this->setFixedSize(mPlugin->panel()->panelSize()*0.7-4, mPlugin->panel()->panelSize()-4);
+        this->setFixedSize(mPlugin->panel()->panelSize()*0.7, mPlugin->panel()->panelSize()*0.7);
     } else {
-        this->setFixedSize(mPlugin->panel()->panelSize()-4, mPlugin->panel()->panelSize()*0.7-4);
+        this->setFixedSize(mPlugin->panel()->panelSize()*0.7, mPlugin->panel()->panelSize()*0.7);
     }
     QToolButton::paintEvent(event);
 }
@@ -178,4 +179,41 @@ void StatusNotifierStorageArrow::mouseMoveEvent(QMouseEvent *e)
     QDrag *drag = new QDrag(this);
     drag->exec();
     drag->deleteLater();
+}
+void StatusNotifierStorageArrow::setHoverBtnProperty()
+{
+    if(mThemeSettings) {
+        QStringList allKeys = mThemeSettings->keys();
+        if(allKeys.contains(STYLE_NAME)) {
+            QPalette pal = qApp->palette();
+            QColor col = pal.color(QPalette::Active, QPalette::ButtonText);
+            QString styleName = mThemeSettings->get(STYLE_NAME).toString();
+            if(styleName==STYLE_NAME_KEY_DARK || styleName==STYLE_NAME_KEY_BLACK) {
+                col.setAlphaF(mBlackHoverBtnAlphaF);
+            } else if(styleName==STYLE_NAME_KEY_LIGHT || styleName==STYLE_NAME_KEY_WHITE || styleName==STYLE_NAME_KEY_DEFAULT) {
+                col.setAlphaF(mLightHoverBtnAlphaF);
+            }
+            pal.setColor(QPalette::Button, col);
+            this->setPalette(pal);
+        }
+    }
+}
+
+void StatusNotifierStorageArrow::setPressBtnProperty()
+{
+    if(mThemeSettings) {
+        QStringList allKeys = mThemeSettings->keys();
+        if(allKeys.contains(STYLE_NAME)) {
+            QPalette pal = qApp->palette();
+            QColor col = pal.color(QPalette::Active, QPalette::ButtonText);
+            QString styleName = mThemeSettings->get(STYLE_NAME).toString();
+            if(styleName==STYLE_NAME_KEY_DARK || styleName==STYLE_NAME_KEY_BLACK) {
+                col.setAlphaF(mBlackPressBtnAlphaF);
+            } else if(styleName==STYLE_NAME_KEY_LIGHT || styleName==STYLE_NAME_KEY_WHITE || styleName==STYLE_NAME_KEY_DEFAULT) {
+                col.setAlphaF(mLightPressBtnAlphaF);
+            }
+            pal.setColor(QPalette::Button, col);
+            this->setPalette(pal);
+        }
+    }
 }

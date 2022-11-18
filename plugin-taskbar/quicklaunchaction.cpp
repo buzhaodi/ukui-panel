@@ -42,7 +42,6 @@
 #include <QFileInfo>
 #include <QtX11Extras/QX11Info>
 #include <kstartupinfo.h>
-#include <ukuisdk/kylin-com4cxx.h>
 
 //#define USE_STARTUP_INFO true
 
@@ -105,31 +104,9 @@ void pid_callback(GDesktopAppInfo *appinfo, GPid pid, gpointer user_data) {
 }
 #endif
 
-bool QuickLaunchAction::getCurrentMode()
-{
-    static QString projectCode = nullptr;
-    QString deviceName = "V10SP1";
-    bool isTabletmode = false;
-
-    if (nullptr == projectCode) {
-        QString arg = QString::fromStdString(KDKGetPrjCodeName());
-        projectCode = arg.toLower();
-    }
-    if (QString::compare(projectCode,deviceName) == 0) {
-        QString feature = QString::fromStdString(KDKGetOSRelease("V10SP1"));
-        if (feature == "3") {
-            isTabletmode = true; //XC
-        } else {
-            isTabletmode = false;//主线
-        }
-    }
-    return isTabletmode;
-}
-
 /*解析Exec字段*/
 void QuickLaunchAction::execAction(QString additionalAction)
 {
-    m_tabletMode = getCurrentMode();
     UKUITaskBar *uqk = qobject_cast<UKUITaskBar*>(parent());
     QString exec(data().toString());
     bool showQMessage = false;
@@ -163,13 +140,15 @@ void QuickLaunchAction::execAction(QString additionalAction)
                     KStartupInfo::sendStartup(*startInfoId, data);
 
 
-                    if (m_tabletMode) {
-                        QDBusInterface iface("com.kylin.AppManager",
-                                             "/com/kylin/AppManager",
-                                             "com.kylin.AppManager",
-                                             QDBusConnection::sessionBus());
-                        iface.call("LaunchApp",exec);
-                    } else {
+                    QDBusInterface iface("com.kylin.AppManager",
+                                         "/com/kylin/AppManager",
+                                         "com.kylin.AppManager",
+                                         QDBusConnection::sessionBus());
+                    QDBusReply<bool> reply;
+                    if (iface.isValid()) {
+                        reply = iface.call("LaunchApp",exec);
+                    }
+                    if (!iface.isValid() || !reply.isValid() || !reply) {
                         GDesktopAppInfo * appinfo=g_desktop_app_info_new_from_filename(xdg.fileName().toStdString().data());
                         needCleanup = !g_desktop_app_info_launch_uris_as_manager(appinfo, nullptr, nullptr,
                                                                                  GSpawnFlags::G_SPAWN_DEFAULT, nullptr, nullptr,
@@ -181,13 +160,15 @@ void QuickLaunchAction::execAction(QString additionalAction)
                         }
                     }
 #else
-                    if (m_tabletMode) {
-                        QDBusInterface iface("com.kylin.AppManager",
-                                             "/com/kylin/AppManager",
-                                             "com.kylin.AppManager",
-                                             QDBusConnection::sessionBus());
-                        iface.call("LaunchApp",exec);
-                    } else {
+                    QDBusInterface iface("com.kylin.AppManager",
+                                         "/com/kylin/AppManager",
+                                         "com.kylin.AppManager",
+                                         QDBusConnection::sessionBus());
+                    QDBusReply<bool> reply;
+                    if (iface.isValid()) {
+                        reply = iface.call("LaunchApp",exec);
+                    }
+                    if (!iface.isValid() || !reply.isValid() || !reply) {
                         GDesktopAppInfo * appinfo=g_desktop_app_info_new_from_filename(xdg.fileName().toStdString().data());
                         if (!g_app_info_launch_uris(G_APP_INFO(appinfo),nullptr, nullptr, nullptr)) {
                             showQMessage =true;

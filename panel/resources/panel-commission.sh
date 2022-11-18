@@ -19,20 +19,6 @@ else
   #sed -i 's/hibernate=show/hibernate=hide/' ${HOME}/.config/ukui/panel-commission.ini
 fi
 
-## 华为990 屏蔽夜间模式
-env | grep "XDG_SESSION_TYPE=wayland"
-if [ $? -ne 0 ]; then
-  echo " "
-else
-  echo "华为990"
-  while read line1
-  do
-    if [[ $line1 == *nightmode* ]];then
-      sed -i 's/nightmode=show/nightmode=hide/' ${HOME}/.config/ukui/panel-commission.ini
-    fi
-  done < ${HOME}/.config/ukui/panel-commission.ini
-fi
-
 ##拷贝配置文件到用户目录
 panelConfigFile="${HOME}/.config/ukui/panel.conf"
 echo $panelConfigFile

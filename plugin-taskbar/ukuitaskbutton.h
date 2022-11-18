@@ -52,15 +52,7 @@ class QMimeData;
 class UKUITaskGroup;
 class UKUITaskBar;
 class IUKUIPanelPlugin;
-class QuicklaunchMenu:public QMenu
-{
-public:
-    QuicklaunchMenu();
-    ~QuicklaunchMenu();
-protected:
-    void contextMenuEvent(QContextMenuEvent*);
 
-};
 class LeftAlignedTextStyle : public QProxyStyle
 {
     using QProxyStyle::QProxyStyle;
@@ -79,7 +71,7 @@ class UKUITaskButton : public QToolButton
     Q_PROPERTY(Qt::Corner origin READ origin WRITE setOrigin)
 
 public:
-    explicit UKUITaskButton(QString appName,const WId window, UKUITaskBar * taskBar, QWidget *parent = 0);
+    explicit UKUITaskButton(const WId window, UKUITaskBar * taskBar, QWidget *parent = 0);
     explicit UKUITaskButton(QString iconName, QString caption, const WId window, UKUITaskBar * taskbar, QWidget *parent = 0);
     UKUITaskButton(QuickLaunchAction * act, IUKUIPanelPlugin * plugin, QWidget* parent = 0);
     virtual ~UKUITaskButton();
@@ -92,9 +84,6 @@ public:
     void setUrgencyHint(bool set);
 
     bool isOnDesktop(int desktop) const;
-    bool isOnCurrentScreen() const;
-    bool isMinimized() const;
-    void updateText();
     void setLeaderWindow(WId leaderWindow);
     bool isLeaderWindow(WId compare) { return m_window == compare; }
 
@@ -109,31 +98,22 @@ public:
      * */
     bool hasDragAndDropHover() const;
 
-    /////////////////////////////////
+
     QHash<QString,QString> settingsMap();
     QString m_fileName;
-    QString m_file;
-    QString m_name;
-    QString m_exec;
 
-    void toDomodifyQuicklaunchMenuAction(bool direction) { modifyQuicklaunchMenuAction(direction);}
+    void toDoModifyQuicklaunchMenuAction(bool direction) { modifyQuicklaunchMenuAction(direction);}
 
     bool m_isWinActivate;  //1为激活状态，0为隐藏状态
     QString m_iconName;
     QString m_caption;
 
+    inline IUKUIPanelPlugin * plugin() const { return m_plugin; }
+
 public slots:
     void raiseApplication();
     void minimizeApplication();
-    void maximizeApplication();
-    void deMaximizeApplication();
-    void shadeApplication();
-    void unShadeApplication();
     void closeApplication();
-    void moveApplicationToDesktop();
-    void moveApplication();
-    void resizeApplication();
-    void setApplicationLayer();
     void setOrigin(Qt::Corner);
 
     void updateIcon();
@@ -141,8 +121,9 @@ public slots:
     //////
 
     void selfRemove();
-    void this_customContextMenuRequested(const QPoint & pos);
+    void customContextMenuRequestedSlot(const QPoint & pos);
     void setGroupIcon(QIcon ico);
+    void setTaskButtonVisible(bool visible);
 
 
 protected:
@@ -153,7 +134,6 @@ protected:
     void mousePressEvent(QMouseEvent *event);
     virtual void mouseReleaseEvent(QMouseEvent *event);
     void mouseMoveEvent(QMouseEvent *event);
-    virtual void contextMenuEvent(QContextMenuEvent *event);
     void enterEvent(QEvent *);
     void leaveEvent(QEvent *);
     void paintEvent(QPaintEvent *);
@@ -162,16 +142,10 @@ protected:
     virtual QMimeData * mimeData();
     static bool m_draggging;
 
-    inline IUKUIPanelPlugin * plugin() const { return m_plugin; }
-
-    /////////////////////////////////////
-    //virtual QMimeData * mimeData();
-
 private:
     bool m_statFlag = true;
 
     WId m_window;
-    QString m_appName;
     bool m_urgencyHint;
     QPoint m_dragStartPosition;
     Qt::Corner m_origin;
@@ -192,7 +166,7 @@ private:
     ///////////////////////////////////
     QuickLaunchAction *m_act;
     QAction *m_deleteAct;
-    QuicklaunchMenu *m_menu;
+    QMenu *m_menu;
     QPoint m_dragStart;
     TaskButtonStatus m_quickLanuchStatus;
     CustomStyle m_toolButtonStyle;
@@ -230,7 +204,7 @@ public:
 private:
     UKUITaskButton *m_button;
 };
-//typedef QHash<WId,UKUITaskButton*> UKUITaskButtonHash;
+typedef QHash<WId,UKUITaskButton*> UKUITaskButtonHash;
 //typedef QHash<WId,QWidget*> UKUITaskButtonHash;
 
 #endif // UKUITASKBUTTON_H

@@ -36,10 +36,11 @@ class StatusNotifierStorageArrow : public QToolButton
 {
     Q_OBJECT
 public:
-    StatusNotifierStorageArrow(IUKUIPanelPlugin* plugin, StatusNotifierWidget *parent = nullptr);
+    StatusNotifierStorageArrow(IUKUIPanelPlugin* plugin, QWidget *parent = nullptr);
     ~StatusNotifierStorageArrow();
 protected:
     void mousePressEvent(QMouseEvent *e);
+    void mouseReleaseEvent(QMouseEvent *e);
     void mouseMoveEvent(QMouseEvent *e);
     void dropEvent(QDropEvent *event);
     void dragEnterEvent(QDragEnterEvent *event);
@@ -49,15 +50,19 @@ protected:
 private:
     void setArrowIcon();
     void systemThemeChanges();
+    void setHoverBtnProperty();
+    void setPressBtnProperty();
 
 private:
     QGSettings *mGsettings;
-    StatusNotifierWidget *mParent;
+    QWidget *mParent;
     int mPanelPosition;
     IUKUIPanelPlugin* mPlugin;
     QGSettings *mThemeSettings;
-    const qreal mBtnAlphaF = 0.13; //按钮背景透明度暂时使用UKUI3.1版本的透明度
-
+    const qreal mBlackHoverBtnAlphaF = 0.1;  //深色主题下按钮悬停和按下透明度
+    const qreal mBlackPressBtnAlphaF = 0.05;
+    const qreal mLightHoverBtnAlphaF = 0.05;  //浅色主题下按钮悬停和按下透明度
+    const qreal mLightPressBtnAlphaF = 0.1;
 signals:
     void addButton(QString button);
 };

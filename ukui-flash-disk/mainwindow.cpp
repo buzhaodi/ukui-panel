@@ -259,12 +259,15 @@ bool MainWindow::getDevInterface(QString strDev)
     if(!m_ismountadd){
         while(p->canReadLine()) {
             QString str = p->readLine();
-            QStringList infoList = str.split('\n');
-            QStringList::Iterator it = infoList.begin();
-            for (; it != infoList.end(); it++){
-                if((*it==("E: ID_BUS=ata"))&&(!g_str_has_prefix(chDev,"/dev/sr"))){
-                    return false;
-                }
+            if(g_str_has_prefix(str.toLatin1().data(),"E: ID_PATH")){
+              QStringList infoList = str.split('-');
+              QStringList::Iterator it = infoList.begin();
+              for (; it != infoList.end(); it++){
+                  if((*it==("ata"))&&(!g_str_has_prefix(chDev,"/dev/sr"))){
+                      qDebug()<<"---tt-is sata-"<<(*it);
+                      return false;
+                  }
+              }
             }
         }
     }else{
@@ -2750,6 +2753,7 @@ bool MainWindow::doRealEject(EjectDeviceInfo* peDeviceInfo, GMountUnmountFlags f
     GVolumeMonitor *g_volume_monitor = g_volume_monitor_get();
     if (!peDeviceInfo->strDriveId.isEmpty()) {
         current_drive_list = g_volume_monitor_get_connected_drives(g_volume_monitor);
+        QString devName;
         for (lDrive = current_drive_list; lDrive != NULL; lDrive = lDrive->next) {
             GDrive *gdrive = (GDrive *)lDrive->data;
             char *devPath = g_drive_get_identifier(gdrive,G_DRIVE_IDENTIFIER_KIND_UNIX_DEVICE);
@@ -2776,6 +2780,7 @@ bool MainWindow::doRealEject(EjectDeviceInfo* peDeviceInfo, GMountUnmountFlags f
                         }
                     }
                 }
+                devName = devPath;
                 g_free(devPath);
             }
         }
@@ -2790,7 +2795,14 @@ bool MainWindow::doRealEject(EjectDeviceInfo* peDeviceInfo, GMountUnmountFlags f
                             peDeviceInfo->pVoid);
                     isDone = true;
                 } else {
-                    if (g_drive_can_eject(devDrive)){//for udisk or DVD.
+                    if (!devName.startsWith ("/dev/sr") && (g_drive_can_stop(devDrive) || g_drive_is_removable(devDrive))) {//for mobile harddisk.
+                        g_drive_stop(devDrive, flag, NULL, NULL,
+                                     GAsyncReadyCallback(driveStopCb),
+                                     peDeviceInfo);
+                        isDone = true;
+                    }
+
+                    if (!isDone && g_drive_can_eject(devDrive)){//for udisk or DVD.
                         g_drive_eject_with_operation(devDrive,
                                 flag,
                                 NULL,
@@ -2811,11 +2823,6 @@ bool MainWindow::doRealEject(EjectDeviceInfo* peDeviceInfo, GMountUnmountFlags f
                             isDone = true;
                         }
                         #endif
-                    } else if(g_drive_can_stop(devDrive) || g_drive_is_removable(devDrive)){//for mobile harddisk.
-                        g_drive_stop(devDrive, flag, NULL, NULL,
-                                    GAsyncReadyCallback(driveStopCb),
-                                    peDeviceInfo);
-                        isDone = true;
                     }
                 }
             }

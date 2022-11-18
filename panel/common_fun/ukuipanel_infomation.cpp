@@ -195,6 +195,20 @@ QVariantList UKuiPanelInformation::GetPrimaryScreenPhysicalGeometry()
 
 QString UKuiPanelInformation::GetPanelPosition()
 {
-    QString str="bottom";
+    QString str;
+    switch(m_panelPosition) {
+    case PanelPosition::Top:
+        str="top";
+        break;
+    case PanelPosition::Left:
+        str="left";
+        break;
+    case PanelPosition::Right:
+        str="right";
+        break;
+    default:
+        str="bottom";
+        break;
+    }
     return str;
 }
