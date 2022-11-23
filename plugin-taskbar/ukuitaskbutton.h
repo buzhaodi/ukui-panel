@@ -101,6 +101,7 @@ public:
 
     QHash<QString,QString> settingsMap();
     QString m_fileName;
+    QString m_desktopName;
 
     void toDoModifyQuicklaunchMenuAction(bool direction) { modifyQuicklaunchMenuAction(direction);}
 

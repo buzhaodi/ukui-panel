@@ -112,10 +112,13 @@ public:
     inline IUKUIPanelPlugin * plugin() const { return m_plugin; }
     inline UKUITaskBarIcon* fetchIcon()const{return m_taskbarIcon;}
     void pubAddButton(QuickLaunchAction* action) { addButton(action); }
+    void pubAddToTaskbar(QString desktopPath) { addToTaskbar(desktopPath); }
     void pubSaveSettings() { saveSettings(); }
     QString isComputerOrTrash(QString urlName);
-    bool pubCheckIfExist(QString name);
-    bool CheckIfExist(QString arg);
+    bool isQuickLaunchBtn(QString name);
+    bool isKnownWindows(QString desktopName);
+    QString getKnownWindowsDesktopPath(QString desktopName);
+    bool checkIfExist(QString desktopName);
     bool isDesktopFile(QString urlName);
 
     ///quicklaunch func
@@ -202,7 +205,7 @@ private:
     TaskStatus m_taskStatus;
 
     /// quicklaunch parameter
-    QVector<UKUITaskGroup*> m_vBtn;
+    QVector<UKUITaskGroup*> m_vQuickLaunchBtn; //快速启动按钮列表  QuickLaunch
     QGSettings *m_settings;
 
     QWidget *m_tmpWidget;
@@ -214,7 +217,7 @@ private:
     void setMaskPostion();
 
 private:
-    QMap<WId, UKUITaskGroup*> m_knownWindows; //!< Ids of known windows (mapping to buttons/groups)
+    QMap<WId, UKUITaskGroup*> m_knownWindows; //!< Ids of known windows (mapping to buttons/groups) 未固定的按钮
     QList <WId> m_swid;
     UKUi::GridLayout *m_layout;
 
