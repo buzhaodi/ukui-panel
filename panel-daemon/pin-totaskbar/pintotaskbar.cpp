@@ -43,19 +43,21 @@ bool PinToTaskbar::RemoveFromTaskbar(const QString &desktop)
 
 bool PinToTaskbar::CheckIfExist(const QString &desktop)
 {
-    QString fixdDesktop;
+    //兼容处理，传入desktop路径和文件名都可以匹配
+    QString desktopName;
+    if(desktop.contains("/")) {
+        desktopName = desktop.section('/', -1, -1);
+    } else
+        desktopName = desktop;
+    QString fixdDesktopName;
     const auto apps = getTaskbarFixedList();
-
     for (const QMap<QString, QVariant> &app : apps) {
-        fixdDesktop = app.value("desktop", "").toString();
-
-        if (fixdDesktop.contains(desktop)) {
+        fixdDesktopName = app.value("desktop", "").toString().section('/', -1, -1);
+        if (fixdDesktopName.contains(desktopName)) {
             return true;
         }
     }
-
     return false;
-
 }
 
 QList<QMap<QString, QVariant> > PinToTaskbar::getTaskbarFixedList()

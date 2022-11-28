@@ -101,6 +101,7 @@ UKUITaskGroup::UKUITaskGroup(QuickLaunchAction * act, IUKUIPanelPlugin * plugin,
     setIconSize(QSize(m_plugin->panel()->iconSize(), m_plugin->panel()->iconSize()));
 
     m_fileName=act->m_settingsMap["desktop"];
+    m_desktopName = m_fileName.section('/', -1, -1);
     this->setStyle(new CustomStyle());
 }
 
@@ -193,6 +194,7 @@ void UKUITaskGroup::initDesktopFileName(int window) {
     QString processExeName = reply.value();
     if (!processExeName.isEmpty()) {
         m_fileName = processExeName;
+        m_desktopName = m_fileName.section('/', -1, -1);
     }
 }
 
@@ -749,51 +751,37 @@ void UKUITaskGroup::mouseMoveEvent(QMouseEvent* event)
 
 void UKUITaskGroup::dropEvent(QDropEvent *event)
 {
-    const auto urls = event->mimeData()->urls().toSet();
-    qDebug()<<">>>>>>>>> urls:"<<urls;
-    for (const QUrl &url : urls)
-    {
-        XdgDesktopFile xdg;
-        QString urlName(url.isLocalFile() ? url.toLocalFile() : url.url());
-        qDebug()<<"~~~~~~~~~~~~~~~~ urlname"<<urlName;
-        QFileInfo ur(urlName);
-        QString fileName("/usr/share/applications/");
+    const QSet<QUrl> dragDesktopUrls = event->mimeData()->urls().toSet();
+    //支持拖拽多个图标。对链表遍历，逐个处理
+    for (const QUrl &url : dragDesktopUrls) {
+        bool isHandle = false;
+        //解析dragDesktopUrl 获取 Desktop文件名
+        QString dragDesktopPath(url.isLocalFile() ? url.toLocalFile() : url.url());
+        QString dragDesktopName = dragDesktopPath.section('/', -1, -1);
 
-        fileName.append(urlName.section('/', -1, -1));
-        qDebug()<<">>>>>>>>>>>>>>> fileName:"<<fileName;
-        fileName = m_parent->isComputerOrTrash(urlName);
-        urlName = m_parent->isComputerOrTrash(urlName);
-
-        if (m_parent->pubCheckIfExist(urlName)) return;
-        if (m_parent->pubCheckIfExist(fileName)) return;
-        if (m_parent->isDesktopFile(urlName)) {
-            if (ur.isSymLink()){
-                if (xdg.load(urlName) && xdg.isSuitable()) {
-                   if (m_parent->pubCheckIfExist(xdg.fileName())) return;
-                   m_parent->pubAddButton(new QuickLaunchAction(&xdg, this));
-                }
-            } else {
-                if (xdg.load(fileName) && xdg.isSuitable()) {
-                   if (m_parent->pubCheckIfExist(urlName)) return;
-                   m_parent->pubAddButton(new QuickLaunchAction(&xdg, this));
+        // A- 按钮已固定，不作处理
+        if(m_parent->isQuickLaunchBtn(dragDesktopName)) {
+            isHandle = true;
+            break;
+        }
+        // B- 按钮已打开，未固定，做固定按钮操作
+        if(isHandle == false) {
+            if(m_parent->isKnownWindows(dragDesktopName)) {
+                QString desktopPath = m_parent->getKnownWindowsDesktopPath(dragDesktopName);
+                if(!desktopPath.isEmpty()) {
+                    m_parent->pubAddToTaskbar(desktopPath);
+                    m_parent->realign();
+                    isHandle = true;
+                    break;
                 }
             }
-//bxq        } else if (ur.exists() && ur.isExecutable() && !ur.isDir() || ur.isSymLink()) {
-//            if (ur.size() <= 153600)
-//                xdg.load(urlName);
-//            taskbar->pubAddButton(new QuickLaunchAction(urlName, this));
-//        } else if (ur.exists()) {
-//            if (ur.size() <= 153600)
-//                xdg.load(urlName);
-//            taskbar->pubAddButton(new QuickLaunchAction(urlName, this));
-//            //taskbar->pubAddButton(new QuickLaunchAction(urlName, urlName, "", this));
-        } else {
-            qWarning() << "XdgDesktopFile" << urlName << "is not valid";
-            QMessageBox::information(this, tr("Drop Error"),
-                                     tr("File/URL '%1' cannot be embedded into QuickLaunch for now").arg(urlName)
-                                     );
+        }
+        // C- taskbar中没有该按钮， 创建新按钮，固定按钮
+        if(isHandle == false) {
+            m_parent->pubAddToTaskbar(dragDesktopPath);
         }
     }
+
     m_parent->pubSaveSettings();
     emit t_saveSettings();
     UKUITaskButton::dropEvent(event);
