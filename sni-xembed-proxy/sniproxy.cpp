@@ -50,6 +50,7 @@
 //#include "statusnotifieritemadaptor.h"
 #include "statusnotifierwatcher_interface.h"
 
+#include "xtestsender.h"
 
 //#define VISUAL_DEBUG
 
@@ -471,6 +472,7 @@ QString SNIProxy::Id() const
         return QString::number(m_windowId);
     }
     return title;
+
 }
 
 KDbusImageVector SNIProxy::IconPixmap() const
@@ -498,15 +500,16 @@ QString SNIProxy::Title() const
     QString appDesktopPath = getDesktop->tranIdToDesktop(window.win());
     delete getDesktop;
     if(QFile::exists(appDesktopPath)){
-        XdgDesktopFile xdg;
-        xdg.load(appDesktopPath);
-        toolTip = xdg.localizedValue("Name").toString();
-        if(!toolTip.isEmpty()){
-            return toolTip;
-        }
+       XdgDesktopFile xdg;
+       xdg.load(appDesktopPath);
+       toolTip = xdg.localizedValue("Name").toString();
+       if(!toolTip.isEmpty()){
+           return toolTip;
+       }
     }
     toolTip = QString(window.windowClassClass());
     return toolTip;
+
 }
 
 int SNIProxy::WindowId() const
@@ -612,7 +615,7 @@ void SNIProxy::sendClick(uint8_t mouseButton, int x, int y)
         xcb_send_event(c, false, m_windowId, XCB_EVENT_MASK_BUTTON_PRESS, (char *) event);
         delete event;
     } else {
-//        sendXTestPressed(QX11Info::display(), mouseButton);
+        sendXTestPressed(QX11Info::display(), mouseButton);
     }
 
     //mouse up
@@ -636,7 +639,7 @@ void SNIProxy::sendClick(uint8_t mouseButton, int x, int y)
         xcb_send_event(c, false, m_windowId, XCB_EVENT_MASK_BUTTON_RELEASE, (char *) event);
         delete event;
     } else {
-//        sendXTestReleased(QX11Info::display(), mouseButton);
+        sendXTestReleased(QX11Info::display(), mouseButton);
     }
 
 #ifndef VISUAL_DEBUG

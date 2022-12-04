@@ -37,6 +37,13 @@ private:
     int m_panelPosition;
     int m_panelSize;
 
+    enum PanelPosition{
+        Bottom  = 0,
+        Top     = 1,
+        Left    = 2,
+        Right   = 3
+    };
+
 public Q_SLOTS:
     QVariantList GetPrimaryScreenGeometry();
     QVariantList GetPrimaryScreenAvailableGeometry();

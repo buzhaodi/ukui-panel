@@ -179,7 +179,14 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
     PanelCommission::panelConfigFileValueInit(true);
     PanelCommission::panelConfigFileReset(true);
     qDebug()<<"Panel :: PanelCommission config finished";
-
+    //初始化DBus接口
+    UKuiPanelInformation* dbus = new UKuiPanelInformation;
+    new PanelAdaptor(dbus);
+    QDBusConnection con = QDBusConnection::sessionBus();
+    if(!con.registerService("org.ukui.panel") ||
+            !con.registerObject("/panel/position",dbus)) {
+        qDebug() << "fail" << con.lastError().message();
+    }
 
     //UKUIPanel (inherits QFrame) -> lav (QGridLayout) -> UKUIPanelWidget (QFrame) -> UKUIPanelLayout
     UKUIPanelWidget = new QFrame(this);
@@ -294,13 +301,6 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
     styleAdjust();
     qDebug()<<"Panel :: UKuiPanel  finished";
 
-    UKuiPanelInformation* dbus=new UKuiPanelInformation;
-    new PanelAdaptor(dbus);
-    QDBusConnection con=QDBusConnection::sessionBus();
-    if(!con.registerService("org.ukui.panel") ||
-            !con.registerObject("/panel/position",dbus)) {
-        qDebug()<<"fail";
-    }
 }
 
 void UKUIPanel::setPanelHide(bool model)
@@ -950,19 +950,6 @@ void UKUIPanel::showTaskView()
     }
 }
 
-/*右键　显示夜间模式按钮　选项*/
-void UKUIPanel::showNightModeButton()
-{
-//    system("ukui-window-switch --show-workspace");
-    if(m_gsettings->keys().contains(SHOW_NIGHTMODE)) {
-        if(m_gsettings->get(SHOW_NIGHTMODE).toBool()) {
-            m_gsettings->set(SHOW_NIGHTMODE,false);
-        } else {
-            m_gsettings->set(SHOW_NIGHTMODE,true);
-        }
-    }
-}
-
 /*设置任务栏高度*/
 void UKUIPanel::setPanelSize(int value, bool save)
 {
@@ -1199,9 +1186,10 @@ void UKUIPanel::paintEvent(QPaintEvent *)
     QStyleOption opt;
     opt.init(this);
     QPainter p(this);
-    p.setPen(Qt::NoPen);
-//    p.setBrush(QBrush(QColor(19,22,28,transparency)));
-    QColor color= palette().color(QPalette::Base);
+    QColor col= palette().color(QPalette::BrightText);
+    col.setAlphaF(0.15);
+    p.setPen(col);
+    QColor color= palette().color(QPalette::Window);
     color.setAlpha(m_transparency);
     QBrush brush = QBrush(color);
     p.setBrush(brush);
@@ -1252,20 +1240,6 @@ void UKUIPanel::showPopupMenu(Plugin *plugin)
     QSettings m_settings(filename, QSettings::IniFormat);
     m_settings.setIniCodec("UTF-8");
 
-    m_settings.beginGroup("NightMode");
-    QString nightmode_action = m_settings.value("nightmode", "").toString();
-    if (nightmode_action.isEmpty()) {
-        nightmode_action = "show";
-    }
-    m_settings.endGroup();
-
-    if(nightmode_action == "show") {
-        QAction * shownightmode = m_menu->addAction(tr("Show Nightmode"));
-        shownightmode->setCheckable(true);
-        shownightmode->setChecked(m_gsettings->get(SHOW_NIGHTMODE).toBool());
-        connect(shownightmode, &QAction::triggered, [this] { showNightModeButton(); });
-    }
-
     m_menu->addAction(tr("Show Desktop"),
                     this, SLOT(showDesktop())
                     );
@@ -1303,32 +1277,24 @@ void UKUIPanel::showPopupMenu(Plugin *plugin)
     m_lockAction->setChecked(m_lockPanel);
     connect(m_lockAction, &QAction::triggered, [this] { m_lockPanel = !m_lockPanel; saveSettings(false); });
 
-    //Hidden features, lock the panel
-    /*
-    menu->addAction(XdgIcon::fromTheme(QLatin1String("configure")),
-                   tr("Reset Panel"),
-                   this, SLOT(panelReset())
-                  )->setDisabled(mLockPanel);
-*/
-
-        QAction *about;
-        about=new QAction(this);
-        about->setText(tr("About Kylin"));
-        m_menu->addAction(about);
-        connect(about,&QAction::triggered, [this] {
-            QProcess *process =new QProcess(this);
-            process->start(
-                    "bash",
-                    QStringList() << "-c"
-                                  << "dpkg -l | grep ukui-control-center");
-                process->waitForFinished();
-                QString strResult = process->readAllStandardOutput() + process->readAllStandardError();
-                if (-1 != strResult.indexOf("3.0")) {
-                    QProcess::startDetached(QString("ukui-control-center -a"));
-                } else {
-                    QProcess::startDetached(QString("ukui-control-center -m About"));
-                }
-        });
+    QAction *about;
+    about=new QAction(this);
+    about->setText(tr("About Kylin"));
+    m_menu->addAction(about);
+    connect(about,&QAction::triggered, [this] {
+    QProcess *process =new QProcess(this);
+    process->start(
+	"bash",
+	QStringList() << "-c"
+	              << "dpkg -l | grep ukui-control-center");
+    process->waitForFinished();
+    QString strResult = process->readAllStandardOutput() + process->readAllStandardError();
+    if (-1 != strResult.indexOf("3.0")) {
+	QProcess::startDetached(QString("ukui-control-center -a"));
+    } else {
+	QProcess::startDetached(QString("ukui-control-center -m About"));
+    }
+});
 
 #ifdef DEBUG
     menu->addSeparator();
@@ -1576,14 +1542,17 @@ void UKUIPanel::keyChangedSlot(const QString &key) {
 IUKUIPanel::Position UKUIPanel::areaDivid(QPoint globalpos) {
     int x = globalpos.rx();
     int y = globalpos.ry();
+    int x_0 = QApplication::screens().at(0)->geometry().x();
+    int y_0 = QApplication::screens().at(0)->geometry().y();
     float W = QApplication::screens().at(0)->size().width();
     float H = QApplication::screens().at(0)->size().height();
     float slope = H / W;
-    if ((x < 100 || x > W - 100) && (y > H - 100 || y < 100)) return m_position;
-    if (y > (int)(x * slope) && y > (int)(H - x * slope)) return PositionBottom;
-    if (y > (int)(x * slope) && y < (int)(H - x * slope)) return PositionLeft;
-    if (y < (int)(x * slope) && y < (int)(H - x * slope)) return PositionTop;
-    if (y < (int)(x * slope) && y > (int)(H - x * slope)) return PositionRight;
+    if ((x - x_0 < 100 || x -x_0 > W - 100) && (y - y_0 > H - 100 || y - y_0 < 100)) return m_position;
+    if ((y - y_0) > (int)((x - x_0) * slope) && (y - y_0) > (int)(H - (x - x_0) * slope)) return PositionBottom;
+    if ((y - y_0) > (int)((x - x_0) * slope) && (y - y_0) < (int)(H - (x - x_0) * slope)) return PositionLeft;
+    if ((y - y_0) < (int)((x - x_0) * slope) && (y - y_0) < (int)(H - (x - x_0) * slope)) return PositionTop;
+    if ((y - y_0) < (int)((x - x_0) * slope) && (y - y_0) > (int)(H - (x - x_0) * slope)) return PositionRight;
+
 }
 
 
@@ -1625,3 +1594,5 @@ void UKUIPanel::mouseReleaseEvent(QMouseEvent* event)
     emit realigned();
     m_moveLock = -1;
 }
+
+

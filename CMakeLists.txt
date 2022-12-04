@@ -45,6 +45,10 @@ find_package(Qt5 ${QT_MINIMUM_VERSION} CONFIG REQUIRED Widgets DBus X11Extras Li
 find_package(Qt5Xdg ${QTXDG_MINIMUM_VERSION} REQUIRED)
 find_package(X11 REQUIRED)
 find_package(Qt5LinguistTools)
+find_package(QT NAMES Qt6 Qt5 COMPONENTS Core Quick Widgets REQUIRED)
+find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Quick Widgets REQUIRED)
+find_package(Qt${QT_VERSION_MAJOR} COMPONENTS QuickWidgets REQUIRED)
+
 
 find_package(PkgConfig)
 pkg_check_modules(Gsetting REQUIRED gsettings-qt)
@@ -128,8 +132,6 @@ if(TASKBAR_PLUGIN)
   add_subdirectory(plugin-taskbar)
 endif()
 
-add_subdirectory(ukui-flash-disk)
-#add_subdirectory(ukui-calendar)
 add_subdirectory(panel-daemon)
 add_subdirectory(sni-daemon)
 add_subdirectory(sni-xembed-proxy)
@@ -155,12 +157,6 @@ if(CALENDAR_PLUGIN)
     list(APPEND ENABLED_PLUGINS "calendar")
     add_subdirectory(plugin-calendar)
 endif(CALENDAR_PLUGIN)
-
-setByDefault(NIGHTMODE_PLUGIN Yes)
-if(NIGHTMODE_PLUGIN)
-    list(APPEND ENABLED_PLUGINS "nightmode")
-    add_subdirectory(plugin-nightmode)
-endif(NIGHTMODE_PLUGIN)
 
 setByDefault(STARTBAR_PLUGIN Yes)
 if(STARTBAR_PLUGIN)

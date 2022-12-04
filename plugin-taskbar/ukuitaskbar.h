@@ -105,30 +105,17 @@ public:
 
     Qt::ToolButtonStyle buttonStyle() const { return m_buttonStyle; }
     int buttonWidth() const { return m_buttonWidth; }
-    bool closeOnMiddleClick() const { return m_closeOnMiddleClick; }
-    bool raiseOnCurrentDesktop() const { return m_raiseOnCurrentDesktop; }
-    bool isShowOnlyOneDesktopTasks() const { return m_showOnlyOneDesktopTasks; }
     int showDesktopNum() const { return m_showDesktopNum; }
-    bool getCpuInfoFlg() const { return m_cpuInfoFlg; }
-    bool isShowOnlyCurrentScreenTasks() const { return m_showOnlyCurrentScreenTasks; }
-    bool isShowOnlyMinimizedTasks() const { return m_showOnlyMinimizedTasks; }
     bool isAutoRotate() const { return m_autoRotate; }
     bool isGroupingEnabled() const { return m_groupingEnabled; }
-    bool isShowGroupOnHover() const { return m_showGroupOnHover; }
-    bool isIconByClass() const { return m_iconByClass; }
-    void setShowGroupOnHover(bool bFlag);
     inline IUKUIPanel * panel() const { return m_plugin->panel(); }
     inline IUKUIPanelPlugin * plugin() const { return m_plugin; }
     inline UKUITaskBarIcon* fetchIcon()const{return m_taskbarIcon;}
     void pubAddButton(QuickLaunchAction* action) { addButton(action); }
     void pubSaveSettings() { saveSettings(); }
 
+    ///quicklaunch func
 
-    ////////////////////////////////////////////////
-    /// \brief quicklaunch func
-    ///
-
-    int indexOfButton(UKUITaskGroup *button) const;
     int countOfButtons() const;
     //virtual QLayoutItem *takeAt(int index) = 0;
     void saveSettings();
@@ -140,23 +127,19 @@ public:
 signals:
     void buttonRotationRefreshed(bool autoRotate, IUKUIPanel::Position position);
     void buttonStyleRefreshed(Qt::ToolButtonStyle buttonStyle);
-    void refreshIconGeometry();
     void showOnlySettingChanged();
     void iconByClassChanged();
     void popupShown(UKUITaskGroup* sender);
     void sendToUkuiDEApp(void);
 //quicklaunch
     void setSizeOfTaskbarButton(int _size);
+    void refreshIconGeometry();
 
 protected:
-    virtual void dragEnterEvent(QDragEnterEvent * event);
-    virtual void dragMoveEvent(QDragMoveEvent * event);
     void enterEvent(QEvent *);
     void leaveEvent(QEvent *);
-    void paintEvent(QPaintEvent *);
     void mousePressEvent(QMouseEvent *);
     void mouseMoveEvent(QMouseEvent *e);
-    void dropEvent(QDropEvent *e);
 
 private slots:
 
@@ -168,12 +151,10 @@ private slots:
     void onWindowChanged(WId window, NET::Properties prop, NET::Properties2 prop2);
     void onWindowAdded(WId window);
     void onWindowRemoved(WId window);
-    void activateTask(int pos);
     void onDesktopChanged();
 
     ////////////////////////////
     /// quicklaunch slots
-    ///
     bool checkButton(QuickLaunchAction* action);
     void removeButton(QuickLaunchAction* action);
     void removeButton(QString exec);
@@ -187,6 +168,8 @@ private slots:
     void wlKwinSigHandler(quint32 wl_winId, int opNo, QString wl_iconName, QString wl_caption);
     void readPanelConfig(bool isTabletMode);
 
+    void securityControlApps(QString mode);
+
 private:
     typedef QMap<WId, UKUITaskGroup*> windowMap_t;
 
@@ -198,42 +181,43 @@ private:
     void doInitGroupButton(QString sname);
     void initRelationship();
 
+    void addButtonForQuicklanch(QList<QMap<QString, QVariant> > apps);
+    void removeBlackListApp();
+    void addWhiteListApp();
+
+    QString m_mode;
+    QDBusInterface *m_interface;
+    QStringList m_controlAppList;
+
 
     enum TaskStatus{NORMAL, HOVER, PRESS};
     TaskStatus m_taskStatus;
 
-    ////////////////////////////////////
     /// quicklaunch parameter
-
     QVector<UKUITaskGroup*> m_vBtn;
     QGSettings *m_settings;
 
     QWidget *m_tmpWidget;
 
+    QLabel *m_beginMaskLabel;
+    QLabel *m_endMaskLabel;
+    QImage *m_maskImg;
+    void initMaskUI();
+    void setMaskPostion();
+
 private:
     QMap<WId, UKUITaskGroup*> m_knownWindows; //!< Ids of known windows (mapping to buttons/groups)
     QList <WId> m_swid;
     UKUi::GridLayout *m_layout;
-//    QList<GlobalKeyShortcut::Action*> mKeys;
-    QSignalMapper *m_signalMapper;
 
     // Settings
     Qt::ToolButtonStyle m_buttonStyle;
     int m_buttonWidth;
     int m_buttonHeight;
 
-    bool m_cpuInfoFlg = true;
-    bool m_closeOnMiddleClick;
-    bool m_raiseOnCurrentDesktop;
-    bool m_showOnlyOneDesktopTasks;
     int m_showDesktopNum;
-    bool m_showOnlyCurrentScreenTasks;
-    bool m_showOnlyMinimizedTasks;
     bool m_autoRotate;
     bool m_groupingEnabled;
-    bool m_showGroupOnHover;
-    bool m_iconByClass;
-    bool m_cycleOnWheelScroll; //!< flag for processing the wheelEvent
 
     bool acceptWindow(WId window) const;
     void setButtonStyle(Qt::ToolButtonStyle buttonStyle);

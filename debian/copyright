@@ -139,14 +139,6 @@ Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
   2012-2013, Razor team
 License: LGPL-2.1+
 
-Files: plugin-nightmode/*
-Copyright: 2019, 2020, Tianjin KYLIN Information Technology Co., Ltd.
-License: LGPL-2.1+
-
-Files: plugin-nightmode/resources/*
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-License: LGPL-2.1+
-
 Files: plugin-quicklaunch/*
 Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
   2010-2012, Razor team
@@ -342,11 +334,11 @@ License: BSD-3-clause
  .
    * Redistributions in binary form must reproduce the above copyright
      notice, this list of conditions and the following disclaimer in the
-     documentation and/or other materials provided with the distribution.
+     documentation and/or other materials provided with the distribution. 
  .
    * Neither the name of X. Ample nor the names of its
      contributors may be used to endorse or promote products derived from
-     this software without specific prior written permission.
+     this software without specific prior written permission. 
  .
  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
  IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED

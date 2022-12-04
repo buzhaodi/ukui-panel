@@ -242,7 +242,7 @@ public:
      */
 //    void updateConfigDialog() const;
 
-public slots:
+public Q_SLOTS:
     /**
      * @brief Shows the QWidget and makes it visible on all desktops. This
      * method is NOT related to showPanel(), hidePanel() and hidePanelWork()
@@ -321,7 +321,7 @@ public slots:
      */
     void ensureVisible();
 
-signals:
+Q_SIGNALS:
     /**
      * @brief This signal gets emitted whenever this panel receives a
      * QEvent::LayoutRequest, i.e. "Widget layout needs to be redone.".
@@ -384,7 +384,7 @@ protected:
     void mouseReleaseEvent(QMouseEvent* event);
     void mousePressEvent(QMouseEvent *event);
 
-public slots:
+public Q_SLOTS:
     /**
      * @brief Shows the ConfigPanelDialog and shows the "Config Panel"
      * page, i.e. calls showConfigPanelPage(). If the dialog does not
@@ -401,7 +401,7 @@ public slots:
      */
 //    void showConfigDialog();
 
-private slots:
+private Q_SLOTS:
     /**
      * @brief Shows the ConfigPanelDialog and shows the "Config Plugins"
      * page, i.e. calls showConfigPluginsPage(). If the dialog does not
@@ -425,7 +425,6 @@ private slots:
     void systeMonitor();
     void showDesktop();
     void showTaskView();
-    void showNightModeButton();
     void adjustPanel();
     void realign();
     /**
@@ -698,7 +697,7 @@ private:
 
     void connectToServer();
 
-private slots:
+private Q_SLOTS:
     void keyChangedSlot(const QString &key);
     void priScreenChanged(int x, int y, int width, int height);
     void setPanelHide(bool model);

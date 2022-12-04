@@ -74,13 +74,11 @@ void StartMenuButton::mousePressEvent(QMouseEvent* event)
 
     if (Qt::LeftButton == b)
     {
-        if(QFileInfo::exists(QString("/usr/bin/ukui-menu")))
-        {
-            QProcess *process =new QProcess(this);
-            process->startDetached("/usr/bin/ukui-menu");
-            process->deleteLater();
-        }
-        else{qDebug()<<"not find /usr/bin/ukui-start-menu"<<endl;}
+        QDBusInterface iface("org.ukui.menu",
+                             "/org/ukui/menu",
+                             "org.ukui.menu",
+                             QDBusConnection::sessionBus());
+        iface.call("WinKeyResponse");
     }
     QWidget::mousePressEvent(event);
 }
@@ -91,23 +89,26 @@ void StartMenuButton::contextMenuEvent(QContextMenuEvent *event)
     rightPressMenu->setAttribute(Qt::WA_DeleteOnClose);
 
     QMenu *pUserAction=new QMenu(tr("User Action"));              //用户操作
-    QMenu *pSleepHibernate=new QMenu(tr("Sleep or Hibernate"));   //重启或休眠
+    QMenu *pSleepHibernate=new QMenu(tr("Sleep or Hibernate"));   //休眠或睡眠
     QMenu *pPowerSupply=new QMenu(tr("Power Supply"));            //电源
     rightPressMenu->addMenu(pUserAction);
-    rightPressMenu->addMenu(pSleepHibernate);
+    if (QString::compare(getCanHibernateResult(),"yes") == 0 ||
+        QString::compare(getCanSuspendResult(),"yes") == 0) {
+        rightPressMenu->addMenu(pSleepHibernate);
+    }
     rightPressMenu->addMenu(pPowerSupply);
 
     pUserAction->addAction(QIcon::fromTheme("system-lock-screen-symbolic"),
                            tr("Lock Screen"),
                            this, SLOT(ScreenServer())
                            );                                     //锁屏
-    if (hasMultipleUsers()) {
+    if (hasMultipleUsers() && canSwitch()) {
         pUserAction->addAction(QIcon::fromTheme("stock-people-symbolic"),
                                tr("Switch User"),
                                this, SLOT(SessionSwitch())
                                );                                     //切换用户
     }
-    pUserAction->addAction(QIcon::fromTheme("ukui-system-logout-symbolic"),
+    pUserAction->addAction(QIcon::fromTheme("system-log-out-symbolic"),
                            tr("Logout"),
                            this, SLOT(SessionLogout())
                            );                                     //注销
@@ -125,7 +126,7 @@ void StartMenuButton::contextMenuEvent(QContextMenuEvent *event)
                                    this, SLOT(SessionSuspend())
                                    );                                   //睡眠
     }
-    pPowerSupply->addAction(QIcon::fromTheme("ukui-system-restart-symbolic"),
+    pPowerSupply->addAction(QIcon::fromTheme("system-reboot-symbolic"),
                             tr("Restart"),
                             this, SLOT(SessionReboot())
                             );                                      //重启
@@ -262,6 +263,20 @@ bool StartMenuButton::hasMultipleUsers()
     return reply.value().toBool();
 }
 
+bool StartMenuButton::canSwitch()
+{
+    QDBusInterface interface("org.freedesktop.DisplayManager",
+                             "/org/freedesktop/DisplayManager/Seat0",
+                             "org.freedesktop.DBus.Properties",
+                             QDBusConnection::systemBus());
+    if (!interface.isValid()) {
+        qCritical() << QDBusConnection::systemBus().lastError().message();
+        return false;
+    } else {
+        QDBusReply<QVariant> reply = interface.call("Get","org.freedesktop.DisplayManager.Seat","CanSwitch");
+	return reply.value().toBool();
+    }
+}
 void StartMenuButton::enterEvent(QEvent *) {
     repaint();
     return;

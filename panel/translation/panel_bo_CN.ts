@@ -54,34 +54,32 @@
         <translation>ངོས་པང་སྦེད་པ།</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="1246"/>
+        <location filename="../ukuipanel.cpp" line="1234"/>
         <source>Show Taskview</source>
         <translation>ལས་འགན་མཐོང་སྣེ་འཆར་བའི་གནོན་མཐེབ།</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="1263"/>
         <source>Show Nightmode</source>
-        <translation>མཚན་ལྗོངས་རྣམ་པ་འཆར་བའི་གནོན་མཐེབ།</translation>
+        <translation type="vanished">མཚན་ལྗོངས་རྣམ་པ་འཆར་བའི་གནོན་མཐེབ།</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="1269"/>
+        <location filename="../ukuipanel.cpp" line="1243"/>
         <source>Show Desktop</source>
         <translation>ཅོག་ངོས་འཆར་བ།</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="1276"/>
+        <location filename="../ukuipanel.cpp" line="1250"/>
         <source>Show System Monitor</source>
         <translation>བརྒྱུད་ཁོངས་ལྟ་ཞིབ་ཆས།</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="1301"/>
+        <location filename="../ukuipanel.cpp" line="1275"/>
         <source>Lock This Panel</source>
         <translation>འགན་བྱང་ལ་ཟྭ་རྒྱག་པ།</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="1316"/>
         <source>About Kylin</source>
-        <translation>དགུ་ཚིགས་ཆིག་ལིན་གྱི་སྐོར།</translation>
+        <translation type="vanished">དགུ་ཚིགས་ཆིག་ལིན་གྱི་སྐོར།</translation>
     </message>
 </context>
 <context>

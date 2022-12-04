@@ -35,12 +35,12 @@
 #include "../panel/iukuipanelplugin.h"
 #include "sniasync.h"
 #include "../panel/customstyle.h"
-#include "../panel/highlight-effect.h"
 #include <QDebug>
 #include <KWindowEffects>
 //#include <XdgIcon>
 
 #define MIMETYPE "ukui/UkuiTaskBar"
+#define ICON_ZOOM 0.348
 
 StatusNotifierButton::StatusNotifierButton(QString service, QString objectPath, IUKUIPanelPlugin* plugin, QWidget *parent)
     : QToolButton(parent),
@@ -86,11 +86,6 @@ StatusNotifierButton::StatusNotifierButton(QString service, QString objectPath, 
             mMenuImporter = new MenuImporter(interface->service(), path.path(), this);
             if(mMenuImporter){
                 connect(mMenuImporter, &MenuImporter::menuUpdated, this, &StatusNotifierButton::updataItemMenu);
-                mMenu = mMenuImporter->menu();
-                if(mMenu){
-                    mMenu->setObjectName(QLatin1String("StatusNotifierMenu"));
-                    KWindowEffects::enableBlurBehind(mMenu->winId(), true);
-                }
             }
         }
     });
@@ -106,19 +101,15 @@ StatusNotifierButton::StatusNotifierButton(QString service, QString objectPath, 
         refetchIcon(Passive);
         refetchIcon(NeedsAttention);
     });
-    this->setProperty("useIconHighlightEffect", 0x2);
+    this->setProperty("useIconHighlightEffect", 0x10);
     newToolTip();
     systemThemeChanges();
 
     //设置按钮属性
     this->setProperty("useButtonPalette",true);
     this->setAutoRaise(true);
-    QPalette pal = qApp->palette();
-    QColor col = pal.color(QPalette::Active, QPalette::ButtonText);
-    col.setAlphaF(mBtnAlphaF);
-    pal.setColor(QPalette::Button, col);
-    this->setPalette(pal);
     this->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    setHoverBtnProperty();
 }
 
 StatusNotifierButton::~StatusNotifierButton()
@@ -147,6 +138,10 @@ void StatusNotifierButton::newAttentionIcon()
 
 void StatusNotifierButton::refetchIcon(Status status)
 {
+    interface->propertyGetAsync(QLatin1String("IconThemePath"), [this] (QString value) {
+            mThemePath = value;
+    });
+
     QString nameProperty, pixmapProperty;
     if (status == Active)
     {
@@ -168,15 +163,17 @@ void StatusNotifierButton::refetchIcon(Status status)
         QIcon nextIcon;
         if (!iconName.isEmpty())
         {
-            if (QIcon::hasThemeIcon(iconName))
+            if (QIcon::hasThemeIcon(iconName)) {
                 nextIcon = QIcon::fromTheme(iconName);
+            }
             else
             {
                 QDir themeDir(mThemePath);
                 if (themeDir.exists())
                 {
-                    if (themeDir.exists(iconName + ".png"))
+                    if (themeDir.exists(iconName + ".png")) {
                         nextIcon.addFile(themeDir.filePath(iconName + ".png"));
+                    }
 
                     if (themeDir.cd("hicolor") || (themeDir.cd("icons") && themeDir.cd("hicolor")))
                     {
@@ -187,16 +184,15 @@ void StatusNotifierButton::refetchIcon(Status status)
                             for (const QString &innerDir : dirs)
                             {
                                 QString file = themeDir.absolutePath() + "/" + dir + "/" + innerDir + "/" + iconName + ".png";
-                                if (QFile::exists(file))
+                                if (QFile::exists(file)) {
                                     nextIcon.addFile(file);
+                                }
                             }
                         }
                     }
                 }
             }
-	    nextIcon=HighLightEffect::drawSymbolicColoredIcon(nextIcon);
-           
-	    switch (status)
+            switch (status)
             {
                 case Active:
                     mOverlayIcon = nextIcon;
@@ -231,12 +227,9 @@ void StatusNotifierButton::refetchIcon(Status status)
                         for (const uchar *src = image.constBits(); src < end; src += 4, dest += 4)
                             qToUnaligned(qToBigEndian<quint32>(qFromUnaligned<quint32>(src)), dest);
 
-                        //图标反白
-                        QImage currentImage= getBlackThemeIcon(image);
-                        nextIcon.addPixmap(QPixmap::fromImage(currentImage));
+                        nextIcon.addPixmap(QPixmap::fromImage(image));
                     }
                 }
-
                 switch (status)
                 {
                     case Active:
@@ -260,13 +253,17 @@ void StatusNotifierButton::newToolTip()
     interface->propertyGetAsync(QLatin1String("ToolTip"), [this] (ToolTip tooltip) {
 
         QString toolTipTitle = tooltip.title;
-        if (!toolTipTitle.isEmpty())
+        if (!toolTipTitle.isEmpty()) {
+            m_toolTipTitle = toolTipTitle;
             setToolTip(toolTipTitle);
+        }
         else
             interface->propertyGetAsync(QLatin1String("Title"), [this] (QString title) {
                 // we should get here only in case the ToolTip.title was empty
-                if (!title.isEmpty())
+                if (!title.isEmpty()) {
+                    m_toolTipTitle = title;
                     setToolTip(title);
+                }
             });
     });
 }
@@ -335,6 +332,8 @@ void StatusNotifierButton::mouseMoveEvent(QMouseEvent *e)
 
 void StatusNotifierButton::mouseReleaseEvent(QMouseEvent *event)
 {
+    setHoverBtnProperty();
+
     if (event->button() == Qt::LeftButton)
         interface->Activate(QCursor::pos().x(), QCursor::pos().y());
     else if (event->button() == Qt::MidButton)
@@ -393,11 +392,7 @@ void StatusNotifierButton::systemThemeChanges()
             }
             if(key == STYLE_NAME) {
                 //主题变化重新设置按钮背景颜色属性
-                QPalette pal = qApp->palette();
-                QColor col = pal.color(QPalette::Active, QPalette::ButtonText);
-                col.setAlphaF(mBtnAlphaF);
-                pal.setColor(QPalette::Button, col);
-                this->setPalette(pal);
+                setHoverBtnProperty();
             }
         });
     }
@@ -453,6 +448,7 @@ QMimeData * StatusNotifierButton::mimeData()
 
 void StatusNotifierButton::mousePressEvent(QMouseEvent *e)
 {
+    setPressBtnProperty();
     if (e->button() == Qt::LeftButton ) {
         mDragStart = e->pos();
         return;
@@ -476,18 +472,10 @@ bool StatusNotifierButton::event(QEvent *e)
     return QToolButton::event(e);
 }
 
-void StatusNotifierButton::resizeEvent(QResizeEvent *event){
+void StatusNotifierButton::resizeEvent(QResizeEvent *event)
+{
     IUKUIPanel *panel = mPlugin->panel();
-
-    if (panel->isHorizontal())
-    {
-        this->setIconSize(QSize(this->width()*0.5,this->width()*0.5));
-    }
-    else
-    {
-        this->setIconSize(QSize(this->height()*0.5,this->height()*0.5));
-    }
-
+    this->setIconSize(QSize(panel->panelSize()*ICON_ZOOM,panel->panelSize()*ICON_ZOOM));
     QToolButton::resizeEvent(event);
 }
 
@@ -504,9 +492,9 @@ void StatusNotifierButton::leaveEvent(QEvent *event)
 void StatusNotifierButton::paintEvent(QPaintEvent *event)
 {
     if (mPlugin->panel()->isHorizontal()) {
-        this->setFixedSize(mPlugin->panel()->panelSize()*0.7-4, mPlugin->panel()->panelSize()-4);
+        this->setFixedSize(mPlugin->panel()->panelSize()*0.7, mPlugin->panel()->panelSize()*0.7);
     } else {
-        this->setFixedSize(mPlugin->panel()->panelSize()-4, mPlugin->panel()->panelSize()*0.7-4);
+        this->setFixedSize(mPlugin->panel()->panelSize()*0.7, mPlugin->panel()->panelSize()*0.7);
     }
     QToolButton::paintEvent(event);
 }
@@ -522,24 +510,40 @@ QString StatusNotifierButton::hideAbleStatusNotifierButton()
     return mId;
 }
 
-QImage StatusNotifierButton::getBlackThemeIcon(QImage image)
+void StatusNotifierButton::setHoverBtnProperty()
 {
-    QColor standard (31,32,34);
-    for (int x = 0; x < image.width(); x++) {
-        for (int y = 0; y < image.height(); y++) {
-            auto color = image.pixelColor(x, y);
-            if (color.alpha() > 0) {
-                if(qAbs(color.red()-standard.red())<20 && qAbs(color.green()-standard.green())<20 && qAbs(color.blue()-standard.blue())<20){
-                    color.setRed(255);
-                    color.setGreen(255);
-                    color.setBlue(255);
-                    image.setPixelColor(x, y, color);
-                }
-                else{
-                    image.setPixelColor(x, y, color);
-                }
+    if(mThemeSettings) {
+        QStringList allKeys = mThemeSettings->keys();
+        if(allKeys.contains(STYLE_NAME)) {
+            QPalette pal = qApp->palette();
+            QColor col = pal.color(QPalette::Active, QPalette::ButtonText);
+            QString styleName = mThemeSettings->get(STYLE_NAME).toString();
+            if(styleName==STYLE_NAME_KEY_DARK || styleName==STYLE_NAME_KEY_BLACK) {
+                col.setAlphaF(mBlackHoverBtnAlphaF);
+            } else if(styleName==STYLE_NAME_KEY_LIGHT || styleName==STYLE_NAME_KEY_WHITE || styleName==STYLE_NAME_KEY_DEFAULT) {
+                col.setAlphaF(mLightHoverBtnAlphaF);
             }
+            pal.setColor(QPalette::Button, col);
+            this->setPalette(pal);
         }
     }
-    return image;
+}
+
+void StatusNotifierButton::setPressBtnProperty()
+{
+    if(mThemeSettings) {
+        QStringList allKeys = mThemeSettings->keys();
+        if(allKeys.contains(STYLE_NAME)) {
+            QPalette pal = qApp->palette();
+            QColor col = pal.color(QPalette::Active, QPalette::ButtonText);
+            QString styleName = mThemeSettings->get(STYLE_NAME).toString();
+            if(styleName==STYLE_NAME_KEY_DARK || styleName==STYLE_NAME_KEY_BLACK) {
+                col.setAlphaF(mBlackPressBtnAlphaF);
+            } else if(styleName==STYLE_NAME_KEY_LIGHT || styleName==STYLE_NAME_KEY_WHITE || styleName==STYLE_NAME_KEY_DEFAULT) {
+                col.setAlphaF(mLightPressBtnAlphaF);
+            }
+            pal.setColor(QPalette::Button, col);
+            this->setPalette(pal);
+        }
+    }
 }

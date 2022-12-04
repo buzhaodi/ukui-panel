@@ -29,6 +29,16 @@
 #include <QStyle>
 #include <KWindowInfo>
 
+#include <QtQuick/QQuickView>
+#include <QUrl>
+#include <QMainWindow>
+#include <QtQuickWidgets/QtQuickWidgets>
+#include <QGSettings>
+
+#define TRANSPARENCY_SETTINGS       "org.ukui.control-center.personalise"
+#define TRANSPARENCY_KEY            "transparency"
+
+
 class QPainter;
 class QPalette;
 class QMimeData;
@@ -44,18 +54,14 @@ class UKUITaskWidget : public QWidget
 
 public:
     explicit UKUITaskWidget(const WId window, UKUITaskBar * taskBar, QWidget *parent = 0);
-    explicit UKUITaskWidget(QString iconName, const WId window, UKUITaskBar * taskbar, QWidget *parent = 0);
     virtual ~UKUITaskWidget();
 
-    bool isApplicationHidden() const;
     bool isApplicationActive() const;
     WId windowId() const { return m_window; }
 
     bool hasUrgencyHint() const { return m_urgencyHint; }
     void setUrgencyHint(bool set);
 
-    bool isOnDesktop(int desktop) const;
-    bool isOnCurrentScreen() const;
     bool isMinimized() const;
     bool isFocusState() const;
     void setThumbFixedSize(int w);
@@ -64,38 +70,34 @@ public:
     void updateText();
 
     Qt::Corner origin() const;
-    virtual void setAutoRotation(bool value, IUKUIPanel::Position position);
 
     UKUITaskBar * parentTaskBar() const {return m_parentTaskBar;}
 
-    void refreshIconGeometry(QRect const & geom);
     static QString mimeDataFormat() { return QLatin1String("ukui/UKUITaskWidget"); }
     /*! \return true if this buttom received DragEnter event (and no DragLeave event yet)
      * */
     bool hasDragAndDropHover() const;
     void setThumbNail(QPixmap _pixmap);
+    void setLiveThumbNail(int w, int h);
+    void removeLiveThumbNail();
     void setTitleFixedWidth(int size);
     void updateTitle();
     void removeThumbNail();
     void addThumbNail();
     void setPixmap(QPixmap m_pixmap);
     int getWidth();
-    QPixmap getPixmap();
 
     void wl_updateTitle(QString caption);
     void wl_updateIcon(QString iconName);
+
+    bool canUseOpenGL() { return m_canUseOpenGL;}
 
 public slots:
     void raiseApplication();
     void minimizeApplication();
     void maximizeApplication();
     void deMaximizeApplication();
-    void shadeApplication();
-    void unShadeApplication();
     void closeApplication();
-    void moveApplicationToDesktop();
-    void moveApplication();
-    void resizeApplication();
     void setApplicationLayer();
     /**
      * @brief setWindowKeepAbove
@@ -113,10 +115,6 @@ public slots:
     void updateIcon();
 
 protected:
-    virtual void dragEnterEvent(QDragEnterEvent *event);
-    virtual void dragMoveEvent(QDragMoveEvent * event);
-    virtual void dragLeaveEvent(QDragLeaveEvent *event);
-    virtual void dropEvent(QDropEvent *event);
     void mousePressEvent(QMouseEvent *event);
     void mouseReleaseEvent(QMouseEvent *event);
     void mouseMoveEvent(QMouseEvent *event);
@@ -134,7 +132,6 @@ protected:
 private:
     WId m_window;
     bool m_urgencyHint;
-    QPoint m_dragStartPosition;
     Qt::Corner m_origin;
     QPixmap m_pixmap;
     bool m_drawPixmap;
@@ -147,6 +144,15 @@ private:
     QVBoxLayout *m_vWindowsLayout;
     QHBoxLayout *m_topBarLayout;
 
+    QWidget *m_thumbnailPreview;
+    QQuickView *m_tempView;
+    QObject *m_tempItem;
+    QObject *m_tempRecl;
+    bool m_canUseOpenGL = true;
+
+    QGSettings *m_transparencyGsettings;
+    double m_transparency;
+    void getSysTransparency();
 
     // Timer for when draggind something into a button (the button's window
     // must be activated so that the use can continue dragging to the window
@@ -156,18 +162,27 @@ private:
 
     bool m_isWaylandWidget = false;
 
+    QTimer *m_timer;
+
 private slots:
     void activateWithDraggable();
-    void closeGroup();
+
+    void keepShow();
+    void keepLeave();
+
+    void sendSigToKwin();
+
 
 signals:
     void dropped(QObject * dragSource, QPoint const & pos);
     void dragging(QObject * dragSource, QPoint const & pos);
-    void windowMaximize();
+    void windowActived();
     void closeSigtoPop();
     void closeSigtoGroup();
+    void signalKeepShow(bool flag);
+    void signalKeepLeave(bool flag);
 };
 
-typedef QHash<WId,UKUITaskWidget*> UKUITaskButtonHash;
+typedef QHash<WId,UKUITaskWidget*> UKUITaskWidgetHash;
 
 #endif // UKUITASKWIDGET_H

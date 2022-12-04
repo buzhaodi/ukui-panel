@@ -32,10 +32,10 @@ StatusNotifier::StatusNotifier(const IUKUIPanelPluginStartupInfo &startupInfo) :
     QObject(),
     IUKUIPanelPlugin(startupInfo)
 {
-    m_widget = new StatusNotifierWidget(this);
+    m_scrollArea = new StatusNotiferScrollArea(this);
 }
 
 void StatusNotifier::realign()
 {
-    m_widget->realign();
+    m_scrollArea->realign();
 }

@@ -35,11 +35,29 @@
 
 #define UKUI_PANEL_SETTINGS              "org.ukui.panel.settings"
 #define SHOW_STATUSNOTIFIER_BUTTON       "statusnotifierbutton"
+#define CONFIG_FILE_BACKUP     "/usr/share/ukui/panel.conf"
 
 StatusNotifierWidget::StatusNotifierWidget(IUKUIPanelPlugin *plugin, QWidget *parent) :
     QWidget(parent),
     mPlugin(plugin)
 {
+    //检查配置文件是否完整
+    QSettings backup_qsettings(CONFIG_FILE_BACKUP,QSettings::IniFormat);
+    QStringList showAppBackup = backup_qsettings.value("statusnotifier/showApp").toStringList();
+    QStringList hideAppBackup = backup_qsettings.value("statusnotifier/hideApp").toStringList();
+    QString alignmentBackup = backup_qsettings.value("statusnotifier/alignment").toString();
+    PluginSettings *settings=mPlugin->settings();  // ~/.config/ukui/panel.conf
+    QStringList allkeys = settings->allKeys();
+    if(!allkeys.contains("showApp")) {
+        settings->setValue("showApp",showAppBackup);
+    }
+    if(!allkeys.contains("hideApp")) {
+        settings->setValue("hideApp",hideAppBackup);
+    }
+    if(!allkeys.contains("alignment")) {
+        settings->setValue("alignment",alignmentBackup);
+    }
+
 
     mWatcher = new StatusNotifierWatcher;
     connect(mWatcher, &StatusNotifierWatcher::StatusNotifierItemRegistered,
@@ -77,12 +95,10 @@ void StatusNotifierWidget::itemAdded(QString serviceAndPath)
     QString serv = serviceAndPath.left(slash);
     QString path = serviceAndPath.mid(slash);
     StatusNotifierButton *button = new StatusNotifierButton(serv, path, mPlugin, this);
-
+    mServices.insert(serviceAndPath, button);
     connect(button, SIGNAL(switchButtons(StatusNotifierButton*,StatusNotifierButton*)), this, SLOT(switchButtons(StatusNotifierButton*,StatusNotifierButton*)));
-    //QTimer::singleShot(200,this,[=](){resetLayout();});
     connect(button,&StatusNotifierButton::layoutReady,this,[=](){
         if(button->mIconStatus && !button->mId.isEmpty()) {  //Icon和ID都准备好后再加入布局
-            mServices.insert(serviceAndPath, button);
             mStatusNotifierButtons.append(button);
             resetLayout();
         }
@@ -92,8 +108,8 @@ void StatusNotifierWidget::itemAdded(QString serviceAndPath)
 void StatusNotifierWidget::itemRemoved(const QString &serviceAndPath)
 {
     StatusNotifierButton *button = mServices.value(serviceAndPath, NULL);
-    if (button)
-    {
+    if (button) {
+        disconnect(button,&StatusNotifierButton::layoutReady,0,0);
         mStatusNotifierButtons.removeOne(button);
         mLayout->removeWidget(button);
         if(m_ShowButtons.keys().contains(button->mId)){
@@ -102,7 +118,7 @@ void StatusNotifierWidget::itemRemoved(const QString &serviceAndPath)
         if(m_HideButtons.keys().contains(button->mId)){
             m_HideButtons.remove(button->mId);
         }
-	mServices.remove(serviceAndPath);
+        mServices.remove(serviceAndPath);
         m_AllButtons.remove(button->mId);
         resetLayout();
         button->deleteLater();
@@ -116,19 +132,16 @@ void StatusNotifierWidget::realign()
     layout->setDirection(UKUi::GridLayout::LeftToRight);
     IUKUIPanel *panel = mPlugin->panel();
 
-    if (panel->isHorizontal())
-    {
+    if (panel->isHorizontal()) {
         layout->setRowCount(panel->lineCount());
         layout->setColumnCount(0);
-        layout->setCellFixedSize(QSize(panel->panelSize()*0.7,panel->panelSize()));
-        this->setMinimumHeight(panel->panelSize());
-    }
-    else
-    {
+        int margins = panel->panelSize()*0.15;
+        this->setContentsMargins(margins,margins,margins,margins);
+    } else {
         layout->setColumnCount(panel->lineCount());
         layout->setRowCount(0);
-        layout->setCellFixedSize(QSize(panel->panelSize(),panel->panelSize()*0.7));
-        this->setMinimumWidth(panel->panelSize());
+        int margins = panel->panelSize()*0.15;
+        this->setContentsMargins(margins,margins,margins,margins);
     }
     Direction=panel->isHorizontal();
     layout->setEnabled(true);
@@ -148,6 +161,9 @@ void StatusNotifierWidget::resetLayout(){
                     continue;
                 }
                 hide.append(mStatusNotifierButtons.at(i)->mId);
+                qCritical()<<"config change resetLayout:id tooltoptitle:"
+                        <<mStatusNotifierButtons.at(i)->mId
+                        <<mStatusNotifierButtons.at(i)->m_toolTipTitle;
                 saveSettings("",mStatusNotifierButtons.at(i)->mId);
                 continue;
             }
@@ -196,6 +212,9 @@ void StatusNotifierWidget::switchButtons(StatusNotifierButton *button1, StatusNo
     if(!(m_ShowButtons.keys().contains(button1->mId)&&m_ShowButtons.keys().contains(button2->mId))){
         m_ShowButtons.remove(button1->mId);
     }
+    qCritical()<<"config change resetLayout:id1 tooltoptitle1:"
+            <<button1->mId<<button1->m_toolTipTitle
+            <<"id2 tooltoptitle2:"<<button2->mId<<button2->m_toolTipTitle;
     saveSettings(button1->mId,button2->mId);
     resetLayout();
 }

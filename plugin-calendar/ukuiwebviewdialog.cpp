@@ -22,7 +22,7 @@
 #include <QPalette>
 #include <QBrush>
 #include <QMessageBox>
-#include <QColor>
+//#include <QColor>
 #include <QTime>
 #include <QApplication>
 #include <QSize>
@@ -43,6 +43,8 @@ UkuiWebviewDialog::UkuiWebviewDialog(QWidget *parent) :
 {
     ui->setupUi(this);
     installEventFilter(this);
+
+    setProperty("useStyleWindowManager",false);
 }
 
 UkuiWebviewDialog::~UkuiWebviewDialog()

@@ -1,3 +1,11 @@
+ukui-panel (3.20.1.18-0k0.2) v101; urgency=medium
+
+  *BUG:113334 【任务栏】屏幕缩放比为150%时，调整位置为左或右，将大小调为大尺寸后，图标叠加
+    需求：无
+    其他改动：无 
+
+ -- hepuyao <hepuyao@kylinos.cn>  Sun, 04 Dec 2022 15:47:11 +0800
+
 ukui-panel (3.14.0.1-0k0) v101; urgency=medium
 
   * 修改为quilt格式

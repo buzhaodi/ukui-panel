@@ -41,8 +41,6 @@ void UKUITaskCloseButton::mousePressEvent(QMouseEvent* event)
 
 //    if (Qt::LeftButton == b)
 //        mDragStartPosition = event->pos();
-//    else if (Qt::MidButton == b && parentTaskBar()->closeOnMiddleClick())
-//        closeApplication();
 
     QPushButton::mousePressEvent(event);
 }

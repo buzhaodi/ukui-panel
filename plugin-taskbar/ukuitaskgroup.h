@@ -42,47 +42,24 @@
 #include <QScrollArea>
 #include "../panel/pluginsettings.h"
 #include <QAbstractButton>
+#include <QApplication>
+#include <QScreen>
+//#include <kwineffects.h>
 //#include <Xlib.h>
 
-#define PREVIEW_WIDTH		468
-#define PREVIEW_HEIGHT		428
-#define SPACE_WIDTH			8
-#define SPACE_HEIGHT		8
-#define THUMBNAIL_WIDTH		(PREVIEW_WIDTH - SPACE_WIDTH)
-#define THUMBNAIL_HEIGHT	(PREVIEW_HEIGHT - SPACE_HEIGHT)
-#define ICON_WIDTH			48
-#define ICON_HEIGHT			48
 #define MAX_SIZE_OF_Thumb   16777215
 
 #define SCREEN_MAX_WIDTH_SIZE     1400
 #define SCREEN_MAX_HEIGHT_SIZE    1050
 
-#define SCREEN_MIN_WIDTH_SIZE    800
-#define SCREEN_MIN_HEIGHT_SIZE   600
-
 #define SCREEN_MID_WIDTH_SIZE    1600
 
-#define PREVIEW_WIDGET_MAX_WIDTH            352
-#define PREVIEW_WIDGET_MAX_HEIGHT           264
-
-#define PREVIEW_WIDGET_MIN_WIDTH            276
-#define PREVIEW_WIDGET_MIN_HEIGHT           200
-
-#define DEKSTOP_FILE_PATH                   "/usr/share/applications/"
-#define GET_DESKTOP_EXEC_NAME_MAIN          "cat %s | awk '{if($1~\"Exec=\")if($2~\"\%\"){print $1} else print}' | cut -d '=' -f 2"
-#define GET_DESKTOP_EXEC_NAME_BACK          "cat %s | awk '{if($1~\"StartupWMClass=\")print $1}' | cut -d '=' -f 2"
-#define GET_DESKTOP_ICON                    "cat %s | awk '{if($1~\"Icon=\")print $1}' | cut -d '=' -f 2"
-#define GET_PROCESS_EXEC_NAME_MAIN          "ps -aux | sed 's/ \\+/ /g' |awk '{if($2~\"%d\")print}'| cut -d ' ' -f 11-"
-
-#define USR_SHARE_APP_CURRENT   "/usr/share/applications/."
-#define USR_SHARE_APP_UPER      "/usr/share/applications/.."
-#define PEONY_TRASH             "/usr/share/applications/peony-trash.desktop"
-#define PEONY_COMUTER           "/usr/share/applications/peony-computer.desktop"
-#define PEONY_HOME              "/usr/share/applications/peony-home.desktop"
-#define PEONY_MAIN              "/usr/share/applications/peony.desktop"
+#define PREVIEW_SPACEING_WIDTH              8
 
 #define ORG_UKUI_STYLE            "org.ukui.style"
 #define STYLE_NAME                "styleName"
+
+#define PANEL_CONFIG_PATH  "/usr/share/ukui/ukui-panel/panel-commission.ini"
 
 
 class QVBoxLayout;
@@ -96,6 +73,8 @@ class UKUITaskGroup: public UKUITaskButton
     Q_OBJECT
 
 public:
+    const int previewWindowWidth =  (QApplication::screens().at(0)->size().width() / 5);
+    const int previewWindowHeight = (QApplication::screens().at(0)->size().height() / 5);
     bool m_statFlag = true;
     bool m_existSameQckBtn = false;
     UKUITaskGroup(const QString & groupName, WId window, UKUITaskBar * parent);
@@ -109,7 +88,7 @@ public:
     void initVisibleHash();
     UKUITaskGroup* getOwnQckBtn() { return this->m_qckLchBtn; }
 
-    QWidget * addWindow(WId id);
+    UKUITaskButton * addWindow(WId id);
 
     bool onWindowChanged(WId window, NET::Properties prop, NET::Properties2 prop2);
     Qt::ToolButtonStyle popupButtonStyle() const;
@@ -120,12 +99,13 @@ public:
     void removeWidget();
     void removeSrollWidget();
     bool isSetMaxWindow();
-    void showPreview();
-    int calcAverageWidth();
-    int calcAverageHeight();
+    void showPreviewMode();
+    void caculateTaskWidget();
+    void caculateQmlWidget();
+    void caculatePopupWidgetPos();
     void showAllWindowByList();//when number of window is more than 30,need show all window of app by a list
     void showAllWindowByThumbnail();//when number of window is no more than 30,need show all window of app by a thumbnail
-    void singleWindowClick();
+    void singleWindowClick(WId id);
     void VisibleWndRemoved(WId window);
     void setAutoRotation(bool value, IUKUIPanel::Position position);
     void setQckLchBtn(UKUITaskGroup *utgp) { if(m_statFlag) m_qckLchBtn = utgp; }
@@ -140,7 +120,6 @@ public:
 public slots:
     void onWindowRemoved(WId window);
     void timeout();
-    void toDothis_customContextMenuRequested(const QPoint &pos);
     void onDesktopChanged();
 
 protected:
@@ -154,7 +133,6 @@ protected:
     void mouseMoveEvent(QMouseEvent * event);
     void mouseReleaseEvent(QMouseEvent *event);
     int recalculateFrameWidth() const;
-    void setLayOutForPostion();
 
     void draggingTimerTimeout();
     void paintEvent(QPaintEvent *);
@@ -172,6 +150,10 @@ private slots:
     void AddtoTaskBar();
     void RemovefromTaskBar();
     void setSystemStyle();
+
+    void reShow(bool flag);
+    void reLeave(bool flag);
+
 
 signals:
     void groupBecomeEmpty(QString name);
@@ -192,23 +174,19 @@ private:
     UKUIGroupPopup * m_popup;
     UKUITaskButtonHash m_buttonHash;
     UKUITaskButtonHash m_visibleHash;
+    UKUITaskWidgetHash m_widgetHash;
     bool m_preventPopup;
     bool m_singleButton; //!< flag if this group should act as a "standard" button (no groupping or only one "shown" window in group)
     enum TaskGroupStatus{NORMAL, HOVER, PRESS};
     enum TaskGroupEvent{ENTEREVENT, LEAVEEVENT, OTHEREVENT};
     TaskGroupStatus m_taskGroupStatus;
     TaskGroupEvent  m_taskGroupEvent;
-    QWidget *m_widget;
-    QScrollArea *m_scrollArea;
     QEvent * m_event;
-    QVector<UKUITaskWidget*> m_showInTurn;
     QTimer *m_timer;
     QSize recalculateFrameSize();
     QPoint recalculateFramePosition();
     void recalculateFrameIfVisible();
-    void adjustPopWindowSize(int width, int height);
-    void v_adjustPopWindowSize(int width, int height, int v_all);
-    void regroup();
+    void adjustPopWindowSize(int &changed, int &winWidth,int &winHeight, int &v_all);
     QString isComputerOrTrash(QString urlName);
     void initDesktopFileName(int window);
     void initActionsInRightButtonMenu();
@@ -220,13 +198,19 @@ private:
     QuickLaunchAction *m_act;
     IUKUIPanelPlugin * m_plugin;
     QAction *m_deleteAct;
-    QuicklaunchMenu *m_menu;
+    QMenu *m_menu;
     TaskGroupStatus m_quickLanuchStatus;
     CustomStyle m_toolButtonStyle;
     QGSettings *m_gsettings;
     QGSettings *m_styleGSettings;
 
     bool m_isWaylandGroup;
+    int m_allWidgetWidth = 0;
+    int m_allWidgetHeight = 0;
+    bool m_isShowByList = false;
+
+    bool m_isThumbnailAvailable = false;
+    void getThumbnailIfAvailable();
 
     void winClickActivate_wl(bool _getActive);
     void closeGroup_wl();
