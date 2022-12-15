@@ -53,11 +53,11 @@
 #include <KWindowSystem/KWindowSystem>
 #include "windowmanager/windowmanager.h"
 #include <KWindowSystem/NETWM>
-//#include <glib.h>
-//#include <gio/gio.h>
+#include <KF5/KScreen/kscreen/output.h>
+#include <KF5/KScreen/kscreen/configmonitor.h>
+
 #include <QGSettings>
 // Turn on this to show the time required to load each plugin during startup
-// #define DEBUG_PLUGIN_LOADTIME
 
 #include "common_fun/ukuipanel_infomation.h"
 #include "common_fun/dbus-adaptor.h"
@@ -206,16 +206,19 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
          */
     connect(QApplication::desktop(), &QDesktopWidget::resized, this, &UKUIPanel::ensureVisible);
     connect(QApplication::desktop(), &QDesktopWidget::screenCountChanged, this, &UKUIPanel::ensureVisible);
-    connect(qApp,&QApplication::primaryScreenChanged,this,&UKUIPanel::ensureVisible);
+//    connect(qApp,&QApplication::primaryScreenChanged,this,&UKUIPanel::ensureVisible);
 
     // connecting to QDesktopWidget::workAreaResized shouldn't be necessary,
     // as we've already connceted to QDesktopWidget::resized, but it actually
     connect(QApplication::desktop(), &QDesktopWidget::workAreaResized,
             this, &UKUIPanel::ensureVisible);
     UKUIPanelApplication *a = reinterpret_cast<UKUIPanelApplication*>(qApp);
-    connect(a, &UKUIPanelApplication::primaryScreenChanged, [=]{
-        setPanelGeometry();
+    m_primaryScreenGeometry = QGuiApplication::screens().at(0)->geometry();
+    KScreen::GetConfigOperation *op = new KScreen::GetConfigOperation();
+    connect(op, &KScreen::GetConfigOperation::finished, this, [this](KScreen::ConfigOperation *op) {
+        configWatch(op);
     });
+
 
     connect(UKUi::Settings::globalSettings(), SIGNAL(settingsChanged()), this, SLOT(update()));
 
@@ -296,6 +299,31 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
     }
 }
 
+void UKUIPanel::configWatch(KScreen::ConfigOperation *op)
+{
+    m_config = op->config();
+
+    KScreen::ConfigMonitor::instance()->addConfig(m_config);
+
+    connect(m_config.data(), &KScreen::Config::primaryOutputChanged,
+        this, [=](const KScreen::OutputPtr &output){
+        if (!output.isNull()) {
+            qDebug() << "primaryOutputChanged:" << output->name() << output->geometry();
+            m_primaryScreenGeometry = output->geometry();
+            QRect rect = caculPanelGeometry(output->geometry());
+            kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+        }
+    });
+    connect(m_config.data(), &KScreen::Config::outputAdded,
+            this, [=](const KScreen::OutputPtr &output){
+       qDebug() << "output added:" << output.data()->name();
+    });
+    connect(m_config.data(), &KScreen::Config::outputRemoved,
+            this, [=](){
+       qDebug() << "output removed";
+    });
+}
+
 void UKUIPanel::setPanelHide(bool model)
 {
     if (model) {
@@ -304,7 +332,7 @@ void UKUIPanel::setPanelHide(bool model)
         setAttribute(Qt::WA_X11NetWmWindowTypeDock);
         show();
         KWindowSystem::setType(effectiveWinId(), NET::Dock);
-        QRect rect = caculPanelGeometry();
+        QRect rect = caculPanelGeometry(m_primaryScreenGeometry);
         kdk::WindowManager::setGeometry(this->windowHandle(), rect);
         realign();
     }   
@@ -505,29 +533,42 @@ void UKUIPanel::priScreenChanged(int x, int y, int width, int height)
     realign();
 }
 
-QRect UKUIPanel::caculPanelGeometry()
+QRect UKUIPanel::caculPanelGeometry(QRect primaryscreen)
 {
     QRect currentScreen;
     QRect rect;
 
-    currentScreen=QGuiApplication::screens().at(0)->geometry();
-
+//    currentScreen=QGuiApplication::screens().at(0)->geometry();
+    currentScreen = primaryscreen;
     if (isHorizontal()) {
         rect.setHeight(qMax(PANEL_MINIMUM_SIZE, m_panelSize));
         rect.setWidth(currentScreen.width());
-        rect.setWidth(qMax(rect.size().width(), m_layout->minimumSize().width()));
+            rect.setWidth(qMax(rect.size().width(), m_layout->minimumSize().width()));
 
         // Horiz panel***************************
         if (m_position == IUKUIPanel::PositionTop) {
-            if (m_hidden)
+            if (m_hidden) {
                 rect.moveBottom(currentScreen.top() + PANEL_HIDE_SIZE);
-            else
+                rect.setX(currentScreen.x());
+                rect.setY(currentScreen.y() - rect.height() + PANEL_HIDE_SIZE);
+
+            }else {
                 rect.moveTop(currentScreen.top());
+                rect.setX(currentScreen.x());
+                rect.setY(currentScreen.y());
+                rect.setWidth(currentScreen.width());
+            }
         } else {
-            if (m_hidden)
+            if (m_hidden) {
                 rect.moveTop(currentScreen.bottom() - PANEL_HIDE_SIZE);
-            else
+                rect.setX(currentScreen.x());
+                rect.setY(currentScreen.y() + currentScreen.height() - PANEL_HIDE_SIZE);
+            }else {
                 rect.moveBottom(currentScreen.bottom());
+                rect.setX(currentScreen.x());
+                rect.setY(currentScreen.y() + currentScreen.height() - m_panelSize);
+                rect.setWidth(currentScreen.width());
+            }
         }
     } else {
         // Vert panel ***************************
@@ -536,15 +577,27 @@ QRect UKUIPanel::caculPanelGeometry()
         rect.setHeight(qMax(rect.size().height(), m_layout->minimumSize().height()));
 
         if (m_position == IUKUIPanel::PositionLeft) {
-            if (m_hidden)
+            if (m_hidden) {
                 rect.moveRight(currentScreen.left() + PANEL_HIDE_SIZE);
-            else
+                rect.setX(currentScreen.x() - rect.width() + PANEL_HIDE_SIZE);
+                rect.setY(currentScreen.y());
+            }else {
                 rect.moveLeft(currentScreen.left());
+                rect.setX(currentScreen.x());
+                rect.setY(currentScreen.y());
+                rect.setHeight(currentScreen.height());
+            }
         } else {
-            if (m_hidden)
+            if (m_hidden) {
                 rect.moveLeft(currentScreen.right() - PANEL_HIDE_SIZE);
-            else
+                rect.setX(currentScreen.x() + currentScreen.width() + m_panelSize - PANEL_HIDE_SIZE);
+                rect.setY(currentScreen.y());
+            }else {
                 rect.moveRight(currentScreen.right());
+                rect.setX(currentScreen.x() + currentScreen.width() - m_panelSize);
+                rect.setY(currentScreen.y());
+                rect.setHeight(currentScreen.height());
+            }
         }
     }
     qDebug()<<"ukui-panel Rect is :"<<rect;
@@ -563,7 +616,7 @@ void UKUIPanel::setPanelGeometry(bool animate)
     QRect rect;
 
     currentScreen=QGuiApplication::screens().at(0)->geometry();
-    rect = caculPanelGeometry();
+    rect = caculPanelGeometry(currentScreen);
 
     if (rect != geometry()) {
         setFixedSize(rect.size());
@@ -1028,7 +1081,7 @@ void UKUIPanel::setPosition(int screen, IUKUIPanel::Position position, bool save
 
     realign();
     m_gsettings->set(PANEL_POSITION_KEY,position);
-    QRect rect = caculPanelGeometry();
+    QRect rect = caculPanelGeometry(m_primaryScreenGeometry);
     kdk::WindowManager::setGeometry(this->windowHandle(), rect);
 }
 
