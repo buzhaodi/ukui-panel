@@ -1,3 +1,9 @@
+ukui-panel (3.14.0.1-ok3) yangtze; urgency=medium
+
+  * 任务栏双屏适配，改用KScreen监听屏幕的改变信号
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Thu, 15 Dec 2022 17:06:27 +0800
+
 
 ukui-panel (3.14.0.1-ok2~0822) yangtze; urgency=medium
   
