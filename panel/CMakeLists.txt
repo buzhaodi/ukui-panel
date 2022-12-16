@@ -62,7 +62,6 @@ set(SOURCES
     highlight-effect.cpp
 )
 
-file(GLOB CONFIG_FILES resources/*.conf resources/*.qss)
 ############################################
 
 add_definitions(-DCOMPILE_UKUI_PANEL)
@@ -117,6 +116,7 @@ include_directories(${Gsetting_INCLUDE_DIRS})
 
 find_package(PkgConfig REQUIRED)
 find_package(KF5WindowSystem)
+find_package(KF5Screen)
 pkg_check_modules(KYSDKWAYLANDHELPER_PKG kysdk-waylandhelper)
 
 #ADD_DEFINITIONS(-DQT_NO_KEYWORDS)
@@ -129,6 +129,7 @@ target_link_libraries(${PROJECT}
     ${GLIB2_LIBRARIES}
     ${GIO2_LIBRARIES}
     ${Gsetting_LIBRARIES}
+    KF5::Screen
 )
 
 target_include_directories(${PROJECT} PRIVATE ${KYSDKWAYLANDHELPER_PKG_INCLUDE_DIRS})
@@ -158,7 +159,9 @@ target_compile_definitions(${PROJECT}
 
 
 install(TARGETS ${PROJECT} RUNTIME DESTINATION bin)
+file(GLOB CONFIG_FILES resources/*.conf resources/*.qss)
 install(FILES ${CONFIG_FILES} DESTINATION ${CMAKE_INSTALL_DATADIR}/ukui)
+
 install(FILES ${PUB_HEADERS} DESTINATION include/ukui)
 install(FILES
     ../man/ukui-panel.1

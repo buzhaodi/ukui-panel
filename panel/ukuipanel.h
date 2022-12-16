@@ -40,6 +40,9 @@
 #include "common/ukuisettings.h"
 #include "iukuipanel.h"
 #include "ukuipanelglobals.h"
+#include <KF5/KScreen/kscreen/config.h>
+#include <KF5/KScreen/kscreen/getconfigoperation.h>
+
 
 class QMenu;
 class Plugin;
@@ -90,6 +93,8 @@ class UKUI_PANEL_API UKUIPanel : public QFrame, public IUKUIPanel
     friend class PanelPluginsModel;
 
 public:
+    void configWatch(KScreen::ConfigOperation *op);
+    QRect m_primaryScreenGeometry;
     /**
      * @brief Stores how the panel should be aligned. Obviously, this applies
      * only if the panel does not occupy 100 % of the available space. If the
@@ -437,6 +442,7 @@ private slots:
      */
     void pluginMoved(Plugin * plug);
 private:
+    KScreen::ConfigPtr m_config;
     /**
      * @brief The UKUIPanelLayout of this panel. All the Plugins will be added
      * to the UI via this layout.
@@ -512,7 +518,7 @@ private:
      * \param animate flag if showing/hiding the panel should be animated.
      */
     void setPanelGeometry(bool animate = false);
-    QRect caculPanelGeometry();
+    QRect caculPanelGeometry(QRect primaryscreen);
     void setPanelAnimation(QRect startrect, QRect endrect);
     /**
      * @brief Sets the contents margins of the panel according to its position
