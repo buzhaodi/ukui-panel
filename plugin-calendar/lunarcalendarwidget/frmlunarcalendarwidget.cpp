@@ -34,15 +34,9 @@ frmLunarCalendarWidget::frmLunarCalendarWidget(QWidget *parent) : QWidget(parent
 {
     installEventFilter(this);
     ui->setupUi(this);
-    //connect(ui->lunarCalendarWidget,&LunarCalendarWidget::yijiChangeUp,this,&frmLunarCalendarWidget::changeUpSize);
-    //connect(ui->lunarCalendarWidget,&LunarCalendarWidget::yijiChangeDown,this,&frmLunarCalendarWidget::changeDownSize);
     connect(ui->lunarCalendarWidget,&LunarCalendarWidget::almanacChanged,this,&frmLunarCalendarWidget::showAlmanac);
     connect(this, &frmLunarCalendarWidget::onShowToday,ui->lunarCalendarWidget,&LunarCalendarWidget::showToday);
     this->initForm();
-//    this->setWindowFlags(Qt::FramelessWindowHint | Qt::X11BypassWindowManagerHint);//去掉标题栏
-//    setAttribute(Qt::WA_TranslucentBackground);//设置窗口背景透明
-//    setProperty("useSystemStyleBlur", true);
-//    KWindowEffects::enableBlurBehind(this->winId(),true);
     //默认展开状态
     bool showLunar = ui->lunarCalendarWidget->getShowLunar();
     if(showLunar)
