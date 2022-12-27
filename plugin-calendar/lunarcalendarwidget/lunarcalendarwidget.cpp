@@ -530,6 +530,7 @@ void LunarCalendarWidget::initWidget()
     connect(yijichoose,&QRadioButton::clicked,this,&LunarCalendarWidget::customButtonsClicked);
     //默认打开黄历菜单
     yijichoose->setChecked(true);
+    yijistate = true;
     Q_EMIT yijichoose->clicked(true);
     //主布局
     lineUp = new PartLineWidget();
@@ -1231,20 +1232,22 @@ bool LunarCalendarWidget::getShowLunar()
 void LunarCalendarWidget::setShowLunar(bool showLunar)
 {
     qDebug() << __FILE__ << __LINE__ << __FUNCTION__;
+    bool realShow = showLunar & yijistate;
     //日界面需要重绘
     for(auto i = 0 ;i < dayItems.size();i++) {
-        dayItems.at(i)->setShowLunar(showLunar);
+        dayItems.at(i)->setShowLunar(realShow);
     }
     //日期字符串要重新写
-    lunarstate = showLunar;
+    lunarstate = realShow;
     //黄历信息不能再显示了
-    yiLabel->setVisible(showLunar);
-    jiLabel->setVisible(showLunar);
-    yijistate = showLunar;
+    yiLabel->setVisible(realShow);
+    jiLabel->setVisible(realShow);
+    //yijistate = realShow;
     labWidget->setVisible(showLunar);
     yijiWidget->setVisible(showLunar);
+    yijichoose->setChecked(yijistate);
     //重新布局当前窗口
-    Q_EMIT almanacChanged(showLunar);
+    Q_EMIT almanacChanged(realShow);
 }
 
 
