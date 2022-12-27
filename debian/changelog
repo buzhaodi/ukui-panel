@@ -1,3 +1,11 @@
+ukui-panel (3.20.1.18-0k0.6) v101; urgency=medium
+
+  * BUG: 152329 【任务栏】缩放率设置为150%，登录系统后任务栏底部有缝隙
+  * 需求：无
+  * 其他改动：无
+
+ -- shangxiaoyang <shangxiaoyang@kylinos.cn>  Tue, 27 Dec 2022 11:11:47 +0800
+
 ukui-panel (3.20.1.18-0k0.5) v101; urgency=medium
 
   *BUG:113334 【任务栏】屏幕缩放比为150%时，调整位置为左或右，将大小调为大尺寸后，图标叠加
