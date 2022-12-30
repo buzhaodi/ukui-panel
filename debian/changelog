@@ -1,3 +1,11 @@
+ukui-panel (3.20.1.18-0k0.6) v101; urgency=medium
+ 
+   *BUG:#131982 适配五笔输入法fcitx-table-wnwb #150792 任务栏置于左右两侧，重启后“星期几”显示不全 Fix:#103808 #126768 远程桌面双图标问题
+    需求：无
+    其他改动：无 
+
+ -- zhangyinjie <zhangyinjie@kylinos.cn>  Fri, 30 Dec 2022 10:37:04 +0800
+
 ukui-panel (3.20.1.18-0k0.5) v101; urgency=medium
 
   *BUG:113334 【任务栏】屏幕缩放比为150%时，调整位置为左或右，将大小调为大尺寸后，图标叠加

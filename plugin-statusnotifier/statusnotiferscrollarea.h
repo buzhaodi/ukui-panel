@@ -62,6 +62,7 @@ private:
     QList<QStringList> readSettings();
     void resetLayout();
     void exchangeHideAndShow();
+    QString getDisplayId(QString pid);
 
 private:
     IUKUIPanelPlugin *m_plugin;
