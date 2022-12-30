@@ -182,6 +182,17 @@ void StatusNotiferScrollArea::wheelEvent(QWheelEvent *event)
 
 void StatusNotiferScrollArea::itemAdded(QString serviceAndPath)
 {
+    //判断DISPLAY
+    if(serviceAndPath.contains("org.kde.StatusNotifierItem")) {
+        QStringList strList = serviceAndPath.split("-");
+        QString displayNum = getDisplayId(strList.at(1));
+        QString envDisplay = getenv("DISPLAY");
+        if(envDisplay != displayNum) {
+            qInfo()<<"The application displayNum is inconsistent with the envDisplay";
+            return;
+        }
+    }
+
     int slash = serviceAndPath.indexOf('/');
     QString serv = serviceAndPath.left(slash);
     QString path = serviceAndPath.mid(slash);
@@ -381,6 +392,30 @@ void StatusNotiferScrollArea::btnAddButton(QString button)
     resetLayout();
 }
 
+QString StatusNotiferScrollArea::getDisplayId(QString pid)
+{
+    //从 /proc/$pid/environ 中获取 DISPLAY 字段信息，此方案不适用于wayland
+    QString environPath = "/proc/" + pid + "/environ";
+    QFile envFile(environPath);
+    if(envFile.open(QIODevice::ReadOnly)){
+        QByteArray array = envFile.readAll();
+        array.replace('\0','#');
+        QStringList list = QString(array).split("#");
+        for(int i=0; i<list.size(); i++) {
+            QString str = list.at(i);
+            if(str.contains("DISPLAY=")) {
+                QStringList list = str.split("=");
+                qInfo()<<"DISPLAY :"<<list.at(1);
+                return list.at(1);
+            }
+        }
+        qInfo()<<"No find DISPLAY ";
+        return QString(getenv("DISPLAY"));
+    } else {
+        qInfo()<<environPath << " open failed!";
+        return QString(getenv("DISPLAY"));
+    }
+}
 
 
 
