@@ -97,6 +97,7 @@ protected:
     void mousePressEvent(QMouseEvent *event);
 
     void closeTimerSlot();
+    void sendCloseSigToKWin();
 
 private:
     UKUITaskGroup *m_group;

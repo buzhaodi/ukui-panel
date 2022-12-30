@@ -228,6 +228,7 @@ void UKUITaskWidget::enterEvent(QEvent *)
 {
     m_status = HOVER;
     m_closeBtn->show();
+    sendSigToKwin();
     repaint();
 }
 
@@ -286,6 +287,9 @@ void UKUITaskWidget::keepLeave()
     repaint();
     emit signalKeepLeave(true);
 
+    if(this->isVisible()) {
+        return;
+    }
     QDBusMessage message = QDBusMessage::createSignal("/", "com.ukui.kwin", "panelNotUpdateLayer");
     QList<QVariant> args;
     bool flag = true;

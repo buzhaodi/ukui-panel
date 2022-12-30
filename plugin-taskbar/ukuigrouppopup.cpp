@@ -244,6 +244,8 @@ void UKUIGroupPopup::closeWindowDelay()
         return;
     }
     close();
+    sendCloseSigToKWin();
+
 }
 
 void UKUIGroupPopup::mousePressEvent(QMouseEvent *event)
@@ -304,9 +306,20 @@ void UKUIGroupPopup::closeTimerSlot()
             break;
         }
     }
-    if (!button_has_dnd_hover) {
+    if (!button_has_dnd_hover && !this->geometry().contains(QCursor::pos())) {
         close();
     }
+    sendCloseSigToKWin();
+}
+
+void UKUIGroupPopup::sendCloseSigToKWin()
+{
+    QDBusMessage message = QDBusMessage::createSignal("/", "com.ukui.kwin", "panelNotUpdateLayer");
+    QList<QVariant> args;
+    bool flag = true;
+    args.append(flag);
+    message.setArguments(args);
+    QDBusConnection::sessionBus().send(message);
 }
 
 void UKUIGroupPopup::addWindow(WId window,UKUITaskBar *bar)
