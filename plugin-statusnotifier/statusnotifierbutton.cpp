@@ -168,6 +168,8 @@ void StatusNotifierButton::refetchIcon(Status status)
             }
             else
             {
+                if(mThemePath.isEmpty())
+                    mThemePath = "/usr/share/icons/";
                 QDir themeDir(mThemePath);
                 if (themeDir.exists())
                 {
