@@ -1,3 +1,11 @@
+ukui-panel (3.20.1.18-0k0.9) v101; urgency=medium
+
+  * BUG：#143833 托盘区侧边栏始终在最右侧
+    需求：无
+    其他改动：无
+
+ -- zhangyinjie <zhangyinjie@kylinos.cn>  Tue, 03 Jan 2023 15:26:57 +0800
+
 ukui-panel (3.20.1.18-0k0.8) v101; urgency=medium
 
   * BUG：148491 【日历】控制面板中第一天显示与日历显示不同
