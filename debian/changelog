@@ -1,3 +1,10 @@
+ukui-panel (3.20.1.18-0k0.7) v101; urgency=medium
+
+  * BUG:131982 适配五笔输入法fcitx-table-wnwb
+    需求：无
+    其他改动：无
+ -- hepuyao <hepuyao@kylinos.cn>  Fri, 30 Dec 2022 16:44:36 +0800
+
 ukui-panel (3.20.1.18-0k0.6) v101; urgency=medium
  
    *BUG:#131982 适配五笔输入法fcitx-table-wnwb #150792 任务栏置于左右两侧，重启后“星期几”显示不全 Fix:#103808 #126768 远程桌面双图标问题
