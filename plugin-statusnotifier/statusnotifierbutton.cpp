@@ -306,28 +306,31 @@ void StatusNotifierButton::mouseMoveEvent(QMouseEvent *e)
     {
         return;
     }
-    QDrag *drag = new QDrag(this);
-    QIcon ico = icon();
-    int size = mPlugin->panel()->iconSize();
-    QPixmap img = ico.pixmap(ico.actualSize({size, size}));
 
-    drag->setMimeData(mimeData());
-    drag->setPixmap(img);
+    if(this->acceptDrops()) {
+        QDrag *drag = new QDrag(this);
 
-    switch (mPlugin->panel()->position())
-    {
-        case IUKUIPanel::PositionLeft:
-        case IUKUIPanel::PositionTop:
-            drag->setHotSpot({0, 0});
-            break;
-        case IUKUIPanel::PositionRight:
-        case IUKUIPanel::PositionBottom:
-            drag->setHotSpot(img.rect().bottomRight());
-            break;
+        QIcon ico = icon();
+        int size = mPlugin->panel()->iconSize();
+        QPixmap img = ico.pixmap(ico.actualSize({size, size}));
+        drag->setMimeData(mimeData());
+        drag->setPixmap(img);
+
+        switch (mPlugin->panel()->position())
+        {
+            case IUKUIPanel::PositionLeft:
+            case IUKUIPanel::PositionTop:
+                drag->setHotSpot({0, 0});
+                break;
+            case IUKUIPanel::PositionRight:
+            case IUKUIPanel::PositionBottom:
+                drag->setHotSpot(img.rect().bottomRight());
+                break;
+        }
+
+        drag->exec();
+        drag->deleteLater();
     }
-
-    drag->exec();
-    drag->deleteLater();
 
     //QAbstractButton::mouseMoveEvent(e);
 }
