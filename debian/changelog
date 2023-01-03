@@ -8,10 +8,11 @@ ukui-panel (3.20.1.18-0k0.8) v101; urgency=medium
 
 ukui-panel (3.20.1.18-0k0.7) v101; urgency=medium
 
-  * BUG:131982 适配五笔输入法fcitx-table-wnwb
-    需求：无
-    其他改动：无
- -- hepuyao <hepuyao@kylinos.cn>  Fri, 30 Dec 2022 16:44:36 +0800
+   * BUG:152698 【任务栏】鼠标点击任务栏上的窗口预览框的标题处，桌面上未单独显示该窗口
+   * BUG:152694 【任务栏】鼠标移到应用缩略图上，缩略图概率性消失
+   * 需求：无
+   * 其他改动：无
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Fri, 30 Dec 2022 15:54:32 +0800
 
 ukui-panel (3.20.1.18-0k0.6) v101; urgency=medium
  
