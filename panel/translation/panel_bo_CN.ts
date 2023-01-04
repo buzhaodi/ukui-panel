@@ -78,8 +78,9 @@
         <translation>འགན་བྱང་ལ་ཟྭ་རྒྱག་པ།</translation>
     </message>
     <message>
+        <location filename="../ukuipanel.cpp" line="1282"/>
         <source>About Kylin</source>
-        <translation type="vanished">དགུ་ཚིགས་ཆིག་ལིན་གྱི་སྐོར།</translation>
+        <translation>དགུ་ཚིགས་ཆིག་ལིན་གྱི་སྐོར།</translation>
     </message>
 </context>
 <context>
