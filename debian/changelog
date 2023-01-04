@@ -1,3 +1,11 @@
+ukui-panel (3.20.1.18-0k0.10) v101; urgency=medium
+
+  * BUG:152329 【任务栏】缩放率设置为150%，登录系统后任务栏底部有缝隙
+    需求:无
+    其他改动：无
+
+ -- hepuyao <hepuyao@kylinos.cn>  Wed, 04 Jan 2023 09:55:02 +0800
+
 ukui-panel (3.20.1.18-0k0.9) v101; urgency=medium
 
   * BUG:152694悬浮缩略图概率性消失
