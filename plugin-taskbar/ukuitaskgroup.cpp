@@ -284,6 +284,7 @@ UKUITaskButton * UKUITaskGroup::addWindow(WId id)
 //    connect(taskwidget, SIGNAL(clicked()), this, SLOT(onChildButtonClicked()));
 //    connect(taskwidget, SIGNAL(windowMaximize()), this, SLOT(onChildButtonClicked()));
     refreshVisibility();
+    refreshIconsGeometry();
     changeTaskButtonStyle();
 
     update();
@@ -494,6 +495,7 @@ void UKUITaskGroup::singleWindowClick(WId id)
         }
         KWindowSystem::forceActiveWindow(id);
     } else {
+        refreshIconsGeometry();
         KWindowSystem::minimizeWindow(id);
         if (m_popup->isVisible()) {
             m_popup->hide();
