@@ -1,3 +1,11 @@
+ukui-panel (3.20.1.18-0k0.11) v101; urgency=medium
+
+  * BUG：#143833 托盘区侧边栏始终在最右侧
+    需求：无
+    其他改动：无
+
+ -- hepuyao <hepuyao@kylinos.cn>  Thu, 05 Jan 2023 11:16:39 +0800
+
 ukui-panel (3.20.1.18-0k0.10) v101; urgency=medium
 
   * BUG:152329 【任务栏】缩放率设置为150%，登录系统后任务栏底部有缝隙
