@@ -1,0 +1,73 @@
+From: hepuyao <hepuyao@kylinos.cn>
+Date: Thu, 5 Jan 2023 10:36:00 +0800
+Subject: =?utf-8?b?6Kej5Yaz5Y+M5bGP5byC5bi46Zeu6aKY5ZKM57yW6K+R5oql6ZSZ?=
+
+---
+ panel/ukuipanel.cpp                | 14 +++++++++++---
+ plugin-showdesktop/showdesktop.cpp |  9 ++++++++-
+ 2 files changed, 19 insertions(+), 4 deletions(-)
+
+diff --git a/panel/ukuipanel.cpp b/panel/ukuipanel.cpp
+index 7a172ea..b93da7e 100644
+--- a/panel/ukuipanel.cpp
++++ b/panel/ukuipanel.cpp
+@@ -311,12 +311,21 @@ void UKUIPanel::configWatch(KScreen::ConfigOperation *op)
+             qDebug() << "primaryOutputChanged:" << output->name() << output->geometry();
+             m_primaryScreenGeometry = output->geometry();
+             QRect rect = caculPanelGeometry(output->geometry());
++            qDebug()<<"primaryOutputChanged  panel rect is"<<rect;
+             kdk::WindowManager::setGeometry(this->windowHandle(), rect);
++            realign();
+         }
+     });
+     connect(m_config.data(), &KScreen::Config::outputAdded,
+             this, [=](const KScreen::OutputPtr &output){
+-       qDebug() << "output added:" << output.data()->name();
++        if (!output.isNull()) {
++            KScreen::OutputPtr primary = m_config->primaryOutput();
++            m_primaryScreenGeometry = primary->geometry();
++            qDebug()<<"output added primary geometry is"<<primary->geometry();
++            QRect rect = caculPanelGeometry(primary->geometry());
++            qDebug()<<"output added  panel rect is"<<rect;
++            kdk::WindowManager::setGeometry(this->windowHandle(), rect);
++        }
+     });
+     connect(m_config.data(), &KScreen::Config::outputRemoved,
+             this, [=](){
+@@ -615,8 +624,7 @@ void UKUIPanel::setPanelGeometry(bool animate)
+     QRect currentScreen;
+     QRect rect;
+ 
+-    currentScreen=QGuiApplication::screens().at(0)->geometry();
+-    rect = caculPanelGeometry(currentScreen);
++    rect = caculPanelGeometry(m_primaryScreenGeometry);
+ 
+     if (rect != geometry()) {
+         setFixedSize(rect.size());
+diff --git a/plugin-showdesktop/showdesktop.cpp b/plugin-showdesktop/showdesktop.cpp
+index 2339ebf..ef95cd1 100644
+--- a/plugin-showdesktop/showdesktop.cpp
++++ b/plugin-showdesktop/showdesktop.cpp
+@@ -36,6 +36,8 @@
+ //panel
+ #include "showdesktop.h"
+ #include "../panel/pluginsettings.h"
++//SDK
++#include "kysdk/applications/windowmanager/windowmanager.h"
+ 
+ #define DEFAULT_SHORTCUT "Control+Alt+D"
+ 
+@@ -89,7 +91,12 @@ void ShowDesktop::realign()
+ 
+ void ShowDesktop::mousePressEvent(QMouseEvent *)
+ {
+-    KWindowSystem::setShowingDesktop(!KWindowSystem::showingDesktop());
++    qDebug()<<"****** isShowingDesktop " << kdk::WindowManager::isShowingDesktop();
++    if (kdk::WindowManager::isShowingDesktop()) {
++        kdk::WindowManager::hideDesktop();
++    } else {
++        kdk::WindowManager::showDesktop();
++    }
+ }
+ 
+ void ShowDesktop::paintEvent(QPaintEvent *)
