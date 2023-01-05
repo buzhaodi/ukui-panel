@@ -311,12 +311,21 @@ void UKUIPanel::configWatch(KScreen::ConfigOperation *op)
             qDebug() << "primaryOutputChanged:" << output->name() << output->geometry();
             m_primaryScreenGeometry = output->geometry();
             QRect rect = caculPanelGeometry(output->geometry());
+            qDebug()<<"primaryOutputChanged  panel rect is"<<rect;
             kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+            realign();
         }
     });
     connect(m_config.data(), &KScreen::Config::outputAdded,
             this, [=](const KScreen::OutputPtr &output){
-       qDebug() << "output added:" << output.data()->name();
+        if (!output.isNull()) {
+            KScreen::OutputPtr primary = m_config->primaryOutput();
+            m_primaryScreenGeometry = primary->geometry();
+            qDebug()<<"output added primary geometry is"<<primary->geometry();
+            QRect rect = caculPanelGeometry(primary->geometry());
+            qDebug()<<"output added  panel rect is"<<rect;
+            kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+        }
     });
     connect(m_config.data(), &KScreen::Config::outputRemoved,
             this, [=](){
@@ -615,8 +624,7 @@ void UKUIPanel::setPanelGeometry(bool animate)
     QRect currentScreen;
     QRect rect;
 
-    currentScreen=QGuiApplication::screens().at(0)->geometry();
-    rect = caculPanelGeometry(currentScreen);
+    rect = caculPanelGeometry(m_primaryScreenGeometry);
 
     if (rect != geometry()) {
         setFixedSize(rect.size());
