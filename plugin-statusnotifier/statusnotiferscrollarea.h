@@ -60,6 +60,7 @@ private Q_SLOTS:
 private:
     void saveSettings(QString button1,QString button2);
     QList<QStringList> readSettings();
+    QStringList readFixedAppSettings();
     void resetLayout();
     void exchangeHideAndShow();
     QString getDisplayId(QString pid);
@@ -67,17 +68,24 @@ private:
 private:
     IUKUIPanelPlugin *m_plugin;
     QWidget *m_parent;
-    QWidget *m_statusNotifierWidget;
+    QWidget *m_outWidget; //最外层大窗口，是托盘活动区和托盘固定区的父窗口
+    QWidget *m_statusNotifierWidget;    //托盘活动区窗口
+    QWidget *m_statusNotifierFixedWidget; //托盘固定区窗口（不允许图标拖动）
     QGSettings *m_btnIsShowgsettings;
     UKUi::GridLayout *m_layout;
+    UKUi::GridLayout *m_layoutFix;
+    QGridLayout *m_outLayout;
     StatusNotifierWatcher *m_watcher;
 
     QHash<QString, StatusNotifierButton*> m_services;
     QMap<QString,StatusNotifierButton*> m_showButtons;
     QMap<QString,StatusNotifierButton*> m_hideButtons;
     QMap<QString,StatusNotifierButton*> m_allButtons;
+    QMap<QString,StatusNotifierButton*> m_activeButtons;
+    QMap<QString,StatusNotifierButton*> m_fixedButtons;
 
     QList<StatusNotifierButton*> m_statusNotifierButtons;
+    QList<StatusNotifierButton*> m_statusNotifierFixedButtons;
     StatusNotifierStorageArrow *m_arrowBtn;
     QGSettings *m_gsettings;
 };

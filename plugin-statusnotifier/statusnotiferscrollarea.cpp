@@ -74,17 +74,33 @@ StatusNotiferScrollArea::StatusNotiferScrollArea(IUKUIPanelPlugin *plugin, QWidg
     pal.setBrush(QPalette::Window, QColor(Qt::transparent));
     this->setPalette(pal);
 
+    //最外层窗口布局
+    m_outWidget = new QWidget(this);
+    m_outWidget->setContentsMargins(0,0,0,0);
+    m_outLayout = new QGridLayout(m_outWidget);
+    m_outLayout->setContentsMargins(0,0,0,0);
+    m_outLayout->setSpacing(0);
+    m_outWidget->setLayout(m_outLayout);
+    this->setWidget(m_outWidget);
+
+
     //托盘窗口和布局
     m_statusNotifierWidget = new QWidget(this);
-    this->setWidget(m_statusNotifierWidget);
-
     m_arrowBtn = new StatusNotifierStorageArrow(m_plugin, m_statusNotifierWidget);
     connect(m_arrowBtn,SIGNAL(addButton(QString)),this,SLOT(btnAddButton(QString)));
-
     m_layout = new UKUi::GridLayout(m_statusNotifierWidget);
     m_layout->setDirection(UKUi::GridLayout::LeftToRight);
+    m_layout->setContentsMargins(0, 0, 0, 0);
     m_statusNotifierWidget->setLayout(m_layout);
     m_layout->addWidget(m_arrowBtn);
+
+    //托盘区固定应用窗口和布局
+    m_statusNotifierFixedWidget = new QWidget(this);
+    m_statusNotifierFixedWidget->setAcceptDrops(false);
+    m_layoutFix = new UKUi::GridLayout(m_statusNotifierFixedWidget);
+    m_layoutFix->setDirection(UKUi::GridLayout::LeftToRight);
+    m_layoutFix->setContentsMargins(0, 0, 0, 0);
+    m_statusNotifierFixedWidget->setLayout(m_layoutFix);
 
     //监听托盘图标隐藏
     const QByteArray id(UKUI_PANEL_SETTINGS);
@@ -113,51 +129,83 @@ StatusNotiferScrollArea::~StatusNotiferScrollArea()
 void StatusNotiferScrollArea::realign()
 {
     m_layout->setEnabled(false);
+    m_layoutFix->setEnabled(false);
+    m_outLayout->setEnabled(false);
     IUKUIPanel *panel = m_plugin->panel();
     if (panel->isHorizontal()) {
+        //更新托盘活动区大小
         m_layout->setRowCount(panel->lineCount());
         m_layout->setColumnCount(0);
         m_layout->setEnabled(true);
-
         int widgetWidth;
         if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
-            widgetWidth = (m_allButtons.size()+1)*uint(panel->panelSize()*0.7);
+            widgetWidth = (m_activeButtons.size()+1)*uint(panel->panelSize()*0.7);
         } else {
-            widgetWidth = (m_allButtons.size()-m_hideButtons.size()+1)*uint(panel->panelSize()*0.7);
+            widgetWidth = (m_activeButtons.size()-m_hideButtons.size()+1)*uint(panel->panelSize()*0.7);
         }
         m_statusNotifierWidget->setFixedSize(widgetWidth, panel->panelSize());
         int margins = panel->panelSize()*0.15;
         m_statusNotifierWidget->setContentsMargins(0,margins,0,margins);
 
-        if(widgetWidth > QGuiApplication::primaryScreen()->geometry().width()/3) {
+        //更新托盘固定区大小
+        m_layoutFix->setRowCount(panel->lineCount());
+        m_layoutFix->setColumnCount(0);
+        m_layoutFix->setEnabled(true);
+        int fixedWidgetWidth;
+        fixedWidgetWidth = (m_fixedButtons.size())*uint(panel->panelSize()*0.7);
+        m_statusNotifierFixedWidget->setFixedSize(fixedWidgetWidth, panel->panelSize());
+        m_statusNotifierFixedWidget->setContentsMargins(0,margins,0,margins);
+
+        //更新外层大窗口大小和布局
+        m_outLayout->setAlignment(Qt::AlignRight);
+        m_outLayout->addWidget(m_statusNotifierWidget,0,0);
+        m_outLayout->addWidget(m_statusNotifierFixedWidget,0,1);
+        m_outLayout->setEnabled(true);
+        m_outWidget->setFixedSize(widgetWidth+fixedWidgetWidth, panel->panelSize());
+        if((widgetWidth+fixedWidgetWidth) > QGuiApplication::primaryScreen()->geometry().width()/3) {
             //托盘区超过屏幕宽度1/3，超出量不到一个图标宽度的，正常显示，否则托盘显示区为屏幕宽度1/3
-            if(widgetWidth-QGuiApplication::primaryScreen()->geometry().width()/3 < uint(panel->panelSize()*0.7)) {
-                this->setFixedSize(widgetWidth, panel->panelSize());
+            if(widgetWidth+fixedWidgetWidth-QGuiApplication::primaryScreen()->geometry().width()/3 < uint(panel->panelSize()*0.7)) {
+                this->setFixedSize(widgetWidth+fixedWidgetWidth, panel->panelSize());
             } else {
                 this->setFixedSize(QGuiApplication::primaryScreen()->geometry().width()/3, panel->panelSize());
             }
         } else {
-            this->setFixedSize(widgetWidth, panel->panelSize());
+            this->setFixedSize(widgetWidth+fixedWidgetWidth, panel->panelSize());
         }
     } else {
+        //更新托盘活动区大小
         m_layout->setColumnCount(panel->lineCount());
         m_layout->setRowCount(0);
         m_layout->setEnabled(true);
-
         int heightWidth;
         if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
-            heightWidth = (m_allButtons.size()+1)*uint(panel->panelSize()*0.7);
+            heightWidth = (m_activeButtons.size()+1)*uint(panel->panelSize()*0.7);
         } else {
-            heightWidth = (m_allButtons.size()-m_hideButtons.size()+1)*uint(panel->panelSize()*0.7);
+            heightWidth = (m_activeButtons.size()-m_hideButtons.size()+1)*uint(panel->panelSize()*0.7);
         }
         m_statusNotifierWidget->setFixedSize(panel->panelSize(), heightWidth);
         int margins = panel->panelSize()*0.15;
         m_statusNotifierWidget->setContentsMargins(margins,0,margins,0);
 
-        if(heightWidth > QGuiApplication::primaryScreen()->geometry().height()/3) {
+        //更新托盘固定区大小
+        m_layoutFix->setColumnCount(panel->lineCount());
+        m_layoutFix->setRowCount(0);
+        m_layoutFix->setEnabled(true);
+        int fixedWidgetHeight;
+        fixedWidgetHeight = (m_fixedButtons.size())*uint(panel->panelSize()*0.7);
+        m_statusNotifierFixedWidget->setFixedSize(panel->panelSize(), fixedWidgetHeight);
+        m_statusNotifierFixedWidget->setContentsMargins(margins,0,margins,0);
+
+        //更新外层大窗口大小和布局
+        m_outLayout->setAlignment(Qt::AlignBottom);
+        m_outLayout->addWidget(m_statusNotifierWidget,0,0);
+        m_outLayout->addWidget(m_statusNotifierFixedWidget,1,0);
+        m_outLayout->setEnabled(true);
+        m_outWidget->setFixedSize(panel->panelSize(), heightWidth+fixedWidgetHeight);
+        if((heightWidth+fixedWidgetHeight) > QGuiApplication::primaryScreen()->geometry().height()/3) {
             this->setFixedSize(panel->panelSize(), QGuiApplication::primaryScreen()->geometry().height()/3);
         } else {
-            this->setFixedSize(panel->panelSize(), heightWidth);
+            this->setFixedSize(panel->panelSize(), heightWidth+fixedWidgetHeight);
         }
     }
 }
@@ -201,7 +249,12 @@ void StatusNotiferScrollArea::itemAdded(QString serviceAndPath)
     connect(button, SIGNAL(switchButtons(StatusNotifierButton*,StatusNotifierButton*)), this, SLOT(switchButtons(StatusNotifierButton*,StatusNotifierButton*)));
     connect(button,&StatusNotifierButton::layoutReady,this,[=](){
         if(button->mIconStatus && !button->mId.isEmpty()) {  //Icon和ID都准备好后再加入布局
-            m_statusNotifierButtons.append(button);
+            QStringList fixedAppList = readFixedAppSettings();
+            if(fixedAppList.contains(button->mId)) {
+                m_statusNotifierFixedButtons.append(button);
+            } else {
+                m_statusNotifierButtons.append(button);
+            }
             resetLayout();
         }
     });
@@ -212,16 +265,22 @@ void StatusNotiferScrollArea::itemRemoved(const QString &serviceAndPath)
     StatusNotifierButton *button = m_services.value(serviceAndPath, NULL);
     if (button) {
         disconnect(button,&StatusNotifierButton::layoutReady,0,0);
-        m_statusNotifierButtons.removeOne(button);
-        m_layout->removeWidget(button);
-        if(m_showButtons.keys().contains(button->mId)){
-            m_showButtons.remove(button->mId);
-        }
-        if(m_hideButtons.keys().contains(button->mId)){
-            m_hideButtons.remove(button->mId);
+        if(m_statusNotifierButtons.contains(button)) {
+            m_statusNotifierButtons.removeOne(button);
+            m_activeButtons.remove(button->mId);
+            m_layout->removeWidget(button);
+            if(m_showButtons.keys().contains(button->mId)){
+                m_showButtons.remove(button->mId);
+            }
+            if(m_hideButtons.keys().contains(button->mId)){
+                m_hideButtons.remove(button->mId);
+            }
+        } else if(m_statusNotifierFixedButtons.contains(button)) {
+            m_statusNotifierFixedButtons.removeOne(button);
+            m_fixedButtons.remove(button->mId);
+            m_layoutFix->removeWidget(button);
         }
         m_services.remove(serviceAndPath);
-        m_allButtons.remove(button->mId);
         resetLayout();
         button->deleteLater();
     }
@@ -229,14 +288,18 @@ void StatusNotiferScrollArea::itemRemoved(const QString &serviceAndPath)
 
 void StatusNotiferScrollArea::resetLayout()
 {
+    //更新托盘活动区布局
     QStringList show=readSettings().at(0);
     show.removeAll("");
     QStringList hide=readSettings().at(1);
     hide.removeAll("");
+    QStringList fixed=readFixedAppSettings();
+    fixed.removeAll("");
     for(int i=0;i<m_statusNotifierButtons.size();i++) {
         if(m_statusNotifierButtons.at(i)) {
-            m_allButtons.insert(m_statusNotifierButtons.at(i)->mId,m_statusNotifierButtons.at(i));
-            if((!show.contains(m_statusNotifierButtons.at(i)->mId))&&(!hide.contains(m_statusNotifierButtons.at(i)->mId))) {
+            m_activeButtons.insert(m_statusNotifierButtons.at(i)->mId,m_statusNotifierButtons.at(i));
+            if((!show.contains(m_statusNotifierButtons.at(i)->mId))&&(!hide.contains(m_statusNotifierButtons.at(i)->mId))
+                    &&(!fixed.contains(m_statusNotifierButtons.at(i)->mId))) {
                 if(m_statusNotifierButtons.at(i)->mId=="") {
                     continue;
                 }
@@ -253,22 +316,37 @@ void StatusNotiferScrollArea::resetLayout()
         }
     }
     for(int i=0;i<hide.size();i++) {
-        if(!m_allButtons.value(hide.at(i))==NULL) {
-            m_allButtons.value(hide.at(i))->setVisible(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool());
-            m_layout->addWidget(m_allButtons.value(hide.at(i)));
-            m_hideButtons.insert(hide.at(i),m_allButtons.value(hide.at(i)));
+        if(!m_activeButtons.value(hide.at(i))==NULL) {
+            m_activeButtons.value(hide.at(i))->setVisible(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool());
+            m_layout->addWidget(m_activeButtons.value(hide.at(i)));
+            m_hideButtons.insert(hide.at(i),m_activeButtons.value(hide.at(i)));
         }
     }
     m_layout->addWidget(m_arrowBtn);
     for(int i=0;i<show.size();i++) {
-        if(!m_allButtons.value(show.at(i))==NULL) {
-            if(m_allButtons.keys().contains(show.at(i))) {
-                m_layout->addWidget(m_allButtons.value(show.at(i)));
-                m_showButtons.insert(show.at(i),m_allButtons.value(show.at(i)));
+        if(!m_activeButtons.value(show.at(i))==NULL) {
+            if(m_activeButtons.keys().contains(show.at(i))) {
+                m_layout->addWidget(m_activeButtons.value(show.at(i)));
+                m_showButtons.insert(show.at(i),m_activeButtons.value(show.at(i)));
             }
         }
     }
     m_layout->setEnabled(true);
+
+    //更新托盘固定区布局
+    for(int i=0;i<m_statusNotifierFixedButtons.size();i++) {
+        if(m_statusNotifierFixedButtons.at(i)) {
+            m_fixedButtons.insert(m_statusNotifierFixedButtons.at(i)->mId,m_statusNotifierFixedButtons.at(i));
+        }
+    }
+    for(int i=0;i<m_fixedButtons.size();i++) {
+        if(!m_fixedButtons.value(fixed.at(i))==NULL) {
+            m_fixedButtons.value(fixed.at(i))->setAcceptDrops(false);
+            m_fixedButtons.value(fixed.at(i))->setVisible(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool());
+            m_layoutFix->addWidget(m_fixedButtons.value(fixed.at(i)));
+        }
+    }
+
     realign();
 }
 
@@ -376,6 +454,13 @@ QList<QStringList> StatusNotiferScrollArea::readSettings()
     list.append(showApp);
     list.append(hideApp);
     return list;
+}
+
+QStringList StatusNotiferScrollArea::readFixedAppSettings()
+{
+    PluginSettings *settings = m_plugin->settings();
+    QStringList fixedApp = settings->value("fixedApp").toStringList();
+    return fixedApp;
 }
 
 void StatusNotiferScrollArea::exchangeHideAndShow()
