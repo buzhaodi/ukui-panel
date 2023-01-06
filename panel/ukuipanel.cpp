@@ -633,10 +633,10 @@ void UKUIPanel::setPanelGeometry(bool animate)
     }
     QDBusMessage message =QDBusMessage::createSignal("/panel/position", "org.ukui.panel", "UKuiPanelPosition");
     QList<QVariant> args;
-    args.append(currentScreen.x());
-    args.append(currentScreen.y());
-    args.append(currentScreen.width());
-    args.append(currentScreen.height());
+    args.append(m_primaryScreenGeometry.x());
+    args.append(m_primaryScreenGeometry.y());
+    args.append(m_primaryScreenGeometry.width());
+    args.append(m_primaryScreenGeometry.height());
     args.append(panelSize());
     args.append(m_gsettings->get(PANEL_POSITION_KEY).toInt());
     message.setArguments(args);
