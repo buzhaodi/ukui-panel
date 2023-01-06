@@ -156,6 +156,7 @@ UKUITaskWidget::UKUITaskWidget(const WId window, UKUITaskBar * taskbar, QWidget 
         m_changeTheme = new QGSettings(id_Theme);
     } else {
         qWarning() << "Icon Theme GSettings isn't Installed";
+        return;
     }
     connect(m_changeTheme, &QGSettings::changed, this, [=] (const QString &key) {
         if (key == STYLE_NAME_KEY_ICONTHEME) {
