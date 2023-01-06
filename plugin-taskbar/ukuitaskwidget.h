@@ -35,10 +35,6 @@
 #include <QtQuickWidgets/QtQuickWidgets>
 #include <QGSettings>
 
-#define TRANSPARENCY_SETTINGS       "org.ukui.control-center.personalise"
-#define TRANSPARENCY_KEY            "transparency"
-
-
 class QPainter;
 class QPalette;
 class QMimeData;
@@ -163,6 +159,7 @@ private:
     bool m_isWaylandWidget = false;
 
     QTimer *m_timer;
+    QGSettings *m_changeTheme;
 
 private slots:
     void activateWithDraggable();
