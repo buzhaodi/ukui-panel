@@ -37,6 +37,7 @@
 #include "statusnotifierbutton.h"
 #include "statusnotifierwatcher.h"
 #include "statusnotifier_storagearrow.h"
+#include "statusnotifierbuttonabstract.h"
 
 class StatusNotiferScrollArea : public QScrollArea
 {
@@ -54,8 +55,8 @@ public Q_SLOTS:
     void itemRemoved(const QString &serviceAndPath);
 
 private Q_SLOTS:
-    void switchButtons(StatusNotifierButton *button1, StatusNotifierButton *button2);
-    void btnAddButton(QString button);
+    void switchButtons(StatusNotifierButtonAbstract *src_button, StatusNotifierButtonAbstract *dst_button);
+    void arrowbtnAddButton(StatusNotifierButtonAbstract *src_button, StatusNotifierButtonAbstract *dst_button);
 
 private:
     void saveSettings(QString button1,QString button2);

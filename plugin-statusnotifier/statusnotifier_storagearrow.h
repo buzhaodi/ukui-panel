@@ -23,6 +23,7 @@
 #include <QGSettings>
 #include <QDrag>
 #include "statusnotifierwidget.h"
+#include "statusnotifierbuttonabstract.h"
 
 #define UKUI_PANEL_SETTINGS              "org.ukui.panel.settings"
 #define SHOW_STATUSNOTIFIER_BUTTON       "statusnotifierbutton"
@@ -32,12 +33,13 @@
 
 class StatusNotifierWidget;
 
-class StatusNotifierStorageArrow : public QToolButton
+class StatusNotifierStorageArrow : public StatusNotifierButtonAbstract
 {
     Q_OBJECT
 public:
     StatusNotifierStorageArrow(IUKUIPanelPlugin* plugin, QWidget *parent = nullptr);
     ~StatusNotifierStorageArrow();
+    QString getTypeName() override {return QString("StorageArrow");}
 protected:
     void mousePressEvent(QMouseEvent *e);
     void mouseReleaseEvent(QMouseEvent *e);
@@ -64,7 +66,8 @@ private:
     const qreal mLightHoverBtnAlphaF = 0.05;  //浅色主题下按钮悬停和按下透明度
     const qreal mLightPressBtnAlphaF = 0.1;
 signals:
-    void addButton(QString button);
+    void addButton(StatusNotifierButtonAbstract *from, StatusNotifierButtonAbstract *to);
+    void switchButtons(StatusNotifierButtonAbstract *from, StatusNotifierButtonAbstract *to);
 };
 
 #endif // STATUSNOTIFIERSTORAGEARROW_H

@@ -42,6 +42,7 @@
 #include <QString>
 #include <QGSettings>
 #include <dbusmenu-qt5/dbusmenuimporter.h>
+#include "statusnotifierbuttonabstract.h"
 
 #define ORG_UKUI_STYLE  "org.ukui.style"
 #define ICON_THEME_NAME "iconThemeName"
@@ -83,13 +84,14 @@ class IUKUIPanelPlugin;
 class SniAsync;
 class MenuImporter;
 
-class StatusNotifierButton : public QToolButton
+class StatusNotifierButton : public StatusNotifierButtonAbstract
 {
     Q_OBJECT
 
 public:
     StatusNotifierButton(QString service, QString objectPath, IUKUIPanelPlugin* plugin,  QWidget *parent = 0);
     ~StatusNotifierButton();
+    QString getTypeName() override {return QString("Item");}
 
     enum Status
     {
@@ -119,6 +121,7 @@ private:
 
     QString mThemePath;
     QIcon mIcon, mOverlayIcon, mAttentionIcon, mFallbackIcon;
+    QPixmap m_iconPixmap;
 
     QPoint mDragStart;
 
@@ -136,7 +139,7 @@ private:
     const qreal mLightPressBtnAlphaF = 0.1;
 
 signals:
-    void switchButtons(StatusNotifierButton *from, StatusNotifierButton *to);
+    void switchButtons(StatusNotifierButtonAbstract *from, StatusNotifierButtonAbstract *to);
     void sendTitle(QString arg);
     void sendstatus(QString arg);
     void cleansignal();
@@ -168,6 +171,7 @@ private:
     void updataItemMenu();
     void setHoverBtnProperty();
     void setPressBtnProperty();
+    QImage getBlackThemeIcon(QImage image);
 
 };
 
