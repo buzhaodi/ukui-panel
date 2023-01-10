@@ -249,6 +249,9 @@ void StatusNotiferScrollArea::itemAdded(QString serviceAndPath)
     m_services.insert(serviceAndPath, button);
     connect(button, SIGNAL(switchButtons(StatusNotifierButtonAbstract*,StatusNotifierButtonAbstract*)),
                 this, SLOT(switchButtons(StatusNotifierButtonAbstract*,StatusNotifierButtonAbstract*)));
+    connect(button,&StatusNotifierButton::layoutUpdate,this,[=](){
+        resetLayout();
+    });
     connect(button,&StatusNotifierButton::layoutReady,this,[=](){
         if(button->mIconStatus && !button->mId.isEmpty()) {  //Icon和ID都准备好后再加入布局
             QStringList fixedAppList = readFixedAppSettings();
@@ -291,8 +294,9 @@ void StatusNotiferScrollArea::resetLayout()
     hide.removeAll("");
     QStringList fixed=readFixedAppSettings();
     fixed.removeAll("");
+    m_activeButtons.clear();
     for(int i=0;i<m_statusNotifierButtons.size();i++) {
-        if(m_statusNotifierButtons.at(i)) {
+        if(m_statusNotifierButtons.at(i) && m_statusNotifierButtons.at(i)->isVisible()) {
             m_activeButtons.insert(m_statusNotifierButtons.at(i)->mId,m_statusNotifierButtons.at(i));
             if((!show.contains(m_statusNotifierButtons.at(i)->mId))&&(!hide.contains(m_statusNotifierButtons.at(i)->mId))
                     &&(!fixed.contains(m_statusNotifierButtons.at(i)->mId))) {

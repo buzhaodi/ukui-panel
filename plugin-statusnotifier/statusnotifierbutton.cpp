@@ -391,10 +391,15 @@ void StatusNotifierButton::wheelEvent(QWheelEvent *event)
 
 void StatusNotifierButton::resetIcon()
 {
+    this->setVisible(true);
     if (mStatus == Active && !mOverlayIcon.isNull())
         setIcon(mOverlayIcon);
     else if (mStatus == NeedsAttention && !mAttentionIcon.isNull())
         setIcon(mAttentionIcon);
+    else if(mStatus == Passive) {
+        this->setVisible(false);
+        emit layoutUpdate();
+    }
     else if (!mIcon.isNull()) // mStatus == Passive
         setIcon(mIcon);
     else if (!mOverlayIcon.isNull())

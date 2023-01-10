@@ -145,6 +145,7 @@ signals:
     void cleansignal();
     void iconReady();
     void layoutReady();
+    void layoutUpdate();
     void paramReady();
 
 protected:
