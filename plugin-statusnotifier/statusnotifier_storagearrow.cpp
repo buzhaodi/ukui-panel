@@ -22,7 +22,8 @@
 #include <QApplication>
 
 StatusNotifierStorageArrow::StatusNotifierStorageArrow(IUKUIPanelPlugin* plugin, QWidget *parent):
-mPlugin(plugin)
+    StatusNotifierButtonAbstract(parent),
+    mPlugin(plugin)
 {
     mParent=parent;
     this->setParent(parent);
@@ -67,12 +68,11 @@ void StatusNotifierStorageArrow::dropEvent(QDropEvent *event){
 void StatusNotifierStorageArrow::dragEnterEvent(QDragEnterEvent *event){
     const StatusNotifierButtonMimeData *mimeData = qobject_cast<const StatusNotifierButtonMimeData*>(event->mimeData());
     if (mimeData && mimeData->button()){
-        emit addButton(mimeData->button()->mId);
-    }
-
-    if(mGsettings){
-        mGsettings->set(SHOW_STATUSNOTIFIER_BUTTON,true);
-        setArrowIcon();
+        if(mGsettings){
+            mGsettings->set(SHOW_STATUSNOTIFIER_BUTTON,true);
+            setArrowIcon();
+        }
+        emit addButton(mimeData->button(), this);
     }
     event->accept();
     QToolButton::dragEnterEvent(event);
