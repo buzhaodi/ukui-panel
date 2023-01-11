@@ -1,9 +1,42 @@
-ukui-panel (3.20.1.18-0k0.7) v101; urgency=medium
+ukui-panel (3.20.1.18-0k0.11) v101; urgency=medium
 
-  * BUG:131982 适配五笔输入法fcitx-table-wnwb
+  * BUG：#143833 托盘区侧边栏始终在最右侧
     需求：无
     其他改动：无
- -- hepuyao <hepuyao@kylinos.cn>  Fri, 30 Dec 2022 16:44:36 +0800
+
+ -- hepuyao <hepuyao@kylinos.cn>  Thu, 05 Jan 2023 11:16:39 +0800
+
+ukui-panel (3.20.1.18-0k0.10) v101; urgency=medium
+
+  * BUG:152329 【任务栏】缩放率设置为150%，登录系统后任务栏底部有缝隙
+    需求:无
+    其他改动：无
+
+ -- hepuyao <hepuyao@kylinos.cn>  Wed, 04 Jan 2023 09:55:02 +0800
+
+ukui-panel (3.20.1.18-0k0.9) v101; urgency=medium
+
+  * BUG:152694悬浮缩略图概率性消失
+    需求：无
+    其他改动：无
+
+ -- hepuyao <hepuyao@kylinos.cn>  Tue, 03 Jan 2023 17:54:42 +0800
+
+ukui-panel (3.20.1.18-0k0.8) v101; urgency=medium
+
+  * BUG：148491 【日历】控制面板中第一天显示与日历显示不同
+    需求：无
+    其他改动：无
+
+ -- hepuyao <hepuyao@kylinos.cn>  Tue, 03 Jan 2023 13:57:15 +0800
+
+ukui-panel (3.20.1.18-0k0.7) v101; urgency=medium
+
+   * BUG:152698 【任务栏】鼠标点击任务栏上的窗口预览框的标题处，桌面上未单独显示该窗口
+   * BUG:152694 【任务栏】鼠标移到应用缩略图上，缩略图概率性消失
+   * 需求：无
+   * 其他改动：无
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Fri, 30 Dec 2022 15:54:32 +0800
 
 ukui-panel (3.20.1.18-0k0.6) v101; urgency=medium
  

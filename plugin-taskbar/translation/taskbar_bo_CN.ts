@@ -4,12 +4,12 @@
 <context>
     <name>UKUITaskBar</name>
     <message>
-        <location filename="../ukuitaskbar.cpp" line="1127"/>
+        <location filename="../ukuitaskbar.cpp" line="1132"/>
         <source>Drop Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ukuitaskbar.cpp" line="1128"/>
+        <location filename="../ukuitaskbar.cpp" line="1133"/>
         <source>File/URL &apos;%1&apos; cannot be embedded into QuickLaunch for now</source>
         <translation type="unfinished"></translation>
     </message>
@@ -85,22 +85,22 @@
 <context>
     <name>UKUITaskGroup</name>
     <message>
-        <location filename="../ukuitaskgroup.cpp" line="216"/>
+        <location filename="../ukuitaskgroup.cpp" line="213"/>
         <source>Group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ukuitaskgroup.cpp" line="221"/>
+        <location filename="../ukuitaskgroup.cpp" line="218"/>
         <source>delete from taskbar</source>
         <translation>ལས་འགན་སྡེ་ནས་གཏན་འཇགས་འདོར་བ།</translation>
     </message>
     <message>
-        <location filename="../ukuitaskgroup.cpp" line="223"/>
+        <location filename="../ukuitaskgroup.cpp" line="220"/>
         <source>add to taskbar</source>
         <translation>ལས་འགན་སྡེ་རུ་ཁ་སྣོན་བྱེད་པ།</translation>
     </message>
     <message>
-        <location filename="../ukuitaskgroup.cpp" line="232"/>
+        <location filename="../ukuitaskgroup.cpp" line="229"/>
         <source>close</source>
         <translation>ཁ་རྒྱག</translation>
     </message>
@@ -108,37 +108,37 @@
 <context>
     <name>UKUITaskWidget</name>
     <message>
-        <location filename="../ukuitaskwidget.cpp" line="300"/>
+        <location filename="../ukuitaskwidget.cpp" line="306"/>
         <source>Widget</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ukuitaskwidget.cpp" line="303"/>
+        <location filename="../ukuitaskwidget.cpp" line="309"/>
         <source>close</source>
         <translation>ཁ་རྒྱག</translation>
     </message>
     <message>
-        <location filename="../ukuitaskwidget.cpp" line="304"/>
+        <location filename="../ukuitaskwidget.cpp" line="310"/>
         <source>restore</source>
         <translation>སླར་གསོ།</translation>
     </message>
     <message>
-        <location filename="../ukuitaskwidget.cpp" line="306"/>
+        <location filename="../ukuitaskwidget.cpp" line="312"/>
         <source>maximaze</source>
         <translation>ཆེ་སྒྱུར།</translation>
     </message>
     <message>
-        <location filename="../ukuitaskwidget.cpp" line="309"/>
+        <location filename="../ukuitaskwidget.cpp" line="315"/>
         <source>minimize</source>
         <translation>ཆུང་སྒྱུར།</translation>
     </message>
     <message>
-        <location filename="../ukuitaskwidget.cpp" line="310"/>
+        <location filename="../ukuitaskwidget.cpp" line="316"/>
         <source>above</source>
         <translation>ཡན་ཆད།</translation>
     </message>
     <message>
-        <location filename="../ukuitaskwidget.cpp" line="311"/>
+        <location filename="../ukuitaskwidget.cpp" line="317"/>
         <source>clear</source>
         <translation>གཙང་སེལ།</translation>
     </message>

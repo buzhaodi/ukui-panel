@@ -43,7 +43,7 @@
 #define ICON_ZOOM 0.348
 
 StatusNotifierButton::StatusNotifierButton(QString service, QString objectPath, IUKUIPanelPlugin* plugin, QWidget *parent)
-    : QToolButton(parent),
+    : StatusNotifierButtonAbstract(parent),
     mMenu(nullptr),
     mMenuImporter(nullptr),
     mStatus(Passive),
@@ -245,6 +245,8 @@ void StatusNotifierButton::refetchIcon(Status status)
                         break;
                 }
                 resetIcon();
+                QSize size = this->iconSize();
+                m_iconPixmap = nextIcon.pixmap(nextIcon.actualSize(size));
             });
         }
     });
@@ -306,28 +308,55 @@ void StatusNotifierButton::mouseMoveEvent(QMouseEvent *e)
     {
         return;
     }
-    QDrag *drag = new QDrag(this);
-    QIcon ico = icon();
-    int size = mPlugin->panel()->iconSize();
-    QPixmap img = ico.pixmap(ico.actualSize({size, size}));
 
-    drag->setMimeData(mimeData());
-    drag->setPixmap(img);
+    if(this->acceptDrops()) {
+        QDrag *drag = new QDrag(this);
+        QPixmap iconPixmap;
+        QIcon ico = icon();
 
-    switch (mPlugin->panel()->position())
-    {
-        case IUKUIPanel::PositionLeft:
-        case IUKUIPanel::PositionTop:
-            drag->setHotSpot({0, 0});
-            break;
-        case IUKUIPanel::PositionRight:
-        case IUKUIPanel::PositionBottom:
-            drag->setHotSpot(img.rect().bottomRight());
-            break;
+        QString iconName = this->icon().name();
+        if(!iconName.isEmpty()) {
+            QSize size = this->iconSize();
+            iconPixmap = ico.pixmap(ico.actualSize(size));
+            QImage image = iconPixmap.toImage();
+            if(mThemeSettings) { //深色模式下，拖拽提示图标反白
+                if(mThemeSettings->get(STYLE_NAME).toString() == STYLE_NAME_KEY_DARK) {
+                    image = getBlackThemeIcon(image);
+                    iconPixmap = QPixmap::fromImage(image);
+                }
+            }
+        } else {
+            iconPixmap = m_iconPixmap;
+            QImage image = m_iconPixmap.toImage();
+            if(mThemeSettings) { //深色模式下，拖拽提示图标反白
+                if(mThemeSettings->get(STYLE_NAME).toString() == STYLE_NAME_KEY_DARK) {
+                    image = getBlackThemeIcon(image);
+                    iconPixmap = QPixmap::fromImage(image);
+                }
+            }
+        }
+        drag->setMimeData(mimeData());
+        drag->setPixmap(iconPixmap);
+
+        switch (mPlugin->panel()->position())
+        {
+            case IUKUIPanel::PositionLeft:
+            case IUKUIPanel::PositionTop:
+                drag->setHotSpot(iconPixmap.rect().bottomLeft());
+                break;
+            case IUKUIPanel::PositionRight:
+            case IUKUIPanel::PositionBottom:
+                drag->setHotSpot(iconPixmap.rect().bottomRight());
+                break;
+        }
+
+        //原按钮透明,取消文字和icon
+        this->setIcon(QIcon());
+        drag->exec();
+        drag->deleteLater();
+        refetchIcon(Passive);
     }
-
-    drag->exec();
-    drag->deleteLater();
+    QToolButton::mouseMoveEvent(e);
 
     //QAbstractButton::mouseMoveEvent(e);
 }
@@ -548,4 +577,27 @@ void StatusNotifierButton::setPressBtnProperty()
             this->setPalette(pal);
         }
     }
+}
+
+QImage StatusNotifierButton::getBlackThemeIcon(QImage image)
+{
+    QColor(255,255,255);
+    QColor standard (31,32,34);
+    for (int x = 0; x < image.width(); x++) {
+        for (int y = 0; y < image.height(); y++) {
+            auto color = image.pixelColor(x, y);
+            if (color.alpha() > 0) {
+                if(qAbs(color.red()-standard.red())<20 && qAbs(color.green()-standard.green())<20 && qAbs(color.blue()-standard.blue())<20){
+                    color.setRed(255);
+                    color.setGreen(255);
+                    color.setBlue(255);
+                    image.setPixelColor(x, y, color);
+                }
+                else{
+                    image.setPixelColor(x, y, color);
+                }
+            }
+        }
+    }
+    return image;
 }

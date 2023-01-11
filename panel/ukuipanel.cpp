@@ -557,9 +557,9 @@ void UKUIPanel::setPanelGeometry(bool animate)
                 rect.moveTop(currentScreen.top());
         } else {
             if (m_hidden)
-                rect.moveTop(currentScreen.bottom() - PANEL_HIDE_SIZE);
+                rect.moveTop(currentScreen.height() - PANEL_HIDE_SIZE);
             else
-                rect.moveBottom(currentScreen.bottom());
+                rect.moveBottom(currentScreen.height());
         }
         qDebug()<<"ukui-panel Rect is :"<<rect;
     } else {
@@ -709,13 +709,23 @@ void UKUIPanel::updateWmStrut()
         // So, we use the geometry of the whole screen to calculate the strut rather than using the geometry of individual monitors.
         // Though the spec only mention Xinerama and did not mention XRandR, the rule should still be applied.
         // At least openbox is implemented like this.
+
+        //修复任务栏在缩放下出现的缝隙问题
+        int panSize = rect.bottom() - rect.top();
+        int x = 0;
+        if(panSize != m_panelSize)
+            x = 1;
+        else
+            x = 0;
+
+
         switch (m_position)
         {
         case UKUIPanel::PositionTop:
             KWindowSystem::setExtendedStrut(wid,
                                             /* Left   */  0, 0, 0,
                                             /* Right  */  0, 0, 0,
-                                            /* Top    */  getReserveDimension(), rect.left(), rect.right(),
+                                            /* Top    */  getReserveDimension()-x, rect.left(), rect.right(),
                                             /* Bottom */  0, 0, 0
                                             );
             break;
@@ -725,7 +735,7 @@ void UKUIPanel::updateWmStrut()
                                             /* Left   */  0, 0, 0,
                                             /* Right  */  0, 0, 0,
                                             /* Top    */  0, 0, 0,
-                                            /* Bottom */  getReserveDimension(), rect.left(), rect.right()
+                                            /* Bottom */  getReserveDimension()-x, rect.left(), rect.right()
                                             );
             break;
 

@@ -16,6 +16,7 @@ set(HEADERS
     systemtraytypedefs.h
     dbusproperties.h
     statusnotiferscrollarea.h
+    statusnotifierbuttonabstract.h
 )
 
 set(SOURCES
@@ -30,6 +31,7 @@ set(SOURCES
     statusnotifierwatcher_interface.cpp
     dbusproperties.cpp
     statusnotiferscrollarea.cpp
+    statusnotifierbuttonabstract.cpp
 )
 
 qt5_add_dbus_adaptor(DBUS_SOURCES
