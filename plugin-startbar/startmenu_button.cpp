@@ -89,7 +89,7 @@ void StartMenuButton::contextMenuEvent(QContextMenuEvent *event)
     rightPressMenu->setAttribute(Qt::WA_DeleteOnClose);
 
     QMenu *pUserAction=new QMenu(tr("User Action"));              //用户操作
-    QMenu *pSleepHibernate=new QMenu(tr("Sleep or Hibernate"));   //休眠或睡眠
+    QMenu *pSleepHibernate=new QMenu(tr("Suspend or Hibernate"));   //休眠或睡眠
     QMenu *pPowerSupply=new QMenu(tr("Power Supply"));            //电源
     rightPressMenu->addMenu(pUserAction);
     if (QString::compare(getCanHibernateResult(),"yes") == 0 ||
@@ -115,14 +115,14 @@ void StartMenuButton::contextMenuEvent(QContextMenuEvent *event)
 
     if(QString::compare(getCanHibernateResult(),"yes") == 0){
         pSleepHibernate->addAction(QIcon::fromTheme("kylin-sleep-symbolic"),
-                                   tr("Hibernate Mode"),
+                                   tr("Hibernate"),
                                    this, SLOT(SessionHibernate())
                                    );                              //休眠
     }
     if(QString::compare(getCanSuspendResult(),"yes") == 0)
     {
         pSleepHibernate->addAction(QIcon::fromTheme("ukui-hebernate-symbolic"),
-                                   tr("Sleep Mode"),
+                                   tr("Suspend"),
                                    this, SLOT(SessionSuspend())
                                    );                                   //睡眠
     }

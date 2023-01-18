@@ -43,6 +43,7 @@
 #include "ukuitaskgroup.h"
 #include "ukuitaskbar.h"
 #include "ukuitaskclosebutton.h"
+#include "common/common.h"
 
 #include <KWindowSystem/KWindowSystem>
 // Necessary for closeApplication()
@@ -107,10 +108,6 @@ UKUITaskWidget::UKUITaskWidget(const WId window, UKUITaskBar * taskbar, QWidget 
     QSizePolicy sizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     m_titleLabel->setSizePolicy(sizePolicy);
 
-    //    m_titleLabel->setAttribute(Qt::WA_TranslucentBackground, true);
-    //    m_appIcon->setAttribute(Qt::WA_TranslucentBackground, true);
-    //    m_appIcon->resize(QSize(32,32));
-
     // 设置控件最大尺寸
     m_titleLabel->setFixedHeight(32);
     m_titleLabel->setMinimumWidth(1);
@@ -132,7 +129,7 @@ UKUITaskWidget::UKUITaskWidget(const WId window, UKUITaskBar * taskbar, QWidget 
     connect(UKUi::Settings::globalSettings(), SIGNAL(iconThemeChanged()), this, SLOT(updateIcon()));
     connect(m_parentTaskBar, &UKUITaskBar::iconByClassChanged, this, &UKUITaskWidget::updateIcon);
     connect(m_closeBtn, SIGNAL(sigClicked()), this, SLOT(closeApplication()));
-
+    //qml动态预览
     m_tempView = new QQuickView();
     m_tempView->setSource(QUrl("/usr/share/ukui/ukui-panel/plugin-taskbar/preview.qml"));
     m_tempView->setResizeMode(QQuickView::SizeRootObjectToView);
@@ -153,6 +150,19 @@ UKUITaskWidget::UKUITaskWidget(const WId window, UKUITaskBar * taskbar, QWidget 
     getSysTransparency();
     m_timer->setTimerType(Qt::PreciseTimer);
     connect(m_timer, SIGNAL(timeout()), SLOT(sendSigToKwin()));
+    //监听主题改变，更新图标
+    const QByteArray id_Theme(ORG_UKUI_STYLE);
+    if (QGSettings::isSchemaInstalled(id_Theme)) {
+        m_changeTheme = new QGSettings(id_Theme);
+    } else {
+        qWarning() << "Icon Theme GSettings isn't Installed";
+        return;
+    }
+    connect(m_changeTheme, &QGSettings::changed, this, [=] (const QString &key) {
+        if (key == STYLE_NAME_KEY_ICONTHEME) {
+            updateIcon();
+        }
+    });
 }
 
 UKUITaskWidget::~UKUITaskWidget()

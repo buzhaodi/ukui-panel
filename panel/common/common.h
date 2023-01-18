@@ -88,6 +88,7 @@
 #define STYLE_NAME_KEY_BLACK       "ukui-black"
 #define STYLE_NAME_KEY_LIGHT       "ukui-light"
 #define STYLE_NAME_KEY_WHITE       "ukui-white"
+#define STYLE_NAME_KEY_ICONTHEME   "iconThemeName"
 
 #endif // COMMON_H
 
