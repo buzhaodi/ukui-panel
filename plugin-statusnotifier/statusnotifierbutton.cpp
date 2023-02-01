@@ -143,20 +143,15 @@ void StatusNotifierButton::refetchIcon(Status status)
     });
 
     QString nameProperty, pixmapProperty;
-    if (status == Active)
-    {
-        nameProperty = QLatin1String("OverlayIconName");
-        pixmapProperty = QLatin1String("OverlayIconPixmap");
-    }
-    else if (status == NeedsAttention)
-    {
-        nameProperty = QLatin1String("AttentionIconName");
-        pixmapProperty = QLatin1String("AttentionIconPixmap");
-    }
-    else // status == Passive
-    {
+    if (status == Active) {
         nameProperty = QLatin1String("IconName");
         pixmapProperty = QLatin1String("IconPixmap");
+    } else if (status == NeedsAttention) {
+        nameProperty = QLatin1String("AttentionIconName");
+        pixmapProperty = QLatin1String("AttentionIconPixmap");
+    } else {
+        resetIcon();
+        return;
     }
 
     interface->propertyGetAsync(nameProperty, [this, status, pixmapProperty] (QString iconName) {
@@ -197,13 +192,10 @@ void StatusNotifierButton::refetchIcon(Status status)
             switch (status)
             {
                 case Active:
-                    mOverlayIcon = nextIcon;
+                    mIcon = nextIcon;
                     break;
                 case NeedsAttention:
                     mAttentionIcon = nextIcon;
-                    break;
-                case Passive:
-                    mIcon = nextIcon;
                     break;
             }
 
@@ -235,13 +227,10 @@ void StatusNotifierButton::refetchIcon(Status status)
                 switch (status)
                 {
                     case Active:
-                        mOverlayIcon = nextIcon;
+                        mIcon = nextIcon;
                         break;
                     case NeedsAttention:
                         mAttentionIcon = nextIcon;
-                        break;
-                    case Passive:
-                        mIcon = nextIcon;
                         break;
                 }
                 resetIcon();
@@ -279,8 +268,10 @@ void StatusNotifierButton::newStatus(QString status)
         newStatus = Passive;
     else if (status == QLatin1String("Active"))
         newStatus = Active;
-    else
+    else if(status == QLatin1String("NeedsAttention"))
         newStatus = NeedsAttention;
+    else
+        newStatus = Active;
 
     if (mStatus == newStatus)
         return;
@@ -391,22 +382,36 @@ void StatusNotifierButton::wheelEvent(QWheelEvent *event)
 
 void StatusNotifierButton::resetIcon()
 {
-    if (mStatus == Active && !mOverlayIcon.isNull())
-        setIcon(mOverlayIcon);
-    else if (mStatus == NeedsAttention && !mAttentionIcon.isNull())
-        setIcon(mAttentionIcon);
-    else if (!mIcon.isNull()) // mStatus == Passive
-        setIcon(mIcon);
-    else if (!mOverlayIcon.isNull())
-        setIcon(mOverlayIcon);
-    else if (!mAttentionIcon.isNull())
-        setIcon(mAttentionIcon);
-    else
+    this->setVisible(true);
+    if(mStatus == Passive) {
+        this->setVisible(false);
+        emit layoutUpdate();
+        return;
+    } else if(mStatus == Active) {
+        if(!mIcon.isNull())
+            setIcon(mIcon);
+        else if(!mOverlayIcon.isNull())
+            setIcon(mOverlayIcon);
+        else {
+            qInfo()<<"Failed to get icon! Id:"<<mId<<" status:"<<mStatus;
+            setIcon(mFallbackIcon);
+        }
+    } else if(mStatus == NeedsAttention) {
+        if(!mAttentionIcon.isNull()) {
+            setIcon(mAttentionIcon);
+        } else {
+            qInfo()<<"Failed to get icon! Id:"<<mId<<" status:"<<mStatus;
+            setIcon(mFallbackIcon);
+        }
+    } else {
+        qInfo()<<"Failed to get icon! Id:"<<mId<<" status:"<<mStatus;
         setIcon(mFallbackIcon);
-
+    }
 
     mIconStatus=true;
     emit paramReady();
+
+
 }
 
 void StatusNotifierButton::systemThemeChanges()

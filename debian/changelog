@@ -1,3 +1,11 @@
+ukui-panel (3.20.1.18-0k0.14) v101; urgency=medium
+
+  * BUG：#141604 勾选显示状态图标后取消勾选，任务栏仍然有屏幕键盘图标
+    需求：无
+    其他改动：无
+
+ -- zhangyinjie <zhangyinjie@kylinos.cn>  Wed, 18 Jan 2023 14:14:34 +0800
+
 ukui-panel (3.20.1.18-0k0.13) v101; urgency=medium
 
   * BUG：解决#153629 【日历】日历显示宜忌与网上搜索宜忌部分相反且部分显示格式不正确
