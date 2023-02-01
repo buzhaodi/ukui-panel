@@ -68,7 +68,7 @@ void StartMenuButton::realign()
     this->setIconSize(QSize(m_plugin->panel()->iconSize(),m_plugin->panel()->iconSize()));
 }
 
-void StartMenuButton::mousePressEvent(QMouseEvent* event)
+void StartMenuButton::mouseReleaseEvent(QMouseEvent* event)
 {
     const Qt::MouseButton b = event->button();
 
@@ -80,7 +80,7 @@ void StartMenuButton::mousePressEvent(QMouseEvent* event)
                              QDBusConnection::sessionBus());
         iface.call("WinKeyResponse");
     }
-    QWidget::mousePressEvent(event);
+    QToolButton::mouseReleaseEvent(event);
 }
 
 void StartMenuButton::contextMenuEvent(QContextMenuEvent *event)
