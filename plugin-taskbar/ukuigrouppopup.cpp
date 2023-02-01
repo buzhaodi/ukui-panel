@@ -476,7 +476,6 @@ void UKUIGroupPopup::caculateQmlWidget()
         taskwidget->setVisible(visible);
         taskwidget->setParent(this);
         connect(taskwidget, &UKUITaskWidget::closeSigtoPop, [this] { this->pubcloseWindowDelay(); });
-        //connect(taskwidget, &UKUITaskWidget::closeSigtoGroup, [this] { closeGroup(); });
         connect(taskwidget, SIGNAL(signalKeepShow(bool)), this, SLOT(setKeepShow(bool)));
         connect(taskwidget, SIGNAL(signalKeepLeave(bool)), this, SLOT(setKeepLeave(bool)));
         float qmlWidth = 0;

@@ -62,10 +62,6 @@
 #include "common_fun/dbus-adaptor.h"
 #include "common_fun/panel_commission.h"
 
-#ifdef DEBUG_PLUGIN_LOADTIME
-#include <QElapsedTimer>
-#endif
-
 
 /************************************************
  Returns the Position by the string.
@@ -387,10 +383,7 @@ void UKUIPanel::saveSettings(bool later)
 /*确保任务栏在调整分辨率和增加·屏幕之后能保持显示正常*/
 void UKUIPanel::ensureVisible()
 {
-    if (!canPlacedOn(m_screenNum, m_position))
-        setPosition(findAvailableScreen(m_position), m_position, false);
-    else
-        m_actualScreenNum = m_screenNum;
+    m_actualScreenNum = m_screenNum;
 
     // the screen size might be changed
     realign();
@@ -767,65 +760,6 @@ void UKUIPanel::updateWmStrut()
                                         /* Bottom */  0, 0, 0
                                         );
     }
-}
-
-
-/************************************************
-  The panel can't be placed on boundary of two displays.
-  This function checks if the panel can be placed on the display
-  @screenNum on @position.
- ************************************************/
-bool UKUIPanel::canPlacedOn(int screenNum, UKUIPanel::Position position)
-{
-    QDesktopWidget* dw = QApplication::desktop();
-
-    switch (position)
-    {
-    case UKUIPanel::PositionTop:
-        for (int i = 0; i < dw->screenCount(); ++i)
-            if (dw->screenGeometry(i).bottom() < dw->screenGeometry(screenNum).top())
-                return false;
-        return true;
-
-    case UKUIPanel::PositionBottom:
-        for (int i = 0; i < dw->screenCount(); ++i)
-            if (dw->screenGeometry(i).top() > dw->screenGeometry(screenNum).bottom())
-                return false;
-        return true;
-
-    case UKUIPanel::PositionLeft:
-        for (int i = 0; i < dw->screenCount(); ++i)
-            if (dw->screenGeometry(i).right() < dw->screenGeometry(screenNum).left())
-                return false;
-        return true;
-
-    case UKUIPanel::PositionRight:
-        for (int i = 0; i < dw->screenCount(); ++i)
-            if (dw->screenGeometry(i).left() > dw->screenGeometry(screenNum).right())
-                return false;
-        return true;
-    }
-
-    return false;
-}
-
-
-/************************************************
-
- ************************************************/
-int UKUIPanel::findAvailableScreen(UKUIPanel::Position position)
-{
-    int current = m_screenNum;
-
-    for (int i = current; i < QApplication::desktop()->screenCount(); ++i)
-        if (canPlacedOn(i, position))
-            return i;
-
-    for (int i = 0; i < current; ++i)
-        if (canPlacedOn(i, position))
-            return i;
-
-    return 0;
 }
 
 /*右键　系统监视器选项*/
