@@ -629,7 +629,12 @@ void UKUITaskBar::addWindow(WId window)
     group->addWindow(window);
     group->groupName();
     group->updateIcon();
-    m_allFrame->setMinimumSize(QSize((m_layout->count())*plugin()->panel()->panelSize(),plugin()->panel()->panelSize()));
+
+    if(panel()->isHorizontal()) {
+        m_allFrame->setMinimumSize(QSize(m_layout->count() * plugin()->panel()->panelSize(), plugin()->panel()->panelSize()));
+    } else {
+        m_allFrame->setMinimumSize(QSize(plugin()->panel()->panelSize(), m_layout->count() * plugin()->panel()->panelSize()));
+    }
 }
 
 auto UKUITaskBar::removeWindow(windowMap_t::iterator pos) -> windowMap_t::iterator
