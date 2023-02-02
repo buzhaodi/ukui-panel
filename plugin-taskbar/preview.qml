@@ -10,7 +10,7 @@ Column {
     signal sendMoveEntered()
     signal sendMoveLeaved()
 
-    Item {
+    Rectangle {
         id: rect1
         objectName: "rect1";
         width: temp_width*1
@@ -23,6 +23,7 @@ Column {
         activeFocusOnTab: true
         focus: true
         enabled: true
+        color:"#00000000"
 
         function setValue(value_width, value_height)
         {
