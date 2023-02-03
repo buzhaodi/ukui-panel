@@ -23,12 +23,11 @@
 
 StatusNotifierStorageArrow::StatusNotifierStorageArrow(IUKUIPanelPlugin* plugin, QWidget *parent):
     StatusNotifierButtonAbstract(parent),
-    mPlugin(plugin)
+    m_plugin(plugin)
 {
-    mParent=parent;
+    m_parent=parent;
     this->setParent(parent);
     this->setAcceptDrops(true);
-
 
     systemThemeChanges();
     //设置按钮属性
@@ -38,11 +37,11 @@ StatusNotifierStorageArrow::StatusNotifierStorageArrow(IUKUIPanelPlugin* plugin,
     setHoverBtnProperty();
 
     const QByteArray id(UKUI_PANEL_SETTINGS);
-    if(QGSettings::isSchemaInstalled(id)){
-        mGsettings = new QGSettings(id);
-        connect(mGsettings, &QGSettings::changed, this, [=] (const QString &key){
-            if(key == PANEL_POSITION_KEY){
-                mPanelPosition=mGsettings->get(PANEL_POSITION_KEY).toInt();
+    if(QGSettings::isSchemaInstalled(id)) {
+        m_gsettings = new QGSettings(id);
+        connect(m_gsettings, &QGSettings::changed, this, [=] (const QString &key) {
+            if(key == PANEL_POSITION_KEY) {
+                m_panelPosition=m_gsettings->get(PANEL_POSITION_KEY).toInt();
                 setArrowIcon();
             }
         });
@@ -56,20 +55,22 @@ StatusNotifierStorageArrow::StatusNotifierStorageArrow(IUKUIPanelPlugin* plugin,
 
 StatusNotifierStorageArrow::~StatusNotifierStorageArrow()
 {
-    if(mThemeSettings) {
-        delete(mThemeSettings);
-        mThemeSettings = NULL;
+    if(m_themeSettings) {
+        delete(m_themeSettings);
+        m_themeSettings = NULL;
     }
 }
 
-void StatusNotifierStorageArrow::dropEvent(QDropEvent *event){
+void StatusNotifierStorageArrow::dropEvent(QDropEvent *event)
+{
 }
 
-void StatusNotifierStorageArrow::dragEnterEvent(QDragEnterEvent *event){
+void StatusNotifierStorageArrow::dragEnterEvent(QDragEnterEvent *event)
+{
     const StatusNotifierButtonMimeData *mimeData = qobject_cast<const StatusNotifierButtonMimeData*>(event->mimeData());
     if (mimeData && mimeData->button()){
-        if(mGsettings){
-            mGsettings->set(SHOW_STATUSNOTIFIER_BUTTON,true);
+        if(m_gsettings){
+            m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,true);
             setArrowIcon();
         }
         emit addButton(mimeData->button(), this);
@@ -84,54 +85,52 @@ void StatusNotifierStorageArrow::dragLeaveEvent(QDragLeaveEvent *event)
     event->accept();
 }
 
-void StatusNotifierStorageArrow::mousePressEvent(QMouseEvent *e)
+void StatusNotifierStorageArrow::mousePressEvent(QMouseEvent *event)
 {
    setPressBtnProperty();
 }
 
-void StatusNotifierStorageArrow::mouseReleaseEvent(QMouseEvent *e)
+void StatusNotifierStorageArrow::mouseReleaseEvent(QMouseEvent *event)
 {
     setHoverBtnProperty();
 
-    if(e->button() == Qt::LeftButton){
-        if(mPlugin->panel()->isHorizontal()){
-            if(mGsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()){
+    if(event->button() == Qt::LeftButton) {
+        if(m_plugin->panel()->isHorizontal()) {
+            if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
                 setIcon(QIcon::fromTheme("ukui-start-symbolic"));
-                mGsettings->set(SHOW_STATUSNOTIFIER_BUTTON,false);
+                m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,false);
             }
-            else{
+            else {
                 setIcon(QIcon::fromTheme("ukui-end-symbolic"));
-                mGsettings->set(SHOW_STATUSNOTIFIER_BUTTON,true);
+                m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,true);
             }
         }
         else{
-            if(mGsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()){
+            if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
                 setIcon(QIcon::fromTheme("ukui-up-symbolic"));
-                mGsettings->set(SHOW_STATUSNOTIFIER_BUTTON,false);
+                m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,false);
             }
-            else{
+            else {
                 setIcon(QIcon::fromTheme("ukui-down-symbolic"));
-                mGsettings->set(SHOW_STATUSNOTIFIER_BUTTON,true);
+                m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,true);
             }
         }
     }
-    QToolButton::mouseReleaseEvent(e);
+    QToolButton::mouseReleaseEvent(event);
 }
 
 void StatusNotifierStorageArrow::setArrowIcon()
 {
-    if(mPlugin->panel()->isHorizontal()){
-        if(mGsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()){
+    if(m_plugin->panel()->isHorizontal()) {
+        if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
             setIcon(QIcon::fromTheme("ukui-end-symbolic"));
-        }
-        else{
+        } else {
             setIcon(QIcon::fromTheme("ukui-start-symbolic"));
         }
-    }else{
-        if(mGsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()){
+    } else {
+        if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
             setIcon(QIcon::fromTheme("ukui-down-symbolic"));
-        }
-        else{
+        } else {
             setIcon(QIcon::fromTheme("ukui-up-symbolic"));
         }
     }
@@ -141,9 +140,9 @@ void StatusNotifierStorageArrow::systemThemeChanges()
 {
     //主题变化 重新设置按钮背景颜色属性
     const QByteArray styleId(ORG_UKUI_STYLE);
-    if(QGSettings::isSchemaInstalled(styleId)){
-        mThemeSettings = new QGSettings(styleId);
-        connect(mThemeSettings, &QGSettings::changed, this, [=] (const QString &key){
+    if(QGSettings::isSchemaInstalled(styleId)) {
+        m_themeSettings = new QGSettings(styleId);
+        connect(m_themeSettings, &QGSettings::changed, this, [=] (const QString &key) {
             if(key == STYLE_NAME) {
                 setHoverBtnProperty();
             }
@@ -152,29 +151,25 @@ void StatusNotifierStorageArrow::systemThemeChanges()
 }
 
 void StatusNotifierStorageArrow::resizeEvent(QResizeEvent *event){
-    if (mPlugin->panel()->isHorizontal())
-    {
+    if (m_plugin->panel()->isHorizontal()) {
         this->setIconSize(QSize(this->width()*0.5,this->width()*0.5));
-    }
-    else
-    {
+    } else {
         this->setIconSize(QSize(this->height()*0.5,this->height()*0.5));
     }
-
     QToolButton::resizeEvent(event);
 }
 
 void StatusNotifierStorageArrow::paintEvent(QPaintEvent *event)
 {
-    if (mPlugin->panel()->isHorizontal()) {
-        this->setFixedSize(mPlugin->panel()->panelSize()*0.7, mPlugin->panel()->panelSize()*0.7);
+    if (m_plugin->panel()->isHorizontal()) {
+        this->setFixedSize(m_plugin->panel()->panelSize()*0.7, m_plugin->panel()->panelSize()*0.7);
     } else {
-        this->setFixedSize(mPlugin->panel()->panelSize()*0.7, mPlugin->panel()->panelSize()*0.7);
+        this->setFixedSize(m_plugin->panel()->panelSize()*0.7, m_plugin->panel()->panelSize()*0.7);
     }
     QToolButton::paintEvent(event);
 }
 
-void StatusNotifierStorageArrow::mouseMoveEvent(QMouseEvent *e)
+void StatusNotifierStorageArrow::mouseMoveEvent(QMouseEvent *event)
 {
     QDrag *drag = new QDrag(this);
     drag->exec();
@@ -182,16 +177,16 @@ void StatusNotifierStorageArrow::mouseMoveEvent(QMouseEvent *e)
 }
 void StatusNotifierStorageArrow::setHoverBtnProperty()
 {
-    if(mThemeSettings) {
-        QStringList allKeys = mThemeSettings->keys();
+    if(m_themeSettings) {
+        QStringList allKeys = m_themeSettings->keys();
         if(allKeys.contains(STYLE_NAME)) {
             QPalette pal = qApp->palette();
             QColor col = pal.color(QPalette::Active, QPalette::ButtonText);
-            QString styleName = mThemeSettings->get(STYLE_NAME).toString();
+            QString styleName = m_themeSettings->get(STYLE_NAME).toString();
             if(styleName==STYLE_NAME_KEY_DARK || styleName==STYLE_NAME_KEY_BLACK) {
-                col.setAlphaF(mBlackHoverBtnAlphaF);
+                col.setAlphaF(m_blackHoverBtnAlphaF);
             } else if(styleName==STYLE_NAME_KEY_LIGHT || styleName==STYLE_NAME_KEY_WHITE || styleName==STYLE_NAME_KEY_DEFAULT) {
-                col.setAlphaF(mLightHoverBtnAlphaF);
+                col.setAlphaF(m_lightHoverBtnAlphaF);
             }
             pal.setColor(QPalette::Button, col);
             this->setPalette(pal);
@@ -201,16 +196,16 @@ void StatusNotifierStorageArrow::setHoverBtnProperty()
 
 void StatusNotifierStorageArrow::setPressBtnProperty()
 {
-    if(mThemeSettings) {
-        QStringList allKeys = mThemeSettings->keys();
+    if(m_themeSettings) {
+        QStringList allKeys = m_themeSettings->keys();
         if(allKeys.contains(STYLE_NAME)) {
             QPalette pal = qApp->palette();
             QColor col = pal.color(QPalette::Active, QPalette::ButtonText);
-            QString styleName = mThemeSettings->get(STYLE_NAME).toString();
+            QString styleName = m_themeSettings->get(STYLE_NAME).toString();
             if(styleName==STYLE_NAME_KEY_DARK || styleName==STYLE_NAME_KEY_BLACK) {
-                col.setAlphaF(mBlackPressBtnAlphaF);
+                col.setAlphaF(m_blackPressBtnAlphaF);
             } else if(styleName==STYLE_NAME_KEY_LIGHT || styleName==STYLE_NAME_KEY_WHITE || styleName==STYLE_NAME_KEY_DEFAULT) {
-                col.setAlphaF(mLightPressBtnAlphaF);
+                col.setAlphaF(m_lightPressBtnAlphaF);
             }
             pal.setColor(QPalette::Button, col);
             this->setPalette(pal);

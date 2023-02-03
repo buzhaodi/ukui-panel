@@ -9,7 +9,7 @@ set(HEADERS
     statusnotifierbutton.h
     statusnotifieriteminterface.h
     statusnotifierwatcher.h
-    statusnotifierwidget.h
+#    statusnotifierwidget.h
     sniasync.h
     statusnotifier_storagearrow.h
     statusnotifierwatcher_interface.h
@@ -25,7 +25,7 @@ set(SOURCES
     statusnotifierbutton.cpp
     statusnotifieriteminterface.cpp
     statusnotifierwatcher.cpp
-    statusnotifierwidget.cpp
+#    statusnotifierwidget.cpp
     sniasync.cpp
     statusnotifier_storagearrow.cpp
     statusnotifierwatcher_interface.cpp

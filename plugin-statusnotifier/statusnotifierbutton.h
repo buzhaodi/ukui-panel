@@ -108,41 +108,39 @@ public slots:
     void newStatus(QString status);
 
 public:
-    QString mId;
-    bool mIdStatus=false;
-    bool mIconStatus=false;
+    QString m_id;
+    bool m_idStatus=false;
+    bool m_iconStatus=false;
     QString m_toolTipTitle;
 
 private:
-    SniAsync *interface;
-    MenuImporter *mMenuImporter;
-    QMenu *mMenu;
-    Status mStatus;
+    SniAsync *m_interface;
+    MenuImporter *m_menuImporter;
+    QMenu *m_menu;
+    Status m_status;
 
-    QString mThemePath;
-    QIcon mIcon, mOverlayIcon, mAttentionIcon, mFallbackIcon;
+    QString m_themePath;
+    QIcon m_icon, m_overlayIcon, m_attentionIcon, m_fallbackIcon;
     QPixmap m_iconPixmap;
 
-    QPoint mDragStart;
+    QPoint m_dragStart;
 
-    IUKUIPanelPlugin* mPlugin;
+    IUKUIPanelPlugin* m_plugin;
 
-    QString drag_status_flag;
-
-    uint mCount = 0;
-    bool mParamInit=false;
-    QGSettings *mThemeSettings;
-    QPoint mCursorLeftPos;
-    const qreal mBlackHoverBtnAlphaF = 0.1;  //深色主题下按钮悬停和按下透明度
-    const qreal mBlackPressBtnAlphaF = 0.05;
-    const qreal mLightHoverBtnAlphaF = 0.05;  //浅色主题下按钮悬停和按下透明度
-    const qreal mLightPressBtnAlphaF = 0.1;
+    uint m_count = 0;
+    bool m_paramInit=false;
+    QGSettings *m_themeSettings;
+    QPoint m_cursorLeftPos;
+    const qreal m_blackHoverBtnAlphaF = 0.1;  //深色主题下按钮悬停和按下透明度
+    const qreal m_blackPressBtnAlphaF = 0.05;
+    const qreal m_lightHoverBtnAlphaF = 0.05;  //浅色主题下按钮悬停和按下透明度
+    const qreal m_lightPressBtnAlphaF = 0.1;
 
 signals:
     void switchButtons(StatusNotifierButtonAbstract *from, StatusNotifierButtonAbstract *to);
     void sendTitle(QString arg);
     void sendstatus(QString arg);
-    void cleansignal();
+    void cleanSignal();
     void iconReady();
     void layoutReady();
     void layoutUpdate();
@@ -182,15 +180,15 @@ class StatusNotifierButtonMimeData: public QMimeData
 public:
     StatusNotifierButtonMimeData():
         QMimeData(),
-        mButton(0)
+        m_button(0)
     {
     }
 
-    StatusNotifierButton *button() const { return mButton; }
-    void setButton(StatusNotifierButton *button) { mButton = button; }
+    StatusNotifierButton *button() const { return m_button; }
+    void setButton(StatusNotifierButton *button) { m_button = button; }
 
 private:
-    StatusNotifierButton *mButton;
+    StatusNotifierButton *m_button;
 };
 
 #endif // STATUSNOTIFIERBUTTON_H
