@@ -235,7 +235,7 @@ void StatusNotifierButton::refetchIcon(Status status)
                 }
                 resetIcon();
                 QSize size = this->iconSize();
-                m_iconPixmap = nextIcon.pixmap(nextIcon.actualSize(size));
+                m_iconPixmap = this->icon().pixmap(this->icon().actualSize(size));
             });
         }
     });
