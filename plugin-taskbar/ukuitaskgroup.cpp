@@ -204,14 +204,31 @@ void UKUITaskGroup::initActionsInRightButtonMenu(){
     }
 }
 
+void UKUITaskGroup::rightMenuCloseAction(QMenu *menu)
+{
+    QAction *mCloseAct = menu->addAction(QIcon::fromTheme("application-exit-symbolic"), tr("close"));
+    connect(mCloseAct, SIGNAL(triggered()), this, SLOT(closeGroup()));
+    connect(menu, &QMenu::aboutToHide, [this] {
+                m_preventPopup = false;
+            });
+    plugin()->willShowWindow(menu);
+}
 
 void UKUITaskGroup::contextMenuEvent(QContextMenuEvent *event)
 {
     setPopupVisible(false, true);
     m_preventPopup = true;
-
     QMenu * menu = new QMenu(tr("Group"));
     menu->setAttribute(Qt::WA_DeleteOnClose);
+    //若应用卸载后主窗口仍为打开状态，则右键菜单只显示“退出”选项
+    XdgDesktopFile xdg;
+    if (!xdg.load(m_fileName)) {
+        rightMenuCloseAction(menu);
+        menu->setGeometry(plugin()->panel()->calculatePopupWindowPos(mapToGlobal(event->pos()), menu->sizeHint()));
+        menu->show();
+        return;
+    }
+
     if (!m_fileName.isEmpty() && !m_isWaylandGroup) {
         menu->addAction(m_act);
         menu->addActions(m_act->addtitionalActions());
@@ -226,13 +243,8 @@ void UKUITaskGroup::contextMenuEvent(QContextMenuEvent *event)
         }
     }
     menu->addSeparator();
-    QAction *mCloseAct = menu->addAction(QIcon::fromTheme("application-exit-symbolic"), tr("close"));
-    connect(mCloseAct, SIGNAL(triggered()), this, SLOT(closeGroup()));
-    connect(menu, &QMenu::aboutToHide, [this] {
-                m_preventPopup = false;
-            });
+    rightMenuCloseAction(menu);
     menu->setGeometry(plugin()->panel()->calculatePopupWindowPos(mapToGlobal(event->pos()), menu->sizeHint()));
-    plugin()->willShowWindow(menu);
     menu->show();
 }
 void UKUITaskGroup::RemovefromTaskBar()

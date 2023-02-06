@@ -214,6 +214,7 @@ private:
 
     void winClickActivate_wl(bool _getActive);
     void closeGroup_wl();
+    void rightMenuCloseAction(QMenu *menu);
 
 };
 

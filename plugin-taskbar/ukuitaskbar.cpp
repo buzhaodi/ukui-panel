@@ -1121,7 +1121,6 @@ void UKUITaskBar::addToTaskbar(QString arg)
 {
     const auto url=QUrl(arg);
     QString fileName(url.isLocalFile() ? url.toLocalFile() : url.url());
-    QFileInfo fi(fileName);
     XdgDesktopFile xdg;
     if (xdg.load(fileName)) {
         if (!checkButton(new QuickLaunchAction(&xdg, this))) {
@@ -1130,9 +1129,6 @@ void UKUITaskBar::addToTaskbar(QString arg)
         }
     } else {
         qWarning() << "XdgDesktopFile" << fileName << "is not valid";
-        QMessageBox::information(this, tr("Drop Error"),
-                                 tr("File/URL '%1' cannot be embedded into QuickLaunch for now").arg(fileName)
-                                 );
     }
     saveSettings();
     realign();
