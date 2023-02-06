@@ -1114,6 +1114,7 @@ void UKUITaskBar::directoryUpdated(const QString &path)
     if (!deletefile.isEmpty()) {
         foreach (QString file, deletefile) {
             removeButton(path+file);
+            saveSettings();
         }
     }
 }
