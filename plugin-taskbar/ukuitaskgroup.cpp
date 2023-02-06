@@ -232,14 +232,12 @@ void UKUITaskGroup::contextMenuEvent(QContextMenuEvent *event)
     if (!m_fileName.isEmpty() && !m_isWaylandGroup) {
         menu->addAction(m_act);
         menu->addActions(m_act->addtitionalActions());
-        QAction *m_deleteAct = menu->addAction(QIcon::fromTheme("ukui-unfixed-symbolic"), tr("delete from taskbar"));
-        connect(m_deleteAct, SIGNAL(triggered()), this, SLOT(RemovefromTaskBar()));
-        QAction *mAddAct = menu->addAction(QIcon::fromTheme("ukui-fixed-symbolic"), tr("add to taskbar"));
-        connect(mAddAct, SIGNAL(triggered()), this, SLOT(AddtoTaskBar()));
         if (m_existSameQckBtn) {
-            menu->removeAction(mAddAct);
+            QAction *m_deleteAct = menu->addAction(QIcon::fromTheme("ukui-unfixed-symbolic"), tr("delete from taskbar"));
+            connect(m_deleteAct, SIGNAL(triggered()), this, SLOT(RemovefromTaskBar()));
         } else {
-            menu->removeAction(m_deleteAct);
+            QAction *mAddAct = menu->addAction(QIcon::fromTheme("ukui-fixed-symbolic"), tr("add to taskbar"));
+            connect(mAddAct, SIGNAL(triggered()), this, SLOT(AddtoTaskBar()));
         }
     }
     menu->addSeparator();
