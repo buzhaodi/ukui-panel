@@ -55,8 +55,8 @@ public Q_SLOTS:
     void itemRemoved(const QString &serviceAndPath);
 
 private Q_SLOTS:
-    void switchButtons(StatusNotifierButtonAbstract *src_button, StatusNotifierButtonAbstract *dst_button);
-    void arrowbtnAddButton(StatusNotifierButtonAbstract *src_button, StatusNotifierButtonAbstract *dst_button);
+    void switchButtons(StatusNotifierButtonAbstract *srcButton, StatusNotifierButtonAbstract *dstButton);
+    void arrowbtnAddButton(StatusNotifierButtonAbstract *srcButton, StatusNotifierButtonAbstract *dstButton);
 
 private:
     void saveSettings(QString button1,QString button2);
