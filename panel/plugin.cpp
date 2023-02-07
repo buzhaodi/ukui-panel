@@ -411,19 +411,6 @@ void Plugin::saveSettings()
 
 }
 
-
-/************************************************
-
- ************************************************/
-void Plugin::contextMenuEvent(QContextMenuEvent *event)
-{
-    m_panel->showPopupMenu(this);
-}
-
-
-/************************************************
-
- ************************************************/
 void Plugin::mousePressEvent(QMouseEvent *event)
 {
     switch (event->button())
