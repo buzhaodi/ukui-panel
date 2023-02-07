@@ -204,35 +204,45 @@ void UKUITaskGroup::initActionsInRightButtonMenu(){
     }
 }
 
-
-void UKUITaskGroup::contextMenuEvent(QContextMenuEvent *event)
+void UKUITaskGroup::rightMenuCloseAction(QMenu *menu)
 {
-    setPopupVisible(false, true);
-    m_preventPopup = true;
-
-    QMenu * menu = new QMenu(tr("Group"));
-    menu->setAttribute(Qt::WA_DeleteOnClose);
-    if (!m_fileName.isEmpty() && !m_isWaylandGroup) {
-        menu->addAction(m_act);
-        menu->addActions(m_act->addtitionalActions());
-        QAction *m_deleteAct = menu->addAction(QIcon::fromTheme("ukui-unfixed-symbolic"), tr("delete from taskbar"));
-        connect(m_deleteAct, SIGNAL(triggered()), this, SLOT(RemovefromTaskBar()));
-        QAction *mAddAct = menu->addAction(QIcon::fromTheme("ukui-fixed-symbolic"), tr("add to taskbar"));
-        connect(mAddAct, SIGNAL(triggered()), this, SLOT(AddtoTaskBar()));
-        if (m_existSameQckBtn) {
-            menu->removeAction(mAddAct);
-        } else {
-            menu->removeAction(m_deleteAct);
-        }
-    }
-    menu->addSeparator();
     QAction *mCloseAct = menu->addAction(QIcon::fromTheme("application-exit-symbolic"), tr("close"));
     connect(mCloseAct, SIGNAL(triggered()), this, SLOT(closeGroup()));
     connect(menu, &QMenu::aboutToHide, [this] {
                 m_preventPopup = false;
             });
-    menu->setGeometry(plugin()->panel()->calculatePopupWindowPos(mapToGlobal(event->pos()), menu->sizeHint()));
     plugin()->willShowWindow(menu);
+}
+
+void UKUITaskGroup::contextMenuEvent(QContextMenuEvent *event)
+{
+    setPopupVisible(false, true);
+    m_preventPopup = true;
+    QMenu * menu = new QMenu(tr("Group"));
+    menu->setAttribute(Qt::WA_DeleteOnClose);
+    //若应用卸载后主窗口仍为打开状态，则右键菜单只显示“退出”选项
+    XdgDesktopFile xdg;
+    if (!xdg.load(m_fileName)) {
+        rightMenuCloseAction(menu);
+        menu->setGeometry(plugin()->panel()->calculatePopupWindowPos(mapToGlobal(event->pos()), menu->sizeHint()));
+        menu->show();
+        return;
+    }
+
+    if (!m_fileName.isEmpty() && !m_isWaylandGroup) {
+        menu->addAction(m_act);
+        menu->addActions(m_act->addtitionalActions());
+        if (m_existSameQckBtn) {
+            QAction *m_deleteAct = menu->addAction(QIcon::fromTheme("ukui-unfixed-symbolic"), tr("delete from taskbar"));
+            connect(m_deleteAct, SIGNAL(triggered()), this, SLOT(RemovefromTaskBar()));
+        } else {
+            QAction *mAddAct = menu->addAction(QIcon::fromTheme("ukui-fixed-symbolic"), tr("add to taskbar"));
+            connect(mAddAct, SIGNAL(triggered()), this, SLOT(AddtoTaskBar()));
+        }
+    }
+    menu->addSeparator();
+    rightMenuCloseAction(menu);
+    menu->setGeometry(plugin()->panel()->calculatePopupWindowPos(mapToGlobal(event->pos()), menu->sizeHint()));
     menu->show();
 }
 void UKUITaskGroup::RemovefromTaskBar()
