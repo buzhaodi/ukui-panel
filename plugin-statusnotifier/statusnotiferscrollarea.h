@@ -45,6 +45,8 @@ class StatusNotiferScrollArea : public QScrollArea
 public:
     StatusNotiferScrollArea(IUKUIPanelPlugin *plugin, QWidget *parent = 0);
     ~StatusNotiferScrollArea();
+    enum Status{PASSIVE=0, ACTIVE, NEEDSATTENTION};
+    enum ActionArea{STORAGE=0,SHOW};
 
 protected:
     void wheelEvent(QWheelEvent* event);
@@ -83,6 +85,7 @@ private:
     QMap<QString,StatusNotifierButton*> m_hideButtons;
     QMap<QString,StatusNotifierButton*> m_allButtons;
     QMap<QString,StatusNotifierButton*> m_activeButtons;
+    QMap<QString,StatusNotifierButton*> m_layoutButtons;
     QMap<QString,StatusNotifierButton*> m_fixedButtons;
 
     QList<StatusNotifierButton*> m_statusNotifierButtons;
