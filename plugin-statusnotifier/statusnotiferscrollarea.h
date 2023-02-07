@@ -39,6 +39,21 @@
 #include "statusnotifier_storagearrow.h"
 #include "statusnotifierbuttonabstract.h"
 
+/*****************************************************
+**托盘滚动区域布局
+-----------------------------------------------
+|            Active Area         |  Fixed Area
+|           |           |        |
+|  Storage  |  Storage  |  Show  |
+|   Area    |   Arrow   |  Area  |
+-----------------------------------------------
+
+Active Area：
+    Storage Area：图标可收纳、可拖拽
+    Show Area：图标不可收纳、可拖拽
+    Storage Arrow：切换收纳区图标的显示和隐藏状态
+Fixed Area：固定区内图标不可拖拽、不可收纳
+*****************************************************/
 class StatusNotiferScrollArea : public QScrollArea
 {
     Q_OBJECT
