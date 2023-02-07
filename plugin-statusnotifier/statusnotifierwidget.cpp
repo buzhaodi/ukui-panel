@@ -98,7 +98,7 @@ void StatusNotifierWidget::itemAdded(QString serviceAndPath)
     mServices.insert(serviceAndPath, button);
     connect(button, SIGNAL(switchButtons(StatusNotifierButton*,StatusNotifierButton*)), this, SLOT(switchButtons(StatusNotifierButton*,StatusNotifierButton*)));
     connect(button,&StatusNotifierButton::layoutReady,this,[=](){
-        if(button->mIconStatus && !button->mId.isEmpty()) {  //Icon和ID都准备好后再加入布局
+        if(button->m_iconStatus && !button->mId.isEmpty()) {  //Icon和ID都准备好后再加入布局
             mStatusNotifierButtons.append(button);
             resetLayout();
         }

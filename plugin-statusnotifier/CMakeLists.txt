@@ -9,13 +9,14 @@ set(HEADERS
     statusnotifierbutton.h
     statusnotifieriteminterface.h
     statusnotifierwatcher.h
-    statusnotifierwidget.h
+#    statusnotifierwidget.h
     sniasync.h
     statusnotifier_storagearrow.h
     statusnotifierwatcher_interface.h
     systemtraytypedefs.h
     dbusproperties.h
     statusnotiferscrollarea.h
+    statusnotifierbuttonabstract.h
 )
 
 set(SOURCES
@@ -24,12 +25,13 @@ set(SOURCES
     statusnotifierbutton.cpp
     statusnotifieriteminterface.cpp
     statusnotifierwatcher.cpp
-    statusnotifierwidget.cpp
+#    statusnotifierwidget.cpp
     sniasync.cpp
     statusnotifier_storagearrow.cpp
     statusnotifierwatcher_interface.cpp
     dbusproperties.cpp
     statusnotiferscrollarea.cpp
+    statusnotifierbuttonabstract.cpp
 )
 
 qt5_add_dbus_adaptor(DBUS_SOURCES

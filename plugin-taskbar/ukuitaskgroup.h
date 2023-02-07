@@ -181,8 +181,6 @@ private:
     enum TaskGroupEvent{ENTEREVENT, LEAVEEVENT, OTHEREVENT};
     TaskGroupStatus m_taskGroupStatus;
     TaskGroupEvent  m_taskGroupEvent;
-    QWidget *m_widget;
-    QScrollArea *m_scrollArea;
     QEvent * m_event;
     QTimer *m_timer;
     QSize recalculateFrameSize();

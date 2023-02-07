@@ -43,6 +43,7 @@
 #include "ukuitaskgroup.h"
 #include "ukuitaskbar.h"
 #include "ukuitaskclosebutton.h"
+#include "common/common.h"
 
 #include <KWindowSystem/KWindowSystem>
 // Necessary for closeApplication()
@@ -53,16 +54,9 @@
 #define WAYLAND_GROUP_ACTIVATE 1
 #define WAYLAND_GROUP_CLOSE    2
 
-bool UKUITaskWidget::m_draggging = false;
-
-/************************************************
-
-************************************************/
 UKUITaskWidget::UKUITaskWidget(const WId window, UKUITaskBar * taskbar, QWidget *parent) :
     QWidget(parent),
     m_window(window),
-    m_urgencyHint(false),
-    m_origin(Qt::TopLeftCorner),
     m_drawPixmap(false),
     m_parentTaskBar(taskbar),
     m_plugin(m_parentTaskBar->plugin()),
@@ -70,9 +64,7 @@ UKUITaskWidget::UKUITaskWidget(const WId window, UKUITaskBar * taskbar, QWidget 
     m_timer(new QTimer(this))
 {
     Q_ASSERT(taskbar);
-
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-
     setMinimumWidth(1);
     setMinimumHeight(1);
     setAcceptDrops(true);
@@ -84,6 +76,7 @@ UKUITaskWidget::UKUITaskWidget(const WId window, UKUITaskBar * taskbar, QWidget 
     m_closeBtn =  new UKUITaskCloseButton(m_window, this);
     m_closeBtn->setIconSize(QSize(19,19));
     m_closeBtn->setFixedSize(QSize(19,19));
+    m_closeBtn->hide();
     m_titleLabel = new QLabel(this);
     m_titleLabel->setMargin(0);
 
@@ -106,10 +99,6 @@ UKUITaskWidget::UKUITaskWidget(const WId window, UKUITaskBar * taskbar, QWidget 
     QSizePolicy sizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     m_titleLabel->setSizePolicy(sizePolicy);
 
-    //    m_titleLabel->setAttribute(Qt::WA_TranslucentBackground, true);
-    //    m_appIcon->setAttribute(Qt::WA_TranslucentBackground, true);
-    //    m_appIcon->resize(QSize(32,32));
-
     // 设置控件最大尺寸
     m_titleLabel->setFixedHeight(32);
     m_titleLabel->setMinimumWidth(1);
@@ -128,10 +117,8 @@ UKUITaskWidget::UKUITaskWidget(const WId window, UKUITaskBar * taskbar, QWidget 
     m_DNDTimer->setSingleShot(true);
     m_DNDTimer->setInterval(700);
     connect(m_DNDTimer, SIGNAL(timeout()), this, SLOT(activateWithDraggable()));
-    connect(UKUi::Settings::globalSettings(), SIGNAL(iconThemeChanged()), this, SLOT(updateIcon()));
-    connect(m_parentTaskBar, &UKUITaskBar::iconByClassChanged, this, &UKUITaskWidget::updateIcon);
     connect(m_closeBtn, SIGNAL(sigClicked()), this, SLOT(closeApplication()));
-
+    //qml动态预览
     m_tempView = new QQuickView();
     m_tempView->setSource(QUrl("/usr/share/ukui/ukui-panel/plugin-taskbar/preview.qml"));
     m_tempView->setResizeMode(QQuickView::SizeRootObjectToView);
@@ -152,6 +139,19 @@ UKUITaskWidget::UKUITaskWidget(const WId window, UKUITaskBar * taskbar, QWidget 
     getSysTransparency();
     m_timer->setTimerType(Qt::PreciseTimer);
     connect(m_timer, SIGNAL(timeout()), SLOT(sendSigToKwin()));
+    //监听主题改变，更新图标
+    const QByteArray id_Theme(ORG_UKUI_STYLE);
+    if (QGSettings::isSchemaInstalled(id_Theme)) {
+        m_changeTheme = new QGSettings(id_Theme);
+    } else {
+        qWarning() << "Icon Theme GSettings isn't Installed";
+        return;
+    }
+    connect(m_changeTheme, &QGSettings::changed, this, [=] (const QString &key) {
+        if (key == STYLE_NAME_KEY_ICONTHEME) {
+            updateIcon();
+        }
+    });
 }
 
 UKUITaskWidget::~UKUITaskWidget()
@@ -187,9 +187,6 @@ void UKUITaskWidget::setPixmap(QPixmap _pixmap)
     m_pixmap = _pixmap;
 }
 
-/************************************************
-
- ************************************************/
 void UKUITaskWidget::mousePressEvent(QMouseEvent* event)
 {
     const Qt::MouseButton b = event->button();
@@ -201,9 +198,6 @@ void UKUITaskWidget::mousePressEvent(QMouseEvent* event)
     QWidget::mousePressEvent(event);
 }
 
-/************************************************
-
- ************************************************/
 void UKUITaskWidget::mouseReleaseEvent(QMouseEvent* event)
 {
     if (event->button() == Qt::LeftButton) {
@@ -213,24 +207,24 @@ void UKUITaskWidget::mouseReleaseEvent(QMouseEvent* event)
         raiseApplication();
     }
     m_status = NORMAL;
+    m_closeBtn->hide();
     update();
     QWidget::mouseReleaseEvent(event);
 
 }
 
-/************************************************
-
- ************************************************/
-
 void UKUITaskWidget::enterEvent(QEvent *)
 {
     m_status = HOVER;
+    m_closeBtn->show();
+    sendSigToKwin();
     repaint();
 }
 
 void UKUITaskWidget::leaveEvent(QEvent *)
 {
     m_status = NORMAL;
+    m_closeBtn->hide();
     repaint();
 }
 QMimeData * UKUITaskWidget::mimeData()
@@ -243,9 +237,6 @@ QMimeData * UKUITaskWidget::mimeData()
     return mimedata;
 }
 
-/************************************************
-
- ************************************************/
 void UKUITaskWidget::mouseMoveEvent(QMouseEvent* event)
 {
 }
@@ -253,6 +244,7 @@ void UKUITaskWidget::mouseMoveEvent(QMouseEvent* event)
 void UKUITaskWidget::keepShow()
 {
     m_status = HOVER;
+    m_closeBtn->show();
     repaint();
     //TODO:发信号给group
     emit signalKeepShow(true);
@@ -277,9 +269,13 @@ void UKUITaskWidget::keepLeave()
         m_timer->stop();
     }
     m_status = NORMAL;
+    m_closeBtn->hide();
     repaint();
     emit signalKeepLeave(true);
 
+    if(this->isVisible()) {
+        return;
+    }
     QDBusMessage message = QDBusMessage::createSignal("/", "com.ukui.kwin", "panelNotUpdateLayer");
     QList<QVariant> args;
     bool flag = true;
@@ -326,17 +322,11 @@ void UKUITaskWidget::contextMenuEvent(QContextMenuEvent *event)
     }
 }
 
-/************************************************
-
- ************************************************/
 bool UKUITaskWidget::isApplicationActive() const
 {
     return KWindowSystem::activeWindow() == m_window;
 }
 
-/************************************************
-
- ************************************************/
 void UKUITaskWidget::activateWithDraggable()
 {
     // raise app in any time when there is a drag
@@ -345,9 +335,6 @@ void UKUITaskWidget::activateWithDraggable()
     KWindowSystem::forceActiveWindow(m_window);
 }
 
-/************************************************
-
- ************************************************/
 void UKUITaskWidget::raiseApplication()
 {
     KWindowSystem::clearState(m_window, NET::Hidden);
@@ -360,9 +347,7 @@ void UKUITaskWidget::raiseApplication()
         repaint();
         message.setArguments(args);
         QDBusConnection::sessionBus().send(message);
-        emit windowMaximize();
-
-        setUrgencyHint(false);
+        emit windowActived();
         return;
     }
 
@@ -376,22 +361,14 @@ void UKUITaskWidget::raiseApplication()
         }
     }
     KWindowSystem::activateWindow(m_window);
-    emit windowMaximize();
-
-    setUrgencyHint(false);
+    emit windowActived();
 }
 
-/************************************************
-
- ************************************************/
 void UKUITaskWidget::minimizeApplication()
 {
     KWindowSystem::minimizeWindow(m_window);
 }
 
-/************************************************
-
- ************************************************/
 void UKUITaskWidget::maximizeApplication()
 {
     QAction* act = qobject_cast<QAction*>(sender());
@@ -419,9 +396,6 @@ void UKUITaskWidget::maximizeApplication()
     }
 }
 
-/************************************************
-
- ************************************************/
 void UKUITaskWidget::deMaximizeApplication()
 {
     KWindowSystem::clearState(m_window, NET::Max);
@@ -460,55 +434,6 @@ void UKUITaskWidget::closeApplication()
     NETRootInfo(QX11Info::connection(), NET::CloseWindow).closeWindowRequest(m_window);
 }
 
-/************************************************
-
- ************************************************/
-void UKUITaskWidget::setApplicationLayer()
-{
-    QAction* act = qobject_cast<QAction*>(sender());
-    if (!act) {
-        return;
-    }
-
-    int layer = act->data().toInt();
-    switch (layer) {
-        case NET::KeepAbove:
-            KWindowSystem::clearState(m_window, NET::KeepBelow);
-            KWindowSystem::setState(m_window, NET::KeepAbove);
-            break;
-
-        case NET::KeepBelow:
-            KWindowSystem::clearState(m_window, NET::KeepAbove);
-            KWindowSystem::setState(m_window, NET::KeepBelow);
-            break;
-
-        default:
-            KWindowSystem::clearState(m_window, NET::KeepBelow);
-            KWindowSystem::clearState(m_window, NET::KeepAbove);
-            break;
-    }
-}
-
-/************************************************
-
- ************************************************/
-void UKUITaskWidget::setUrgencyHint(bool set)
-{
-    if (m_urgencyHint == set) {
-        return;
-    }
-
-    if (!set) {
-        KWindowSystem::demandAttention(m_window, false);
-    }
-
-    m_urgencyHint = set;
-    setProperty("urgent", set);
-    style()->unpolish(this);
-    style()->polish(this);
-    update();
-}
-
 bool UKUITaskWidget::isMinimized() const
 {
     return KWindowInfo(m_window,NET::WMState | NET::XAWMState).isMinimized();
@@ -522,19 +447,6 @@ bool UKUITaskWidget::isFocusState() const
 #else
     return isApplicationActive();
 #endif
-}
-
-Qt::Corner UKUITaskWidget::origin() const
-{
-    return m_origin;
-}
-
-void UKUITaskWidget::setOrigin(Qt::Corner newOrigin)
-{
-    if (m_origin != newOrigin) {
-        m_origin = newOrigin;
-        update();
-    }
 }
 
 void UKUITaskWidget::getSysTransparency()
@@ -685,10 +597,6 @@ void UKUITaskWidget::setTitleFixedWidth(int size)
 int UKUITaskWidget::getWidth()
 {
     return m_titleLabel->width();
-}
-
-void UKUITaskWidget::setThumbFixedSize(int w) {
-    this->m_thumbnailLabel->setFixedWidth(w);
 }
 
 void UKUITaskWidget::setThumbMaximumSize(int w) {

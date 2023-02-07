@@ -132,8 +132,6 @@ if(TASKBAR_PLUGIN)
   add_subdirectory(plugin-taskbar)
 endif()
 
-add_subdirectory(ukui-flash-disk)
-#add_subdirectory(ukui-calendar)
 add_subdirectory(panel-daemon)
 add_subdirectory(sni-daemon)
 add_subdirectory(sni-xembed-proxy)

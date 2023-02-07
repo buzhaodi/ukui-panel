@@ -74,24 +74,41 @@ StatusNotiferScrollArea::StatusNotiferScrollArea(IUKUIPanelPlugin *plugin, QWidg
     pal.setBrush(QPalette::Window, QColor(Qt::transparent));
     this->setPalette(pal);
 
+    //最外层窗口布局
+    m_outWidget = new QWidget(this);
+    m_outWidget->setContentsMargins(0,0,0,0);
+    m_outLayout = new QGridLayout(m_outWidget);
+    m_outLayout->setContentsMargins(0,0,0,0);
+    m_outLayout->setSpacing(0);
+    m_outWidget->setLayout(m_outLayout);
+    this->setWidget(m_outWidget);
+
+
     //托盘窗口和布局
     m_statusNotifierWidget = new QWidget(this);
-    this->setWidget(m_statusNotifierWidget);
-
     m_arrowBtn = new StatusNotifierStorageArrow(m_plugin, m_statusNotifierWidget);
-    connect(m_arrowBtn,SIGNAL(addButton(QString)),this,SLOT(btnAddButton(QString)));
-
+    connect(m_arrowBtn,SIGNAL(addButton(StatusNotifierButtonAbstract*,StatusNotifierButtonAbstract*)),
+                this,SLOT(arrowbtnAddButton(StatusNotifierButtonAbstract*,StatusNotifierButtonAbstract*)));
     m_layout = new UKUi::GridLayout(m_statusNotifierWidget);
     m_layout->setDirection(UKUi::GridLayout::LeftToRight);
+    m_layout->setContentsMargins(0, 0, 0, 0);
     m_statusNotifierWidget->setLayout(m_layout);
     m_layout->addWidget(m_arrowBtn);
+
+    //托盘区固定应用窗口和布局
+    m_statusNotifierFixedWidget = new QWidget(this);
+    m_statusNotifierFixedWidget->setAcceptDrops(false);
+    m_layoutFix = new UKUi::GridLayout(m_statusNotifierFixedWidget);
+    m_layoutFix->setDirection(UKUi::GridLayout::LeftToRight);
+    m_layoutFix->setContentsMargins(0, 0, 0, 0);
+    m_statusNotifierFixedWidget->setLayout(m_layoutFix);
 
     //监听托盘图标隐藏
     const QByteArray id(UKUI_PANEL_SETTINGS);
     if(QGSettings::isSchemaInstalled(id)) {
         m_gsettings = new QGSettings(id);
-        connect(m_gsettings, &QGSettings::changed, this, [=] (const QString &key){
-            if(key==SHOW_STATUSNOTIFIER_BUTTON){
+        connect(m_gsettings, &QGSettings::changed, this, [=] (const QString &key) {
+            if(key==SHOW_STATUSNOTIFIER_BUTTON) {
                 exchangeHideAndShow();
             }
         });
@@ -113,51 +130,83 @@ StatusNotiferScrollArea::~StatusNotiferScrollArea()
 void StatusNotiferScrollArea::realign()
 {
     m_layout->setEnabled(false);
+    m_layoutFix->setEnabled(false);
+    m_outLayout->setEnabled(false);
     IUKUIPanel *panel = m_plugin->panel();
     if (panel->isHorizontal()) {
+        //更新托盘活动区大小
         m_layout->setRowCount(panel->lineCount());
         m_layout->setColumnCount(0);
         m_layout->setEnabled(true);
-
         int widgetWidth;
         if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
-            widgetWidth = (m_allButtons.size()+1)*uint(panel->panelSize()*0.7);
+            widgetWidth = (m_activeButtons.size()+1)*uint(panel->panelSize()*0.7);
         } else {
-            widgetWidth = (m_allButtons.size()-m_hideButtons.size()+1)*uint(panel->panelSize()*0.7);
+            widgetWidth = (m_activeButtons.size()-m_hideButtons.size()+1)*uint(panel->panelSize()*0.7);
         }
         m_statusNotifierWidget->setFixedSize(widgetWidth, panel->panelSize());
         int margins = panel->panelSize()*0.15;
         m_statusNotifierWidget->setContentsMargins(0,margins,0,margins);
 
-        if(widgetWidth > QGuiApplication::primaryScreen()->geometry().width()/3) {
+        //更新托盘固定区大小
+        m_layoutFix->setRowCount(panel->lineCount());
+        m_layoutFix->setColumnCount(0);
+        m_layoutFix->setEnabled(true);
+        int fixedWidgetWidth;
+        fixedWidgetWidth = (m_fixedButtons.size())*uint(panel->panelSize()*0.7);
+        m_statusNotifierFixedWidget->setFixedSize(fixedWidgetWidth, panel->panelSize());
+        m_statusNotifierFixedWidget->setContentsMargins(0,margins,0,margins);
+
+        //更新外层大窗口大小和布局
+        m_outLayout->setAlignment(Qt::AlignRight);
+        m_outLayout->addWidget(m_statusNotifierWidget,0,0);
+        m_outLayout->addWidget(m_statusNotifierFixedWidget,0,1);
+        m_outLayout->setEnabled(true);
+        m_outWidget->setFixedSize(widgetWidth+fixedWidgetWidth, panel->panelSize());
+        if((widgetWidth+fixedWidgetWidth) > QGuiApplication::primaryScreen()->geometry().width()/3) {
             //托盘区超过屏幕宽度1/3，超出量不到一个图标宽度的，正常显示，否则托盘显示区为屏幕宽度1/3
-            if(widgetWidth-QGuiApplication::primaryScreen()->geometry().width()/3 < uint(panel->panelSize()*0.7)) {
-                this->setFixedSize(widgetWidth, panel->panelSize());
+            if(widgetWidth+fixedWidgetWidth-QGuiApplication::primaryScreen()->geometry().width()/3 < uint(panel->panelSize()*0.7)) {
+                this->setFixedSize(widgetWidth+fixedWidgetWidth, panel->panelSize());
             } else {
                 this->setFixedSize(QGuiApplication::primaryScreen()->geometry().width()/3, panel->panelSize());
             }
         } else {
-            this->setFixedSize(widgetWidth, panel->panelSize());
+            this->setFixedSize(widgetWidth+fixedWidgetWidth, panel->panelSize());
         }
     } else {
+        //更新托盘活动区大小
         m_layout->setColumnCount(panel->lineCount());
         m_layout->setRowCount(0);
         m_layout->setEnabled(true);
-
         int heightWidth;
         if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
-            heightWidth = (m_allButtons.size()+1)*uint(panel->panelSize()*0.7);
+            heightWidth = (m_activeButtons.size()+1)*uint(panel->panelSize()*0.7);
         } else {
-            heightWidth = (m_allButtons.size()-m_hideButtons.size()+1)*uint(panel->panelSize()*0.7);
+            heightWidth = (m_activeButtons.size()-m_hideButtons.size()+1)*uint(panel->panelSize()*0.7);
         }
         m_statusNotifierWidget->setFixedSize(panel->panelSize(), heightWidth);
         int margins = panel->panelSize()*0.15;
         m_statusNotifierWidget->setContentsMargins(margins,0,margins,0);
 
-        if(heightWidth > QGuiApplication::primaryScreen()->geometry().height()/3) {
+        //更新托盘固定区大小
+        m_layoutFix->setColumnCount(panel->lineCount());
+        m_layoutFix->setRowCount(0);
+        m_layoutFix->setEnabled(true);
+        int fixedWidgetHeight;
+        fixedWidgetHeight = (m_fixedButtons.size())*uint(panel->panelSize()*0.7);
+        m_statusNotifierFixedWidget->setFixedSize(panel->panelSize(), fixedWidgetHeight);
+        m_statusNotifierFixedWidget->setContentsMargins(margins,0,margins,0);
+
+        //更新外层大窗口大小和布局
+        m_outLayout->setAlignment(Qt::AlignBottom);
+        m_outLayout->addWidget(m_statusNotifierWidget,0,0);
+        m_outLayout->addWidget(m_statusNotifierFixedWidget,1,0);
+        m_outLayout->setEnabled(true);
+        m_outWidget->setFixedSize(panel->panelSize(), heightWidth+fixedWidgetHeight);
+        if((heightWidth+fixedWidgetHeight) > QGuiApplication::primaryScreen()->geometry().height()/3) {
             this->setFixedSize(panel->panelSize(), QGuiApplication::primaryScreen()->geometry().height()/3);
         } else {
-            this->setFixedSize(panel->panelSize(), heightWidth);
+            this->setFixedSize(panel->panelSize(), heightWidth+fixedWidgetHeight);
         }
     }
 }
@@ -182,15 +231,35 @@ void StatusNotiferScrollArea::wheelEvent(QWheelEvent *event)
 
 void StatusNotiferScrollArea::itemAdded(QString serviceAndPath)
 {
+    //判断DISPLAY
+    if(serviceAndPath.contains("org.kde.StatusNotifierItem")) {
+        QStringList strList = serviceAndPath.split("-");
+        QString displayNum = getDisplayId(strList.at(1));
+        QString envDisplay = getenv("DISPLAY");
+        if(envDisplay != displayNum) {
+            qInfo()<<"The application displayNum is inconsistent with the envDisplay";
+            return;
+        }
+    }
+
     int slash = serviceAndPath.indexOf('/');
     QString serv = serviceAndPath.left(slash);
     QString path = serviceAndPath.mid(slash);
     StatusNotifierButton *button = new StatusNotifierButton(serv, path, m_plugin, m_statusNotifierWidget);
     m_services.insert(serviceAndPath, button);
-    connect(button, SIGNAL(switchButtons(StatusNotifierButton*,StatusNotifierButton*)), this, SLOT(switchButtons(StatusNotifierButton*,StatusNotifierButton*)));
-    connect(button,&StatusNotifierButton::layoutReady,this,[=](){
-        if(button->mIconStatus && !button->mId.isEmpty()) {  //Icon和ID都准备好后再加入布局
-            m_statusNotifierButtons.append(button);
+    connect(button, SIGNAL(switchButtons(StatusNotifierButtonAbstract*,StatusNotifierButtonAbstract*)),
+                this, SLOT(switchButtons(StatusNotifierButtonAbstract*,StatusNotifierButtonAbstract*)));
+    connect(button,&StatusNotifierButton::layoutUpdate,this,[=]() {
+        resetLayout();
+    });
+    connect(button,&StatusNotifierButton::layoutReady,this,[=]() {
+        if(button->m_iconStatus && !button->m_id.isEmpty()) {  //Icon和ID都准备好后再加入布局
+            QStringList fixedAppList = readFixedAppSettings();
+            if(fixedAppList.contains(button->m_id)) {
+                m_statusNotifierFixedButtons.append(button);
+            } else {
+                m_statusNotifierButtons.append(button);
+            }
             resetLayout();
         }
     });
@@ -201,16 +270,16 @@ void StatusNotiferScrollArea::itemRemoved(const QString &serviceAndPath)
     StatusNotifierButton *button = m_services.value(serviceAndPath, NULL);
     if (button) {
         disconnect(button,&StatusNotifierButton::layoutReady,0,0);
-        m_statusNotifierButtons.removeOne(button);
-        m_layout->removeWidget(button);
-        if(m_showButtons.keys().contains(button->mId)){
-            m_showButtons.remove(button->mId);
-        }
-        if(m_hideButtons.keys().contains(button->mId)){
-            m_hideButtons.remove(button->mId);
+        if(m_statusNotifierButtons.contains(button)) {
+            m_statusNotifierButtons.removeOne(button);
+            m_activeButtons.remove(button->m_id);
+            m_layout->removeWidget(button);
+        } else if(m_statusNotifierFixedButtons.contains(button)) {
+            m_statusNotifierFixedButtons.removeOne(button);
+            m_fixedButtons.remove(button->m_id);
+            m_layoutFix->removeWidget(button);
         }
         m_services.remove(serviceAndPath);
-        m_allButtons.remove(button->mId);
         resetLayout();
         button->deleteLater();
     }
@@ -218,22 +287,27 @@ void StatusNotiferScrollArea::itemRemoved(const QString &serviceAndPath)
 
 void StatusNotiferScrollArea::resetLayout()
 {
+    //更新托盘活动区布局
     QStringList show=readSettings().at(0);
     show.removeAll("");
     QStringList hide=readSettings().at(1);
     hide.removeAll("");
+    QStringList fixed=readFixedAppSettings();
+    fixed.removeAll("");
+    m_activeButtons.clear();
     for(int i=0;i<m_statusNotifierButtons.size();i++) {
-        if(m_statusNotifierButtons.at(i)) {
-            m_allButtons.insert(m_statusNotifierButtons.at(i)->mId,m_statusNotifierButtons.at(i));
-            if((!show.contains(m_statusNotifierButtons.at(i)->mId))&&(!hide.contains(m_statusNotifierButtons.at(i)->mId))) {
-                if(m_statusNotifierButtons.at(i)->mId=="") {
+        if(m_statusNotifierButtons.at(i) && m_statusNotifierButtons.at(i)->isVisible()) {
+            m_activeButtons.insert(m_statusNotifierButtons.at(i)->m_id,m_statusNotifierButtons.at(i));
+            if((!show.contains(m_statusNotifierButtons.at(i)->m_id))&&(!hide.contains(m_statusNotifierButtons.at(i)->m_id))
+                    &&(!fixed.contains(m_statusNotifierButtons.at(i)->m_id))) {
+                if(m_statusNotifierButtons.at(i)->m_id=="") {
                     continue;
                 }
-                hide.append(m_statusNotifierButtons.at(i)->mId);
+                hide.append(m_statusNotifierButtons.at(i)->m_id);
                 qCritical()<<"config change resetLayout:id tooltoptitle:"
-                        <<m_statusNotifierButtons.at(i)->mId
+                        <<m_statusNotifierButtons.at(i)->m_id
                         <<m_statusNotifierButtons.at(i)->m_toolTipTitle;
-                saveSettings("",m_statusNotifierButtons.at(i)->mId);
+                saveSettings("",m_statusNotifierButtons.at(i)->m_id);
                 continue;
             }
         }
@@ -241,51 +315,74 @@ void StatusNotiferScrollArea::resetLayout()
             qDebug()<<"m_statusNotifierButtons add error   :  "<<m_statusNotifierButtons.at(i);
         }
     }
+    m_hideButtons.clear();
     for(int i=0;i<hide.size();i++) {
-        if(!m_allButtons.value(hide.at(i))==NULL) {
-            m_allButtons.value(hide.at(i))->setVisible(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool());
-            m_layout->addWidget(m_allButtons.value(hide.at(i)));
-            m_hideButtons.insert(hide.at(i),m_allButtons.value(hide.at(i)));
+        if(!m_activeButtons.value(hide.at(i))==NULL) {
+            m_activeButtons.value(hide.at(i))->setVisible(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool());
+            m_layout->addWidget(m_activeButtons.value(hide.at(i)));
+            m_hideButtons.insert(hide.at(i),m_activeButtons.value(hide.at(i)));
         }
     }
     m_layout->addWidget(m_arrowBtn);
+    m_showButtons.clear();
     for(int i=0;i<show.size();i++) {
-        if(!m_allButtons.value(show.at(i))==NULL) {
-            if(m_allButtons.keys().contains(show.at(i))) {
-                m_layout->addWidget(m_allButtons.value(show.at(i)));
-                m_showButtons.insert(show.at(i),m_allButtons.value(show.at(i)));
+        if(!m_activeButtons.value(show.at(i))==NULL) {
+            if(m_activeButtons.keys().contains(show.at(i))) {
+                m_layout->addWidget(m_activeButtons.value(show.at(i)));
+                m_showButtons.insert(show.at(i),m_activeButtons.value(show.at(i)));
             }
         }
     }
     m_layout->setEnabled(true);
+
+    //更新托盘固定区布局
+    for(int i=0;i<m_statusNotifierFixedButtons.size();i++) {
+        if(m_statusNotifierFixedButtons.at(i)) {
+            m_fixedButtons.insert(m_statusNotifierFixedButtons.at(i)->m_id,m_statusNotifierFixedButtons.at(i));
+        }
+    }
+    for(int i=0;i<m_fixedButtons.size();i++) {
+        if(!m_fixedButtons.value(fixed.at(i))==NULL) {
+            m_fixedButtons.value(fixed.at(i))->setAcceptDrops(false);
+            m_fixedButtons.value(fixed.at(i))->setVisible(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool());
+            m_layoutFix->addWidget(m_fixedButtons.value(fixed.at(i)));
+        }
+    }
     realign();
 }
 
-void StatusNotiferScrollArea::switchButtons(StatusNotifierButton *button1, StatusNotifierButton *button2)
+void StatusNotiferScrollArea::switchButtons(StatusNotifierButtonAbstract *srcButton,
+                                            StatusNotifierButtonAbstract *dstButton)
 {
-    if (button1 == button2)
+    if (srcButton == dstButton)
         return;
 
-    int n1 = m_layout->indexOf(button1);
-    int n2 = m_layout->indexOf(button2);
-
-    int l = qMin(n1, n2);
-    int m = qMax(n1, n2);
-
-    m_layout->moveItem(l, m);
-    m_layout->moveItem(m-1, l);
-
-    if(!(m_hideButtons.keys().contains(button1->mId)&&m_hideButtons.keys().contains(button2->mId))) {
-        m_hideButtons.remove(button1->mId);
+    int srcIndex = m_layout->indexOf(srcButton);
+    int dstIndex = m_layout->indexOf(dstButton);
+    if (dstIndex == srcIndex || m_layout->animatedMoveInProgress()) {
+        return;
     }
-    if(!(m_showButtons.keys().contains(button1->mId)&&m_showButtons.keys().contains(button2->mId))) {
-        m_showButtons.remove(button1->mId);
+    m_layout->moveItem(srcIndex, dstIndex, true);
+
+    StatusNotifierButton *src_item = nullptr;
+    StatusNotifierButton *dst_item = nullptr;
+    StatusNotifierStorageArrow *dst_arrow = nullptr;
+
+    if(dstButton->getTypeName() == "Item") {
+        dst_item = qobject_cast<StatusNotifierButton *>(dstButton);
+    } else if(dstButton->getTypeName() == "StorageArrow") {
+        dst_arrow = qobject_cast<StatusNotifierStorageArrow *>(dstButton);
     }
-    qCritical()<<"config change resetLayout:id1 tooltoptitle1:"
-            <<button1->mId<<button1->m_toolTipTitle
-            <<"id2 tooltoptitle2:"<<button2->mId<<button2->m_toolTipTitle;
-    saveSettings(button1->mId,button2->mId);
-    resetLayout();
+
+    if(srcButton->getTypeName() == "Item") {
+        src_item = qobject_cast<StatusNotifierButton *>(srcButton);
+    }
+
+    if(dst_arrow) {
+        saveSettings(src_item->m_id,QString());
+    } else {
+        saveSettings(src_item->m_id,dst_item->m_id);
+    }
 }
 
 void StatusNotiferScrollArea::saveSettings(QString button1,QString button2)
@@ -295,30 +392,19 @@ void StatusNotiferScrollArea::saveSettings(QString button1,QString button2)
     QStringList hideApp=settings->value("hideApp").toStringList();
 
     if(button2==NULL) {
-        if(m_hideButtons.keys().contains(button1)) {
-            m_hideButtons.remove(button1);
-        }
-        if(m_showButtons.keys().contains(button1)) {
-            m_showButtons.remove(button1);
-        }
-        if(m_hideButtons.keys().isEmpty()) {
+        if(showApp.contains(button1)) {
+            showApp.removeAll(button1);
             hideApp.append(button1);
-            if(showApp.contains(button1)) {
-                showApp.removeAll(button1);
-            }
-        }
-        if(m_showButtons.keys().isEmpty()) {
-            showApp.append(button1);
-            if(hideApp.contains(button1)) {
-                hideApp.removeAll(button1);
-            }
+        } else if(hideApp.contains(button1)) {
+            hideApp.removeAll(button1);
+            showApp.insert(0,button1);
         }
         settings->setValue("showApp",showApp);
         settings->setValue("hideApp",hideApp);
         return;
     }
 
-    if(button1==NULL){
+    if(button1==NULL) {
         if(!button2.isNull()) {
             hideApp.append(button2);
             hideApp.removeAll("");
@@ -328,9 +414,7 @@ void StatusNotiferScrollArea::saveSettings(QString button1,QString button2)
     }
 
     if(showApp.contains(button1)&&showApp.contains(button2)) {
-        int tep=showApp.indexOf(button1);
-        showApp.replace(showApp.indexOf(button2),button1);
-        showApp.replace(tep,button2);
+        showApp.move(showApp.indexOf(button1), showApp.indexOf(button2));
         settings->setValue("showApp",showApp);
     }
 
@@ -349,11 +433,10 @@ void StatusNotiferScrollArea::saveSettings(QString button1,QString button2)
         settings->setValue("hideApp",hideApp);
     }
     if(hideApp.contains(button1)&&hideApp.contains(button2)) {
-        int tep=hideApp.indexOf(button1);
-        hideApp.replace(hideApp.indexOf(button2),button1);
-        hideApp.replace(tep,button2);
+        hideApp.move(hideApp.indexOf(button1), hideApp.indexOf(button2));
         settings->setValue("hideApp",hideApp);
     }
+    resetLayout();
 }
 
 QList<QStringList> StatusNotiferScrollArea::readSettings()
@@ -367,6 +450,13 @@ QList<QStringList> StatusNotiferScrollArea::readSettings()
     return list;
 }
 
+QStringList StatusNotiferScrollArea::readFixedAppSettings()
+{
+    PluginSettings *settings = m_plugin->settings();
+    QStringList fixedApp = settings->value("fixedApp").toStringList();
+    return fixedApp;
+}
+
 void StatusNotiferScrollArea::exchangeHideAndShow()
 {
     QMap<QString, StatusNotifierButton*>::const_iterator i;
@@ -375,12 +465,45 @@ void StatusNotiferScrollArea::exchangeHideAndShow()
     }
 }
 
-void StatusNotiferScrollArea::btnAddButton(QString button)
+
+void StatusNotiferScrollArea::arrowbtnAddButton(StatusNotifierButtonAbstract *srcButton,
+                                                StatusNotifierButtonAbstract *dstButton)
 {
-    saveSettings(button,"");
+    if (srcButton == dstButton)
+        return;
+    int srcIndex = m_layout->indexOf(srcButton);
+    int dstIndex = m_layout->indexOf(dstButton);
+    if (dstIndex == srcIndex || m_layout->animatedMoveInProgress()) {
+        return;
+    }
     resetLayout();
+    switchButtons(srcButton,dstButton);
 }
 
+QString StatusNotiferScrollArea::getDisplayId(QString pid)
+{
+    //从 /proc/$pid/environ 中获取 DISPLAY 字段信息，此方案不适用于wayland
+    QString environPath = "/proc/" + pid + "/environ";
+    QFile envFile(environPath);
+    if(envFile.open(QIODevice::ReadOnly)) {
+        QByteArray array = envFile.readAll();
+        array.replace('\0','#');
+        QStringList list = QString(array).split("#");
+        for(int i=0; i<list.size(); i++) {
+            QString str = list.at(i);
+            if(str.contains("DISPLAY=")) {
+                QStringList list = str.split("=");
+                qInfo()<<"DISPLAY :"<<list.at(1);
+                return list.at(1);
+            }
+        }
+        qInfo()<<"No find DISPLAY ";
+        return QString(getenv("DISPLAY"));
+    } else {
+        qInfo()<<environPath << " open failed!";
+        return QString(getenv("DISPLAY"));
+    }
+}
 
 
 

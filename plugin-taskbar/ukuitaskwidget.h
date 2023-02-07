@@ -35,10 +35,6 @@
 #include <QtQuickWidgets/QtQuickWidgets>
 #include <QGSettings>
 
-#define TRANSPARENCY_SETTINGS       "org.ukui.control-center.personalise"
-#define TRANSPARENCY_KEY            "transparency"
-
-
 class QPainter;
 class QPalette;
 class QMimeData;
@@ -49,9 +45,6 @@ class UKUITaskCloseButton;
 class UKUITaskWidget : public QWidget
 {
     Q_OBJECT
-
-    Q_PROPERTY(Qt::Corner origin READ origin WRITE setOrigin)
-
 public:
     explicit UKUITaskWidget(const WId window, UKUITaskBar * taskBar, QWidget *parent = 0);
     virtual ~UKUITaskWidget();
@@ -59,17 +52,12 @@ public:
     bool isApplicationActive() const;
     WId windowId() const { return m_window; }
 
-    bool hasUrgencyHint() const { return m_urgencyHint; }
-    void setUrgencyHint(bool set);
 
     bool isMinimized() const;
     bool isFocusState() const;
-    void setThumbFixedSize(int w);
     void setThumbScale(bool val);
     void setThumbMaximumSize(int w);
     void updateText();
-
-    Qt::Corner origin() const;
 
     UKUITaskBar * parentTaskBar() const {return m_parentTaskBar;}
 
@@ -93,12 +81,33 @@ public:
     bool canUseOpenGL() { return m_canUseOpenGL;}
 
 public slots:
+    // 通过窗口管理协议控制窗口最大化，最小化，关闭等
+
+    /**
+     * @brief raiseApplication
+     * 激活窗口
+     */
     void raiseApplication();
+    /**
+     * @brief minimizeApplication
+     * 最小化窗口
+     */
     void minimizeApplication();
+    /**
+     * @brief maximizeApplication
+     * 最大化窗口
+     */
     void maximizeApplication();
+    /**
+     * @brief deMaximizeApplication
+     * 恢复窗口
+     */
     void deMaximizeApplication();
+    /**
+     * @brief closeApplication
+     * 关闭窗口
+     */
     void closeApplication();
-    void setApplicationLayer();
     /**
      * @brief setWindowKeepAbove
      * 窗口置顶
@@ -109,8 +118,6 @@ public slots:
      * 取消置顶
      */
     void setWindowStatusClear();
-
-    void setOrigin(Qt::Corner);
 
     void updateIcon();
 
@@ -125,14 +132,10 @@ protected:
 
     void setWindowId(WId wid) {m_window = wid;}
     virtual QMimeData * mimeData();
-    static bool m_draggging;
-
     inline IUKUIPanelPlugin * plugin() const { return m_plugin; }
 
 private:
     WId m_window;
-    bool m_urgencyHint;
-    Qt::Corner m_origin;
     QPixmap m_pixmap;
     bool m_drawPixmap;
     UKUITaskBar * m_parentTaskBar;
@@ -163,6 +166,7 @@ private:
     bool m_isWaylandWidget = false;
 
     QTimer *m_timer;
+    QGSettings *m_changeTheme;
 
 private slots:
     void activateWithDraggable();
@@ -176,7 +180,7 @@ private slots:
 signals:
     void dropped(QObject * dragSource, QPoint const & pos);
     void dragging(QObject * dragSource, QPoint const & pos);
-    void windowMaximize();
+    void windowActived();
     void closeSigtoPop();
     void closeSigtoGroup();
     void signalKeepShow(bool flag);

@@ -28,22 +28,22 @@
 <context>
     <name>LunarCalendarItem</name>
     <message>
-        <location filename="../lunarcalendarwidget/lunarcalendaritem.cpp" line="665"/>
+        <location filename="../lunarcalendarwidget/lunarcalendaritem.cpp" line="674"/>
         <source>消防宣传日</source>
         <translation>消防宣传日</translation>
     </message>
     <message>
-        <location filename="../lunarcalendarwidget/lunarcalendaritem.cpp" line="668"/>
+        <location filename="../lunarcalendarwidget/lunarcalendaritem.cpp" line="677"/>
         <source>志愿者服务日</source>
         <translation>志愿者服务日</translation>
     </message>
     <message>
-        <location filename="../lunarcalendarwidget/lunarcalendaritem.cpp" line="671"/>
+        <location filename="../lunarcalendarwidget/lunarcalendaritem.cpp" line="680"/>
         <source>全国爱眼日</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../lunarcalendarwidget/lunarcalendaritem.cpp" line="674"/>
+        <location filename="../lunarcalendarwidget/lunarcalendaritem.cpp" line="683"/>
         <source>抗战纪念日</source>
         <translation type="unfinished"></translation>
     </message>
@@ -51,68 +51,68 @@
 <context>
     <name>LunarCalendarWidget</name>
     <message>
+        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="334"/>
         <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="335"/>
-        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="336"/>
         <source>Year</source>
         <translation>ལོ།</translation>
     </message>
     <message>
+        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="346"/>
         <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="347"/>
-        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="348"/>
         <source>Month</source>
         <translation>ཟླ།</translation>
     </message>
     <message>
+        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="359"/>
         <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="360"/>
-        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="361"/>
         <source>Today</source>
         <translation>དེ་རིང་།</translation>
     </message>
     <message>
-        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="613"/>
-        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="627"/>
+        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="603"/>
+        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="617"/>
         <source>Sun</source>
         <translation>ཉི་མ།</translation>
     </message>
     <message>
-        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="614"/>
-        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="621"/>
+        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="604"/>
+        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="611"/>
         <source>Mon</source>
         <translation>དངུལ་ལོར།</translation>
     </message>
     <message>
-        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="615"/>
-        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="622"/>
+        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="605"/>
+        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="612"/>
         <source>Tue</source>
         <translation>ཐུའེ་རིགས།</translation>
     </message>
     <message>
-        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="616"/>
-        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="623"/>
+        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="606"/>
+        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="613"/>
         <source>Wed</source>
         <translation>གཉེན་སྒྲིག་བྱས་ཟིན་པ།</translation>
     </message>
     <message>
-        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="617"/>
-        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="624"/>
+        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="607"/>
+        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="614"/>
         <source>Thur</source>
         <translation>ཐུའུ་ཨར།</translation>
     </message>
     <message>
-        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="618"/>
-        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="625"/>
+        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="608"/>
+        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="615"/>
         <source>Fri</source>
         <translation>ཧྥུ་ལི་ཡ།</translation>
     </message>
     <message>
-        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="619"/>
-        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="626"/>
+        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="609"/>
+        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="616"/>
         <source>Sat</source>
         <translation>འཁོར་ལོ་བསྡད་པ།</translation>
     </message>
     <message>
-        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="702"/>
-        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="977"/>
+        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="692"/>
+        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="967"/>
         <source>解析json文件错误！</source>
         <translation>JSON ལ་ཞིབ་འགྲེལ་སྐབས་ནོར་འཁྲུལ་བྱུང་བ།</translation>
     </message>

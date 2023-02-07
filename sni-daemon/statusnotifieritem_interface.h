@@ -137,13 +137,6 @@ public Q_SLOTS: // METHODS
         return asyncCallWithArgumentList(QStringLiteral("SecondaryActivate"), argumentList);
     }
 
-    inline QDBusPendingReply<> Hover(int x, int y, int width, int height)
-    {
-        QList<QVariant> argumentList;
-        argumentList << QVariant::fromValue(x) << QVariant::fromValue(y) << QVariant::fromValue(width) << QVariant::fromValue(height);
-        return asyncCallWithArgumentList(QLatin1String("Hover"), argumentList);
-    }
-
 Q_SIGNALS: // SIGNALS
     void NewAttentionIcon();
     void NewIcon();

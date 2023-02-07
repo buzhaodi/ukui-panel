@@ -62,10 +62,6 @@
 #include "common_fun/dbus-adaptor.h"
 #include "common_fun/panel_commission.h"
 
-#ifdef DEBUG_PLUGIN_LOADTIME
-#include <QElapsedTimer>
-#endif
-
 
 /************************************************
  Returns the Position by the string.
@@ -387,10 +383,7 @@ void UKUIPanel::saveSettings(bool later)
 /*确保任务栏在调整分辨率和增加·屏幕之后能保持显示正常*/
 void UKUIPanel::ensureVisible()
 {
-    if (!canPlacedOn(m_screenNum, m_position))
-        setPosition(findAvailableScreen(m_position), m_position, false);
-    else
-        m_actualScreenNum = m_screenNum;
+    m_actualScreenNum = m_screenNum;
 
     // the screen size might be changed
     realign();
@@ -557,9 +550,9 @@ void UKUIPanel::setPanelGeometry(bool animate)
                 rect.moveTop(currentScreen.top());
         } else {
             if (m_hidden)
-                rect.moveTop(currentScreen.bottom() - PANEL_HIDE_SIZE);
+                rect.moveTop(currentScreen.height() - PANEL_HIDE_SIZE);
             else
-                rect.moveBottom(currentScreen.bottom());
+                rect.moveBottom(currentScreen.height());
         }
         qDebug()<<"ukui-panel Rect is :"<<rect;
     } else {
@@ -709,13 +702,23 @@ void UKUIPanel::updateWmStrut()
         // So, we use the geometry of the whole screen to calculate the strut rather than using the geometry of individual monitors.
         // Though the spec only mention Xinerama and did not mention XRandR, the rule should still be applied.
         // At least openbox is implemented like this.
+
+        //修复任务栏在缩放下出现的缝隙问题
+        int panSize = rect.bottom() - rect.top();
+        int x = 0;
+        if(panSize != m_panelSize)
+            x = 1;
+        else
+            x = 0;
+
+
         switch (m_position)
         {
         case UKUIPanel::PositionTop:
             KWindowSystem::setExtendedStrut(wid,
                                             /* Left   */  0, 0, 0,
                                             /* Right  */  0, 0, 0,
-                                            /* Top    */  getReserveDimension(), rect.left(), rect.right(),
+                                            /* Top    */  getReserveDimension()-x, rect.left(), rect.right(),
                                             /* Bottom */  0, 0, 0
                                             );
             break;
@@ -725,7 +728,7 @@ void UKUIPanel::updateWmStrut()
                                             /* Left   */  0, 0, 0,
                                             /* Right  */  0, 0, 0,
                                             /* Top    */  0, 0, 0,
-                                            /* Bottom */  getReserveDimension(), rect.left(), rect.right()
+                                            /* Bottom */  getReserveDimension()-x, rect.left(), rect.right()
                                             );
             break;
 
@@ -757,65 +760,6 @@ void UKUIPanel::updateWmStrut()
                                         /* Bottom */  0, 0, 0
                                         );
     }
-}
-
-
-/************************************************
-  The panel can't be placed on boundary of two displays.
-  This function checks if the panel can be placed on the display
-  @screenNum on @position.
- ************************************************/
-bool UKUIPanel::canPlacedOn(int screenNum, UKUIPanel::Position position)
-{
-    QDesktopWidget* dw = QApplication::desktop();
-
-    switch (position)
-    {
-    case UKUIPanel::PositionTop:
-        for (int i = 0; i < dw->screenCount(); ++i)
-            if (dw->screenGeometry(i).bottom() < dw->screenGeometry(screenNum).top())
-                return false;
-        return true;
-
-    case UKUIPanel::PositionBottom:
-        for (int i = 0; i < dw->screenCount(); ++i)
-            if (dw->screenGeometry(i).top() > dw->screenGeometry(screenNum).bottom())
-                return false;
-        return true;
-
-    case UKUIPanel::PositionLeft:
-        for (int i = 0; i < dw->screenCount(); ++i)
-            if (dw->screenGeometry(i).right() < dw->screenGeometry(screenNum).left())
-                return false;
-        return true;
-
-    case UKUIPanel::PositionRight:
-        for (int i = 0; i < dw->screenCount(); ++i)
-            if (dw->screenGeometry(i).left() > dw->screenGeometry(screenNum).right())
-                return false;
-        return true;
-    }
-
-    return false;
-}
-
-
-/************************************************
-
- ************************************************/
-int UKUIPanel::findAvailableScreen(UKUIPanel::Position position)
-{
-    int current = m_screenNum;
-
-    for (int i = current; i < QApplication::desktop()->screenCount(); ++i)
-        if (canPlacedOn(i, position))
-            return i;
-
-    for (int i = 0; i < current; ++i)
-        if (canPlacedOn(i, position))
-            return i;
-
-    return 0;
 }
 
 /*右键　系统监视器选项*/
@@ -1276,6 +1220,25 @@ void UKUIPanel::showPopupMenu(Plugin *plugin)
     m_lockAction->setCheckable(true);
     m_lockAction->setChecked(m_lockPanel);
     connect(m_lockAction, &QAction::triggered, [this] { m_lockPanel = !m_lockPanel; saveSettings(false); });
+
+    QAction *about;
+    about=new QAction(this);
+    about->setText(tr("About Kylin"));
+    m_menu->addAction(about);
+    connect(about,&QAction::triggered, [this] {
+    QProcess *process =new QProcess(this);
+    process->start(
+	"bash",
+	QStringList() << "-c"
+	              << "dpkg -l | grep ukui-control-center");
+    process->waitForFinished();
+    QString strResult = process->readAllStandardOutput() + process->readAllStandardError();
+    if (-1 != strResult.indexOf("3.0")) {
+	QProcess::startDetached(QString("ukui-control-center -a"));
+    } else {
+	QProcess::startDetached(QString("ukui-control-center -m About"));
+    }
+});
 
 #ifdef DEBUG
     menu->addSeparator();

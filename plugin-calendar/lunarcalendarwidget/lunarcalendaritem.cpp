@@ -66,7 +66,9 @@ LunarCalendarItem::LunarCalendarItem(QString font,QWidget *parent) : QWidget(par
             lunarColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::TEXT);
             lunarColor.setAlphaF(0.35);
             selectBgColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::CLICKED);
-            hoverBgColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::CLICKED);
+            //hoverBgColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::CLICKED);
+            qreal mix = 0.2;
+            hoverBgColor = CalendarColor::CalendarColor::mixColor(CalendarColor::CalendarColor::getThemeColor(CalendarColor::CLICKED),mix);
             this->update();
         }
     });
@@ -85,7 +87,9 @@ LunarCalendarItem::LunarCalendarItem(QString font,QWidget *parent) : QWidget(par
     selectLunarColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::WORK);
     hoverLunarColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::WORK);
     selectBgColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::CLICKED);
-    hoverBgColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::CLICKED);
+    //hoverBgColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::CLICKED);
+    qreal mix = 0.2;
+    hoverBgColor = CalendarColor::CalendarColor::mixColor(CalendarColor::CalendarColor::getThemeColor(CalendarColor::CLICKED),mix);
 }
 
 void LunarCalendarItem::onEnter()
@@ -138,6 +142,9 @@ void LunarCalendarItem::paintEvent(QPaintEvent *)
     //对比当前的时间，画选中状态
     if(dateNow == date) {
          drawBgCurrent(&painter, selectBgColor);
+         if(hover || select) {
+            drawBgHover(&painter, hoverBgColor);
+         }
          //设置一个字的颜色
          if (dayType == DayType_MonthCurrent) {
             currentTextColor =CalendarColor::CalendarColor::getThemeColor(CalendarColor::CLICKED_TEXT);
@@ -208,6 +215,7 @@ void LunarCalendarItem::drawBgCurrent(QPainter *painter, const QColor &color)
     painter->setBrush(color);
 
     QRect rect = this->rect();
+    rect = QRect(rect.x()+1,rect.y()+1,rect.width()-2,rect.height()-2);
     painter->drawRoundedRect(rect,6,6);
     painter->restore();
 }
@@ -216,7 +224,8 @@ void LunarCalendarItem::drawBgHover(QPainter *painter, const QColor &color)
 {
     painter->save();
     QRect rect = this->rect();
-    painter->setPen(QPen(color,2));
+    rect = QRect(rect.x()+1,rect.y()+1,rect.width()-2,rect.height()-2);
+    painter->setPen(QPen(color,3));
     painter->drawRoundedRect(rect,6,6);
     painter->restore();
 }

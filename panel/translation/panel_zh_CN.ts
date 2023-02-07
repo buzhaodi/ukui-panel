@@ -78,8 +78,9 @@
         <translation>锁定任务栏</translation>
     </message>
     <message>
+        <location filename="../ukuipanel.cpp" line="1282"/>
         <source>About Kylin</source>
-        <translation type="vanished">关于麒麟</translation>
+        <translation>关于麒麟</translation>
     </message>
 </context>
 <context>

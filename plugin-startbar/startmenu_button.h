@@ -46,7 +46,7 @@ public:
     void realign();
 protected:
     void contextMenuEvent(QContextMenuEvent *event);
-    void mousePressEvent(QMouseEvent* event);
+    void mouseReleaseEvent(QMouseEvent* event);
     void enterEvent(QEvent *);
     void leaveEvent(QEvent *);
 

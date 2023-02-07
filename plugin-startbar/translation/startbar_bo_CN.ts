@@ -15,7 +15,7 @@
     </message>
     <message>
         <location filename="../startmenu_button.cpp" line="92"/>
-        <source>Sleep or Hibernate</source>
+        <source>Suspend or Hibernate</source>
         <translation>ངལ་གསོ།</translation>
     </message>
     <message>
@@ -40,12 +40,12 @@
     </message>
     <message>
         <location filename="../startmenu_button.cpp" line="118"/>
-        <source>Hibernate Mode</source>
+        <source>Hibernate</source>
         <translation>མལ་གསོ།</translation>
     </message>
     <message>
         <location filename="../startmenu_button.cpp" line="125"/>
-        <source>Sleep Mode</source>
+        <source>Suspend</source>
         <translation>མལ་གསོ་བ་།</translation>
     </message>
     <message>

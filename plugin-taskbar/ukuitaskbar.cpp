@@ -629,6 +629,7 @@ void UKUITaskBar::addWindow(WId window)
     group->addWindow(window);
     group->groupName();
     group->updateIcon();
+    m_allFrame->setMinimumSize(QSize((m_layout->count())*plugin()->panel()->panelSize(),plugin()->panel()->panelSize()));
 }
 
 auto UKUITaskBar::removeWindow(windowMap_t::iterator pos) -> windowMap_t::iterator
@@ -671,10 +672,15 @@ void UKUITaskBar::refreshTaskList()
 void UKUITaskBar::onWindowChanged(WId window, NET::Properties prop, NET::Properties2 prop2)
 {
     auto i = m_knownWindows.find(window);
-    if (m_knownWindows.end() != i) {
-        if (!(*i)->onWindowChanged(window, prop, prop2) && acceptWindow(window)) {
-            // window is removed from a group because of class change, so we should add it again
-            addWindow(window);
+    if (prop & NET::WMDesktop ) {
+        qDebug() << "UKUITaskBar::onWindowChanged NET::WMDesktop changed.";
+        realign(); 
+    } else {
+        if (m_knownWindows.end() != i) {
+            if (!(*i)->onWindowChanged(window, prop, prop2) && acceptWindow(window)) {
+                // window is removed from a group because of class change, so we should add it again
+                addWindow(window);
+            }
         }
     }
 }

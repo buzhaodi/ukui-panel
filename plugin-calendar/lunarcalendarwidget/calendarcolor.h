@@ -39,6 +39,8 @@ public:
     CalendarColor();
 public:
     static QColor getThemeColor(Color c);
+    //混合颜色，参考主题代码
+    static QColor mixColor(const QColor& in,qreal mix);
 };
 
 }

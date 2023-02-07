@@ -19,7 +19,7 @@
     </message>
     <message>
         <location filename="../startmenu_button.cpp" line="92"/>
-        <source>Sleep or Hibernate</source>
+        <source>Suspend or Hibernate</source>
         <translation>休眠或睡眠</translation>
     </message>
     <message>
@@ -44,12 +44,12 @@
     </message>
     <message>
         <location filename="../startmenu_button.cpp" line="118"/>
-        <source>Hibernate Mode</source>
+        <source>Hibernate</source>
         <translation>休眠</translation>
     </message>
     <message>
         <location filename="../startmenu_button.cpp" line="125"/>
-        <source>Sleep Mode</source>
+        <source>Suspend</source>
         <translation>睡眠</translation>
     </message>
     <message>

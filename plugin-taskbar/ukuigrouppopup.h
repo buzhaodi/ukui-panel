@@ -84,6 +84,7 @@ public:
     void removeWidget();
     void removeSrollWidget();
     void caculatePopupWidgetPos();
+    QRect calculatePopupWindowPos(QPoint const & absolutePos, QSize const & windowSize) const;
 
 
 protected:
@@ -96,6 +97,7 @@ protected:
     void mousePressEvent(QMouseEvent *event);
 
     void closeTimerSlot();
+    void sendCloseSigToKWin();
 
 private:
     UKUITaskGroup *m_group;

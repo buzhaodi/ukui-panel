@@ -244,6 +244,8 @@ void UKUIGroupPopup::closeWindowDelay()
         return;
     }
     close();
+    sendCloseSigToKWin();
+
 }
 
 void UKUIGroupPopup::mousePressEvent(QMouseEvent *event)
@@ -304,9 +306,20 @@ void UKUIGroupPopup::closeTimerSlot()
             break;
         }
     }
-    if (!button_has_dnd_hover) {
+    if (!button_has_dnd_hover && !this->geometry().contains(QCursor::pos())) {
         close();
     }
+    sendCloseSigToKWin();
+}
+
+void UKUIGroupPopup::sendCloseSigToKWin()
+{
+    QDBusMessage message = QDBusMessage::createSignal("/", "com.ukui.kwin", "panelNotUpdateLayer");
+    QList<QVariant> args;
+    bool flag = true;
+    args.append(flag);
+    message.setArguments(args);
+    QDBusConnection::sessionBus().send(message);
 }
 
 void UKUIGroupPopup::addWindow(WId window,UKUITaskBar *bar)
@@ -322,6 +335,10 @@ void UKUIGroupPopup::addWindow(WId window,UKUITaskBar *bar)
         m_allWidgetHeight += PREVIEW_WINDOW_HEIGHT;
         this->setFixedSize(QSize(this->width(), m_allWidgetHeight));
     }
+
+    connect(taskwidget, &UKUITaskWidget::windowActived, [this]{
+        close();
+    });
     //this->addTaskWidget(taskwidget);
 
 }
@@ -329,14 +346,15 @@ void UKUIGroupPopup::addWindow(WId window,UKUITaskBar *bar)
 void UKUIGroupPopup::onWindowRemoved(WId window)
 {
     UKUITaskWidget *taskwidget = m_widgetHash.value(window);
+    QSize widgetsize = taskwidget->size();
     m_widgetHash.remove(window);
     this->removeWidget(taskwidget);
     taskwidget->deleteLater();
 
     if(m_group->plugin()->panel()->isHorizontal()) {
-        m_allWidgetWidth -= PREVIEW_WINDOW_WIDTH;
+        m_allWidgetWidth -= widgetsize.width();
     } else {
-        m_allWidgetHeight -= PREVIEW_WINDOW_HEIGHT;
+        m_allWidgetHeight -= widgetsize.height();
     }
 
     if(m_isShowByList) {
@@ -344,6 +362,12 @@ void UKUIGroupPopup::onWindowRemoved(WId window)
         int winheight = LIST_WINDOW_HEIGHT;
         this->setFixedSize(winWidth,  winheight * m_group->visibleButtonsCount());
         caculatePopupWidgetPos();
+    } else {
+        if(m_group->plugin()->panel()->isHorizontal()) {
+            this->setFixedSize(QSize(m_allWidgetWidth, this->height()));
+        } else {
+            this->setFixedSize(QSize(this->width(), m_allWidgetHeight));
+        }
     }
 
 }
@@ -452,7 +476,6 @@ void UKUIGroupPopup::caculateQmlWidget()
         taskwidget->setVisible(visible);
         taskwidget->setParent(this);
         connect(taskwidget, &UKUITaskWidget::closeSigtoPop, [this] { this->pubcloseWindowDelay(); });
-        //connect(taskwidget, &UKUITaskWidget::closeSigtoGroup, [this] { closeGroup(); });
         connect(taskwidget, SIGNAL(signalKeepShow(bool)), this, SLOT(setKeepShow(bool)));
         connect(taskwidget, SIGNAL(signalKeepLeave(bool)), this, SLOT(setKeepLeave(bool)));
         float qmlWidth = 0;
@@ -677,10 +700,10 @@ void UKUIGroupPopup::caculatePopupWidgetPos()
         int winWidth = 246;
         if (m_group->plugin()->panel()->isHorizontal()) {
             previewPosition =  m_group->plugin()->panel()->panelSize()/2 - winWidth/2;
-            this->setGeometry(m_group->plugin()->panel()->calculatePopupWindowPos(m_group->mapToGlobal(QPoint(previewPosition,0)), this->size()));
+            this->setGeometry(calculatePopupWindowPos(m_group->mapToGlobal(QPoint(previewPosition,0)), this->size()));
         } else {
             previewPosition = m_group->plugin()->panel()->panelSize()/2 - winWidth/2;
-            this->setGeometry(m_group->plugin()->panel()->calculatePopupWindowPos(m_group->mapToGlobal(QPoint(0,previewPosition)), this->size()));
+            this->setGeometry(calculatePopupWindowPos(m_group->mapToGlobal(QPoint(0,previewPosition)), this->size()));
         }
     } else {
         if (m_group->plugin()->panel()->isHorizontal()) {
@@ -689,14 +712,41 @@ void UKUIGroupPopup::caculatePopupWidgetPos()
             } else {
                 previewPosition = 0 -(QCursor::pos().x() + m_group->plugin()->panel()->panelSize()/2);
             }
-            this->setGeometry(m_group->plugin()->panel()->calculatePopupWindowPos(m_group->mapToGlobal(QPoint(previewPosition,0)), this->size()));
+            this->setGeometry(calculatePopupWindowPos(m_group->mapToGlobal(QPoint(previewPosition,0)), this->size()));
         } else {
             if (this->size().height()/2 < QCursor::pos().y()) {
                 previewPosition = 0 - this->size().height()/2 + m_group->plugin()->panel()->panelSize()/2;
             } else {
                 previewPosition = 0 -(QCursor::pos().y() + m_group->plugin()->panel()->panelSize()/2);
             }
-            this->setGeometry(m_group->plugin()->panel()->calculatePopupWindowPos(m_group->mapToGlobal(QPoint(0,previewPosition)), this->size()));
+            this->setGeometry(calculatePopupWindowPos(m_group->mapToGlobal(QPoint(0,previewPosition)), this->size()));
         }
     }
+}
+
+QRect UKUIGroupPopup::calculatePopupWindowPos(QPoint const & absolutePos, QSize const & windowSize) const
+{
+    int margin = 8;
+    QRect rect = m_group->plugin()->panel()->calculatePopupWindowPos(absolutePos, windowSize);
+    int x = rect.x(), y = rect.y();
+    switch (m_group->plugin()->panel()->position())
+    {
+    case IUKUIPanel::PositionTop:
+        y = rect.y() + margin;
+        break;
+
+    case IUKUIPanel::PositionBottom:
+        y = rect.y() - margin;
+        break;
+
+    case IUKUIPanel::PositionLeft:
+        x = rect.x() + margin;
+        break;
+
+    case IUKUIPanel::PositionRight:
+        x = rect.x() - margin;
+        break;
+    }
+    QRect res(QPoint(x, y), windowSize);
+    return res;
 }

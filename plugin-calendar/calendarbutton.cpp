@@ -346,6 +346,9 @@ void CalendarButton::updateTimeText(QString timerStr)
                         break;
                     }
                 }
+            } else {
+                //容错处理，如果系统 org.ukui.style system-font-size 设置错误，也可保证日期正常显示不遮挡
+                this->setFont(QFont(m_systemFont, systemFonts.first()));
             }
         } else {
             this->setFont(QFont(m_systemFont, fontSize));
