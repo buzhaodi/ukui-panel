@@ -106,10 +106,6 @@ QString UKUIPanel::positionToStr(IUKUIPanel::Position position)
     return QString();
 }
 
-
-/************************************************
-
- ************************************************/
 UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidget *parent) :
     QFrame(parent),
     m_settings(settings),
@@ -304,15 +300,6 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
 
     styleAdjust();
     qDebug()<<"Panel :: UKuiPanel  finished";
-//    m_hidable = m_gsettings->get(HIDE_PANEL).toBool();
-//    if(m_hidable) {
-//        m_hideTimer.stop();
-//    setHidable(!m_hidable,true);
-//    m_hidden = m_hidable;
-//    m_showDelayTimer.start();
-//    m_time->start(1000);
-//    }
-
 }
 
 void UKUIPanel::setPanelHide(bool model)
@@ -354,10 +341,6 @@ void UKUIPanel::readSettings()
 
 }
 
-
-/************************************************
-
- ************************************************/
 void UKUIPanel::saveSettings(bool later)
 {
     mDelaySave.stop();
@@ -566,7 +549,7 @@ void UKUIPanel::setPanelGeometry(bool animate)
         }
         qDebug()<<"ukui-panel Rect is :"<<rect;
     } else {
-        // Vert panel ***************************
+        // Vert panel
         rect.setWidth(qMax(PANEL_MINIMUM_SIZE, m_panelSize));
         if (m_lengthInPercents)
             rect.setHeight(currentScreen.height() * m_length / 100.0);
@@ -804,10 +787,6 @@ void UKUIPanel::setLineCount(int value, bool save)
     }
 }
 
-
-/************************************************
-
- ************************************************/
 void UKUIPanel::setLength(int length, bool inPercents, bool save)
 {
     if (m_length == length &&
@@ -823,10 +802,6 @@ void UKUIPanel::setLength(int length, bool inPercents, bool save)
     realign();
 }
 
-
-/************************************************
-
- ************************************************/
 void UKUIPanel::setPosition(int screen, IUKUIPanel::Position position, bool save)
 {
     if (m_screenNum == screen &&
@@ -868,9 +843,6 @@ void UKUIPanel::setPosition(int screen, IUKUIPanel::Position position, bool save
     setPanelGeometry(true);
 }
 
-/************************************************
- *
- ************************************************/
 void UKUIPanel::setAlignment(Alignment value, bool save)
 {
     if (m_alignment == value)

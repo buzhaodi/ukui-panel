@@ -5,10 +5,8 @@
 
 ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
 {
-
     const QByteArray id(PANEL_SETTINGS);
     m_gsettings = new QGSettings(id);
-
 
     QAction * showtaskview = this->addAction(tr("Show Taskview"));
     showtaskview->setCheckable(true);
@@ -30,6 +28,7 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
     this->addSeparator();
 
     adjustPanel();
+
     QAction * m_lockAction  = this->addAction(tr("Lock This Panel"));
     m_lockAction->setCheckable(true);
     m_lockAction->setChecked(m_lockPanel);
@@ -40,10 +39,10 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
     about->setText(tr("About Kylin"));
     if (m_gsettings->get(ABOUT_KYLIN_DISPLAY).toBool()) {
         this->addAction(about);
+        connect(about,&QAction::triggered, [this] {
+            QProcess::startDetached(QString("ukui-control-center -m About"));
+        });
     }
-    connect(about,&QAction::triggered, [this] {
-        QProcess::startDetached(QString("ukui-control-center -m About"));
-    });
 }
 
 void ContextMenu::adjustPanel()
@@ -160,12 +159,5 @@ void ContextMenu::showDesktop()
 /*右键　显示任务视图　选项*/
 void ContextMenu::showTaskView()
 {
-//    system("ukui-window-switch --show-workspace");
-    if(m_gsettings->keys().contains(SHOW_TASKVIEW)) {
-        if(m_gsettings->get(SHOW_TASKVIEW).toBool()) {
-            m_gsettings->set(SHOW_TASKVIEW,false);
-        } else {
-            m_gsettings->set(SHOW_TASKVIEW,true);
-        }
-    }
+    m_gsettings->set(SHOW_TASKVIEW,!m_gsettings->get(SHOW_TASKVIEW).toBool());
 }
