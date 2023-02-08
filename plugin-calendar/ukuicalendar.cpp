@@ -636,7 +636,7 @@ CalendarActiveLabel::CalendarActiveLabel(IUKUIPanelPlugin *plugin, QWidget *pare
     QTimer::singleShot(1000,[this] {setToolTip(tr("Time and Date")); });
 }
 
-void CalendarActiveLabel::mousePressEvent(QMouseEvent *event)
+void CalendarActiveLabel::mouseReleaseEvent(QMouseEvent *event)
 {
     if (Qt::LeftButton == event->button()){
         if(calendar_version == "old"){

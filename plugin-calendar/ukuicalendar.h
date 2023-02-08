@@ -136,7 +136,7 @@ protected:
      * @param event
      */
     virtual void contextMenuEvent(QContextMenuEvent *event);
-    void mousePressEvent(QMouseEvent *event);
+    void mouseReleaseEvent(QMouseEvent *event);
 private:
     frmLunarCalendarWidget *w;
     QDBusInterface *mInterface;
