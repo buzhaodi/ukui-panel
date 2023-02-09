@@ -119,9 +119,14 @@ UKUITaskWidget::UKUITaskWidget(const WId window, UKUITaskBar * taskbar, QWidget 
     connect(m_DNDTimer, SIGNAL(timeout()), this, SLOT(activateWithDraggable()));
     connect(m_closeBtn, SIGNAL(sigClicked()), this, SLOT(closeApplication()));
     //qml动态预览
+    getSysTransparency();
     m_tempView = new QQuickView();
     m_tempView->setSource(QUrl("/usr/share/ukui/ukui-panel/plugin-taskbar/preview.qml"));
     m_tempView->setResizeMode(QQuickView::SizeRootObjectToView);
+    QSurfaceFormat surfaceFormat;
+    surfaceFormat.setAlphaBufferSize(8);//设置透明通道位数
+    m_tempView->setFormat(surfaceFormat);
+    m_tempView->setClearBeforeRendering(true);
     if (m_tempView->rendererInterface()->graphicsApi() < 2) {
         m_canUseOpenGL = false;
     }
@@ -136,7 +141,6 @@ UKUITaskWidget::UKUITaskWidget(const WId window, UKUITaskBar * taskbar, QWidget 
     QObject::connect(m_tempItem, SIGNAL(sendMoveEntered()), this, SLOT(keepShow()));
     QObject::connect(m_tempItem, SIGNAL(sendMoveLeaved()), this, SLOT(keepLeave()));
 
-    getSysTransparency();
     m_timer->setTimerType(Qt::PreciseTimer);
     connect(m_timer, SIGNAL(timeout()), SLOT(sendSigToKwin()));
     //监听主题改变，更新图标
@@ -569,6 +573,11 @@ void UKUITaskWidget::addThumbNail()
 
 void UKUITaskWidget::setLiveThumbNail(int w, int h)
 {
+    QColor col;
+    col = this->palette().color(QPalette::Window);
+    col.setAlphaF(m_transparency);
+    m_tempView->setColor(col);
+
     m_tempRecl = m_tempItem->findChild<QObject *>("tmpWindowThumbnail");
     m_tempRecl->setProperty("winId", windowId());
     m_thumbnailPreview->setFixedSize(w,h);
