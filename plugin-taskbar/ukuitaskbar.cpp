@@ -319,11 +319,10 @@ void UKUITaskBar::refreshQuickLaunch()
     QString filename = QDir::homePath() + "/.config/ukui/panel.conf";
     QSettings user_qsettings(filename,QSettings::IniFormat);
     QStringList groupname = user_qsettings.childGroups();
-    //为了兼容3.0版本和3.1版本，后续版本考虑删除
+    //为了兼容3.0版本和3.1版本，3.0版本的固定应用信息在quicklaunch里，3.1版本在taskbar里
+    //备份还原时需要quicklaunch字段，故不能删除
     if (apps.isEmpty() && groupname.contains("quicklaunch")) {
         apps = copyQuicklaunchConfig();
-    } else if (groupname.contains("quicklaunch")) {
-            user_qsettings.remove("quicklaunch");
     }
     addButtonForQuicklanch(apps);
 }
@@ -349,7 +348,6 @@ QList<QMap<QString, QVariant> > UKUITaskBar::copyQuicklaunchConfig()
     }
     user_qsettings.endArray();
     user_qsettings.endGroup();
-    user_qsettings.remove("quicklaunch");
     user_qsettings.sync();
     return array;
 }
