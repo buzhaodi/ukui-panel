@@ -4,12 +4,14 @@
 <context>
     <name>CalendarActiveLabel</name>
     <message>
+        <location filename="../ukuicalendar.cpp" line="625"/>
         <source>Time and Date</source>
-        <translation type="vanished">ཟླ་ཚེས་དང་དུས་ཚོད།</translation>
+        <translation>ཟླ་ཚེས་དང་དུས་ཚོད།</translation>
     </message>
     <message>
+        <location filename="../ukuicalendar.cpp" line="676"/>
         <source>Time and Date Setting</source>
-        <translation type="vanished">དུས་ཚོད་དང་ཚེས་གྲངས་སྒྲིག་འགོད།</translation>
+        <translation>དུས་ཚོད་དང་ཚེས་གྲངས་སྒྲིག་འགོད།</translation>
     </message>
 </context>
 <context>
@@ -72,43 +74,43 @@
         <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="603"/>
         <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="617"/>
         <source>Sun</source>
-        <translation>ཉི་མ།</translation>
+        <translation>ཉི</translation>
     </message>
     <message>
         <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="604"/>
         <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="611"/>
         <source>Mon</source>
-        <translation>དངུལ་ལོར།</translation>
+        <translation>ཟླ</translation>
     </message>
     <message>
         <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="605"/>
         <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="612"/>
         <source>Tue</source>
-        <translation>ཐུའེ་རིགས།</translation>
+        <translation>དམར</translation>
     </message>
     <message>
         <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="606"/>
         <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="613"/>
         <source>Wed</source>
-        <translation>གཉེན་སྒྲིག་བྱས་ཟིན་པ།</translation>
+        <translation>ལྷག</translation>
     </message>
     <message>
         <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="607"/>
         <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="614"/>
         <source>Thur</source>
-        <translation>ཐུའུ་ཨར།</translation>
+        <translation>ཕུར</translation>
     </message>
     <message>
         <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="608"/>
         <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="615"/>
         <source>Fri</source>
-        <translation>ཧྥུ་ལི་ཡ།</translation>
+        <translation>སངས</translation>
     </message>
     <message>
         <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="609"/>
         <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="616"/>
         <source>Sat</source>
-        <translation>འཁོར་ལོ་བསྡད་པ།</translation>
+        <translation>སྤེན</translation>
     </message>
     <message>
         <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="692"/>
