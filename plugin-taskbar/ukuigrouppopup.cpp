@@ -41,6 +41,7 @@
 #include <QtX11Extras/QX11Info>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
+#include "common/common.h"
 
 #define OPENGL               "gl2"
 #define XRENDER              "xrender"
@@ -140,6 +141,23 @@ UKUIGroupPopup::UKUIGroupPopup(UKUITaskGroup *group):
             m_isXrender = true;
         }
     }
+
+//    //监听主题改变，更新图标
+    const QByteArray id_Theme(ORG_UKUI_STYLE);
+    if (QGSettings::isSchemaInstalled(id_Theme)) {
+        m_changeTheme = new QGSettings(id_Theme);
+    } else {
+        qWarning() << "Icon Theme GSettings isn't Installed";
+        return;
+    }
+    connect(m_changeTheme, &QGSettings::changed, this, [=] (const QString &key) {
+        if (key == STYLE_NAME_KEY_ICONTHEME) {
+            for (auto it= m_widgetHash.begin(); it != m_widgetHash.end();it++) {
+                UKUITaskWidget *taskwidget = it.value();
+                taskwidget->updateIcon();
+            }
+        }
+    });
 }
 
 UKUIGroupPopup::~UKUIGroupPopup()
@@ -367,6 +385,17 @@ void UKUIGroupPopup::onWindowRemoved(WId window)
             this->setFixedSize(QSize(m_allWidgetWidth, this->height()));
         } else {
             this->setFixedSize(QSize(this->width(), m_allWidgetHeight));
+        }
+    }
+
+}
+
+void UKUIGroupPopup::onWindowChanged(WId window, NET::Properties prop, NET::Properties2 prop2)
+{
+    if (prop.testFlag(NET::WMIcon) || prop2.testFlag(NET::WM2WindowClass)){
+        for (auto it= m_widgetHash.begin(); it != m_widgetHash.end();it++) {
+            UKUITaskWidget *taskwidget = it.value();
+            taskwidget->updateIcon();
         }
     }
 

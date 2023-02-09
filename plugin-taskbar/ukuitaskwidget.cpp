@@ -139,19 +139,6 @@ UKUITaskWidget::UKUITaskWidget(const WId window, UKUITaskBar * taskbar, QWidget 
     getSysTransparency();
     m_timer->setTimerType(Qt::PreciseTimer);
     connect(m_timer, SIGNAL(timeout()), SLOT(sendSigToKwin()));
-    //监听主题改变，更新图标
-    const QByteArray id_Theme(ORG_UKUI_STYLE);
-    if (QGSettings::isSchemaInstalled(id_Theme)) {
-        m_changeTheme = new QGSettings(id_Theme);
-    } else {
-        qWarning() << "Icon Theme GSettings isn't Installed";
-        return;
-    }
-    connect(m_changeTheme, &QGSettings::changed, this, [=] (const QString &key) {
-        if (key == STYLE_NAME_KEY_ICONTHEME) {
-            updateIcon();
-        }
-    });
 }
 
 UKUITaskWidget::~UKUITaskWidget()

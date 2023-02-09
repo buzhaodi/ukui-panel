@@ -76,6 +76,8 @@ public:
 
     void addWindow(WId window,UKUITaskBar *bar);
     void onWindowRemoved(WId window);
+    void onWindowChanged(WId window, NET::Properties prop, NET::Properties2 prop2);
+
     void caculateTaskWidget();
     void caculateQmlWidget();
     void showPreviewMode();
@@ -117,6 +119,8 @@ private:
     bool m_useOpenGL;
     QDBusInterface *m_interface;
     bool m_isXrender;
+    QGSettings *m_changeTheme;
+
 
 
 private slots:
