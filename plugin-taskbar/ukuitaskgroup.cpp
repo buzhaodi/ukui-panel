@@ -792,6 +792,7 @@ bool UKUITaskGroup::onWindowChanged(WId window, NET::Properties prop, NET::Prope
             for(UKUITaskButtonHash::const_iterator i = m_visibleHash.begin(); i != m_visibleHash.end(); i++) {
                 i.value()->updateIcon();
             }
+            m_popup->onWindowChanged(window, prop, prop2);
         }
 
         if (prop.testFlag(NET::WMState)) {
