@@ -121,7 +121,7 @@ StatusNotifierButton::~StatusNotifierButton()
 
 void StatusNotifierButton::newIcon()
 {
-    refetchIcon(PASSIVE);
+    refetchIcon(ACTIVE);
 }
 
 void StatusNotifierButton::newOverlayIcon()
@@ -191,11 +191,11 @@ void StatusNotifierButton::refetchIcon(Status status)
             resetIcon();
         } else {
             m_interface->propertyGetAsync(pixmapProperty, [this, status, pixmapProperty] (IconPixmapList iconPixmaps) {
+
                 if (iconPixmaps.empty())
                     return;
 
                 QIcon nextIcon;
-
                 for (IconPixmap iconPixmap: iconPixmaps) {
                     if (!iconPixmap.bytes.isNull()) {
                         QImage image((uchar*) iconPixmap.bytes.data(), iconPixmap.width,
@@ -205,6 +205,9 @@ void StatusNotifierButton::refetchIcon(Status status)
                         for (const uchar *src = image.constBits(); src < end; src += 4, dest += 4)
                             qToUnaligned(qToBigEndian<quint32>(qFromUnaligned<quint32>(src)), dest);
 
+                        if(m_themeSettings->get(STYLE_NAME).toString() == STYLE_NAME_KEY_DARK) {
+                            image = getBlackThemeIcon(image);
+                        }
                         nextIcon.addPixmap(QPixmap::fromImage(image));
                     }
                 }
@@ -325,7 +328,7 @@ void StatusNotifierButton::mouseMoveEvent(QMouseEvent *e)
         this->setIcon(QIcon());
         drag->exec();
         drag->deleteLater();
-        refetchIcon(PASSIVE);
+        refetchIcon(ACTIVE);
     }
     QToolButton::mouseMoveEvent(e);
 
@@ -403,11 +406,12 @@ void StatusNotifierButton::systemThemeChanges()
         connect(m_themeSettings, &QGSettings::changed, this, [=] (const QString &key) {
             if(key == ICON_THEME_NAME) {
                 //主题变化任务栏主动更新图标
-                refetchIcon(PASSIVE);
+                refetchIcon(ACTIVE);
             }
             if(key == STYLE_NAME) {
                 //主题变化重新设置按钮背景颜色属性
                 setHoverBtnProperty();
+                refetchIcon(ACTIVE);
             }
         });
     }
