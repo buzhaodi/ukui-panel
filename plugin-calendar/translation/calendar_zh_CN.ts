@@ -4,12 +4,14 @@
 <context>
     <name>CalendarActiveLabel</name>
     <message>
+        <location filename="../ukuicalendar.cpp" line="625"/>
         <source>Time and Date</source>
-        <translation type="vanished">时间与日期</translation>
+        <translation>时间与日期</translation>
     </message>
     <message>
+        <location filename="../ukuicalendar.cpp" line="676"/>
         <source>Time and Date Setting</source>
-        <translation type="vanished">时间日期设置</translation>
+        <translation>时间日期设置</translation>
     </message>
     <message>
         <source>Config panel</source>
