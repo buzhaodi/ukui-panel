@@ -550,11 +550,10 @@ void UKUIPanel::setPanelGeometry(bool animate)
                 rect.moveTop(currentScreen.top());
         } else {
             if (m_hidden)
-                rect.moveTop(currentScreen.height() - PANEL_HIDE_SIZE);
+                rect.moveTop(currentScreen.bottom() - PANEL_HIDE_SIZE);
             else
-                rect.moveBottom(currentScreen.height());
+                rect.moveBottom(currentScreen.bottom());
         }
-        qDebug()<<"ukui-panel Rect is :"<<rect;
     } else {
         // Vert panel ***************************
         rect.setWidth(qMax(PANEL_MINIMUM_SIZE, m_panelSize));
@@ -598,6 +597,8 @@ void UKUIPanel::setPanelGeometry(bool animate)
                 rect.moveRight(currentScreen.right());
         }
     }
+    qDebug()<<"ukui-panel Rect is :"<<rect;
+
     if (rect != geometry()) {
         setFixedSize(rect.size());
         if (animate) {
