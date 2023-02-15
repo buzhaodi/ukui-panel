@@ -109,7 +109,7 @@ void StartMenuButton::contextMenuEvent(QContextMenuEvent *event)
                                );                                     //切换用户
     }
     pUserAction->addAction(QIcon::fromTheme("system-log-out-symbolic"),
-                           tr("Logout"),
+                           tr("Log Out"),
                            this, SLOT(SessionLogout())
                            );                                     //注销
 
@@ -137,7 +137,7 @@ void StartMenuButton::contextMenuEvent(QContextMenuEvent *event)
                                 this, SLOT(TimeShutdown())
                                 );                                  //定时开关机
     pPowerSupply->addAction(QIcon::fromTheme("system-shutdown-symbolic"),
-                            tr("Power Off"),
+                            tr("Shut Down"),
                             this, SLOT(SessionShutdown())
                             );                                      //关机
 
