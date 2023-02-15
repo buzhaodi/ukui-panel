@@ -205,7 +205,8 @@ void StatusNotifierButton::refetchIcon(Status status)
                         for (const uchar *src = image.constBits(); src < end; src += 4, dest += 4)
                             qToUnaligned(qToBigEndian<quint32>(qFromUnaligned<quint32>(src)), dest);
 
-                        if(m_themeSettings->get(STYLE_NAME).toString() == STYLE_NAME_KEY_DARK) {
+                        QString style = m_themeSettings->get(STYLE_NAME).toString();
+                        if(style == STYLE_NAME_KEY_DARK || style == STYLE_NAME_KEY_DEFAULT) {
                             image = getBlackThemeIcon(image);
                         }
                         nextIcon.addPixmap(QPixmap::fromImage(image));
@@ -295,7 +296,8 @@ void StatusNotifierButton::mouseMoveEvent(QMouseEvent *e)
             iconPixmap = ico.pixmap(ico.actualSize(size));
             QImage image = iconPixmap.toImage();
             if(m_themeSettings) { //深色模式下，拖拽提示图标反白
-                if(m_themeSettings->get(STYLE_NAME).toString() == STYLE_NAME_KEY_DARK) {
+                QString style = m_themeSettings->get(STYLE_NAME).toString();
+                if(style == STYLE_NAME_KEY_DARK || style == STYLE_NAME_KEY_DEFAULT) {
                     image = getBlackThemeIcon(image);
                     iconPixmap = QPixmap::fromImage(image);
                 }
@@ -304,7 +306,8 @@ void StatusNotifierButton::mouseMoveEvent(QMouseEvent *e)
             iconPixmap = m_iconPixmap;
             QImage image = m_iconPixmap.toImage();
             if(m_themeSettings) { //深色模式下，拖拽提示图标反白
-                if(m_themeSettings->get(STYLE_NAME).toString() == STYLE_NAME_KEY_DARK) {
+                QString style = m_themeSettings->get(STYLE_NAME).toString();
+                if(style == STYLE_NAME_KEY_DARK || style == STYLE_NAME_KEY_DEFAULT) {
                     image = getBlackThemeIcon(image);
                     iconPixmap = QPixmap::fromImage(image);
                 }
