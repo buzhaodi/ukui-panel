@@ -264,6 +264,7 @@ void StatusNotifierButton::newStatus(QString status)
 
     m_status = newStatus;
     resetIcon();
+    emit layoutUpdate();
 }
 
 void StatusNotifierButton::contextMenuEvent(QContextMenuEvent* event)
