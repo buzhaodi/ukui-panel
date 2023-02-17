@@ -370,7 +370,6 @@ void StatusNotiferScrollArea::switchButtons(StatusNotifierButtonAbstract *srcBut
     if (dstIndex == srcIndex || m_layout->animatedMoveInProgress()) {
         return;
     }
-    m_layout->moveItem(srcIndex, dstIndex, true);
 
     StatusNotifierButton *src_item = nullptr;
     StatusNotifierButton *dst_item = nullptr;
@@ -379,12 +378,15 @@ void StatusNotiferScrollArea::switchButtons(StatusNotifierButtonAbstract *srcBut
     if(dstButton->getTypeName() == "Item") {
         dst_item = qobject_cast<StatusNotifierButton *>(dstButton);
     } else if(dstButton->getTypeName() == "StorageArrow") {
+        exchangeHideAndShow();
         dst_arrow = qobject_cast<StatusNotifierStorageArrow *>(dstButton);
     }
 
     if(srcButton->getTypeName() == "Item") {
         src_item = qobject_cast<StatusNotifierButton *>(srcButton);
     }
+
+    m_layout->moveItem(srcIndex, dstIndex, true);
 
     if(dst_arrow) {
         saveSettings(src_item->m_id,QString());
