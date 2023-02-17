@@ -9,6 +9,7 @@ set(HEADERS
     ukuicalendarplugin.h
     ukuicalendarwidget.h
     calendarbutton.h
+    calendarbuttontext.h
     ukuiwebviewdialog.h
     lunarcalendarwidget/frmlunarcalendarwidget.h
     lunarcalendarwidget/lunarcalendarinfo.h
@@ -25,6 +26,7 @@ set(SOURCES
     ukuicalendarplugin.cpp
     ukuicalendarwidget.cpp
     calendarbutton.cpp
+    calendarbuttontext.cpp
     ukuiwebviewdialog.cpp
     lunarcalendarwidget/frmlunarcalendarwidget.cpp
     lunarcalendarwidget/lunarcalendarinfo.cpp
