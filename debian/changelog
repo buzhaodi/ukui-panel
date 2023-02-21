@@ -34,8 +34,9 @@ ukui-panel (3.14.0.1-ok3) yangtze; urgency=medium
 
 
 ukui-panel (3.14.0.1-ok2~0822) yangtze; urgency=medium
-  
+
   * 更新debian/control文件
+
  -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 03 Aug 2022 20:38:48 +0800
 
 

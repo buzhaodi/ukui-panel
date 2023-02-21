@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=ukui-panel
-comment=Panel
+Comment=Panel
 Comment[zh_CN]=任务栏
 Exec=/usr/bin/ukui-panel
 Terminal=false

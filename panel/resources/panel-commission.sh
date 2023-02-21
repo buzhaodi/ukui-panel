@@ -3,7 +3,7 @@
 
 #判断文件是否存在
 commissionFile="${HOME}/.config/ukui/panel-commission.ini"
-if [[ ! -f "$commissionFile" ]]; then
+if [ ! -f "$commissionFile" ]; then
   echo "file not exit"
   cp /usr/share/ukui/ukui-panel/panel-commission.ini ${HOME}/.config/ukui
 else
@@ -27,7 +27,7 @@ else
   echo "华为990"
   while read line1
   do
-    if [[ $line1 == *nightmode* ]];then
+    if [ $line1 == '*nightmode*' ];then
       sed -i 's/nightmode=show/nightmode=hide/' ${HOME}/.config/ukui/panel-commission.ini
     fi
   done < ${HOME}/.config/ukui/panel-commission.ini
@@ -38,6 +38,4 @@ panelConfigFile="${HOME}/.config/ukui/panel.conf"
 echo $panelConfigFile
 if [ ! -f "$panelConfigFile" ]; then
   cp /usr/share/ukui/panel.conf ${HOME}/.config/ukui
-else
 fi
-

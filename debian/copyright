@@ -7,30 +7,30 @@ Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
 License: LGPL-2.1+
 
 Files: AUTHORS
-Copyright: 2010-2012, Razor team
-  2019, Tianjin KYLIN Information Technology Co., Ltd.
-  2012-2017, iLXQT team
+Copyright: Copyright 2010-2012, Razor team / 2019, Tianjin KYLIN Information Technology Co., Ltd. / 2012-2017, iLXQT team
 License: LGPL-2.1+
 
-Files: cmake/*
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-  2012-2019, LXQt team
-  2010-2012, Razor team
-License: BSD-3-Clause
+Files: panel-daemon/*
+Copyright: 2019, 2020, Tianjin KYLIN Information Technology Co., Ltd.
+License: LGPL-2.1+
+
+Files: panel-daemon/dbus-server/dbus-adaptor.cpp
+  panel-daemon/dbus-server/dbus-adaptor.h
+Copyright: 2020, The Qt Company Ltd.
+License: LGPL-2.1+
+
+Files: panel-daemon/pin-totaskbar/*
+Copyright: 2020, The Qt Company Ltd.
+License: LGPL-2.1+
+
+Files: panel-daemon/pin-totaskbar/Readme.md
+  panel-daemon/pin-totaskbar/pintotaskbar.cpp
+  panel-daemon/pin-totaskbar/pintotaskbar.h
+Copyright: 2019, 2020, Tianjin KYLIN Information Technology Co., Ltd.
+License: LGPL-2.1+
 
 Files: panel/*
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-  2010-2011, Razor team
-License: LGPL-2.1+
-
-Files: panel/comm_func.cpp
-  panel/comm_func.h
-  panel/iukuipanel.h
-  panel/iukuipanelplugin.h
-  panel/pluginmoveprocessor.h
-  panel/ukuipanellimits.h
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-  2012, Razor team
+Copyright: LGPL2+ / 2019, Tianjin KYLIN Information Technology Co., Ltd. / 2010-2011, Razor team
 License: LGPL-2.1+
 
 Files: panel/common/cmake/*
@@ -38,41 +38,29 @@ Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
   2010-2012, Razor team
 License: LGPL-2.1+
 
-Files: panel/common/dbus/*
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-  2010-2012, Razor team
-License: LGPL-2.1+
-
-Files: panel/common/ukuiapplication.cpp
-  panel/common/ukuiapplication.h
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-  2012-2013, Razor team
+Files: panel/common/common.h
+Copyright: 2019, 2020, Tianjin KYLIN Information Technology Co., Ltd.
 License: LGPL-2.1+
 
 Files: panel/common/ukuiglobals.h
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-  2013, - LXQt team
+Copyright: LGPL2+ / 2019, Tianjin KYLIN Information Technology Co., Ltd. / 2013, - LXQt team
 License: LGPL-2.1+
 
 Files: panel/common/ukuigridlayout.cpp
   panel/common/ukuigridlayout.h
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-  2012, Razor team
-License: LGPL-2.1+
-
-Files: panel/common/ukuisingleapplication.cpp
-  panel/common/ukuisingleapplication.h
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-  2014, LXQt team
+Copyright: LGPL2+ / 2019, Tianjin KYLIN Information Technology Co., Ltd. / 2012, Razor team
 License: LGPL-2.1+
 
 Files: panel/common/ukuitranslator.cpp
   panel/common/ukuitranslator.h
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-  2013, LXQt team
+Copyright: LGPL2+ / 2019, Tianjin KYLIN Information Technology Co., Ltd. / 2013, LXQt team
 License: LGPL-2.1+
 
 Files: panel/common_fun/*
+Copyright: 2019, 2020, Tianjin KYLIN Information Technology Co., Ltd.
+License: LGPL-2.1+
+
+Files: panel/common_fun/Readme.md
 Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
   2010, 2011, Razor team
 License: LGPL-2.1+
@@ -86,8 +74,6 @@ Files: panel/customstyle.cpp
   panel/customstyle.h
   panel/highlight-effect.cpp
   panel/highlight-effect.h
-  panel/ukuicontrolstyle.cpp
-  panel/ukuicontrolstyle.h
 Copyright: 2019, 2020, Tianjin KYLIN Information Technology Co., Ltd.
 License: LGPL-2.1+
 
@@ -95,13 +81,17 @@ Files: panel/img/*
 Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
 License: LGPL-2.1+
 
+Files: panel/iukuipanel.h
+  panel/iukuipanelplugin.h
+Copyright: LGPL2+ / 2019, Tianjin KYLIN Information Technology Co., Ltd. / 2012, Razor team
+License: LGPL-2.1+
+
 Files: panel/pluginsettings.cpp
   panel/pluginsettings.h
   panel/pluginsettings_p.h
   panel/windownotifier.cpp
   panel/windownotifier.h
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-  2015, LXQt team
+Copyright: LGPL2+ / 2019, Tianjin KYLIN Information Technology Co., Ltd. / 2015, LXQt team
 License: LGPL-2.1+
 
 Files: panel/resources/*
@@ -114,12 +104,23 @@ Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
 License: LGPL-2.1+
 
 Files: panel/ukuipanelglobals.h
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-  2013, LXQt team
+Copyright: LGPL2+ / 2019, Tianjin KYLIN Information Technology Co., Ltd. / 2013, LXQt team
 License: LGPL-2.1+
 
 Files: plugin-calendar/*
 Copyright: 2019, 2020, Tianjin KYLIN Information Technology Co., Ltd.
+License: LGPL-2.1+
+
+Files: plugin-calendar/html/hlnew/hl2017.js
+Copyright: ¬.ä½äºå¿å.", / ¬"
+License: LGPL-2.1+
+
+Files: plugin-calendar/html/hlnew/hl2022.js
+Copyright: .å / .å / ."
+License: LGPL-2.1+
+
+Files: plugin-calendar/html/hlnew/hl2024.js
+Copyright: .é¢è¯.å®è¬.å«å¨¶." / .é¢è¯.å®åº.çº³è´¢."
 License: LGPL-2.1+
 
 Files: plugin-calendar/lunarcalendarwidget/customstylePushbutton.cpp
@@ -135,9 +136,13 @@ License: LGPL-2.1+
 
 Files: plugin-calendar/ukuicalendar.cpp
   plugin-calendar/ukuicalendar.h
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-  2012-2013, Razor team
+Copyright: LGPL2+ / 2019, Tianjin KYLIN Information Technology Co., Ltd. / 2012-2013, Razor team
 License: LGPL-2.1+
+
+Files: plugin-calendar/ukuiwebviewdialog.cpp
+Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
+License: LGPL
+ Please fill license LGPL from header of plugin-calendar/ukuiwebviewdialog.cpp
 
 Files: plugin-nightmode/*
 Copyright: 2019, 2020, Tianjin KYLIN Information Technology Co., Ltd.
@@ -147,45 +152,8 @@ Files: plugin-nightmode/resources/*
 Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
 License: LGPL-2.1+
 
-Files: plugin-quicklaunch/*
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-  2010-2012, Razor team
-License: LGPL-2.1+
-
-Files: plugin-quicklaunch/json.cpp
-  plugin-quicklaunch/json.h
-Copyright: 2011, Eeli Reilin
-License: GPL-3+
-
-Files: plugin-quicklaunch/quicklaunchaction.cpp
-  plugin-quicklaunch/quicklaunchaction.h
-  plugin-quicklaunch/quicklaunchbutton.cpp
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-  2010-2011, Razor team
-License: LGPL-2.1+
-
-Files: plugin-quicklaunch/resources/*
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-  2010-2012, Razor team
-License: LGPL-2.1+
-
-Files: plugin-quicklaunch/ukuiquicklaunchplugin.cpp
-  plugin-quicklaunch/ukuiquicklaunchplugin.h
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-  2013, Razor team
-License: LGPL-2.1+
-
-Files: plugin-segmentation/*
-Copyright: 2019, 2020, Tianjin KYLIN Information Technology Co., Ltd.
-License: LGPL-2.1+
-
-Files: plugin-segmentation/resources/*
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-License: LGPL-2.1+
-
 Files: plugin-showdesktop/*
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-  2010-2011, Razor team
+Copyright: LGPL2+ / 2019, Tianjin KYLIN Information Technology Co., Ltd. / 2010-2011, Razor team
 License: LGPL-2.1+
 
 Files: plugin-showdesktop/resources/*
@@ -194,8 +162,7 @@ Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
 License: LGPL-2.1+
 
 Files: plugin-spacer/*
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-  2015, LXQt team
+Copyright: LGPL2+ / 2019, Tianjin KYLIN Information Technology Co., Ltd. / 2015, LXQt team
 License: LGPL-2.1+
 
 Files: plugin-spacer/resources/*
@@ -203,16 +170,23 @@ Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
   2012-2018, LXQt team
 License: LGPL-2.1+
 
-Files: plugin-startmenu/*
+Files: plugin-startbar/*
 Copyright: 2019, 2020, Tianjin KYLIN Information Technology Co., Ltd.
 License: LGPL-2.1+
 
-Files: plugin-startmenu/resources/*
+Files: plugin-startbar/resources/*
 Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
 License: LGPL-2.1+
 
 Files: plugin-statusnotifier/*
-Copyright: 2015, LXQt team
+Copyright: LGPL2+ / 2015, LXQt team
+License: LGPL-2.1+
+
+Files: plugin-statusnotifier/dbusproperties.cpp
+  plugin-statusnotifier/dbusproperties.h
+  plugin-statusnotifier/statusnotifierwatcher_interface.cpp
+  plugin-statusnotifier/statusnotifierwatcher_interface.h
+Copyright: 2020, The Qt Company Ltd.
 License: LGPL-2.1+
 
 Files: plugin-statusnotifier/resources/*
@@ -221,34 +195,20 @@ License: LGPL-2.1+
 
 Files: plugin-statusnotifier/statusnotifier_storagearrow.cpp
   plugin-statusnotifier/statusnotifier_storagearrow.h
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-License: LGPL-2.1+
-
-Files: plugin-taskbar-wayland/*
-Copyright: 2011, Razor team
-License: LGPL-2.1+
-
-Files: plugin-taskbar-wayland/resources/*
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-License: LGPL-2.1+
-
-Files: plugin-taskbar-wayland/ukuitaskbaricon.cpp
-  plugin-taskbar-wayland/ukuitaskbaricon.h
-  plugin-taskbar-wayland/ukuitaskclosebutton.cpp
-  plugin-taskbar-wayland/ukuitaskclosebutton.h
-  plugin-taskbar-wayland/ukuitaskwidget.cpp
-  plugin-taskbar-wayland/ukuitaskwidget.h
 Copyright: 2019, 2020, Tianjin KYLIN Information Technology Co., Ltd.
 License: LGPL-2.1+
 
-Files: plugin-taskbar-wayland/ukuitaskbarplugin.cpp
-  plugin-taskbar-wayland/ukuitaskbarplugin.h
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-  2012, Razor team
-License: LGPL-2.1+
+Files: plugin-statusnotifier/systemtraytypedefs.h
+Copyright: 2009, Marco Martin <notmart@gmail.com>
+License: GPL-2+
 
 Files: plugin-taskbar/*
-Copyright: 2011, Razor team
+Copyright: LGPL2+ / 2011, Razor team
+License: LGPL-2.1+
+
+Files: plugin-taskbar/quicklaunchaction.cpp
+  plugin-taskbar/quicklaunchaction.h
+Copyright: LGPL2+ / 2019, Tianjin KYLIN Information Technology Co., Ltd. / 2010-2011, Razor team
 License: LGPL-2.1+
 
 Files: plugin-taskbar/resources/*
@@ -257,8 +217,7 @@ License: LGPL-2.1+
 
 Files: plugin-taskbar/ukuitaskbarplugin.cpp
   plugin-taskbar/ukuitaskbarplugin.h
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-  2012, Razor team
+Copyright: LGPL2+ / 2019, Tianjin KYLIN Information Technology Co., Ltd. / 2012, Razor team
 License: LGPL-2.1+
 
 Files: plugin-taskbar/ukuitaskclosebutton.cpp
@@ -268,29 +227,60 @@ Files: plugin-taskbar/ukuitaskclosebutton.cpp
 Copyright: 2019, 2020, Tianjin KYLIN Information Technology Co., Ltd.
 License: LGPL-2.1+
 
-Files: plugin-taskview/*
+Files: sni-daemon/*
 Copyright: 2019, 2020, Tianjin KYLIN Information Technology Co., Ltd.
 License: LGPL-2.1+
 
-Files: plugin-taskview/resources/*
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-License: LGPL-2.1+
-
-Files: plugin-tray/*
+Files: sni-xembed-proxy/*
 Copyright: 2019, 2020, Tianjin KYLIN Information Technology Co., Ltd.
 License: LGPL-2.1+
 
-Files: plugin-tray/resources/*
+Files: sni-xembed-proxy/snidbus.h
+Copyright: 2015, <davidedmundson@kde.org> David Edmundson
+License: GPL-2
+
+Files: sni-xembed-proxy/sniproxy.cpp
+  sni-xembed-proxy/sniproxy.h
+Copyright: 2019, <materka@gmail.com> Konrad Materka
+  2015, <davidedmundson@kde.org> David Edmundson
+License: LGPL-2.1+
+
+Files: sni-xembed-proxy/statusnotifierwatcher_interface.cpp
+  sni-xembed-proxy/statusnotifierwatcher_interface.h
+Copyright: 2020, The Qt Company Ltd.
+License: LGPL-2.1+
+
+Files: sni-xembed-proxy/systemtraytypedefs.h
+Copyright: 2009, Marco Martin <notmart@gmail.com>
+License: GPL-2+
+
+Files: sni-xembed-proxy/xcbutilss.h
+Copyright: 2015, David Edmudson <davidedmundson@kde.org>
+  2012, 2013, Martin Graesslin <mgraesslin@kde.org>
+License: GPL-2+
+
+Files: ukui-calendar/*
+Copyright: 2019, 2020, Tianjin KYLIN Information Technology Co., Ltd.
+License: LGPL-2.1+
+
+Files: ukui-calendar/lunarcalendarwidget/customstylePushbutton.cpp
+  ukui-calendar/lunarcalendarwidget/customstylePushbutton.h
+  ukui-calendar/lunarcalendarwidget/picturetowhite.cpp
+  ukui-calendar/lunarcalendarwidget/picturetowhite.h
+Copyright: 2019, 2020, Tianjin KYLIN Information Technology Co., Ltd.
+License: GPL-3+
+
+Files: ukui-calendar/lunarcalendarwidget/lunarcalendarmonthitem.h
 Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
 License: LGPL-2.1+
+
+Files: ukui-calendar/xatom-helper.cpp
+  ukui-calendar/xatom-helper.h
+Copyright: 2020, KylinSoft Co., Ltd.
+License: GPL-3+
 
 Files: ukui-flash-disk/*
 Copyright: 2019, 2020, Tianjin KYLIN Information Technology Co., Ltd.
-License: LGPL-2.1+
-
-Files: ukui-flash-disk/MainController.h
-  ukui-flash-disk/ui_mainwindow.h
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
 License: LGPL-2.1+
 
 Files: ukui-flash-disk/QtSingleApplication/*
@@ -359,6 +349,27 @@ License: BSD-3-clause
  LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
  NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+License: GPL-2
+ This software is Copyright (c) 2023 by foo.
+ This is free software, licensed under:
+ The GNU General Public License, Version 2, June 1991
+ This program is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; version 2 dated June, 1991.
+ On Debian systems, the complete text of version 2 of the GNU General
+ Public License can be found in '/usr/share/common-licenses/GPL-2'.
+
+License: GPL-2+
+ This software is Copyright (c) 2023 by foo.
+ This is free software, licensed under:
+ The GNU General Public License, Version 2, June 1991
+ This program is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; version 2 dated June, 1991, or (at
+ your option) any later version.
+ On Debian systems, the complete text of version 2 of the GNU General
+ Public License can be found in '/usr/share/common-licenses/GPL-2'.
 
 License: GPL-3+
  This software is Copyright (c) 2021 by X. Ample.
