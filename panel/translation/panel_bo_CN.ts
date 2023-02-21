@@ -2,85 +2,148 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="bo_CN">
 <context>
-    <name>UKUIPanel</name>
+    <name>ContextMenu</name>
     <message>
-        <location filename="../ukuipanel.cpp" line="837"/>
+        <location filename="../contextmenu.cpp" line="11"/>
+        <source>Show Taskview</source>
+        <translation>ལས་འགན་མཐོང་སྣེ་འཆར་བའི་གནོན་མཐེབ།</translation>
+    </message>
+    <message>
+        <location filename="../contextmenu.cpp" line="16"/>
+        <source>Show Desktop</source>
+        <translation>ཅོག་ངོས་འཆར་བ།</translation>
+    </message>
+    <message>
+        <location filename="../contextmenu.cpp" line="23"/>
+        <source>Show System Monitor</source>
+        <translation>བརྒྱུད་ཁོངས་ལྟ་ཞིབ་ཆས།</translation>
+    </message>
+    <message>
+        <location filename="../contextmenu.cpp" line="32"/>
+        <source>Lock This Panel</source>
+        <translation>འགན་བྱང་ལ་ཟྭ་རྒྱག་པ།</translation>
+    </message>
+    <message>
+        <location filename="../contextmenu.cpp" line="39"/>
+        <source>About Kylin</source>
+        <translation>དགུ་ཚིགས་ཆིག་ལིན་གྱི་སྐོར།</translation>
+    </message>
+    <message>
+        <location filename="../contextmenu.cpp" line="57"/>
         <source>Small</source>
         <translation>ཡིག་གཟུགས་ཆུང་བ།</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="839"/>
+        <location filename="../contextmenu.cpp" line="59"/>
         <source>Medium</source>
         <translation>འབྲིང་རིམ།</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="841"/>
+        <location filename="../contextmenu.cpp" line="61"/>
         <source>Large</source>
         <translation>ཆེ།</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="846"/>
+        <location filename="../contextmenu.cpp" line="66"/>
         <source>Adjustment Size</source>
         <translation>ཆེ་ཆུང་སྙོམས་སྒྲིག</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="882"/>
+        <location filename="../contextmenu.cpp" line="102"/>
         <source>Up</source>
         <translation>སྟེང་།</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="884"/>
+        <location filename="../contextmenu.cpp" line="104"/>
         <source>Bottom</source>
         <translation>ཞབས་ཁུལ།</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="886"/>
+        <location filename="../contextmenu.cpp" line="106"/>
         <source>Left</source>
         <translation>གཡོན།</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="888"/>
+        <location filename="../contextmenu.cpp" line="108"/>
         <source>Right</source>
         <translation>གཡས།</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="891"/>
+        <location filename="../contextmenu.cpp" line="111"/>
         <source>Adjustment Position</source>
         <translation>གནས་ཡུལ་ལེགས་སྒྲིག</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="917"/>
+        <location filename="../contextmenu.cpp" line="136"/>
         <source>Hide Panel</source>
         <translation>ངོས་པང་སྦེད་པ།</translation>
     </message>
+</context>
+<context>
+    <name>UKUIPanel</name>
     <message>
-        <location filename="../ukuipanel.cpp" line="1234"/>
+        <source>Small</source>
+        <translation type="vanished">ཡིག་གཟུགས་ཆུང་བ།</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation type="vanished">འབྲིང་རིམ།</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <translation type="vanished">ཆེ།</translation>
+    </message>
+    <message>
+        <source>Adjustment Size</source>
+        <translation type="vanished">ཆེ་ཆུང་སྙོམས་སྒྲིག</translation>
+    </message>
+    <message>
+        <source>Up</source>
+        <translation type="vanished">སྟེང་།</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation type="vanished">ཞབས་ཁུལ།</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation type="vanished">གཡོན།</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation type="vanished">གཡས།</translation>
+    </message>
+    <message>
+        <source>Adjustment Position</source>
+        <translation type="vanished">གནས་ཡུལ་ལེགས་སྒྲིག</translation>
+    </message>
+    <message>
+        <source>Hide Panel</source>
+        <translation type="vanished">ངོས་པང་སྦེད་པ།</translation>
+    </message>
+    <message>
         <source>Show Taskview</source>
-        <translation>ལས་འགན་མཐོང་སྣེ་འཆར་བའི་གནོན་མཐེབ།</translation>
+        <translation type="vanished">ལས་འགན་མཐོང་སྣེ་འཆར་བའི་གནོན་མཐེབ།</translation>
     </message>
     <message>
         <source>Show Nightmode</source>
         <translation type="vanished">མཚན་ལྗོངས་རྣམ་པ་འཆར་བའི་གནོན་མཐེབ།</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="1243"/>
         <source>Show Desktop</source>
-        <translation>ཅོག་ངོས་འཆར་བ།</translation>
+        <translation type="vanished">ཅོག་ངོས་འཆར་བ།</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="1250"/>
         <source>Show System Monitor</source>
-        <translation>བརྒྱུད་ཁོངས་ལྟ་ཞིབ་ཆས།</translation>
+        <translation type="vanished">བརྒྱུད་ཁོངས་ལྟ་ཞིབ་ཆས།</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="1275"/>
         <source>Lock This Panel</source>
-        <translation>འགན་བྱང་ལ་ཟྭ་རྒྱག་པ།</translation>
+        <translation type="vanished">འགན་བྱང་ལ་ཟྭ་རྒྱག་པ།</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="1282"/>
         <source>About Kylin</source>
-        <translation>དགུ་ཚིགས་ཆིག་ལིན་གྱི་སྐོར།</translation>
+        <translation type="vanished">དགུ་ཚིགས་ཆིག་ལིན་གྱི་སྐོར།</translation>
     </message>
 </context>
 <context>

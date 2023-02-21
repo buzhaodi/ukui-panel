@@ -20,13 +20,17 @@
             <summary>show TsskView</summary>
             <description>control taskview show or hide</description>
         </key>
-
+        <key name="aboutkylin-display" type="b">
+            <default>true</default>
+            <summary>about kylin display</summary>
+            <description>show or hide About Kylin</description>
+        </key>
         <key name="quicklaunchlines" type="i">
             <default>1</default>
             <summary>show Quicklaunch Lines</summary>
             <description>show Quicklaunch Lines</description>
         </key>
-		<key name="quicklaunchappsnumber" type="i">
+	<key name="quicklaunchappsnumber" type="i">
             <default>8</default>
             <summary>show Apps Number</summary>
             <description>the size of apps number in quicklaunch</description>
@@ -65,6 +69,16 @@
             <default>true</default>
             <summary>show Statusnotifier button</summary>
             <description>show Statusnotifier button</description>
+         </key>
+	 <key name="hidepanel" type="b">
+            <default>false</default>
+            <summary>has ability to hidepanel</summary>
+            <description>has ability to hide ukui-panel</description>
+         </key>
+	 <key name="lockpanel" type="b">
+            <default>false</default>
+            <summary>lock ukui-panel</summary>
+            <description>has ability to lock ukui-panel </description>
          </key>
     </schema>
 </schemalist>

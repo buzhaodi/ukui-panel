@@ -15,6 +15,7 @@ set(PRIV_HEADERS
     ukuipanellayout.h
     plugin.h
     pluginsettings_p.h
+    contextmenu.h
 #    highlight-effect.h
 )
 
@@ -48,6 +49,7 @@ set(SOURCES
     ukuipanellayout.cpp
     plugin.cpp
     pluginsettings.cpp
+    contextmenu.cpp
 
     common/ukuiplugininfo.cpp
     common/ukuisettings.cpp

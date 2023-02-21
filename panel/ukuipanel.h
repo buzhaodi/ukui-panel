@@ -40,6 +40,7 @@
 #include "common/ukuisettings.h"
 #include "iukuipanel.h"
 #include "ukuipanelglobals.h"
+#include "contextmenu.h"
 
 class QMenu;
 class Plugin;
@@ -137,7 +138,7 @@ public:
      * @param plugin The plugin whose menu options will be included in the
      * context menu.
      */
-    void showPopupMenu(Plugin *plugin = 0);
+    void showPopupMenu();
 
     // IUKUIPanel overrides ........
     IUKUIPanel::Position position() const override { return m_position; }
@@ -198,7 +199,6 @@ public:
     int screenNum() const { return m_screenNum; }
     QColor fontColor() const { return m_fontColor; }
     int reserveSpace() const { return m_reserveSpace; }
-    bool hidable() const { return m_hidable; }
     bool visibleMargin() const { return m_visibleMargin; }
     int animationTime() const { return m_animationTime; }
     int showDelay() const { return m_showDelayTimer.interval(); }
@@ -398,10 +398,6 @@ private Q_SLOTS:
      * 2. UKUi::Application::themeChanged(), i.e. when the user changes
      * the theme.
      */
-    void systeMonitor();
-    void showDesktop();
-    void showTaskView();
-    void adjustPanel();
     void realign();
     /**
      * @brief Moves a plugin in PanelPluginsModel, i.e. calls

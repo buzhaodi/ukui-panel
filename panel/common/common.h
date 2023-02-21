@@ -73,6 +73,9 @@
 #define ICON_SIZE_KEY       "iconsize"
 #define PANEL_POSITION_KEY  "panelposition"
 #define SHOW_TASKVIEW       "showtaskview"
+#define LOCK_PANEL          "lockpanel"
+#define HIDE_PANEL          "hidepanel"
+#define ABOUT_KYLIN_DISPLAY "aboutkylin-display"
 
 #define TRANSPARENCY_SETTINGS       "org.ukui.control-center.personalise"
 #define TRANSPARENCY_KEY            "transparency"
