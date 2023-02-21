@@ -48,8 +48,6 @@
 
 #include <QProcess>
 
-#include <windowmanager/windowmanager.h>
-using namespace kdk;
 
 class QPainter;
 class QPalette;

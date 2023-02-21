@@ -328,26 +328,27 @@ void LunarCalendarWidget::initWidget()
     setObjectName("lunarCalendarWidget");
 
     //顶部widget
-    m_widgetTop = new QWidget;
-    m_widgetTop->setObjectName("widgetTop");
-    m_widgetTop->setMinimumHeight(35);
+    /*m_widgetTop = new QWidget;
+    *m_widgetTop->setObjectName("widgetTop");
+    m_widgetTop->setMinimumHeight(35);*/
 
     //上个月的按钮
-    btnPrevYear = new kdk::KBorderlessButton;
-    btnPrevYear->setObjectName("btnPrevYear");
-    btnPrevYear->setFixedWidth(24);
-    btnPrevYear->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Expanding);
-    btnPrevYear->setProperty("useIconHighlightEffect", 0x2);
-    btnPrevYear->setIcon(QIcon::fromTheme("ukui-up-symbolic"));
-
+    /*btnPrevYear = new kdk::KBorderlessButton;
+    *btnPrevYear->setObjectName("btnPrevYear");
+    *btnPrevYear->setFixedWidth(24);
+    *btnPrevYear->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Expanding);
+    *btnPrevYear->setProperty("useIconHighlightEffect", 0x2);
+    *btnPrevYear->setIcon(QIcon::fromTheme("ukui-up-symbolic"));
+    */
 
     //下个月按钮
-    btnNextYear = new kdk::KBorderlessButton;
-    btnNextYear->setObjectName("btnNextYear");
-    btnNextYear->setFixedWidth(24);
-    btnNextYear->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Expanding);
-    btnNextYear->setProperty("useIconHighlightEffect", 0x2);
-    btnNextYear->setIcon(QIcon::fromTheme("ukui-down-symbolic"));
+    /*btnNextYear = new kdk::KBorderlessButton;
+    *btnNextYear->setObjectName("btnNextYear");
+    *btnNextYear->setFixedWidth(24);
+    *btnNextYear->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Expanding);
+    *btnNextYear->setProperty("useIconHighlightEffect", 0x2);
+    *btnNextYear->setIcon(QIcon::fromTheme("ukui-down-symbolic"));
+    */
 
     m_font.setFamily(m_fontName);
     m_font.setPointSize(12);
@@ -405,8 +406,8 @@ void LunarCalendarWidget::initWidget()
     QHBoxLayout *layoutTop = new QHBoxLayout(m_widgetTop);
     layoutTop->setContentsMargins(0, 0, 0, 9);
     layoutTop->addWidget(cboxYearandMonthLabel);
-    layoutTop->addWidget(btnNextYear);
-    layoutTop->addWidget(btnPrevYear);
+    //layoutTop->addWidget(btnNextYear);
+    //layoutTop->addWidget(btnPrevYear);
     layoutTop->addStretch();
     layoutTop->addWidget(btnYear);
     layoutTop->addWidget(btnMonth);
@@ -551,32 +552,33 @@ void LunarCalendarWidget::initWidget()
     verLayoutCalendar->addWidget(yijiWidget);
 
     //绑定按钮和下拉框信号
-    connect(btnPrevYear, &kdk::KBorderlessButton::clicked, this, [=]() {
-        switch (m_currentType) {
-        case 0:
-            showPreviousMonth(true);
-            break;
-        case 2:
-            changeYear(false);
-            break;
-        case 1:
-        default:
-            break;
-        }
-    });
-    connect(btnNextYear, &kdk::KBorderlessButton::clicked, this, [=](){
-        switch (m_currentType) {
-        case 0:
-            showNextMonth(true);
-            break;
-        case 2:
-            changeYear(true);
-            break;
-        case 1:
-        default:
-            break;
-        }
-    });
+    /*connect(btnPrevYear, &kdk::KBorderlessButton::clicked, this, [=]() {
+     *   switch (m_currentType) {
+     *   case 0:
+     *       showPreviousMonth(true);
+     *       break;
+     *   case 2:
+     *       changeYear(false);
+     *       break;
+     *   case 1:
+     *   default:
+     *       break;
+     *   }
+    *});
+    *connect(btnNextYear, &kdk::KBorderlessButton::clicked, this, [=](){
+    *    switch (m_currentType) {
+    *    case 0:
+    *        showNextMonth(true);
+    *        break;
+    *    case 2:
+    *        changeYear(true);
+    *        break;
+    *    case 1:
+    *    default:
+    *        break;
+    *    }
+    *});
+    */
     connect(btnToday, SIGNAL(clicked(bool)), this, SLOT(showToday()));
     connect(cboxYearandMonth, SIGNAL(currentIndexChanged(QString)), this, SLOT(yearChanged(QString)));
 //    connect(cboxMonth, SIGNAL(currentIndexChanged(QString)), this, SLOT(monthChanged(QString)));
@@ -768,13 +770,13 @@ void LunarCalendarWidget::monthWidgetChange()
 void LunarCalendarWidget::changeMode(int mode)
 {
     m_currentType = mode;
-    if(mode == 1) {
-        btnNextYear->setEnabled(false);
-        btnPrevYear->setEnabled(false);
-    } else {
-        btnNextYear->setEnabled(true);
-        btnPrevYear->setEnabled(true);
-    }
+    //if(mode == 1) {
+    //    btnNextYear->setEnabled(false);
+    //    btnPrevYear->setEnabled(false);
+    //} else {
+    //    btnNextYear->setEnabled(true);
+     //   btnPrevYear->setEnabled(true);
+    //}
 }
 
 //初始化日期面板

@@ -4,23 +4,23 @@
 <context>
     <name>NightModeButton</name>
     <message>
-        <location filename="../nightmode.cpp" line="133"/>
-        <location filename="../nightmode.cpp" line="222"/>
+        <location filename="../nightmode.cpp" line="134"/>
+        <location filename="../nightmode.cpp" line="223"/>
         <source>night mode close</source>
         <translation>མཚན་མོའི་རྣམ་པ་ཁ་རྒྱག་པ།</translation>
     </message>
     <message>
-        <location filename="../nightmode.cpp" line="188"/>
+        <location filename="../nightmode.cpp" line="189"/>
         <source>nightmode opened</source>
         <translation>མཚན་མོའི་རྣམ་པ་ཁ་ཕྱེ་བ།</translation>
     </message>
     <message>
-        <location filename="../nightmode.cpp" line="194"/>
+        <location filename="../nightmode.cpp" line="195"/>
         <source>nightmode closed</source>
         <translation>མཚན་མོའི་རྣམ་པ་ཁ་རྒྱག་པ།</translation>
     </message>
     <message>
-        <location filename="../nightmode.cpp" line="216"/>
+        <location filename="../nightmode.cpp" line="217"/>
         <source>night mode open</source>
         <translation>མཚན་མོའི་རྣམ་པ་ཁ་ཕྱེ་བ།</translation>
     </message>

@@ -58,7 +58,7 @@
 #include <QtDBus/QDBusReply>
 #include <unistd.h>
 
-#include <kysdk/applications/kborderlessbutton.h>
+//#include <kysdk/applications/kborderlessbutton.h>
 
 class QLabel;
 class statelabel;
@@ -154,8 +154,8 @@ private:
     QHBoxLayout *labLayout;
     m_PartLineWidget *lineUp;
     m_PartLineWidget *lineDown;
-    kdk::KBorderlessButton *btnPrevYear;
-    kdk::KBorderlessButton *btnNextYear;
+    //kdk::KBorderlessButton *btnPrevYear;
+    //kdk::KBorderlessButton *btnNextYear;
     QLabel *yijichooseLabel;
     QCheckBox *yijichoose;
     QVBoxLayout *yijiLayout;

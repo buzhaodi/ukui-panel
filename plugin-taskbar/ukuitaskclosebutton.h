@@ -21,7 +21,7 @@
 
 #include <QPushButton>
 #include <QMouseEvent>
-#include <windowmanager/windowmanager.h>
+//#include <windowmanager/windowmanager.h>
 using namespace kdk;
 class UKUITaskCloseButton : public QPushButton
 {

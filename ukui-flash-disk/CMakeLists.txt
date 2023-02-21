@@ -22,7 +22,6 @@ find_package(Qt5DBus REQUIRED)
 find_package(PkgConfig REQUIRED)
 find_package(KF5WindowSystem REQUIRED)
 
-pkg_check_modules(KYSDKWAYLANDHELPER_PKG kysdk-waylandhelper)
 pkg_check_modules(GLIB2 REQUIRED glib-2.0 gio-2.0 udisks2)
 pkg_check_modules(QGS REQUIRED gsettings-qt)
 

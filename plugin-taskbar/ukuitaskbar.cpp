@@ -317,10 +317,10 @@ bool UKUITaskBar::acceptWindow(const WindowId& window) const
     if (windowTitle == "UKUI Panel" || windowTitle == "桌面") {
         return false;
     }
-    bool isSkipTaskbar = kdk::WindowManager::skipTaskBar(window);
-    if(isSkipTaskbar) {
-        return false;
-    }
+    //bool isSkipTaskbar = kdk::WindowManager::skipTaskBar(window);
+    //if(isSkipTaskbar) {
+     //   return false;
+    //}
 
     return true;
 }

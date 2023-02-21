@@ -4,62 +4,62 @@
 <context>
     <name>StartMenuButton</name>
     <message>
-        <location filename="../startmenu_button.cpp" line="29"/>
+        <location filename="../startmenu_button.cpp" line="44"/>
         <source>UKUI Menu</source>
         <translation>འགོ་རྩོམ་འདེམས་བྱང་།</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="69"/>
+        <location filename="../startmenu_button.cpp" line="93"/>
         <source>User Action</source>
         <translation>འགུལ་སྟངས་གཏན་རང་འཁེལ།</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="70"/>
+        <location filename="../startmenu_button.cpp" line="94"/>
         <source>Sleep or Hibernate</source>
         <translation>ངལ་གསོ།</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="71"/>
+        <location filename="../startmenu_button.cpp" line="95"/>
         <source>Power Supply</source>
         <translation>གློག་ཁུངས།</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="77"/>
+        <location filename="../startmenu_button.cpp" line="101"/>
         <source>Lock Screen</source>
         <translation>སྒྲོག་ཡོལ།</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="82"/>
+        <location filename="../startmenu_button.cpp" line="106"/>
         <source>Switch User</source>
         <translation>སྤྱོད་མཁན་བརྗེ་བ།</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="87"/>
+        <location filename="../startmenu_button.cpp" line="111"/>
         <source>Logout</source>
         <translation>ཐོ་ཁོངས་ནས་འདོར་བ།</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="93"/>
+        <location filename="../startmenu_button.cpp" line="117"/>
         <source>Hibernate Mode</source>
         <translation>མལ་གསོ།</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="100"/>
+        <location filename="../startmenu_button.cpp" line="124"/>
         <source>Sleep Mode</source>
         <translation>མལ་གསོ་བ་།</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="105"/>
+        <location filename="../startmenu_button.cpp" line="129"/>
         <source>Restart</source>
         <translation>བསྐྱར་སློང་།</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="111"/>
+        <location filename="../startmenu_button.cpp" line="135"/>
         <source>TimeShutdown</source>
         <translation>དུས་ཆད་སྒོ་རྒྱག་སྒྲིག་འགོད།</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="115"/>
+        <location filename="../startmenu_button.cpp" line="139"/>
         <source>Power Off</source>
         <translation>འཁོར་ཁ་རྒྱག་པ།</translation>
     </message>
@@ -67,7 +67,7 @@
 <context>
     <name>TaskViewButton</name>
     <message>
-        <location filename="../taskview_button.cpp" line="38"/>
+        <location filename="../taskview_button.cpp" line="34"/>
         <source>Show Taskview</source>
         <translation>ལས་འགན་མཐོང་སྣེ་འཆར་བའི་གནོན་མཐེབ།</translation>
     </message>

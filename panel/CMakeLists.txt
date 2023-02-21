@@ -117,7 +117,6 @@ include_directories(${Gsetting_INCLUDE_DIRS})
 find_package(PkgConfig REQUIRED)
 find_package(KF5WindowSystem)
 find_package(KF5Screen)
-pkg_check_modules(KYSDKWAYLANDHELPER_PKG kysdk-waylandhelper)
 
 #ADD_DEFINITIONS(-DQT_NO_KEYWORDS)
 target_link_libraries(${PROJECT}

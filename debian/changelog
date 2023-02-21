@@ -1,4 +1,4 @@
-ukui-panel (3.14.0.1-ok3.4) yangtze; urgency=medium
+ukui-panel (3.14.0.1-ok3.4) unstable; urgency=medium
 
   * BUG:#130885 触摸长安容易同时出现日历和右键菜单
     需求：无

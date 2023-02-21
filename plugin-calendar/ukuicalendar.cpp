@@ -48,7 +48,7 @@
 #include <QSettings>
 #include <QDir>
 
-#include "kysdk/applications/windowmanager/windowmanager.h"
+//#include "kysdk/applications/windowmanager/windowmanager.h"
 
 #define CALENDAR_HEIGHT (46)
 #define CALENDAR_WIDTH (104)
@@ -484,12 +484,12 @@ void IndicatorCalendar::CalendarWidgetShow()
             if (iScreenHeight >= WEBVIEW_MIN_HEIGHT)
                 mViewHeight = WEBVIEW_MIN_HEIGHT;;
         }
-        if(qgetenv("XDG_SESSION_TYPE")=="wayland") {
-            kdk::WindowManager::setGeometry(mWebViewDiag->windowHandle(),
-                                            calculatePopupWindowPos(QSize(mViewWidht+POPUP_BORDER_SPACING,mViewHeight+POPUP_BORDER_SPACING)));
-        } else {
+        //if(qgetenv("XDG_SESSION_TYPE")=="wayland") {
+        //    kdk::WindowManager::setGeometry(mWebViewDiag->windowHandle(),
+        //                                    calculatePopupWindowPos(QSize(mViewWidht+POPUP_BORDER_SPACING,mViewHeight+POPUP_BORDER_SPACING)));
+        //} else {
             modifyCalendarWidget();
-        }
+        //}
 #if 0
         mWebViewDiag->show();
         mWebViewDiag->activateWindow();
@@ -579,23 +579,23 @@ void IndicatorCalendar::modifyCalendarWidget()
        switch (panel()->position()) {
        case IUKUIPanel::PositionBottom:
            rect.setRect(totalWidth-mViewWidht-4,totalHeight-panel()->panelSize()-mViewHeight-4,mViewWidht,mViewHeight);
-           kdk::WindowManager::setGeometry(mWebViewDiag->windowHandle(),rect);
+           //kdk::WindowManager::setGeometry(mWebViewDiag->windowHandle(),rect);
            break;
        case IUKUIPanel::PositionTop:
            rect.setRect(totalWidth-mViewWidht-4,qApp->primaryScreen()->geometry().y()+panel()->panelSize()+4,mViewWidht,mViewHeight);
-           kdk::WindowManager::setGeometry(mWebViewDiag->windowHandle(),rect);
+           //kdk::WindowManager::setGeometry(mWebViewDiag->windowHandle(),rect);
            break;
        case IUKUIPanel::PositionLeft:
            rect.setRect(qApp->primaryScreen()->geometry().x()+panel()->panelSize()+4,totalHeight-mViewHeight-4,mViewWidht,mViewHeight);
-           kdk::WindowManager::setGeometry(mWebViewDiag->windowHandle(),rect);
+           //kdk::WindowManager::setGeometry(mWebViewDiag->windowHandle(),rect);
            break;
        case IUKUIPanel::PositionRight:
            rect.setRect(totalWidth-panel()->panelSize()-mViewWidht-4,totalHeight-mViewHeight-4,mViewWidht,mViewHeight);
-           kdk::WindowManager::setGeometry(mWebViewDiag->windowHandle(),rect);
+           //kdk::WindowManager::setGeometry(mWebViewDiag->windowHandle(),rect);
            break;
        default:
            rect.setRect(qApp->primaryScreen()->geometry().x()+panel()->panelSize()+4,totalHeight-mViewHeight,mViewWidht,mViewHeight);
-           kdk::WindowManager::setGeometry(mWebViewDiag->windowHandle(),rect);
+           //kdk::WindowManager::setGeometry(mWebViewDiag->windowHandle(),rect);
            break;
        }
 }
@@ -682,7 +682,7 @@ void CalendarActiveLabel::changeWidowpos(bool restore)
         Q_EMIT(w->onShowToday());
     }
     w->show();
-    kdk::WindowManager::setGeometry(w->windowHandle(),rect);
+    //kdk::WindowManager::setGeometry(w->windowHandle(),rect);
 }
 
 void CalendarActiveLabel::contextMenuEvent(QContextMenuEvent *event)

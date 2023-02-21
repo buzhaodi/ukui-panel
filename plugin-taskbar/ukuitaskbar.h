@@ -60,7 +60,7 @@
 #include <QToolButton>
 #include <QScrollArea>
 #include <QScrollBar>
-#include <windowmanager/windowmanager.h>
+//#include <windowmanager/windowmanager.h>
 
 #define DESKTOP_FILE_PATH          "/usr/share/applications/"
 #define ANDROID_DESKTOP_FILE_PATH  "/.local/share/applications/"

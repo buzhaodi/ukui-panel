@@ -1733,7 +1733,7 @@ void MainWindow::moveBottomRight()
                      this->width(),this->height());
         break;
     }
-    kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+    //kdk::WindowManager::setGeometry(this->windowHandle(), rect);
 }
 
 /*
@@ -2387,7 +2387,7 @@ void MainWindow::moveBottomNoBase()
                          ui->centralWidget->width(),ui->centralWidget->height());
             break;
         }
-        kdk::WindowManager::setGeometry(ui->centralWidget->windowHandle(), rect);
+        //kdk::WindowManager::setGeometry(ui->centralWidget->windowHandle(), rect);
     }
 }
 

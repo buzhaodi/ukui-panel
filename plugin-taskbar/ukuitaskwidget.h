@@ -30,7 +30,7 @@
 #include <KWindowInfo>
 #include <QProcess>
 
-#include <windowmanager/windowmanager.h>
+//#include <windowmanager/windowmanager.h>
 using namespace kdk;
 
 class QPainter;

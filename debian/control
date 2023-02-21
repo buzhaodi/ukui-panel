@@ -35,10 +35,7 @@ Build-Depends: debhelper-compat (= 12),
 	       libxcb-image0-dev,
 	       libxcb-composite0-dev,
 	       libxcb-shape0-dev,
-               libkysdk-waylandhelper,
-               libkysdk-waylandhelper-dev,
                libukui-common-dev,
-               libkysdk-qtwidgets-dev,
                libkf5screen-dev
 Standards-Version: 4.5.0
 Rules-Requires-Root: no
@@ -50,7 +47,6 @@ Package: ukui-panel
 Architecture: any
 Depends: ${misc:Depends},
          ${shlibs:Depends},
-         libkysdk-system
 Provides: ukui-indicators
 Suggests: ukui-window-switch (>=3.0.0-3),
           time-shutdown

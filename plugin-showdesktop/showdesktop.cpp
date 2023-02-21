@@ -37,7 +37,6 @@
 #include "showdesktop.h"
 #include "../panel/pluginsettings.h"
 //SDK
-#include "kysdk/applications/windowmanager/windowmanager.h"
 
 #define DEFAULT_SHORTCUT "Control+Alt+D"
 
@@ -91,12 +90,13 @@ void ShowDesktop::realign()
 
 void ShowDesktop::mousePressEvent(QMouseEvent *)
 {
-    qDebug()<<"****** isShowingDesktop " << kdk::WindowManager::isShowingDesktop();
-    if (kdk::WindowManager::isShowingDesktop()) {
-        kdk::WindowManager::hideDesktop();
-    } else {
-        kdk::WindowManager::showDesktop();
-    }
+    /*qDebug()<<"****** isShowingDesktop " << kdk::WindowManager::isShowingDesktop();
+    *if (kdk::WindowManager::isShowingDesktop()) {
+    *    kdk::WindowManager::hideDesktop();
+    *} else {
+    *    kdk::WindowManager::showDesktop();
+    *}
+    */
 }
 
 void ShowDesktop::paintEvent(QPaintEvent *)

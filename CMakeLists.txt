@@ -120,13 +120,6 @@ if(SHOWDESKTOP_PLUGIN)
 endif()
 
 
-setByDefault(TASKBAR_PLUGIN Yes)
-if(TASKBAR_PLUGIN)
-  list(APPEND STATIC_PLUGINS "taskbar")
-  add_definitions(-DWITH_TASKBAR_PLUGIN)
-  list(APPEND ENABLED_PLUGINS "Taskbar")
-  add_subdirectory(plugin-taskbar)
-endif()
 
 add_subdirectory(panel-daemon)
 add_subdirectory(sni-daemon)

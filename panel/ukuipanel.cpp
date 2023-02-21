@@ -51,7 +51,7 @@
 #include <QtDBus>
 
 #include <KWindowSystem/KWindowSystem>
-#include "windowmanager/windowmanager.h"
+//#include "windowmanager/windowmanager.h"
 #include <KWindowSystem/NETWM>
 #include <KF5/KScreen/kscreen/output.h>
 #include <KF5/KScreen/kscreen/configmonitor.h>
@@ -305,17 +305,17 @@ void UKUIPanel::configWatch(KScreen::ConfigOperation *op)
 
     KScreen::ConfigMonitor::instance()->addConfig(m_config);
 
-    connect(m_config.data(), &KScreen::Config::primaryOutputChanged,
-        this, [=](const KScreen::OutputPtr &output){
-        if (!output.isNull()) {
-            qDebug() << "primaryOutputChanged:" << output->name() << output->geometry();
-            m_primaryScreenGeometry = output->geometry();
-            QRect rect = caculPanelGeometry(output->geometry());
-            qDebug()<<"primaryOutputChanged  panel rect is"<<rect;
-            kdk::WindowManager::setGeometry(this->windowHandle(), rect);
-            realign();
-        }
-    });
+    /*connect(m_config.data(), &KScreen::Config::primaryOutputChanged,
+     *   this, [=](const KScreen::OutputPtr &output){
+     *   if (!output.isNull()) {
+     *       qDebug() << "primaryOutputChanged:" << output->name() << output->geometry();
+     *       m_primaryScreenGeometry = output->geometry();
+     *       QRect rect = caculPanelGeometry(output->geometry());
+     *       qDebug()<<"primaryOutputChanged  panel rect is"<<rect;
+     *       //kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+     *       realign();
+     *   }
+    });*/
     connect(m_config.data(), &KScreen::Config::outputAdded,
             this, [=](const KScreen::OutputPtr &output){
         if (!output.isNull()) {
@@ -324,7 +324,7 @@ void UKUIPanel::configWatch(KScreen::ConfigOperation *op)
             qDebug()<<"output added primary geometry is"<<primary->geometry();
             QRect rect = caculPanelGeometry(primary->geometry());
             qDebug()<<"output added  panel rect is"<<rect;
-            kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+            //kdk::WindowManager::setGeometry(this->windowHandle(), rect);
         }
     });
     connect(m_config.data(), &KScreen::Config::outputRemoved,
@@ -342,7 +342,7 @@ void UKUIPanel::setPanelHide(bool model)
         show();
         KWindowSystem::setType(effectiveWinId(), NET::Dock);
         QRect rect = caculPanelGeometry(m_primaryScreenGeometry);
-        kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+        //kdk::WindowManager::setGeometry(this->windowHandle(), rect);
         realign();
     }   
 }
@@ -629,7 +629,7 @@ void UKUIPanel::setPanelGeometry(bool animate)
     if (rect != geometry()) {
         setFixedSize(rect.size());
         setMargins();
-        kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+        //kdk::WindowManager::setGeometry(this->windowHandle(), rect);
     }
     QDBusMessage message =QDBusMessage::createSignal("/panel/position", "org.ukui.panel", "UKuiPanelPosition");
     QList<QVariant> args;
@@ -1090,7 +1090,7 @@ void UKUIPanel::setPosition(int screen, IUKUIPanel::Position position, bool save
     realign();
     m_gsettings->set(PANEL_POSITION_KEY,position);
     QRect rect = caculPanelGeometry(m_primaryScreenGeometry);
-    kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+    //kdk::WindowManager::setGeometry(this->windowHandle(), rect);
 }
 
 /************************************************
