@@ -74,9 +74,9 @@ public:
     void pubcloseWindowDelay() { closeWindowDelay(); }
 
 
-    void addWindow(WId window,UKUITaskBar *bar);
-    void onWindowRemoved(WId window);
-    void onWindowChanged(WId window, NET::Properties prop, NET::Properties2 prop2);
+    void addWindow(const WindowId& id,UKUITaskBar *bar);
+    void onWindowRemoved(const WindowId& id);
+    void onWindowChanged(const WindowId& id);
 
     void caculateTaskWidget();
     void caculateQmlWidget();
@@ -108,8 +108,8 @@ private:
 
     bool isKeepShow = false;
 
-    UKUITaskWidgetHash m_widgetHash;
-    UKUITaskWidgetHash m_currentDeskWidget;
+    UKUISdkTaskWidgetHash m_widgetHash;
+    UKUISdkTaskWidgetHash m_currentDeskWidget;
     int m_allWidgetWidth = 0;
     int m_allWidgetHeight = 0;
     bool m_isShowByList = false;

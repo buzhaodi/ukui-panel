@@ -154,7 +154,7 @@ UKUIGroupPopup::UKUIGroupPopup(UKUITaskGroup *group):
         if (key == STYLE_NAME_KEY_ICONTHEME) {
             for (auto it= m_widgetHash.begin(); it != m_widgetHash.end();it++) {
                 UKUITaskWidget *taskwidget = it.value();
-                taskwidget->updateIcon();
+                taskwidget->updateSdkIcon();
             }
         }
     });
@@ -340,8 +340,9 @@ void UKUIGroupPopup::sendCloseSigToKWin()
     QDBusConnection::sessionBus().send(message);
 }
 
-void UKUIGroupPopup::addWindow(WId window,UKUITaskBar *bar)
+void UKUIGroupPopup::addWindow(const WindowId& id,UKUITaskBar *bar)
 {
+    qint32 window = id.toInt();
     UKUITaskWidget *taskwidget = new UKUITaskWidget(window, bar, this);
     m_useOpenGL = taskwidget->canUseOpenGL();
     m_widgetHash.insert(window,taskwidget);
@@ -361,8 +362,9 @@ void UKUIGroupPopup::addWindow(WId window,UKUITaskBar *bar)
 
 }
 
-void UKUIGroupPopup::onWindowRemoved(WId window)
+void UKUIGroupPopup::onWindowRemoved(const WindowId& id)
 {
+    qint32 window = id.toInt();
     UKUITaskWidget *taskwidget = m_widgetHash.value(window);
     QSize widgetsize = taskwidget->size();
     m_widgetHash.remove(window);
@@ -378,7 +380,7 @@ void UKUIGroupPopup::onWindowRemoved(WId window)
     if(m_isShowByList) {
         int winWidth = LIST_WINDOW_WIDTH;
         int winheight = LIST_WINDOW_HEIGHT;
-        this->setFixedSize(winWidth,  winheight * m_group->visibleButtonsCount());
+        this->setFixedSize(winWidth,  winheight * m_group->visibleSdkButtonsCount());
         caculatePopupWidgetPos();
     } else {
         if(m_group->plugin()->panel()->isHorizontal()) {
@@ -390,14 +392,14 @@ void UKUIGroupPopup::onWindowRemoved(WId window)
 
 }
 
-void UKUIGroupPopup::onWindowChanged(WId window, NET::Properties prop, NET::Properties2 prop2)
+void UKUIGroupPopup::onWindowChanged(const WindowId& id)
 {
-    if (prop.testFlag(NET::WMIcon) || prop2.testFlag(NET::WM2WindowClass)){
+//    if (prop.testFlag(NET::WMIcon) || prop2.testFlag(NET::WM2WindowClass)){
         for (auto it= m_widgetHash.begin(); it != m_widgetHash.end();it++) {
             UKUITaskWidget *taskwidget = it.value();
-            taskwidget->updateIcon();
+            taskwidget->updateSdkIcon();
         }
-    }
+//    }
 
 }
 
@@ -415,7 +417,7 @@ void UKUIGroupPopup::caculateTaskWidget()
     QPixmap thumbnail;
     XWindowAttributes attr;
 
-    for (UKUITaskWidgetHash::const_iterator it = m_widgetHash.begin(); it != m_widgetHash.end(); it++) {
+    for (UKUISdkTaskWidgetHash::const_iterator it = m_widgetHash.begin(); it != m_widgetHash.end(); it++) {
         bool visible = KWindowInfo(it.key(), NET::WMDesktop).isOnDesktop(KWindowSystem::currentDesktop());
         UKUITaskWidget *taskwidget = it.value();
         taskwidget->setVisible(visible);
@@ -499,7 +501,7 @@ void UKUIGroupPopup::caculateQmlWidget()
 
     int title_width = 0;
 
-    for (UKUITaskWidgetHash::const_iterator it = m_widgetHash.begin(); it != m_widgetHash.end(); it++) {
+    for (UKUISdkTaskWidgetHash::const_iterator it = m_widgetHash.begin(); it != m_widgetHash.end(); it++) {
         bool visible = KWindowInfo(it.key(), NET::WMDesktop).isOnDesktop(KWindowSystem::currentDesktop());
         UKUITaskWidget *taskwidget = it.value();
         taskwidget->setVisible(visible);
@@ -584,7 +586,7 @@ void UKUIGroupPopup::showAllWindowByList()
     m_isShowByList = true;
     int winWidth = LIST_WINDOW_WIDTH;
     int winheight = LIST_WINDOW_HEIGHT;
-    int popWindowheight = (winheight) * (m_group->visibleButtonsCount());
+    int popWindowheight = (winheight) * (m_group->visibleSdkButtonsCount());
     int screenAvailabelHeight = QApplication::screens().at(0)->size().height() - m_group->plugin()->panel()->panelSize();
     if (!m_group->plugin()->panel()->isHorizontal()) {
         screenAvailabelHeight = QApplication::screens().at(0)->size().height();//panel is vect
@@ -603,7 +605,7 @@ void UKUIGroupPopup::showAllWindowByList()
     m_widget->layout()->setSpacing(8);
     m_scrollArea->setWidget(m_widget);
     /*begin catch preview picture*/
-    for (UKUITaskWidgetHash::const_iterator it = m_widgetHash.begin();it != m_widgetHash.end();it++) {
+    for (UKUISdkTaskWidgetHash::const_iterator it = m_widgetHash.begin();it != m_widgetHash.end();it++) {
         bool visible = KWindowInfo(it.key(), NET::WMDesktop).isOnDesktop(KWindowSystem::currentDesktop());
         UKUITaskWidget *taskwidget = it.value();
         taskwidget->setVisible(visible);

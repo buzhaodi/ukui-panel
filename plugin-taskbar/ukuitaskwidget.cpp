@@ -54,9 +54,9 @@
 #define WAYLAND_GROUP_ACTIVATE 1
 #define WAYLAND_GROUP_CLOSE    2
 
-UKUITaskWidget::UKUITaskWidget(const WId window, UKUITaskBar * taskbar, QWidget *parent) :
+UKUITaskWidget::UKUITaskWidget(const WindowId& window, UKUITaskBar * taskbar, QWidget *parent) :
     QWidget(parent),
-    m_window(window),
+    m_sdkWindow(window),
     m_drawPixmap(false),
     m_parentTaskBar(taskbar),
     m_plugin(m_parentTaskBar->plugin()),
@@ -73,7 +73,7 @@ UKUITaskWidget::UKUITaskWidget(const WId window, UKUITaskBar * taskbar, QWidget 
     setWindowFlags(Qt::FramelessWindowHint);   //设置无边框窗口
 
     //for layout
-    m_closeBtn =  new UKUITaskCloseButton(m_window, this);
+    m_closeBtn =  new UKUITaskCloseButton(m_sdkWindow, this);
     m_closeBtn->setIconSize(QSize(19,19));
     m_closeBtn->setFixedSize(QSize(19,19));
     m_closeBtn->hide();
@@ -112,12 +112,12 @@ UKUITaskWidget::UKUITaskWidget(const WId window, UKUITaskBar * taskbar, QWidget 
     m_vWindowsLayout->addLayout(m_topBarLayout);
     m_vWindowsLayout->setSizeConstraint(QLayout::SetMinAndMaxSize);
     this->setLayout(m_vWindowsLayout);
-    updateText();
-    updateIcon();
+    updateSdkText();
+    updateSdkIcon();
     m_DNDTimer->setSingleShot(true);
     m_DNDTimer->setInterval(700);
-    connect(m_DNDTimer, SIGNAL(timeout()), this, SLOT(activateWithDraggable()));
-    connect(m_closeBtn, SIGNAL(sigClicked()), this, SLOT(closeApplication()));
+    connect(m_DNDTimer, SIGNAL(timeout()), this, SLOT(activateSdkWithDraggable()));
+    connect(m_closeBtn, SIGNAL(sigClicked()), this, SLOT(closeSdkApplication()));
     //qml动态预览
     getSysTransparency();
     m_tempView = new QQuickView();
@@ -150,7 +150,7 @@ UKUITaskWidget::~UKUITaskWidget()
     this->deleteLater();
 }
 
-void UKUITaskWidget::updateText()
+void UKUITaskWidget::updateText()  //delete?
 {
     KWindowInfo info(m_window, NET::WMVisibleName | NET::WMName);
     QString title = info.visibleName().isEmpty() ? info.name() : info.visibleName();
@@ -162,6 +162,20 @@ void UKUITaskWidget::updateText()
     });
 }
 
+void UKUITaskWidget::updateSdkText()
+{
+    QString title = WindowManager::getWindowTitle(m_sdkWindow);
+
+    m_titleLabel->setToolTip(title);
+    QTimer::singleShot(0,this,[=](){
+        QString formatAppName = m_titleLabel->fontMetrics().elidedText(title,Qt::ElideRight, m_titleLabel->width());
+        m_titleLabel->setText(formatAppName);
+    });
+}
+
+/************************************************
+
+ ************************************************/
 void UKUITaskWidget::updateIcon()
 {
     QIcon ico;
@@ -172,10 +186,59 @@ void UKUITaskWidget::updateIcon()
     setPixmap(KWindowSystem::icon(m_window));
 }
 
+void UKUITaskWidget::updateSdkIcon()
+{
+    QIcon ico;
+    if (ico.isNull()) {
+        ico = WindowManager::getWindowIcon(m_sdkWindow);
+        if (ico.isNull()) {
+            ico = QIcon::fromTheme(getAndroidAppIcon(m_sdkWindow));
+        }
+    }
+
+    m_appIcon->setPixmap(ico.pixmap(QSize(19,19)));
+    setIcon(ico);
+}
+
+QString UKUITaskWidget::getAndroidAppIcon(const WindowId& windowId)
+{
+    QString iconName;
+    QString appName;
+    quint32 winPid = WindowManager::getPid(windowId);
+    QString cmd = "ps -p " + QString::number(winPid) + " -f | grep " + QString::number(winPid);
+    QStringList options;
+    options << "-c" << cmd;
+    m_cmdProcess = new QProcess(this);
+    m_cmdProcess->start("/bin/bash", options);
+    m_cmdProcess->waitForStarted();
+    m_cmdProcess->waitForFinished();
+    QString cmdRet = QString (m_cmdProcess->readAllStandardOutput());
+    QStringList strlist = cmdRet.split(" ", QString::SkipEmptyParts);
+    for (int i = 0; i < strlist.size(); i++) {
+        if (strlist.at(i) == "-p") {
+            appName = strlist.at(i+1);
+            break;
+        }
+    }
+    iconName = QDir::homePath() + "/.local/share/icons/" + appName + ".svg";
+    if (!QFile(iconName).exists()) {
+        iconName = QDir::homePath() + "/.local/share/icons/" + appName + ".png";
+        if (!QFile(iconName).exists()) {
+            iconName = "application-x-desktop";
+        }
+    }
+    return iconName;
+}
+
 
 void UKUITaskWidget::setPixmap(QPixmap _pixmap)
 {
     m_pixmap = _pixmap;
+}
+
+void UKUITaskWidget::setIcon(QIcon icon)
+{
+    m_icon = icon;
 }
 
 void UKUITaskWidget::mousePressEvent(QMouseEvent* event)
@@ -183,7 +246,7 @@ void UKUITaskWidget::mousePressEvent(QMouseEvent* event)
     const Qt::MouseButton b = event->button();
 
     if (Qt::LeftButton == b) {
-        activateWithDraggable();
+        activateSdkWithDraggable();
     }
 
     QWidget::mousePressEvent(event);
@@ -195,7 +258,7 @@ void UKUITaskWidget::mouseReleaseEvent(QMouseEvent* event)
         //        if (isChecked())
         //            minimizeApplication();
         //        else
-        raiseApplication();
+        raiseSdkApplication();
     }
     m_status = NORMAL;
     m_closeBtn->hide();
@@ -247,7 +310,7 @@ void UKUITaskWidget::sendSigToKwin()
 {
     QDBusMessage message = QDBusMessage::createSignal("/", "com.ukui.kwin", "panelUpdateLayer");
     QList<QVariant> args;
-    quint32 m_wid = windowId();
+    quint32 m_wid = m_sdkWindow.toInt();
     args.append(m_wid);
     message.setArguments(args);
     QDBusConnection::sessionBus().send(message);
@@ -318,7 +381,7 @@ bool UKUITaskWidget::isApplicationActive() const
     return KWindowSystem::activeWindow() == m_window;
 }
 
-void UKUITaskWidget::activateWithDraggable()
+void UKUITaskWidget::activateWithDraggable() //delete？
 {
     // raise app in any time when there is a drag
     // in progress to allow drop it into an app
@@ -326,7 +389,18 @@ void UKUITaskWidget::activateWithDraggable()
     KWindowSystem::forceActiveWindow(m_window);
 }
 
-void UKUITaskWidget::raiseApplication()
+void UKUITaskWidget::activateSdkWithDraggable()
+{
+    // raise app in any time when there is a drag
+    // in progress to allow drop it into an app
+    raiseSdkApplication();
+    WindowManager::activateWindow(m_sdkWindow);
+}
+
+/************************************************
+
+ ************************************************/
+void UKUITaskWidget::raiseApplication()  //delete?
 {
     KWindowSystem::clearState(m_window, NET::Hidden);
     if (m_isWaylandWidget) {
@@ -355,11 +429,29 @@ void UKUITaskWidget::raiseApplication()
     emit windowActived();
 }
 
+void UKUITaskWidget::raiseSdkApplication()
+{
+    KWindowSystem::clearState(m_window, NET::Hidden);
+
+    WindowInfo info = WindowManager::getwindowInfo(m_sdkWindow);
+    if (info.isMinimized()) {
+        WindowManager::activateWindow(m_sdkWindow);
+    } 
+    WindowManager::activateWindow(m_sdkWindow);
+
+}
+
+/************************************************
+
+ ************************************************/
 void UKUITaskWidget::minimizeApplication()
 {
     KWindowSystem::minimizeWindow(m_window);
 }
 
+/************************************************
+
+ ************************************************/
 void UKUITaskWidget::maximizeApplication()
 {
     QAction* act = qobject_cast<QAction*>(sender());
@@ -410,7 +502,7 @@ void UKUITaskWidget::setWindowStatusClear()
     KWindowSystem::clearState(m_window, NET::KeepAbove);
 }
 
-void UKUITaskWidget::closeApplication()
+void UKUITaskWidget::closeApplication() //delete?
 {
     // FIXME: Why there is no such thing in KWindowSystem??
     if (m_isWaylandWidget) {
@@ -425,6 +517,15 @@ void UKUITaskWidget::closeApplication()
     NETRootInfo(QX11Info::connection(), NET::CloseWindow).closeWindowRequest(m_window);
 }
 
+void UKUITaskWidget::closeSdkApplication()
+{
+    // FIXME: Why there is no such thing in KWindowSystem??
+    WindowManager::closeWindow(m_sdkWindow);
+}
+
+/************************************************
+
+ ************************************************/
 bool UKUITaskWidget::isMinimized() const
 {
     return KWindowInfo(m_window,NET::WMState | NET::XAWMState).isMinimized();
@@ -525,7 +626,7 @@ bool UKUITaskWidget::hasDragAndDropHover() const
 }
 void UKUITaskWidget::updateTitle()
 {
-    updateText();
+    updateSdkText();
 }
 
 void UKUITaskWidget::setThumbNail(QPixmap _pixmap)
@@ -566,7 +667,7 @@ void UKUITaskWidget::setLiveThumbNail(int w, int h)
     m_tempView->setColor(col);
 
     m_tempRecl = m_tempItem->findChild<QObject *>("tmpWindowThumbnail");
-    m_tempRecl->setProperty("winId", windowId());
+    m_tempRecl->setProperty("winId", m_sdkWindow.toInt());
     m_thumbnailPreview->setFixedSize(w,h);
     m_vWindowsLayout->addWidget(m_thumbnailPreview);
 

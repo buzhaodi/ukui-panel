@@ -28,12 +28,16 @@
 #include <QVBoxLayout>
 #include <QStyle>
 #include <KWindowInfo>
+#include <QProcess>
 
 #include <QtQuick/QQuickView>
 #include <QUrl>
 #include <QMainWindow>
 #include <QtQuickWidgets/QtQuickWidgets>
 #include <QGSettings>
+
+#include <windowmanager/windowmanager.h>
+using namespace kdk;
 
 class QPainter;
 class QPalette;
@@ -46,18 +50,21 @@ class UKUITaskWidget : public QWidget
 {
     Q_OBJECT
 public:
-    explicit UKUITaskWidget(const WId window, UKUITaskBar * taskBar, QWidget *parent = 0);
+    explicit UKUITaskWidget(const WindowId& window, UKUITaskBar * taskBar, QWidget *parent = 0);
     virtual ~UKUITaskWidget();
 
     bool isApplicationActive() const;
     WId windowId() const { return m_window; }
+    WindowId sdkWindowId() const { m_sdkWindow;}
 
 
-    bool isMinimized() const;
+    bool isMinimized() const;   //delete?
     bool isFocusState() const;
+    void setThumbFixedSize(int w);
     void setThumbScale(bool val);
     void setThumbMaximumSize(int w);
     void updateText();
+    void updateSdkText();
 
     UKUITaskBar * parentTaskBar() const {return m_parentTaskBar;}
 
@@ -73,41 +80,23 @@ public:
     void removeThumbNail();
     void addThumbNail();
     void setPixmap(QPixmap m_pixmap);
+    void setIcon(QIcon ico);
     int getWidth();
 
     void wl_updateTitle(QString caption);
     void wl_updateIcon(QString iconName);
-
+    QString getAndroidAppIcon(const WindowId& windowId);
     bool canUseOpenGL() { return m_canUseOpenGL;}
 
 public slots:
-    // 通过窗口管理协议控制窗口最大化，最小化，关闭等
-
-    /**
-     * @brief raiseApplication
-     * 激活窗口
-     */
     void raiseApplication();
-    /**
-     * @brief minimizeApplication
-     * 最小化窗口
-     */
+    void raiseSdkApplication();
     void minimizeApplication();
-    /**
-     * @brief maximizeApplication
-     * 最大化窗口
-     */
     void maximizeApplication();
-    /**
-     * @brief deMaximizeApplication
-     * 恢复窗口
-     */
     void deMaximizeApplication();
-    /**
-     * @brief closeApplication
-     * 关闭窗口
-     */
+
     void closeApplication();
+    void closeSdkApplication();
     /**
      * @brief setWindowKeepAbove
      * 窗口置顶
@@ -120,6 +109,7 @@ public slots:
     void setWindowStatusClear();
 
     void updateIcon();
+    void updateSdkIcon();
 
 protected:
     void mousePressEvent(QMouseEvent *event);
@@ -136,6 +126,7 @@ protected:
 
 private:
     WId m_window;
+    WindowId m_sdkWindow;
     QPixmap m_pixmap;
     bool m_drawPixmap;
     UKUITaskBar * m_parentTaskBar;
@@ -143,10 +134,12 @@ private:
     QLabel *m_titleLabel;
     QLabel *m_thumbnailLabel;
     QLabel *m_appIcon;
+    QIcon m_icon;
     UKUITaskCloseButton *m_closeBtn;
     QVBoxLayout *m_vWindowsLayout;
     QHBoxLayout *m_topBarLayout;
 
+    QProcess *m_cmdProcess;
     QWidget *m_thumbnailPreview;
     QQuickView *m_tempView;
     QObject *m_tempItem;
@@ -170,6 +163,7 @@ private:
 
 private slots:
     void activateWithDraggable();
+    void activateSdkWithDraggable();
 
     void keepShow();
     void keepLeave();
@@ -188,5 +182,6 @@ signals:
 };
 
 typedef QHash<WId,UKUITaskWidget*> UKUITaskWidgetHash;
+typedef QHash<qint64, UKUITaskWidget*> UKUISdkTaskWidgetHash;
 
 #endif // UKUITASKWIDGET_H

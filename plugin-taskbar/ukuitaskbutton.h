@@ -45,6 +45,10 @@
 #include <QGSettings>
 #include <QPainter>
 #include <QMenu>
+#include <QProcess>
+
+#include <windowmanager/windowmanager.h>
+using namespace kdk;
 
 class QPainter;
 class QPalette;
@@ -71,21 +75,29 @@ class UKUITaskButton : public QToolButton
     Q_PROPERTY(Qt::Corner origin READ origin WRITE setOrigin)
 
 public:
-    explicit UKUITaskButton(const WId window, UKUITaskBar * taskBar, QWidget *parent = 0);
-    explicit UKUITaskButton(QString iconName, QString caption, const WId window, UKUITaskBar * taskbar, QWidget *parent = 0);
+    explicit UKUITaskButton(const QString & groupName, const WindowId& window, UKUITaskBar * taskBar, QWidget *parent = 0);
     UKUITaskButton(QuickLaunchAction * act, IUKUIPanelPlugin * plugin, QWidget* parent = 0);
     virtual ~UKUITaskButton();
 
     bool isApplicationHidden() const;
     bool isApplicationActive() const;
-    WId windowId() const { return m_window; }
+    WId windowId() const { return m_window; } //delete?
+    WindowId sdkWindowId() const { return m_sdkWindow; }
 
     bool hasUrgencyHint() const { return m_urgencyHint; }
     void setUrgencyHint(bool set);
+    void setSdkUrgencyHint(bool set);
 
     bool isOnDesktop(int desktop) const;
-    void setLeaderWindow(WId leaderWindow);
+    bool isOnCurrentScreen() const;
+    bool isMinimized() const;
+    bool isSdkMinimized() const;
+    bool isSdkFocusState() const;
+    void updateText();
+    void updateSdkText();
+    void setLeaderWindow(const WindowId& leaderWindow);
     bool isLeaderWindow(WId compare) { return m_window == compare; }
+    bool isLeaderWindow(const WindowId& compare) { return m_sdkWindow == compare; }
 
     Qt::Corner origin() const;
     virtual void setAutoRotation(bool value, IUKUIPanel::Position position);
@@ -111,12 +123,14 @@ public:
     inline IUKUIPanelPlugin * plugin() const { return m_plugin; }
 
 public slots:
-    void raiseApplication();
+    void raiseSdkApplication();
     void minimizeApplication();
+    void minimizeSdkApplication();
     void closeApplication();
     void setOrigin(Qt::Corner);
 
-    void updateIcon();
+    void updateSdkIcon();
+    QString getAndroidAppIcon(const WindowId& window);
 
     //////
 
@@ -146,6 +160,7 @@ private:
     bool m_statFlag = true;
 
     WId m_window;
+    WindowId m_sdkWindow;
     bool m_urgencyHint;
     QPoint m_dragStartPosition;
     Qt::Corner m_origin;
@@ -172,10 +187,11 @@ private:
     CustomStyle m_toolButtonStyle;
     QGSettings *m_gsettingsQuickLaunch;
 
+    QProcess *m_cmdProcess;
+
     void modifyQuicklaunchMenuAction(bool direction);
 private slots:
-    void activateWithDraggable();
-    void setSystemStyle();
+    void activateSdkWithDraggable();
 
 
 signals:
@@ -204,7 +220,8 @@ public:
 private:
     UKUITaskButton *m_button;
 };
-typedef QHash<WId,UKUITaskButton*> UKUITaskButtonHash;
+typedef QHash<WId,UKUITaskButton*> UKUITaskButtonHash; //delete?
+typedef QHash<qint64, UKUITaskButton*> UKUISdkTaskButtonHash;
 //typedef QHash<WId,QWidget*> UKUITaskButtonHash;
 
 #endif // UKUITASKBUTTON_H
