@@ -18,18 +18,6 @@
 #include <QDebug>
 #include "ukuitaskclosebutton.h"
 #include "../panel/customstyle.h"
-UKUITaskCloseButton::UKUITaskCloseButton(const WId window, QWidget *parent):
-    QPushButton(parent),
-    m_window(window)
-{
-//    this->setStyle(new CustomStyle("closebutton"));
-    this->setIcon(QIcon::fromTheme("window-close-symbolic").pixmap(24,24));
-    this->setIconSize(QSize(9,9));
-    this->setProperty("isWindowButton",0x02);
-    this->setProperty("useIconHighlightEffect", 0x08);
-    this->setFlat(true);
-    //connect(parent, &UKUITaskBar::buttonRotationRefreshed, this, &UKUITaskGroup::setAutoRotation);
-}
 
 UKUITaskCloseButton::UKUITaskCloseButton(const WindowId& window, QWidget *parent):
     QPushButton(parent),
@@ -41,7 +29,6 @@ UKUITaskCloseButton::UKUITaskCloseButton(const WindowId& window, QWidget *parent
     this->setProperty("isWindowButton",0x02);
     this->setProperty("useIconHighlightEffect", 0x08);
     this->setFlat(true);
-    //connect(parent, &UKUITaskBar::buttonRotationRefreshed, this, &UKUITaskGroup::setAutoRotation);
 }
 
 

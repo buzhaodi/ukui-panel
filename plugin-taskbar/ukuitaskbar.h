@@ -81,7 +81,6 @@ class QLabel;
 class QSignalMapper;
 class UKUITaskButton;
 class ElidedButtonStyle;
-class UKUITaskBarIcon;
 
 using namespace kdk;
 namespace UKUi {
@@ -106,18 +105,12 @@ public:
     void realignSdk();
 
     Qt::ToolButtonStyle buttonStyle() const { return m_buttonStyle; }
-    int buttonWidth() const { return m_buttonWidth; }
     int showDesktopNum() const { return m_showDesktopNum; }
-    bool isAutoRotate() const { return m_autoRotate; }
     bool isGroupingEnabled() const { return m_groupingEnabled; }
     inline IUKUIPanel * panel() const { return m_plugin->panel(); }
     inline IUKUIPanelPlugin * plugin() const { return m_plugin; }
-    inline UKUITaskBarIcon* fetchIcon()const{return m_taskbarIcon;}
-    void pubAddButton(QuickLaunchAction* action) { addSdkButton(action); }
-    void pubSaveSettings() { saveSdkSettings(); }
 
     ///quicklaunch func
-
     int countOfButtons() const;
     //virtual QLayoutItem *takeAt(int index) = 0;
     void saveSdkSettings();
@@ -127,14 +120,10 @@ public:
 
 
 signals:
-    void buttonRotationRefreshed(bool autoRotate, IUKUIPanel::Position position);
     void buttonStyleRefreshed(Qt::ToolButtonStyle buttonStyle);
     void showOnlySettingChanged();
-    void iconByClassChanged();
-    void popupShown(UKUITaskGroup* sender);
     void sendToUkuiDEApp(void);
 //quicklaunch
-    void setSizeOfTaskbarButton(int _size);
     void refreshIconGeometry();
 
 protected:
@@ -183,7 +172,6 @@ private:
     windowSdkMap_t::iterator removeWindow(windowSdkMap_t::iterator pos);
     void buttonMove(UKUITaskGroup * dst, UKUITaskGroup * src, QPoint const & pos);
     void doInitGroupButton(QString sname);
-    void initRelationship();
     //黑白名单函数
     void addButtonForQuicklanch(QList<QMap<QString, QVariant> > apps);
     void removeBlackListApp();
@@ -193,15 +181,12 @@ private:
     QDBusInterface *m_interface;
     QStringList m_controlAppList;
 
-
     enum TaskStatus{NORMAL, HOVER, PRESS};
     TaskStatus m_taskStatus;
 
     /// quicklaunch parameter
     QVector<UKUITaskGroup*> m_vBtn;
     QGSettings *m_settings;
-
-    QWidget *m_tmpWidget;
 
     QLabel *m_beginMaskLabel;
     QLabel *m_endMaskLabel;
@@ -225,7 +210,6 @@ private:
     bool m_groupingEnabled;
 
     bool acceptWindow(const WindowId& window) const;
-    bool acceptWindow(WId window) const; //delete?
     void setButtonStyle(Qt::ToolButtonStyle buttonStyle);
     void settingsChanged();
     QList<QMap<QString, QVariant> > copyQuicklaunchConfig();
@@ -242,14 +226,9 @@ private:
 
     IUKUIPanelPlugin *m_plugin;
     LeftAlignedTextStyle *m_style;
-    UKUITaskBarIcon *m_taskbarIcon;
     QWidget *m_allFrame;
     QWidget *m_placeHolder;
     QGSettings *m_changeTheme;
-    QHash<QString,QString> m_androidIconHash;
-
-    QHash<QString,QString> matchAndroidIcon();
-    QString captionExchange(QString str);
 
 public slots:
     void WindowAddtoTaskBar(QString arg);

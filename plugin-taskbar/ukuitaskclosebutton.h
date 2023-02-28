@@ -27,12 +27,10 @@ class UKUITaskCloseButton : public QPushButton
 {
     Q_OBJECT
 public:
-    explicit UKUITaskCloseButton(const WId window, QWidget *parent = 0); //delete?
     explicit UKUITaskCloseButton(const WindowId& window, QWidget *parent = 0);
     void mousePressEvent(QMouseEvent *event);
     void mouseReleaseEvent(QMouseEvent *event);
 private:
-    WId m_window; //delete?
     WindowId m_sdkWindow;
 signals:
     void sigClicked();

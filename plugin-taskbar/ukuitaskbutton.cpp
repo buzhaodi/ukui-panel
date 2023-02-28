@@ -101,7 +101,6 @@ UKUITaskButton::UKUITaskButton(const QString & groupName, const WindowId& window
     m_sdkWindow(window),
     m_urgencyHint(false),
     m_origin(Qt::TopLeftCorner),
-    m_drawPixmap(false),
     m_parentTaskBar(taskbar),
     m_plugin(m_parentTaskBar->plugin()),
     m_DNDTimer(new QTimer(this))
@@ -122,7 +121,6 @@ UKUITaskButton::UKUITaskButton(const QString & groupName, const WindowId& window
     m_DNDTimer->setInterval(700);
     connect(m_DNDTimer, SIGNAL(timeout()), this, SLOT(activateSdkWithDraggable()));
     connect(UKUi::Settings::globalSettings(), SIGNAL(iconThemeChanged()), this, SLOT(updateSdkIcon()));
-    connect(m_parentTaskBar, &UKUITaskBar::iconByClassChanged, this, &UKUITaskButton::updateSdkIcon);
 
     const QByteArray id(PANEL_SETTINGS);
     m_gsettings = new QGSettings(id);
@@ -144,7 +142,6 @@ UKUITaskButton::UKUITaskButton(QuickLaunchAction * act, IUKUIPanelPlugin * plugi
     /*设置快速启动栏的按键不接受焦点*/
     setFocusPolicy(Qt::NoFocus);
     setAutoRaise(true);
-    m_quickLanuchStatus = NORMAL;
 
     setDefaultAction(m_act);
     m_act->setParent(this);
@@ -200,45 +197,12 @@ void UKUITaskButton::updateSdkIcon()
     int mIconSize=m_plugin->panel()->iconSize();
     if (ico.isNull()) {
         ico = WindowManager::getWindowIcon(m_sdkWindow);
-        if (ico.isNull()) {
-            ico = QIcon::fromTheme(getAndroidAppIcon(m_sdkWindow));
-        }
     }
     if (m_icon.isNull()) {
         m_icon = QIcon::fromTheme("application-x-desktop");
     }
     setIcon(ico.isNull() ? m_icon : ico);
     setIconSize(QSize(mIconSize, mIconSize));
-}
-
-QString UKUITaskButton::getAndroidAppIcon(const WindowId& windowId) //delete?
-{
-    QString iconName;
-    QString appName;
-    quint32 winPid = WindowManager::getPid(windowId);
-    QString cmd = "ps -p " + QString::number(winPid) + " -f | grep " + QString::number(winPid);
-    QStringList options;
-    options << "-c" << cmd;
-    m_cmdProcess = new QProcess(this);
-    m_cmdProcess->start("/bin/bash", options);
-    m_cmdProcess->waitForStarted();
-    m_cmdProcess->waitForFinished();
-    QString cmdRet = QString (m_cmdProcess->readAllStandardOutput());
-    QStringList strlist = cmdRet.split(" ", QString::SkipEmptyParts);
-    for (int i = 0; i < strlist.size(); i++) {
-        if (strlist.at(i) == "-p") {
-            appName = strlist.at(i+1);
-            break;
-        }
-    }
-    iconName = QDir::homePath() + "/.local/share/icons/" + appName + ".svg";
-    if (!QFile(iconName).exists()) {
-        iconName = QDir::homePath() + "/.local/share/icons/" + appName + ".png";
-        if (!QFile(iconName).exists()) {
-            iconName = "application-x-desktop";
-        }
-    }
-    return iconName;
 }
 
 void UKUITaskButton::setGroupIcon(QIcon ico)
@@ -249,7 +213,7 @@ void UKUITaskButton::setGroupIcon(QIcon ico)
 void UKUITaskButton::refreshIconGeometry(QRect const & geom)
 {
     NETWinInfo info(QX11Info::connection(),
-                    windowId(),
+                    m_sdkWindow.toInt(),
                     (WId) QX11Info::appRootWindow(),
                     NET::WMIconGeometry,
                     0);
@@ -389,26 +353,6 @@ void UKUITaskButton::mouseMoveEvent(QMouseEvent* event)
     QAbstractButton::mouseMoveEvent(event);
 }
 
-/************************************************
-
- ************************************************/
-bool UKUITaskButton::isApplicationHidden() const
-{
-    KWindowInfo info(m_window, NET::WMState);
-    return (info.state() & NET::Hidden);
-}
-
-/************************************************
-
- ************************************************/
-bool UKUITaskButton::isApplicationActive() const
-{
-    return KWindowSystem::activeWindow() == m_window;
-}
-
-/************************************************
-
- ************************************************/
 void UKUITaskButton::activateSdkWithDraggable()
 {
     // raise app in any time when there is a drag
@@ -440,15 +384,6 @@ void UKUITaskButton::raiseSdkApplication()
     qDebug()<<Q_FUNC_INFO<<m_sdkWindow<<WindowManager::getWindowTitle(m_sdkWindow);
     WindowManager::activateWindow(m_sdkWindow);
     setSdkUrgencyHint(false);
-}
-
-/************************************************
-
- ************************************************/
-void UKUITaskButton::minimizeApplication()
-{
-    WindowManager::minimizeWindow(m_sdkWindow);
-    KWindowSystem::minimizeWindow(m_window);
 }
 
 void UKUITaskButton::minimizeSdkApplication()
@@ -581,11 +516,6 @@ void UKUITaskButton::paintEvent(QPaintEvent *event)
 {
         QToolButton::paintEvent(event);
         return;
-}
-
-bool UKUITaskButton::hasDragAndDropHover() const
-{
-    return m_DNDTimer->isActive();
 }
 
 QHash<QString,QString> UKUITaskButton::settingsMap()

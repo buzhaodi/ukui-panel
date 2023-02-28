@@ -114,8 +114,7 @@ UKUITaskGroup::UKUITaskGroup(const QString &groupName, const WindowId& window, U
     m_preventPopup(false),
     m_singleButton(true),
     m_timer(new QTimer(this)),
-    m_parent(parent),
-    m_isWaylandGroup(false)
+    m_parent(parent)
 {
     Q_ASSERT(parent);
     m_taskGroupStatus = NORMAL;
@@ -128,10 +127,9 @@ UKUITaskGroup::UKUITaskGroup(const QString &groupName, const WindowId& window, U
 
     connect(this, SIGNAL(clicked(bool)), this, SLOT(onClicked(bool)));
     connect(WindowManager::self(), &WindowManager::activeWindowChanged, this, &UKUITaskGroup::onActiveWindowChanged);
-//    connect(parent, &UKUITaskBar::refreshIconGeometry, this, &UKUITaskGroup::refreshIconsGeometry);
+    connect(parent, &UKUITaskBar::refreshIconGeometry, this, &UKUITaskGroup::refreshIconsGeometry);
     connect(parent, &UKUITaskBar::buttonStyleRefreshed, this, &UKUITaskGroup::setToolButtonsStyle);
     connect(parent, &UKUITaskBar::showOnlySettingChanged, this, &UKUITaskGroup::refreshSdkVisibility);
-    connect(parent, &UKUITaskBar::popupShown, this, &UKUITaskGroup::groupPopupShown);
     m_timer->setTimerType(Qt::PreciseTimer);
     connect(m_timer, SIGNAL(timeout()), SLOT(timeout()));
 }
@@ -153,17 +151,6 @@ void UKUITaskGroup::getThumbnailIfAvailable()
     settings.sync();
 
 }
-void UKUITaskGroup::initDesktopFileName(int window) { //delete?
-    QDBusInterface iface(UKUI_PANEL_DAEMON,
-                         UKUI_PANEL_DAEMON_PATH,
-                         UKUI_PANEL_DAEMON_INTERFACE,
-                         QDBusConnection::sessionBus());
-    QDBusReply<QString> reply = iface.call(UKUI_PANEL_DAEMON_METHOD, window);
-    QString processExeName = reply.value();
-    if (!processExeName.isEmpty()) {
-        m_fileName = processExeName;
-    }
-}
 
 void UKUITaskGroup::initSdkDesktopFileName(const WindowId& window) {
     QDBusInterface iface(UKUI_PANEL_DAEMON,
@@ -175,7 +162,6 @@ void UKUITaskGroup::initSdkDesktopFileName(const WindowId& window) {
     if (!processExeName.isEmpty()) {
         m_fileName = processExeName;
     }
-//    QString groupDesktopName = "/usr/share/applications/" + group_id + ".desktop";
 }
 
 void UKUITaskGroup::initActionsInRightButtonMenu(){
@@ -214,7 +200,7 @@ void UKUITaskGroup::contextMenuEvent(QContextMenuEvent *event)
         return;
     }
 
-    if (!m_fileName.isEmpty() && !m_isWaylandGroup) {
+    if (!m_fileName.isEmpty()) {
         menu->addAction(m_act);
         menu->addActions(m_act->addtitionalActions());
         if (m_existSameQckBtn) {
@@ -334,30 +320,7 @@ void UKUITaskGroup::onWindowRemoved(const WindowId& window)
     }
     update();
 }
-/************************************************
 
- ************************************************/
-void UKUITaskGroup::onChildButtonClicked()
-{
-    setPopupVisible(false, true);
-    m_taskGroupStatus = NORMAL;
-    update();
-}
-
-/************************************************
-
- ************************************************/
-Qt::ToolButtonStyle UKUITaskGroup::popupButtonStyle() const
-{
-    // do not set icons-only style in the buttons in the group,
-    // as they'll be indistinguishable
-    const Qt::ToolButtonStyle style = toolButtonStyle();
-    return style == Qt::ToolButtonIconOnly ? Qt::ToolButtonTextBesideIcon : style;
-}
-
-/************************************************
-
- ************************************************/
 void UKUITaskGroup::setToolButtonsStyle(Qt::ToolButtonStyle style)
 {
     setToolButtonStyle(style);
@@ -367,24 +330,6 @@ void UKUITaskGroup::setToolButtonsStyle(Qt::ToolButtonStyle style)
 //    {
 //        button->setToolButtonStyle(styleInPopup);
 //    }
-}
-
-/************************************************
-
- ************************************************/
-int UKUITaskGroup::buttonsCount() const
-{
-    return m_buttonHash.count();
-}
-
-void UKUITaskGroup::initVisibleHash()
-{
-   /* for (UKUITaskButtonHash::const_iterator it = m_buttonHash.begin();it != m_buttonHash.end();it++)
-    {
-        if (m_visibleHash.contains(it.key())) continue;
-        if (it.value()->isVisibleTo(m_popup))
-            m_visibleHash.insert(it.key(), it.value());
-    }*/
 }
 
 int UKUITaskGroup::visibleSdkButtonsCount() const
@@ -407,19 +352,6 @@ int UKUITaskGroup::visibleSdkButtonsCount() const
     return i;
 }
 
-/************************************************
-
- ************************************************/
-void UKUITaskGroup::draggingTimerTimeout()
-{
-    if (m_singleButton) {
-        setPopupVisible(false);
-    }
-}
-
-/************************************************
-
- ************************************************/
 void UKUITaskGroup::onClicked(bool)
 {
     if (1 == m_sdkVisibleHash.size()) {
@@ -447,21 +379,22 @@ void UKUITaskGroup::singleSdkWindowClick()
     UKUITaskButton *btn = m_sdkVisibleHash.begin().value();
     if (btn) {
         if (!btn->isSdkFocusState() || btn->isSdkMinimized()) {
-//            if (m_popup->isVisible()) {
-//                m_popup->hide();
-//            }
+            if (m_popup->isVisible()) {
+                m_popup->hide();
+            }
             WindowManager::activateWindow(m_sdkVisibleHash.begin().key());
         } else {
+            refreshIconsGeometry();
             btn->minimizeSdkApplication();
-//            if (m_popup->isVisible()) {
-//                m_popup->hide();
-//            }
+            if (m_popup->isVisible()) {
+                m_popup->hide();
+            }
         }
     }
-//    m_taskGroupEvent = OTHEREVENT;
-//    if (m_timer->isActive()) {
-//       m_timer->stop();
-//    }
+    m_taskGroupEvent = OTHEREVENT;
+    if (m_timer->isActive()) {
+       m_timer->stop();
+    }
 }
 
 /************************************************
@@ -719,37 +652,21 @@ bool UKUITaskGroup::onWindowChanged(const WindowId& window)
 
     if (!buttons.isEmpty()) {
         // if class is changed the window won't belong to our group any more
-        if (parentTaskBar()->isGroupingEnabled() /*&& prop2.testFlag(NET::WM2WindowClass)*/) {
-            QString groupName = WindowManager::getWindowGroup(window);
-            if (groupName != m_groupName) {
-                onWindowRemoved(window);
-                return false;
-            }
-        }
+//        if (parentTaskBar()->isGroupingEnabled() /*&& prop2.testFlag(NET::WM2WindowClass)*/) {
+//            QString groupName = WindowManager::getWindowGroup(window);
+//            if (groupName != m_groupName) {
+//                onWindowRemoved(window);
+//                return false;
+//            }
+//        }
 
-//        if (prop.testFlag(NET::WMVisibleName) || prop.testFlag(NET::WMName))
-//            std::for_each(buttons.begin(), buttons.end(), std::mem_fn(&UKUITaskButton::updateText));
-
-        // XXX: we are setting window icon geometry -> don't need to handle NET::WMIconGeometry
-        // Icon of the button can be based on windowClass
-//        if (prop.testFlag(NET::WMIcon) || prop2.testFlag(NET::WM2WindowClass))
-//            std::for_each(buttons.begin(), buttons.end(), std::mem_fn(&UKUITaskButton::updateIcon));
         if (!WindowManager::getWindowIcon(window).isNull()){
             updateSdkIcon();
-            for(UKUITaskButtonHash::const_iterator i = m_visibleHash.begin(); i != m_visibleHash.end(); i++) {
+            for(UKUISdkTaskButtonHash::const_iterator i = m_sdkVisibleHash.begin(); i != m_sdkVisibleHash.end(); i++) {
                 i.value()->updateSdkIcon();
             }
             m_popup->onWindowChanged(window);
         }
-
-//        if (prop.testFlag(NET::WMState)) {
-//            KWindowInfo info{window, NET::WMState};
-//            if (info.hasState(NET::SkipTaskbar)) {
-//                onWindowRemoved(window);
-//            }
-////            std::for_each(buttons.begin(), buttons.end(), std::bind(&UKUITaskButton::setUrgencyHint, std::placeholders::_1, info.hasState(NET::DemandsAttention)));
-
-//        }
     }
     if (needsRefreshVisibility) {
         refreshSdkVisibility();
@@ -760,30 +677,6 @@ bool UKUITaskGroup::onWindowChanged(const WindowId& window)
     }
 
     return true;
-}
-
-/************************************************
-
- ************************************************/
-void UKUITaskGroup::groupPopupShown(UKUITaskGroup * const sender)
-{
-    //close all popups (should they be visible because of close delay)
-    if (this != sender && isVisible()) {
-            setPopupVisible(false, true/*fast*/);
-    }
-}
-
-bool UKUITaskGroup::isSetMaxWindow()
-{
-    int iScreenWidth = QApplication::screens().at(0)->size().width();
-    int iScreenHeight = QApplication::screens().at(0)->size().height();
-    if ((iScreenWidth >= SCREEN_MID_WIDTH_SIZE)
-       || ((iScreenWidth > SCREEN_MAX_WIDTH_SIZE)
-           && (iScreenHeight > SCREEN_MAX_HEIGHT_SIZE))) {
-        return true;
-    } else {
-        return false;
-    }
 }
 
 void UKUITaskGroup::timeout()
@@ -810,48 +703,6 @@ void UKUITaskGroup::showPreviewMode()
 {
     m_popup->showPreviewMode();
 
-}
-
-void UKUITaskGroup::setActivateState_wl(bool _state)
-{
-    m_isWinActivate = _state;
-    m_taskGroupStatus = (_state ? HOVER : NORMAL);
-    repaint();
-}
-
-void UKUITaskGroup::winClickActivate_wl(bool _getActive)
-{
-    QDBusMessage message = QDBusMessage::createSignal("/", "com.ukui.kwin", "request");
-    QList<QVariant> args;
-    quint32 m_wid=windowId();
-    args.append(m_wid);
-    args.append((_getActive ? WAYLAND_GROUP_ACTIVATE : WAYLAND_GROUP_HIDE));
-    m_isWinActivate = _getActive;
-    m_taskGroupStatus = (_getActive ? HOVER : NORMAL);
-    repaint();
-    message.setArguments(args);
-    QDBusConnection::sessionBus().send(message);
-}
-
-void UKUITaskGroup::closeGroup_wl()
-{
-    QDBusMessage message = QDBusMessage::createSignal("/", "com.ukui.kwin", "request");
-    QList<QVariant> args;
-    quint32 m_wid=windowId();
-    args.append(m_wid);
-    args.append(WAYLAND_GROUP_CLOSE);
-    message.setArguments(args);
-    QDBusConnection::sessionBus().send(message);
-}
-
-void UKUITaskGroup::wl_widgetUpdateTitle(QString caption)
-{
-    if (caption.isNull()) {
-        return;
-    }
-    for (UKUITaskWidget *taskwidget : qAsConst(m_widgetHash) ) {
-        taskwidget->wl_updateTitle(caption);
-    }
 }
 
 void UKUITaskGroup::paintEvent(QPaintEvent *event)

@@ -164,56 +164,6 @@ UKUIGroupPopup::~UKUIGroupPopup()
 {
 }
 
-void UKUIGroupPopup::dropEvent(QDropEvent *event)
-{
-    qlonglong temp;
-    QDataStream stream(event->mimeData()->data(UKUITaskButton::mimeDataFormat()));
-    stream >> temp;
-    WId window = (WId) temp;
-
-    UKUITaskButton *button = nullptr;
-    int oldIndex(0);
-    // get current position of the button being dragged
-    for (int i = 0; i < layout()->count(); i++) {
-        UKUITaskButton *b = qobject_cast<UKUITaskButton*>(layout()->itemAt(i)->widget());
-        if (b && b->windowId() == window) {
-            button = b;
-            oldIndex = i;
-            break;
-        }
-    }
-
-    if (button == nullptr) {
-        return;
-    }
-
-    int newIndex = -1;
-    // find the new position to place it in
-    for (int i = 0; i < oldIndex && newIndex == -1; i++) {
-        QWidget *w = layout()->itemAt(i)->widget();
-        if (w && w->pos().y() + w->height() / 2 > event->pos().y()) {
-            newIndex = i;
-        }
-    }
-    const int size = layout()->count();
-    for (int i = size - 1; i > oldIndex && newIndex == -1; i--) {
-        QWidget *w = layout()->itemAt(i)->widget();
-        if (w && w->pos().y() + w->height() / 2 < event->pos().y()) {
-            newIndex = i;
-        }
-    }
-
-    if (newIndex == -1 || newIndex == oldIndex) {
-        return;
-    }
-
-    QVBoxLayout * l = qobject_cast<QVBoxLayout *>(layout());
-    l->takeAt(oldIndex);
-    l->insertWidget(newIndex, button);
-    l->invalidate();
-
-}
-
 void UKUIGroupPopup::dragEnterEvent(QDragEnterEvent *event)
 {
     event->accept();
@@ -635,8 +585,6 @@ void UKUIGroupPopup::showAllWindowByList()
     m_scrollArea->verticalScrollBar()->setProperty("drawScrollBarGroove",false);
     m_scrollArea->show();
     this->show();
-
-   // emit popupShown(this);
 }
 
 void UKUIGroupPopup::showAllWindowByThumbnail()

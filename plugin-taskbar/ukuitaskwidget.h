@@ -22,7 +22,6 @@
 
 #include <QProxyStyle>
 #include "../panel/iukuipanel.h"
-//#include <QWinThumbnailToolBar>
 #include <QtX11Extras/qtx11extrasversion.h>
 #include <QLabel>
 #include <QVBoxLayout>
@@ -54,16 +53,10 @@ public:
     virtual ~UKUITaskWidget();
 
     bool isApplicationActive() const;
-    WId windowId() const { return m_window; }
     WindowId sdkWindowId() const { m_sdkWindow;}
 
-
-    bool isMinimized() const;   //delete?
-    bool isFocusState() const;
-    void setThumbFixedSize(int w);
     void setThumbScale(bool val);
     void setThumbMaximumSize(int w);
-    void updateText();
     void updateSdkText();
 
     UKUITaskBar * parentTaskBar() const {return m_parentTaskBar;}
@@ -79,23 +72,18 @@ public:
     void updateTitle();
     void removeThumbNail();
     void addThumbNail();
-    void setPixmap(QPixmap m_pixmap);
+    void setPixmap(QPixmap _pixmap);
     void setIcon(QIcon ico);
-    int getWidth();
 
-    void wl_updateTitle(QString caption);
-    void wl_updateIcon(QString iconName);
     QString getAndroidAppIcon(const WindowId& windowId);
     bool canUseOpenGL() { return m_canUseOpenGL;}
 
 public slots:
-    void raiseApplication();
     void raiseSdkApplication();
     void minimizeApplication();
     void maximizeApplication();
     void deMaximizeApplication();
 
-    void closeApplication();
     void closeSdkApplication();
     /**
      * @brief setWindowKeepAbove
@@ -108,7 +96,6 @@ public slots:
      */
     void setWindowStatusClear();
 
-    void updateIcon();
     void updateSdkIcon();
 
 protected:
@@ -128,7 +115,6 @@ private:
     WId m_window;
     WindowId m_sdkWindow;
     QPixmap m_pixmap;
-    bool m_drawPixmap;
     UKUITaskBar * m_parentTaskBar;
     IUKUIPanelPlugin * m_plugin;
     QLabel *m_titleLabel;
@@ -162,7 +148,6 @@ private:
     QGSettings *m_changeTheme;
 
 private slots:
-    void activateWithDraggable();
     void activateSdkWithDraggable();
 
     void keepShow();

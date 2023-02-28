@@ -137,8 +137,6 @@ UKUITaskBar::UKUITaskBar(IUKUIPanelPlugin *plugin, QWidget *parent) :
         m_settings=new QGSettings(id);
     }
 
-    m_androidIconHash = matchAndroidIcon();  //delete?
-
     const QByteArray id_Theme("org.ukui.style");
     if (QGSettings::isSchemaInstalled(id_Theme)) {
         m_changeTheme = new QGSettings(id_Theme);
@@ -432,61 +430,56 @@ void UKUITaskBar::addWhiteListApp()
     addButtonForQuicklanch(whitelistAppnames);
 }
 
-
-bool UKUITaskBar::acceptWindow(WId window) const
-{
-    QFlags<NET::WindowTypeMask> ignoreList;
-    ignoreList |= NET::DesktopMask;
-    ignoreList |= NET::DockMask;
-    ignoreList |= NET::SplashMask;
-    ignoreList |= NET::ToolbarMask;
-    ignoreList |= NET::MenuMask;
-    ignoreList |= NET::PopupMenuMask;
-    ignoreList |= NET::NotificationMask;
-    ignoreList |= NET::UtilityMask;
-
-
-    KWindowInfo info(window, NET::WMWindowType | NET::WMState, NET::WM2TransientFor);
-    if (!info.valid()) {
-        return false;
-    }
-
-    if (NET::typeMatchesMask(info.windowType(NET::AllTypesMask), ignoreList)) {
-        return false;
-    }
-
-    if (info.state() & NET::SkipTaskbar) {
-        return false;
-    }
-
-    // WM_TRANSIENT_FOR hint not set - normal window
-    WId transFor = info.transientFor();
-    if (transFor == 0 || transFor == window || transFor == (WId) QX11Info::appRootWindow()) {
-        return true;
-    }
-
-    info = KWindowInfo(transFor, NET::WMWindowType);
-
-    QFlags<NET::WindowTypeMask> normalFlag;
-    normalFlag |= NET::NormalMask;
-    normalFlag |= NET::DialogMask;
-    normalFlag |= NET::UtilityMask;
-
-    return !NET::typeMatchesMask(info.windowType(NET::AllTypesMask), normalFlag);
-}
-
 bool UKUITaskBar::acceptWindow(const WindowId& window) const
 {
-    QString windowTitle = WindowManager::getWindowTitle(window);
-    if (windowTitle == "UKUI Panel" || windowTitle == "桌面") {
-        return false;
-    }
-    bool isSkipTaskbar = kdk::WindowManager::skipTaskBar(window);
-    if(isSkipTaskbar) {
-        return false;
-    }
+    QString platform = QGuiApplication::platformName();
+    if(platform.startsWith(QLatin1String("wayland"),Qt::CaseInsensitive)) {
 
-    return true;
+//        QString windowTitle = WindowManager::getWindowTitle(window);
+//        if (windowTitle == "UKUI Panel" || windowTitle == "桌面") {
+//            return false;
+//        }
+        bool isSkipTaskbar = kdk::WindowManager::skipTaskBar(window);
+        if(isSkipTaskbar) {
+            return false;
+        }
+
+        return true;
+    } else {
+        int wid = window.toInt();
+        QFlags<NET::WindowTypeMask> ignoreList;
+        ignoreList |= NET::DesktopMask;
+        ignoreList |= NET::DockMask;
+        ignoreList |= NET::SplashMask;
+        ignoreList |= NET::ToolbarMask;
+        ignoreList |= NET::MenuMask;
+        ignoreList |= NET::PopupMenuMask;
+        ignoreList |= NET::NotificationMask;
+        ignoreList |= NET::UtilityMask;
+
+        KWindowInfo info(wid, NET::WMWindowType | NET::WMState, NET::WM2TransientFor);
+        if (!info.valid()) {
+            return false;
+        }
+        if (NET::typeMatchesMask(info.windowType(NET::AllTypesMask), ignoreList)) {
+            return false;
+        }
+        if (info.state() & NET::SkipTaskbar) {
+            return false;
+        }
+        // WM_TRANSIENT_FOR hint not set - normal window
+        WId transFor = info.transientFor();
+        if (transFor == 0 || transFor == wid || transFor == (WId) QX11Info::appRootWindow()) {
+            return true;
+        }
+
+        info = KWindowInfo(transFor, NET::WMWindowType);
+        QFlags<NET::WindowTypeMask> normalFlag;
+        normalFlag |= NET::NormalMask;
+        normalFlag |= NET::DialogMask;
+        normalFlag |= NET::UtilityMask;
+        return !NET::typeMatchesMask(info.windowType(NET::AllTypesMask), normalFlag);
+    }
 }
 
 void UKUITaskBar::buttonMove(UKUITaskGroup * dst, UKUITaskGroup * src, QPoint const & pos)
@@ -614,11 +607,9 @@ void UKUITaskBar::addWindow(const WindowId& window)
     if (!group) {
         group = new UKUITaskGroup(group_id, window, this);
         connect(group, SIGNAL(groupBecomeEmpty(QString)), this, SLOT(groupSdkBecomeEmptySlot()));
-        connect(group, SIGNAL(t_saveSettings()), this, SLOT(saveSdkSettingsSlot()));
         connect(group, SIGNAL(WindowAddtoTaskBar(QString)), this, SLOT(WindowAddtoTaskBar(QString)));
         connect(group, SIGNAL(WindowRemovefromTaskBar(QString)), this, SLOT(WindowRemovefromTaskBar(QString)));
         connect(group, SIGNAL(visibilityChanged(bool)), this, SLOT(refreshPlaceholderVisibility()));
-        connect(group, &UKUITaskGroup::popupShown, this, &UKUITaskBar::popupShown);
         connect(group, &UKUITaskButton::dragging, this, [this] (QObject * dragSource, QPoint const & pos) {
                 switchButtons(qobject_cast<UKUITaskGroup *>(sender()), qobject_cast<UKUITaskGroup *>(dragSource));//, pos);
                 });
@@ -719,7 +710,6 @@ void UKUITaskBar::refreshButtonRotation()
     bool autoRotate = m_autoRotate && (m_buttonStyle != Qt::ToolButtonIconOnly);
 
     IUKUIPanel::Position panelPosition = m_plugin->panel()->position();
-   // emit buttonRotationRefreshed(autoRotate, panelPosition);
 }
 
 /************************************************
@@ -1004,7 +994,6 @@ void UKUITaskBar::addSdkButton(QuickLaunchAction* action)
             switchButtons(qobject_cast<UKUITaskGroup *>(sender()), qobject_cast<UKUITaskGroup *>(dragSource));//, pos);
             });
     connect(btn, SIGNAL(buttonDeleted()), this, SLOT(buttonSdkDeleted()));
-    connect(btn, SIGNAL(t_saveSettings()), this, SLOT(saveSdkSettingsSlot()));
     m_layout->setEnabled(true);
 }
 
@@ -1274,47 +1263,4 @@ void UKUITaskBar::saveSdkSettings()
 int UKUITaskBar::countOfButtons() const
 {
     return m_layout->count();
-}
-
-QString UKUITaskBar::captionExchange(QString str)
-{
-    QString temp_group_id=str;
-    QStringList strList = temp_group_id.split(" ");
-    QString group_id = strList[0];
-    QStringList video_list;
-    if (m_androidIconHash.keys().contains(temp_group_id)) {
-        group_id=m_androidIconHash.value(temp_group_id);
-    } else {
-        video_list<<"影音"<<"Video";
-        if(video_list.contains(group_id)) group_id ="kylin-video";
-        else group_id="application-x-desktop";
-    }
-    return group_id;
-}
-
-QHash<QString,QString> UKUITaskBar::matchAndroidIcon()
-{
-    QHash<QString,QString> hash;
-    printf("*************\n");
-    QFile file("/usr/share/ukui/ukui-panel/plugin-taskbar/name-icon.match");
-    if (!file.open(QIODevice::ReadOnly)) {
-        qDebug()<<"Read FIle failed";
-    }
-    while (!file.atEnd()) {
-        QByteArray line= file.readLine();
-        QString str=file.readLine();
-        str.section('picture',1,1).trimmed().toStdString();
-        str.simplified();
-        QString str_name = str.section(QRegExp("[;]"),0,0);
-        str_name = str_name.simplified();
-        str_name = str_name.remove("name=");
-
-        QString str_icon = str.section(QRegExp("[;]"),1,1);
-        str_icon = str_icon.simplified();
-        str_icon = str_icon.remove("icon=");
-
-        hash.insert(str_name,str_icon);
-    }
-
-    return hash;
 }
