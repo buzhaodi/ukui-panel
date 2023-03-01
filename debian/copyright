@@ -123,8 +123,13 @@ Files: plugin-calendar/html/hlnew/hl2024.js
 Copyright: .é¢è¯.å®è¬.å«å¨¶." / .é¢è¯.å®åº.çº³è´¢."
 License: LGPL-2.1+
 
-Files: plugin-calendar/lunarcalendarwidget/customstylePushbutton.cpp
+Files: plugin-calendar/lunarcalendarwidget/calendarcolor.cpp
+  plugin-calendar/lunarcalendarwidget/calendarcolor.h
+  plugin-calendar/lunarcalendarwidget/customstylePushbutton.cpp
   plugin-calendar/lunarcalendarwidget/customstylePushbutton.h
+  plugin-calendar/lunarcalendarwidget/lunarcalendarinfo.cpp
+  plugin-calendar/lunarcalendarwidget/lunarcalendarinfo.h
+  plugin-calendar/lunarcalendarwidget/lunarcalendaryearitem.h
   plugin-calendar/lunarcalendarwidget/picturetowhite.cpp
   plugin-calendar/lunarcalendarwidget/picturetowhite.h
 Copyright: 2019, 2020, Tianjin KYLIN Information Technology Co., Ltd.
@@ -269,10 +274,6 @@ Files: ukui-calendar/lunarcalendarwidget/customstylePushbutton.cpp
   ukui-calendar/lunarcalendarwidget/picturetowhite.h
 Copyright: 2019, 2020, Tianjin KYLIN Information Technology Co., Ltd.
 License: GPL-3+
-
-Files: ukui-calendar/lunarcalendarwidget/lunarcalendarmonthitem.h
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-License: LGPL-2.1+
 
 Files: ukui-calendar/xatom-helper.cpp
   ukui-calendar/xatom-helper.h
