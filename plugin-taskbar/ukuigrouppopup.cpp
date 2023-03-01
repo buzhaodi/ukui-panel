@@ -41,6 +41,7 @@
 #include <QtX11Extras/QX11Info>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
+#include <KWindowEffects>
 #include "common/common.h"
 
 #define OPENGL               "gl2"
@@ -614,8 +615,24 @@ void UKUIGroupPopup::showAllWindowByThumbnail()
     caculatePopupWidgetPos();
     if (!this->isVisible()) {
         this->show();
-
     }
+    setRegionBlur();
+}
+
+void UKUIGroupPopup::setRegionBlur()
+{
+    QRect rectall[m_widgetHash.size()];
+    QRegion regionall;
+    for (int i = 0; i < m_widget->layout()->count(); i++) {
+        rectall[i] = m_widget->layout()->itemAt(i)->geometry();
+
+        QPainterPath path;
+        path.addRoundRect(rectall[i].x() + 2 , rectall[i].y() + 2, rectall[i].width() - 4, rectall[i].height() - 4, 12, 12);
+        QPolygon polygon = path.toFillPolygon().toPolygon();//获得这个路径上的所有的点
+        QRegion region(polygon);//根据这些点构造这个区域
+        regionall = regionall.united(region);
+    }
+    KWindowEffects::enableBlurBehind(this->winId(), true, regionall);
 }
 
 void UKUIGroupPopup::removeWidget()

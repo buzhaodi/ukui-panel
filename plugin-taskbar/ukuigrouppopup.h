@@ -81,7 +81,7 @@ public:
     void removeSrollWidget();
     void caculatePopupWidgetPos();
     QRect calculatePopupWindowPos(QPoint const & absolutePos, QSize const & windowSize) const;
-
+    void setRegionBlur();
 
 protected:
     void dragEnterEvent(QDragEnterEvent * event);
