@@ -154,7 +154,7 @@ private slots:
     void keepLeave();
 
     void sendSigToKwin();
-
+    void sendCloseSigToKWin();
 
 signals:
     void dropped(QObject * dragSource, QPoint const & pos);

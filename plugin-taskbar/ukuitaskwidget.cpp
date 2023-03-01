@@ -291,6 +291,16 @@ void UKUITaskWidget::sendSigToKwin()
 
 }
 
+void UKUITaskWidget::sendCloseSigToKWin()
+{
+    QDBusMessage message = QDBusMessage::createSignal("/", "com.ukui.kwin", "panelNotUpdateLayer");
+    QList<QVariant> args;
+    bool flag = true;
+    args.append(flag);
+    message.setArguments(args);
+    QDBusConnection::sessionBus().send(message);
+}
+
 void UKUITaskWidget::keepLeave()
 {
     if (m_timer->isActive()) {
@@ -304,13 +314,6 @@ void UKUITaskWidget::keepLeave()
     if(this->isVisible()) {
         return;
     }
-    QDBusMessage message = QDBusMessage::createSignal("/", "com.ukui.kwin", "panelNotUpdateLayer");
-    QList<QVariant> args;
-    bool flag = true;
-    args.append(flag);
-    message.setArguments(args);
-    QDBusConnection::sessionBus().send(message);
-
 }
 
 void UKUITaskWidget::contextMenuEvent(QContextMenuEvent *event)
@@ -372,6 +375,7 @@ void UKUITaskWidget::raiseSdkApplication()
         WindowManager::activateWindow(m_sdkWindow);
     } 
     WindowManager::activateWindow(m_sdkWindow);
+    sendCloseSigToKWin();
     emit windowActived();
 }
 
@@ -440,6 +444,7 @@ void UKUITaskWidget::closeSdkApplication()
 {
     // FIXME: Why there is no such thing in KWindowSystem??
     WindowManager::closeWindow(m_sdkWindow);
+    sendCloseSigToKWin();
 }
 
 void UKUITaskWidget::getSysTransparency()

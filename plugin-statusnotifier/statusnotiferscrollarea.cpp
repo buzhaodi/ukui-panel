@@ -38,8 +38,9 @@ StatusNotiferScrollArea::StatusNotiferScrollArea(IUKUIPanelPlugin *plugin, QWidg
     QSettings backup_qsettings(CONFIG_FILE_BACKUP,QSettings::IniFormat);
     QStringList showAppBackup = backup_qsettings.value("statusnotifier/showApp").toStringList();
     QStringList hideAppBackup = backup_qsettings.value("statusnotifier/hideApp").toStringList();
+    QStringList fixedAppBackup = backup_qsettings.value("statusnotifier/fixedApp").toStringList();
     QString alignmentBackup = backup_qsettings.value("statusnotifier/alignment").toString();
-    PluginSettings *settings=m_plugin->settings();  // ~/.config/ukui/panel.conf
+    PluginSettings *settings = m_plugin->settings();  // ~/.config/ukui/panel.conf
     QStringList allkeys = settings->allKeys();
     if(!allkeys.contains("showApp")) {
         settings->setValue("showApp",showAppBackup);
@@ -47,6 +48,18 @@ StatusNotiferScrollArea::StatusNotiferScrollArea(IUKUIPanelPlugin *plugin, QWidg
     if(!allkeys.contains("hideApp")) {
         settings->setValue("hideApp",hideAppBackup);
     }
+    if(!allkeys.contains("fixedApp")) {
+        settings->setValue("fixedApp",fixedAppBackup);
+    }
+    QStringList showApp = settings->value("showApp").toStringList();
+    QStringList hideApp = settings->value("hideApp").toStringList();
+    for(int i=0; i<fixedAppBackup.size(); i++) {
+        QString str = fixedAppBackup.at(i);
+        showApp.removeOne(str);
+        hideApp.removeOne(str);
+    }
+    settings->setValue("showApp",showApp);
+    settings->setValue("hideApp",hideApp);
     if(!allkeys.contains("alignment")) {
         settings->setValue("alignment",alignmentBackup);
     }
