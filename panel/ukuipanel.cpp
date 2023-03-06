@@ -52,8 +52,6 @@
 
 #include <KWindowSystem/KWindowSystem>
 #include <KWindowSystem/NETWM>
-//#include <glib.h>
-//#include <gio/gio.h>
 #include <QGSettings>
 // Turn on this to show the time required to load each plugin during startup
 // #define DEBUG_PLUGIN_LOADTIME
@@ -61,7 +59,7 @@
 #include "common_fun/ukuipanel_infomation.h"
 #include "common_fun/dbus-adaptor.h"
 #include "common_fun/panel_commission.h"
-
+#include "windowmanager/windowmanager.h"
 
 /************************************************
  Returns the Position by the string.
@@ -617,7 +615,7 @@ void UKUIPanel::setPanelGeometry(bool animate)
             m_animation->start();
         } else {
             setMargins();
-            setGeometry(rect);
+            kdk::WindowManager::setGeometry(this->windowHandle(), rect);
         }
     }
     QDBusMessage message =QDBusMessage::createSignal("/panel/position", "org.ukui.panel", "UKuiPanelPosition");

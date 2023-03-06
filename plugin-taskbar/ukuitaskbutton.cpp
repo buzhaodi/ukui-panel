@@ -212,6 +212,10 @@ void UKUITaskButton::setGroupIcon(QIcon ico)
 
 void UKUITaskButton::refreshIconGeometry(QRect const & geom)
 {
+    QString platform = QGuiApplication::platformName();
+    if(platform.startsWith(QLatin1String("wayland"),Qt::CaseInsensitive)) {
+        return;
+    }
     NETWinInfo info(QX11Info::connection(),
                     m_sdkWindow.toInt(),
                     (WId) QX11Info::appRootWindow(),
@@ -219,7 +223,7 @@ void UKUITaskButton::refreshIconGeometry(QRect const & geom)
                     0);
     NETRect const curr = info.iconGeometry();
     if (curr.pos.x != geom.x() || curr.pos.y != geom.y()
-       || curr.size.width != geom.width() || curr.size.height != geom.height()) {
+            || curr.size.width != geom.width() || curr.size.height != geom.height()) {
         NETRect nrect;
         nrect.pos.x = geom.x();
         nrect.pos.y = geom.y();
