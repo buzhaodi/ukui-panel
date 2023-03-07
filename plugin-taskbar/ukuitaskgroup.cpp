@@ -189,7 +189,7 @@ void UKUITaskGroup::contextMenuEvent(QContextMenuEvent *event)
 {
     setPopupVisible(false, true);
     m_preventPopup = true;
-    QMenu * menu = new QMenu(tr("Group"));
+    QMenu * menu = new QMenu(tr("Group"), this);
     menu->setAttribute(Qt::WA_DeleteOnClose);
     //若应用卸载后主窗口仍为打开状态，则右键菜单只显示“退出”选项
     XdgDesktopFile xdg;

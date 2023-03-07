@@ -128,7 +128,7 @@ CalendarButton::~CalendarButton()
 
 void CalendarButton::contextMenuEvent(QContextMenuEvent *event)
 {
-    m_menuCalender = new QMenu();
+    m_menuCalender = new QMenu(this);
     m_menuCalender->setAttribute(Qt::WA_DeleteOnClose);
     m_menuCalender->setGeometry(m_plugin->panel()->calculatePopupWindowPos
                               (mapToGlobal(event->pos()),
