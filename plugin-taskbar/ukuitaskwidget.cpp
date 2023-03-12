@@ -62,6 +62,7 @@ UKUITaskWidget::UKUITaskWidget(const WindowId& window, UKUITaskBar * taskbar, QW
     m_DNDTimer(new QTimer(this)),
     m_timer(new QTimer(this))
 {
+    Q_INIT_RESOURCE(qml);
     Q_ASSERT(taskbar);
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     setMinimumWidth(1);
@@ -120,7 +121,7 @@ UKUITaskWidget::UKUITaskWidget(const WindowId& window, UKUITaskBar * taskbar, QW
     //qml动态预览
     getSysTransparency();
     m_tempView = new QQuickView();
-    m_tempView->setSource(QUrl("/usr/share/ukui/ukui-panel/plugin-taskbar/preview.qml"));
+    m_tempView->setSource(QUrl("qrc:/qml/preview.qml"));
     m_tempView->setResizeMode(QQuickView::SizeRootObjectToView);
     QSurfaceFormat surfaceFormat;
     surfaceFormat.setAlphaBufferSize(8);//设置透明通道位数
