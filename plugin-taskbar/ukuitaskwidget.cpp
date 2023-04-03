@@ -140,6 +140,7 @@ UKUITaskWidget::UKUITaskWidget(const WindowId& window, UKUITaskBar * taskbar, QW
     QObject::connect(m_tempItem, SIGNAL(sendWinId()), this, SLOT(raiseSdkApplication()));
     QObject::connect(m_tempItem, SIGNAL(sendMoveEntered()), this, SLOT(keepShow()));
     QObject::connect(m_tempItem, SIGNAL(sendMoveLeaved()), this, SLOT(keepLeave()));
+    QObject::connect(m_tempItem, SIGNAL(sendRightButtonClicked()), this, SLOT(rightButtonMenu()));
 
     m_timer->setTimerType(Qt::PreciseTimer);
     connect(m_timer, SIGNAL(timeout()), SLOT(sendSigToKwin()));
@@ -319,12 +320,15 @@ void UKUITaskWidget::keepLeave()
 
 void UKUITaskWidget::contextMenuEvent(QContextMenuEvent *event)
 {
-    KWindowInfo info(m_window, 0, NET::WM2AllowedActions);
-    unsigned long state = KWindowInfo(m_window, NET::WMState).state();
-
-    if (!m_plugin || m_isWaylandWidget) {
+    if (!m_plugin) {
         return;
     }
+    rightButtonMenu();
+}
+
+void UKUITaskWidget::rightButtonMenu()
+{
+    WindowInfo info = WindowManager::getwindowInfo(m_sdkWindow);
     QMenu * menu = new QMenu(tr("Widget"));
     menu->setAttribute(Qt::WA_DeleteOnClose);
     /* 对应预览图右键功能 关闭 还原 最大化  最小化 置顶 取消置顶*/
@@ -332,7 +336,7 @@ void UKUITaskWidget::contextMenuEvent(QContextMenuEvent *event)
     QAction *restore = menu->addAction(QIcon::fromTheme("window-restore-symbolic"), tr("restore"));
 
     QAction *maxim = menu->addAction(QIcon::fromTheme("window-maximize-symbolic"), tr("maximaze"));
-    maxim->setEnabled(info.actionSupported(NET::ActionMax) && (!(state & NET::Max) || (state & NET::Hidden)));
+    maxim->setEnabled(!info.isMaximized());
 
     QAction *minim = menu->addAction(QIcon::fromTheme("window-minimize-symbolic"), tr("minimize"));
     QAction *above = menu->addAction(QIcon::fromTheme("ukui-fixed-symbolic"), tr("above"));
@@ -345,13 +349,11 @@ void UKUITaskWidget::contextMenuEvent(QContextMenuEvent *event)
     connect(above, SIGNAL(triggered()), this, SLOT(setWindowKeepAbove()));
     connect(clear, SIGNAL(triggered()), this, SLOT(setWindowStatusClear()));
     connect(menu, &QMenu::aboutToHide, [this] {emit closeSigtoPop();});
-    above->setEnabled(!(state & NET::KeepAbove));
-    clear->setEnabled(state & NET::KeepAbove);
+    above->setEnabled(!info.isKeepAbove());
+    clear->setEnabled(info.isKeepAbove());
     menu->exec(cursor().pos());
     plugin()->willShowWindow(menu);
-    if (!m_isWaylandWidget) {
-        menu->show();
-    }
+    menu->show();
 }
 
 bool UKUITaskWidget::isApplicationActive() const
@@ -385,7 +387,7 @@ void UKUITaskWidget::raiseSdkApplication()
  ************************************************/
 void UKUITaskWidget::minimizeApplication()
 {
-    KWindowSystem::minimizeWindow(m_window);
+    WindowManager::minimizeWindow(m_sdkWindow);
 }
 
 /************************************************
@@ -393,26 +395,7 @@ void UKUITaskWidget::minimizeApplication()
  ************************************************/
 void UKUITaskWidget::maximizeApplication()
 {
-    QAction* act = qobject_cast<QAction*>(sender());
-    if (!act) {
-        return;
-    }
-
-    int state = act->data().toInt();
-    switch (state) {
-        case NET::MaxHoriz:
-            KWindowSystem::setState(m_window, NET::MaxHoriz);
-            break;
-
-        case NET::MaxVert:
-            KWindowSystem::setState(m_window, NET::MaxVert);
-            break;
-
-        default:
-            KWindowSystem::setState(m_window, NET::Max);
-            break;
-    }
-
+    WindowManager::maximizeWindow(m_sdkWindow);
     if (!isApplicationActive()) {
         raiseSdkApplication();
     }
@@ -433,12 +416,12 @@ void UKUITaskWidget::setWindowKeepAbove()
     if (!isApplicationActive()) {
         raiseSdkApplication();
     }
-    KWindowSystem::setState(m_window, NET::KeepAbove);
+    WindowManager::keepWindowAbove(m_sdkWindow);
 }
 
 void UKUITaskWidget::setWindowStatusClear()
 {
-    KWindowSystem::clearState(m_window, NET::KeepAbove);
+    WindowManager::keepWindowAbove(m_sdkWindow);
 }
 
 void UKUITaskWidget::closeSdkApplication()
