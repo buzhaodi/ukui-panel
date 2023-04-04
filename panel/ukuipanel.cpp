@@ -298,7 +298,7 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
     // show it the first time, despite setting
     if (m_hidable) {
         showPanel(false);
-        QTimer::singleShot(PANEL_HIDE_FIRST_TIME, this, SLOT(hidePanel()));
+        hidePanel();
     }
 
     styleAdjust();
@@ -1400,13 +1400,11 @@ void UKUIPanel::hidePanel()
 
 void UKUIPanel::hidePanelWork()
 {
-    if (!geometry().contains(QCursor::pos())) {
-        if (!m_standaloneWindows->isAnyWindowShown()) {
-            m_hidden = true;
-            setPanelGeometry(m_animationTime > 0);
-        } else {
-            m_hideTimer.start();
-        }
+    if (!m_standaloneWindows->isAnyWindowShown()) {
+        m_hidden = true;
+        setPanelGeometry(m_animationTime > 0);
+    } else {
+        m_hideTimer.start();
     }
     QDBusMessage message =QDBusMessage::createSignal("/panel", "org.ukui.panel.settings", "PanelHided");
     QDBusConnection::sessionBus().send(message);
