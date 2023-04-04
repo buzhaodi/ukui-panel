@@ -9,6 +9,7 @@ Column {
     signal sendWinId()
     signal sendMoveEntered()
     signal sendMoveLeaved()
+    signal sendRightButtonClicked()
 
     Rectangle {
         id: rect1
@@ -45,21 +46,20 @@ Column {
             anchors.fill: parent
             visible: true
             enabled: true
-
-            winId: tmpWindowThumbnail.winId
         }
 
         MouseArea {
             anchors.fill: parent
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
             onClicked: {
                 // TODO:
-                //root.sendWinId(tmpWindowThumbnail.winId)
                 if (mouse.button == Qt.LeftButton) {
                     console.log("left mouse button");
                     root.sendWinId()
                 }
                 if (mouse.button == Qt.RightButton) {
                     console.log("right mouse button");
+                    root.sendRightButtonClicked()
                 }
             }
 

@@ -142,8 +142,6 @@ private:
     enum TaskWidgetStatus{NORMAL, HOVER, PRESS};
     TaskWidgetStatus m_status;
 
-    bool m_isWaylandWidget = false;
-
     QTimer *m_timer;
     QGSettings *m_changeTheme;
 
@@ -155,6 +153,7 @@ private slots:
 
     void sendSigToKwin();
     void sendCloseSigToKWin();
+    void rightButtonMenu();
 
 signals:
     void dropped(QObject * dragSource, QPoint const & pos);
