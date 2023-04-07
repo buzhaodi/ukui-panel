@@ -65,8 +65,8 @@ public:
     QFileInfoList m_list;
     QFileInfoList m_androidList;
 
-    QString tranIdToDesktop(int id);
-    int getPidFromInfo(int id);
+    QString tranIdToDesktop(int winId);
+    int getPidFromInfo(int winId);
 
 private:
     QString confirmDesktopFile(int id);

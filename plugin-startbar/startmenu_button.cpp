@@ -143,6 +143,12 @@ void StartMenuButton::contextMenuEvent(QContextMenuEvent *event)
 
     rightPressMenu->setGeometry(m_plugin->panel()->calculatePopupWindowPos(mapToGlobal(event->pos()), rightPressMenu->sizeHint()));
     rightPressMenu->show();
+    //解决触摸长按时显示出右键菜单后，按钮三态不消失问题
+    QObject::connect(rightPressMenu, &QMenu::destroyed, this, [&](){
+        this->setAttribute(Qt::WA_UnderMouse, false);
+        this->setDown(false);
+        this->update();
+    });
 }
 
 /*开始菜单按钮右键菜单选项，与开始菜单中电源按钮的右键功能是相同的*/

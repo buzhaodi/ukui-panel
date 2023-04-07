@@ -29,37 +29,20 @@
 
 #ifndef UKUITASKGROUP_H
 #define UKUITASKGROUP_H
-
-
+//panel
 #include "../panel/iukuipanel.h"
 #include "../panel/iukuipanelplugin.h"
+#include "../panel/pluginsettings.h"
+#include "../panel/common/common.h"
 #include "ukuitaskbar.h"
 #include "ukuigrouppopup.h"
-#include "ukuitaskwidget.h"
 #include "ukuitaskbutton.h"
-#include <KF5/KWindowSystem/kwindowsystem.h>
+//QT
 #include <QTimer>
-#include <QScrollArea>
-#include "../panel/pluginsettings.h"
-#include <QAbstractButton>
 #include <QApplication>
 #include <QScreen>
-//#include <Xlib.h>
-
-#define MAX_SIZE_OF_Thumb   16777215
-
-#define SCREEN_MAX_WIDTH_SIZE     1400
-#define SCREEN_MAX_HEIGHT_SIZE    1050
-
-#define SCREEN_MID_WIDTH_SIZE    1600
-
-#define PREVIEW_SPACEING_WIDTH              8
-
-#define ORG_UKUI_STYLE            "org.ukui.style"
-#define STYLE_NAME                "styleName"
-
-#define PANEL_CONFIG_PATH  "/usr/share/ukui/ukui-panel/panel-commission.ini"
-
+//KDE
+#include <KF5/KWindowSystem/kwindowsystem.h>
 
 class QVBoxLayout;
 class IUKUIPanelPlugin;
@@ -80,20 +63,18 @@ public:
     UKUITaskGroup(QuickLaunchAction * act, IUKUIPanelPlugin * plugin, UKUITaskBar *parent);
     virtual ~UKUITaskGroup();
     QString groupName() const { return m_groupName; }
-
-    int visibleSdkButtonsCount() const;
     UKUITaskGroup* getOwnQckBtn() { return this->m_qckLchBtn; }
+    UKUITaskGroup* getQckLchBtn() { return m_qckLchBtn; }
+    void setQckLchBtn(UKUITaskGroup *utgp) { if(m_statFlag) m_qckLchBtn = utgp; }
+
     UKUITaskButton * addWindow(const WindowId& id);
     bool onWindowChanged(const WindowId& window);
     void setToolButtonsStyle(Qt::ToolButtonStyle style);
-
     void setPopupVisible(bool visible = true, bool fast = false);
-
     void showPreviewMode();
     void singleSdkWindowClick();
     void setAutoRotation(bool value, IUKUIPanel::Position position);
-    void setQckLchBtn(UKUITaskGroup *utgp) { if(m_statFlag) m_qckLchBtn = utgp; }
-    UKUITaskGroup* getQckLchBtn() { return m_qckLchBtn; }
+    int visibleSdkButtonsCount() const;
 
 public slots:
     void onWindowRemoved(const WindowId& window);
@@ -132,28 +113,27 @@ signals:
     void WindowRemovefromTaskBar(QString arg);
 
 private:
-    //bool isDesktopFile(QString urlName);
+    enum TaskGroupStatus{NORMAL, HOVER, PRESS};
+    enum TaskGroupEvent{ENTEREVENT, LEAVEEVENT, OTHEREVENT};
+
     UKUITaskBar * m_parent;
     UKUITaskGroup *m_qckLchBtn;
-    void changeTaskButtonStyle();
     QString m_groupName;
     UKUIGroupPopup * m_popup;
     UKUISdkTaskButtonHash m_sdkButtonHash;
     UKUISdkTaskButtonHash m_sdkVisibleHash;
-    UKUISdkTaskWidgetHash m_sdkWidgetHash;
-    bool m_preventPopup;
-    bool m_singleButton; //!< flag if this group should act as a "standard" button (no groupping or only one "shown" window in group)
-    enum TaskGroupStatus{NORMAL, HOVER, PRESS};
-    enum TaskGroupEvent{ENTEREVENT, LEAVEEVENT, OTHEREVENT};
     TaskGroupStatus m_taskGroupStatus;
     TaskGroupEvent  m_taskGroupEvent;
     QEvent * m_event;
     QTimer *m_timer;
     QSize recalculateFrameSize();
     QPoint recalculateFramePosition();
+    bool m_preventPopup;
+
     void recalculateFrameIfVisible();
     void initSdkDesktopFileName(const WindowId& window);
     void initActionsInRightButtonMenu();
+    void changeTaskButtonStyle();
 
     ///////////////////////////////
     // quicklaunch button
@@ -166,7 +146,6 @@ private:
     int m_allWidgetWidth = 0;
     int m_allWidgetHeight = 0;
     bool m_isShowByList = false;
-
     bool m_isThumbnailAvailable = false;
     void getThumbnailIfAvailable();
 

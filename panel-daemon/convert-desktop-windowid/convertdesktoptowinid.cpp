@@ -27,21 +27,21 @@ ConvertDesktopToWinId::ConvertDesktopToWinId()
     //connect(KWindowSystem::self(), &KWindowSystem::windowAdded, this, &ConvertDesktopToWinId::tranIdToDesktop);
 }
 
-QString ConvertDesktopToWinId::tranIdToDesktop(int id)
+QString ConvertDesktopToWinId::tranIdToDesktop(int winId)
 {
-    QString desktopName = confirmDesktopFile(id);
+    QString desktopName = confirmDesktopFile(winId);
     qDebug() << "desktopName is :" << desktopName;
     return desktopName;
 }
 
-int ConvertDesktopToWinId::getPidFromInfo(int id)
+int ConvertDesktopToWinId::getPidFromInfo(int winId)
 {
     //x环境下输入wid转成pid, wayland下windowId转pid
-    KWindowInfo info(id, 0, NET::WM2AllProperties);
+    KWindowInfo info(winId, 0, NET::WM2AllProperties);
     if (info.valid()) {
         m_pid = info.pid();
     } else {
-        m_pid = kdk::WindowManager::getPid(id);
+        m_pid = kdk::WindowManager::getPid(winId);
     }
     return m_pid;
 }

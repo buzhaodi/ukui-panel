@@ -27,57 +27,10 @@
  * END_COMMON_COPYRIGHT_HEADER */
 
 #include "ukuitaskbutton.h"
-#include "ukuitaskgroup.h"
 #include "ukuitaskbar.h"
-
-//#include <UKUi/Settings>
 #include "../panel/common/ukuisettings.h"
 
-#include <QDebug>
-#include <QTimer>
-#include <QMenu>
-#include <QAction>
-#include <QContextMenuEvent>
-#include <QPainter>
-#include <QDrag>
-#include <QMouseEvent>
-#include <QMimeData>
-#include <QApplication>
-#include <QDragEnterEvent>
-#include <QStylePainter>
-#include <QStyleOptionToolButton>
-#include <QDesktopWidget>
-
-#include <unistd.h>
-#include "ukuitaskgroup.h"
-#include "ukuitaskbar.h"
-#include "../panel/customstyle.h"
-#include <KWindowSystem/KWindowSystem>
-// Necessary for closeApplication()
-#include <KWindowSystem/NETWM>
 #include <QtX11Extras/QX11Info>
-
-#include "../panel/iukuipanelplugin.h"
-#include <QAction>
-#include <QDrag>
-#include <QMenu>
-#include <QMouseEvent>
-#include <QStylePainter>
-#include <QStyleOptionToolButton>
-#include <QApplication>
-#include <XdgIcon>
-#include <string>
-
-#define UKUI_PANEL_SETTINGS "org.ukui.panel.settings"
-#define PANELPOSITION       "panelposition"
-
-#define PANEL_SETTINGS      "org.ukui.panel.settings"
-#define PANEL_SIZE_KEY      "panelsize"
-#define ICON_SIZE_KEY       "iconsize"
-#define PANEL_POSITION_KEY  "panelposition"
-
-#define ORG_UKUI_STYLE            "org.ukui.style"
-#define STYLE_NAME                "styleName"
 
 bool UKUITaskButton::m_draggging = false;
 
@@ -147,11 +100,11 @@ UKUITaskButton::UKUITaskButton(QuickLaunchAction * act, IUKUIPanelPlugin * plugi
     m_act->setParent(this);
 
     /*设置快速启动栏的菜单项*/
-    const QByteArray id(UKUI_PANEL_SETTINGS);
+    const QByteArray id(PANEL_SETTINGS);
     m_gsettingsQuickLaunch = new QGSettings(id);
     modifyQuicklaunchMenuAction(true);
     connect(m_gsettingsQuickLaunch, &QGSettings::changed, this, [=] (const QString &key){
-                if (key==PANELPOSITION) {
+                if (key == PANEL_POSITION_KEY) {
                     modifyQuicklaunchMenuAction(true);
                 }
             });
@@ -162,7 +115,7 @@ UKUITaskButton::UKUITaskButton(QuickLaunchAction * act, IUKUIPanelPlugin * plugi
     m_DNDTimer->setSingleShot(true);
     m_DNDTimer->setInterval(700);
     connect(m_DNDTimer, SIGNAL(timeout()), this, SLOT(activateSdkWithDraggable()));
-    m_fileName=act->m_settingsMap["desktop"];
+    m_fileName = act->m_settingsMap["desktop"];
     this->setStyle(new CustomStyle());
     repaint();
 

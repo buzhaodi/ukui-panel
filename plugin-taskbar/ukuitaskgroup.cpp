@@ -28,51 +28,8 @@
  * END_COMMON_COPYRIGHT_HEADER */
 
 #include "ukuitaskgroup.h"
-#include "ukuitaskbar.h"
 
-#include <QDebug>
-#include <QMimeData>
-#include <QFocusEvent>
-#include <QDragLeaveEvent>
-#include <QStringBuilder>
-#include <QMenu>
-#include <KF5/KWindowSystem/KWindowSystem>
-#include <functional>
-#include <QProcess>
-
-#include <QtX11Extras/QX11Info>
-#include <X11/Xlib.h>
-#include <X11/Xutil.h>
-
-#include <QLabel>
-#include <QScrollBar>
-
-#include <qmainwindow.h>
-#include <QWidget>
-#include <QDesktopWidget>
-#include <QApplication>
-#include "../panel/iukuipanelplugin.h"
-#include <QSize>
-#include <QScreen>
-#include <XdgIcon>
 #include <XdgDesktopFile>
-#include <QMessageBox>
-#include "../panel/customstyle.h"
-#define UKUI_PANEL_SETTINGS "org.ukui.panel.settings"
-#define PANELPOSITION       "panelposition"
-
-#define UKUI_PANEL_DAEMON           "org.ukui.panel.daemon"
-#define UKUI_PANEL_DAEMON_PATH      "/convert/desktopwid"
-#define UKUI_PANEL_DAEMON_INTERFACE "org.ukui.panel.daemon"
-#define UKUI_PANEL_DAEMON_METHOD    "WIDToDesktop"
-
-
-#define WAYLAND_GROUP_HIDE     0
-#define WAYLAND_GROUP_ACTIVATE 1
-#define WAYLAND_GROUP_CLOSE    2
-#define PREVIEW_WINDOW_WIDTH 420
-#define PREVIEW_WINDOW_HEIGHT 264
-
 
 UKUITaskGroup::UKUITaskGroup(QuickLaunchAction * act, IUKUIPanelPlugin * plugin, UKUITaskBar * parent)
     : UKUITaskButton(act, plugin, parent),
@@ -91,18 +48,18 @@ UKUITaskGroup::UKUITaskGroup(QuickLaunchAction * act, IUKUIPanelPlugin * plugin,
     m_act->setParent(this);
 
     /*设置快速启动栏的菜单项*/
-    const QByteArray id(UKUI_PANEL_SETTINGS);
+    const QByteArray id(PANEL_SETTINGS);
     m_gsettings = new QGSettings(id);
     toDoModifyQuicklaunchMenuAction(true);
     connect(m_gsettings, &QGSettings::changed, this, [=] (const QString &key){
-                if(key==PANELPOSITION){
+                if(key == PANEL_POSITION_KEY){
                     toDoModifyQuicklaunchMenuAction(true);
                 }
             });
     setContextMenuPolicy(Qt::CustomContextMenu);
     setIconSize(QSize(m_plugin->panel()->iconSize(), m_plugin->panel()->iconSize()));
 
-    m_fileName=act->m_settingsMap["desktop"];
+    m_fileName = act->m_settingsMap["desktop"];
     this->setStyle(new CustomStyle());
     repaint();
 }
@@ -112,7 +69,6 @@ UKUITaskGroup::UKUITaskGroup(const QString &groupName, const WindowId& window, U
     m_groupName(groupName),
     m_popup(new UKUIGroupPopup(this)),
     m_preventPopup(false),
-    m_singleButton(true),
     m_timer(new QTimer(this)),
     m_parent(parent)
 {
@@ -487,10 +443,6 @@ void UKUITaskGroup::refreshIconsGeometry()
     float scale = qApp->devicePixelRatio();
     QRect rect = geometry();
     rect.moveTo(mapToGlobal(QPoint(0, 0)).x() * scale, mapToGlobal(QPoint(0, 0)).y() * scale);
-    if (m_singleButton) {
-        refreshIconGeometry(rect);
-        return;
-    }
 
     for(UKUITaskButton *btn : qAsConst(m_sdkButtonHash)) {
         btn->refreshIconGeometry(rect);

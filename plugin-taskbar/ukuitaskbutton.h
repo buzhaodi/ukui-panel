@@ -29,24 +29,16 @@
 
 #ifndef UKUITASKBUTTON_H
 #define UKUITASKBUTTON_H
-
+//panel
+#include "../panel/iukuipanel.h"
+#include "quicklaunchaction.h"
+#include "../panel/customstyle.h"
+#include "../panel/common/common.h"
+//Qt
 #include <QGSettings/QGSettings>
 #include <QToolButton>
-#include <QProxyStyle>
-#include <QLabel>
-#include "../panel/iukuipanel.h"
-//#include <QWinThumbnailToolBar>
-#include <QtX11Extras/qtx11extrasversion.h>
-
-#include "quicklaunchaction.h"
 #include <QMimeData>
-#include "../panel/customstyle.h"
-#include <QStyleOption>
-#include <QGSettings>
-#include <QPainter>
-#include <QMenu>
-#include <QProcess>
-
+//SDK
 #include <windowmanager/windowmanager.h>
 using namespace kdk;
 
@@ -84,7 +76,6 @@ public:
     bool hasUrgencyHint() const { return m_urgencyHint; }
     void setUrgencyHint(bool set);
     void setSdkUrgencyHint(bool set);
-
     bool isOnDesktop(int desktop) const;
     bool isOnCurrentScreen() const;
     bool isMinimized() const;
@@ -104,7 +95,6 @@ public:
     /*! \return true if this buttom received DragEnter event (and no DragLeave event yet)
      * */
 
-
     QHash<QString,QString> settingsMap();
     QString m_fileName;
 
@@ -117,11 +107,7 @@ public slots:
     void minimizeSdkApplication();
     void closeApplication();
     void setOrigin(Qt::Corner);
-
     void updateSdkIcon();
-
-    //////
-
     void selfRemove();
     void customContextMenuRequestedSlot(const QPoint & pos);
     void setGroupIcon(QIcon ico);
@@ -144,16 +130,17 @@ protected:
     static bool m_draggging;
 
 private:
+    enum TaskButtonStatus{NORMAL, HOVER, PRESS};
+
     bool m_statFlag = true;
+    bool m_urgencyHint = false;
 
     WId m_window;
     WindowId m_sdkWindow;
-    bool m_urgencyHint;
     QPoint m_dragStartPosition;
     Qt::Corner m_origin;
     UKUITaskBar * m_parentTaskBar;
     IUKUIPanelPlugin * m_plugin;
-    enum TaskButtonStatus{NORMAL, HOVER, PRESS};
     TaskButtonStatus m_taskButtonStatus;
     QIcon m_icon;
 

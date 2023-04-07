@@ -435,10 +435,10 @@ bool UKUITaskBar::acceptWindow(const WindowId& window) const
     QString platform = QGuiApplication::platformName();
     if(platform.startsWith(QLatin1String("wayland"),Qt::CaseInsensitive)) {
 
-//        QString windowTitle = WindowManager::getWindowTitle(window);
-//        if (windowTitle == "UKUI Panel" || windowTitle == "桌面") {
-//            return false;
-//        }
+        QString windowTitle = WindowManager::getWindowTitle(window);
+        if (windowTitle == "UKUI Panel") {
+            return false;
+        }
         bool isSkipTaskbar = kdk::WindowManager::skipTaskBar(window);
         if(isSkipTaskbar) {
             return false;

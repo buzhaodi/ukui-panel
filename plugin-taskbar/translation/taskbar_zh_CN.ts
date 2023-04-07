@@ -4,12 +4,12 @@
 <context>
     <name>UKUITaskBar</name>
     <message>
-        <location filename="../ukuitaskbar.cpp" line="1132"/>
+        <location filename="../ukuitaskbar.cpp" line="1167"/>
         <source>Drop Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ukuitaskbar.cpp" line="1133"/>
+        <location filename="../ukuitaskbar.cpp" line="1168"/>
         <source>File/URL &apos;%1&apos; cannot be embedded into QuickLaunch for now</source>
         <translation type="unfinished"></translation>
     </message>
@@ -17,7 +17,7 @@
 <context>
     <name>UKUITaskButton</name>
     <message>
-        <location filename="../ukuitaskbutton.cpp" line="563"/>
+        <location filename="../ukuitaskbutton.cpp" line="480"/>
         <source>delete from quicklaunch</source>
         <translation type="unfinished">从任务栏取消固定</translation>
     </message>
@@ -25,22 +25,22 @@
 <context>
     <name>UKUITaskGroup</name>
     <message>
-        <location filename="../ukuitaskgroup.cpp" line="213"/>
+        <location filename="../ukuitaskgroup.cpp" line="148"/>
         <source>Group</source>
         <translation>组</translation>
     </message>
     <message>
-        <location filename="../ukuitaskgroup.cpp" line="218"/>
+        <location filename="../ukuitaskgroup.cpp" line="163"/>
         <source>delete from taskbar</source>
         <translation>从任务栏取消固定</translation>
     </message>
     <message>
-        <location filename="../ukuitaskgroup.cpp" line="220"/>
+        <location filename="../ukuitaskgroup.cpp" line="166"/>
         <source>add to taskbar</source>
         <translation>固定到任务栏</translation>
     </message>
     <message>
-        <location filename="../ukuitaskgroup.cpp" line="229"/>
+        <location filename="../ukuitaskgroup.cpp" line="136"/>
         <source>close</source>
         <translation>退出</translation>
     </message>
@@ -48,37 +48,37 @@
 <context>
     <name>UKUITaskWidget</name>
     <message>
-        <location filename="../ukuitaskwidget.cpp" line="306"/>
+        <location filename="../ukuitaskwidget.cpp" line="328"/>
         <source>Widget</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ukuitaskwidget.cpp" line="309"/>
+        <location filename="../ukuitaskwidget.cpp" line="331"/>
         <source>close</source>
         <translation>退出</translation>
     </message>
     <message>
-        <location filename="../ukuitaskwidget.cpp" line="310"/>
+        <location filename="../ukuitaskwidget.cpp" line="332"/>
         <source>restore</source>
         <translation>恢复</translation>
     </message>
     <message>
-        <location filename="../ukuitaskwidget.cpp" line="312"/>
+        <location filename="../ukuitaskwidget.cpp" line="334"/>
         <source>maximaze</source>
         <translation>最大化</translation>
     </message>
     <message>
-        <location filename="../ukuitaskwidget.cpp" line="315"/>
+        <location filename="../ukuitaskwidget.cpp" line="337"/>
         <source>minimize</source>
         <translation>最小化</translation>
     </message>
     <message>
-        <location filename="../ukuitaskwidget.cpp" line="316"/>
+        <location filename="../ukuitaskwidget.cpp" line="338"/>
         <source>above</source>
         <translation>置顶</translation>
     </message>
     <message>
-        <location filename="../ukuitaskwidget.cpp" line="317"/>
+        <location filename="../ukuitaskwidget.cpp" line="339"/>
         <source>clear</source>
         <translation>取消置顶</translation>
     </message>
