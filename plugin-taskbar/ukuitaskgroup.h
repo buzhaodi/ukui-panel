@@ -44,7 +44,6 @@
 #include <QAbstractButton>
 #include <QApplication>
 #include <QScreen>
-//#include <kwineffects.h>
 //#include <Xlib.h>
 
 #define MAX_SIZE_OF_Thumb   16777215
@@ -77,48 +76,27 @@ public:
     const int previewWindowHeight = (QApplication::screens().at(0)->size().height() / 5);
     bool m_statFlag = true;
     bool m_existSameQckBtn = false;
-    UKUITaskGroup(const QString & groupName, WId window, UKUITaskBar * parent);
+    UKUITaskGroup(const QString & groupName, const WindowId& window, UKUITaskBar * parent);
     UKUITaskGroup(QuickLaunchAction * act, IUKUIPanelPlugin * plugin, UKUITaskBar *parent);
-    UKUITaskGroup(const QString & iconName, const QString & caption, WId window, UKUITaskBar *parent = 0);
     virtual ~UKUITaskGroup();
     QString groupName() const { return m_groupName; }
 
-    int buttonsCount() const;
-    int visibleButtonsCount() const;
-    void initVisibleHash();
+    int visibleSdkButtonsCount() const;
     UKUITaskGroup* getOwnQckBtn() { return this->m_qckLchBtn; }
-
-    UKUITaskButton * addWindow(WId id);
-
-    bool onWindowChanged(WId window, NET::Properties prop, NET::Properties2 prop2);
-    Qt::ToolButtonStyle popupButtonStyle() const;
+    UKUITaskButton * addWindow(const WindowId& id);
+    bool onWindowChanged(const WindowId& window);
     void setToolButtonsStyle(Qt::ToolButtonStyle style);
 
     void setPopupVisible(bool visible = true, bool fast = false);
 
-    void removeWidget();
-    void removeSrollWidget();
-    bool isSetMaxWindow();
     void showPreviewMode();
-    void caculateTaskWidget();
-    void caculateQmlWidget();
-    void caculatePopupWidgetPos();
-    void showAllWindowByList();//when number of window is more than 30,need show all window of app by a list
-    void showAllWindowByThumbnail();//when number of window is no more than 30,need show all window of app by a thumbnail
-    void singleWindowClick(WId id);
-    void VisibleWndRemoved(WId window);
+    void singleSdkWindowClick();
     void setAutoRotation(bool value, IUKUIPanel::Position position);
     void setQckLchBtn(UKUITaskGroup *utgp) { if(m_statFlag) m_qckLchBtn = utgp; }
     UKUITaskGroup* getQckLchBtn() { return m_qckLchBtn; }
 
-    void setActivateState_wl(bool _state);
-    void wl_widgetUpdateTitle(QString caption);
-    QWidget * wl_addWindow(WId id);
-    bool CheckifWaylandGroup() {return m_isWaylandGroup;}
-
-
 public slots:
-    void onWindowRemoved(WId window);
+    void onWindowRemoved(const WindowId& window);
     void timeout();
     void onDesktopChanged();
 
@@ -134,34 +112,22 @@ protected:
     void mouseReleaseEvent(QMouseEvent *event);
     int recalculateFrameWidth() const;
 
-    void draggingTimerTimeout();
     void paintEvent(QPaintEvent *);
 
 private slots:
     void onClicked(bool checked);
-    void onChildButtonClicked();
-    void onActiveWindowChanged(WId window);
+    void onActiveWindowChanged(const WindowId& window);
 
     void closeGroup();
     void refreshIconsGeometry();
-    void refreshVisibility();
-    void groupPopupShown(UKUITaskGroup* sender);
+    void refreshSdkVisibility();
     void handleSavedEvent();
     void AddtoTaskBar();
     void RemovefromTaskBar();
-    void setSystemStyle();
-
-    void reShow(bool flag);
-    void reLeave(bool flag);
-
 
 signals:
     void groupBecomeEmpty(QString name);
-    void groupHidden(QString name);
-    void groupVisible(QString name, bool will);
     void visibilityChanged(bool visible);
-    void popupShown(UKUITaskGroup* sender);
-    void t_saveSettings();
     void WindowAddtoTaskBar(QString arg);
     void WindowRemovefromTaskBar(QString arg);
 
@@ -172,9 +138,9 @@ private:
     void changeTaskButtonStyle();
     QString m_groupName;
     UKUIGroupPopup * m_popup;
-    UKUITaskButtonHash m_buttonHash;
-    UKUITaskButtonHash m_visibleHash;
-    UKUITaskWidgetHash m_widgetHash;
+    UKUISdkTaskButtonHash m_sdkButtonHash;
+    UKUISdkTaskButtonHash m_sdkVisibleHash;
+    UKUISdkTaskWidgetHash m_sdkWidgetHash;
     bool m_preventPopup;
     bool m_singleButton; //!< flag if this group should act as a "standard" button (no groupping or only one "shown" window in group)
     enum TaskGroupStatus{NORMAL, HOVER, PRESS};
@@ -186,12 +152,8 @@ private:
     QSize recalculateFrameSize();
     QPoint recalculateFramePosition();
     void recalculateFrameIfVisible();
-    void adjustPopWindowSize(int &changed, int &winWidth,int &winHeight, int &v_all);
-    QString isComputerOrTrash(QString urlName);
-    void initDesktopFileName(int window);
+    void initSdkDesktopFileName(const WindowId& window);
     void initActionsInRightButtonMenu();
-    void badBackFunctionToFindDesktop();
-    void setBackIcon();
 
     ///////////////////////////////
     // quicklaunch button
@@ -199,12 +161,8 @@ private:
     IUKUIPanelPlugin * m_plugin;
     QAction *m_deleteAct;
     QMenu *m_menu;
-    TaskGroupStatus m_quickLanuchStatus;
-    CustomStyle m_toolButtonStyle;
     QGSettings *m_gsettings;
-    QGSettings *m_styleGSettings;
 
-    bool m_isWaylandGroup;
     int m_allWidgetWidth = 0;
     int m_allWidgetHeight = 0;
     bool m_isShowByList = false;
@@ -212,8 +170,7 @@ private:
     bool m_isThumbnailAvailable = false;
     void getThumbnailIfAvailable();
 
-    void winClickActivate_wl(bool _getActive);
-    void closeGroup_wl();
+    void rightMenuCloseAction(QMenu *menu);
 
 };
 

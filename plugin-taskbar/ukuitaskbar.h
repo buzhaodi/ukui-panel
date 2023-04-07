@@ -60,6 +60,7 @@
 #include <QToolButton>
 #include <QScrollArea>
 #include <QScrollBar>
+#include <windowmanager/windowmanager.h>
 
 #define DESKTOP_FILE_PATH          "/usr/share/applications/"
 #define ANDROID_DESKTOP_FILE_PATH  "/.local/share/applications/"
@@ -80,8 +81,8 @@ class QLabel;
 class QSignalMapper;
 class UKUITaskButton;
 class ElidedButtonStyle;
-class UKUITaskBarIcon;
 
+using namespace kdk;
 namespace UKUi {
 class GridLayout;
 }
@@ -101,38 +102,28 @@ public:
     explicit UKUITaskBar(IUKUIPanelPlugin *plugin, QWidget* parent = 0);
     virtual ~UKUITaskBar();
 
-    void realign();
+    void realignSdk();
 
     Qt::ToolButtonStyle buttonStyle() const { return m_buttonStyle; }
-    int buttonWidth() const { return m_buttonWidth; }
     int showDesktopNum() const { return m_showDesktopNum; }
-    bool isAutoRotate() const { return m_autoRotate; }
     bool isGroupingEnabled() const { return m_groupingEnabled; }
     inline IUKUIPanel * panel() const { return m_plugin->panel(); }
     inline IUKUIPanelPlugin * plugin() const { return m_plugin; }
-    inline UKUITaskBarIcon* fetchIcon()const{return m_taskbarIcon;}
-    void pubAddButton(QuickLaunchAction* action) { addButton(action); }
-    void pubSaveSettings() { saveSettings(); }
 
     ///quicklaunch func
-
     int countOfButtons() const;
     //virtual QLayoutItem *takeAt(int index) = 0;
-    void saveSettings();
+    void saveSdkSettings();
     void refreshQuickLaunch();
     friend class FilectrlAdaptor;
     QStringList m_ignoreWindow;
 
 
 signals:
-    void buttonRotationRefreshed(bool autoRotate, IUKUIPanel::Position position);
     void buttonStyleRefreshed(Qt::ToolButtonStyle buttonStyle);
     void showOnlySettingChanged();
-    void iconByClassChanged();
-    void popupShown(UKUITaskGroup* sender);
     void sendToUkuiDEApp(void);
 //quicklaunch
-    void setSizeOfTaskbarButton(int _size);
     void refreshIconGeometry();
 
 protected:
@@ -146,11 +137,12 @@ private slots:
     void refreshTaskList();
     void refreshButtonRotation();
     void refreshPlaceholderVisibility();
-    void groupBecomeEmptySlot();
-    void saveSettingsSlot();
-    void onWindowChanged(WId window, NET::Properties prop, NET::Properties2 prop2);
-    void onWindowAdded(WId window);
-    void onWindowRemoved(WId window);
+    void groupSdkBecomeEmptySlot();
+    void saveSdkSettingsSlot();
+    void onWindowChanged(const WindowId& window);
+    void onWindowAdded(const WindowId& window);
+    void onWindowRemoved(const WindowId& window);
+    void activateSdkTask(int pos);
     void onDesktopChanged();
 
     ////////////////////////////
@@ -158,29 +150,29 @@ private slots:
     bool checkButton(QuickLaunchAction* action);
     void removeButton(QuickLaunchAction* action);
     void removeButton(QString exec);
-    void buttonDeleted();
+    void buttonSdkDeleted();
     void removeFromTaskbar(QString arg);
     void switchButtons(UKUITaskGroup *dst_button, UKUITaskGroup *src_button);
     QString readFile(const QString &filename);
 
     void addToTaskbar(QString arg);
+    void addSdkToTaskbar(QString arg);
 
-    void wlKwinSigHandler(quint32 wl_winId, int opNo, QString wl_iconName, QString wl_caption);
     void readPanelConfig(bool isTabletMode);
 
     void securityControlApps(QString mode);
 
 private:
     typedef QMap<WId, UKUITaskGroup*> windowMap_t;
+    typedef QMap<qint32, UKUITaskGroup*> windowSdkMap_t;
 
 private:
-    void addWindow(WId window);
-    void addButton(QuickLaunchAction* action);
-    windowMap_t::iterator removeWindow(windowMap_t::iterator pos);
+    void addWindow(const WindowId& window);
+    void addSdkButton(QuickLaunchAction* action);
+    windowSdkMap_t::iterator removeWindow(windowSdkMap_t::iterator pos);
     void buttonMove(UKUITaskGroup * dst, UKUITaskGroup * src, QPoint const & pos);
     void doInitGroupButton(QString sname);
-    void initRelationship();
-
+    //黑白名单函数
     void addButtonForQuicklanch(QList<QMap<QString, QVariant> > apps);
     void removeBlackListApp();
     void addWhiteListApp();
@@ -189,15 +181,12 @@ private:
     QDBusInterface *m_interface;
     QStringList m_controlAppList;
 
-
     enum TaskStatus{NORMAL, HOVER, PRESS};
     TaskStatus m_taskStatus;
 
     /// quicklaunch parameter
     QVector<UKUITaskGroup*> m_vBtn;
     QGSettings *m_settings;
-
-    QWidget *m_tmpWidget;
 
     QLabel *m_beginMaskLabel;
     QLabel *m_endMaskLabel;
@@ -206,9 +195,10 @@ private:
     void setMaskPostion();
 
 private:
-    QMap<WId, UKUITaskGroup*> m_knownWindows; //!< Ids of known windows (mapping to buttons/groups)
-    QList <WId> m_swid;
+    QMap<qint32, UKUITaskGroup*> m_knownSdkWindows;
+    QList <qint32> m_sdkSwid;
     UKUi::GridLayout *m_layout;
+    QSignalMapper *m_signalMapper;
 
     // Settings
     Qt::ToolButtonStyle m_buttonStyle;
@@ -219,7 +209,7 @@ private:
     bool m_autoRotate;
     bool m_groupingEnabled;
 
-    bool acceptWindow(WId window) const;
+    bool acceptWindow(const WindowId& window) const;
     void setButtonStyle(Qt::ToolButtonStyle buttonStyle);
     void settingsChanged();
     QList<QMap<QString, QVariant> > copyQuicklaunchConfig();
@@ -236,15 +226,9 @@ private:
 
     IUKUIPanelPlugin *m_plugin;
     LeftAlignedTextStyle *m_style;
-    UKUITaskBarIcon *m_taskbarIcon;
     QWidget *m_allFrame;
     QWidget *m_placeHolder;
     QGSettings *m_changeTheme;
-    QHash<QString,QString> m_androidIconHash;
-
-    QHash<QString,QString> matchAndroidIcon();
-    QString captionExchange(QString str);
-    void addWindow_wl(QString iconName, QString caption, WId window);
 
 public slots:
     void WindowAddtoTaskBar(QString arg);

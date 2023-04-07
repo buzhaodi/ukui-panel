@@ -45,6 +45,10 @@
 #include <QGSettings>
 #include <QPainter>
 #include <QMenu>
+#include <QProcess>
+
+#include <windowmanager/windowmanager.h>
+using namespace kdk;
 
 class QPainter;
 class QPalette;
@@ -71,21 +75,24 @@ class UKUITaskButton : public QToolButton
     Q_PROPERTY(Qt::Corner origin READ origin WRITE setOrigin)
 
 public:
-    explicit UKUITaskButton(const WId window, UKUITaskBar * taskBar, QWidget *parent = 0);
-    explicit UKUITaskButton(QString iconName, QString caption, const WId window, UKUITaskBar * taskbar, QWidget *parent = 0);
+    explicit UKUITaskButton(const QString & groupName, const WindowId& window, UKUITaskBar * taskBar, QWidget *parent = 0);
     UKUITaskButton(QuickLaunchAction * act, IUKUIPanelPlugin * plugin, QWidget* parent = 0);
     virtual ~UKUITaskButton();
 
-    bool isApplicationHidden() const;
-    bool isApplicationActive() const;
-    WId windowId() const { return m_window; }
+    WindowId sdkWindowId() const { return m_sdkWindow; }
 
     bool hasUrgencyHint() const { return m_urgencyHint; }
     void setUrgencyHint(bool set);
+    void setSdkUrgencyHint(bool set);
 
     bool isOnDesktop(int desktop) const;
-    void setLeaderWindow(WId leaderWindow);
-    bool isLeaderWindow(WId compare) { return m_window == compare; }
+    bool isOnCurrentScreen() const;
+    bool isMinimized() const;
+    bool isSdkMinimized() const;
+    bool isSdkFocusState() const;
+    void updateSdkText();
+    void setLeaderWindow(const WindowId& leaderWindow);
+    bool isLeaderWindow(const WindowId& compare) { return m_sdkWindow == compare; }
 
     Qt::Corner origin() const;
     virtual void setAutoRotation(bool value, IUKUIPanel::Position position);
@@ -96,7 +103,6 @@ public:
     static QString mimeDataFormat() { return QLatin1String("ukui/UKUITaskButton"); }
     /*! \return true if this buttom received DragEnter event (and no DragLeave event yet)
      * */
-    bool hasDragAndDropHover() const;
 
 
     QHash<QString,QString> settingsMap();
@@ -104,19 +110,15 @@ public:
 
     void toDoModifyQuicklaunchMenuAction(bool direction) { modifyQuicklaunchMenuAction(direction);}
 
-    bool m_isWinActivate;  //1为激活状态，0为隐藏状态
-    QString m_iconName;
-    QString m_caption;
-
     inline IUKUIPanelPlugin * plugin() const { return m_plugin; }
 
 public slots:
-    void raiseApplication();
-    void minimizeApplication();
+    void raiseSdkApplication();
+    void minimizeSdkApplication();
     void closeApplication();
     void setOrigin(Qt::Corner);
 
-    void updateIcon();
+    void updateSdkIcon();
 
     //////
 
@@ -138,7 +140,6 @@ protected:
     void leaveEvent(QEvent *);
     void paintEvent(QPaintEvent *);
 
-    void setWindowId(WId wid) {m_window = wid;}
     virtual QMimeData * mimeData();
     static bool m_draggging;
 
@@ -146,10 +147,10 @@ private:
     bool m_statFlag = true;
 
     WId m_window;
+    WindowId m_sdkWindow;
     bool m_urgencyHint;
     QPoint m_dragStartPosition;
     Qt::Corner m_origin;
-    bool m_drawPixmap;
     UKUITaskBar * m_parentTaskBar;
     IUKUIPanelPlugin * m_plugin;
     enum TaskButtonStatus{NORMAL, HOVER, PRESS};
@@ -160,22 +161,16 @@ private:
     // must be activated so that the use can continue dragging to the window
     QTimer * m_DNDTimer;
     QGSettings *m_gsettings;
-    QGSettings *m_styleGSettings;
-
 
     ///////////////////////////////////
     QuickLaunchAction *m_act;
     QAction *m_deleteAct;
     QMenu *m_menu;
-    QPoint m_dragStart;
-    TaskButtonStatus m_quickLanuchStatus;
-    CustomStyle m_toolButtonStyle;
     QGSettings *m_gsettingsQuickLaunch;
 
     void modifyQuicklaunchMenuAction(bool direction);
 private slots:
-    void activateWithDraggable();
-    void setSystemStyle();
+    void activateSdkWithDraggable();
 
 
 signals:
@@ -183,8 +178,6 @@ signals:
     void dragging(QObject * dragSource, QPoint const & pos);
     //////////////////////////////////
     void buttonDeleted();
-    void switchButtons(UKUITaskButton *from, UKUITaskButton *to);
-    void t_saveSettings();
 };
 
 
@@ -204,7 +197,6 @@ public:
 private:
     UKUITaskButton *m_button;
 };
-typedef QHash<WId,UKUITaskButton*> UKUITaskButtonHash;
-//typedef QHash<WId,QWidget*> UKUITaskButtonHash;
+typedef QHash<qint64, UKUITaskButton*> UKUISdkTaskButtonHash;
 
 #endif // UKUITASKBUTTON_H
