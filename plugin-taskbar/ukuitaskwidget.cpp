@@ -462,10 +462,17 @@ void UKUITaskWidget::getSysTransparency()
 
 void UKUITaskWidget::paintEvent(QPaintEvent *event)
 {
+    QStyleOption opt;
+    opt.init(this);
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
+    QColor color= palette().color(QPalette::BrightText);
+    color.setAlphaF(0.15);
+    p.setPen(color);
+    p.drawRoundedRect(opt.rect,12,12);
+
     QPainterPath rectPath;
-    rectPath.addRoundedRect(this->rect().adjusted(2, 2, -2, -2), 12, 12);
+    rectPath.addRoundedRect(this->rect().adjusted(1, 1, -1, -1), 12, 12);
     QPixmap pixmap(this->rect().size());
     pixmap.fill(Qt::transparent);
 
@@ -488,7 +495,7 @@ void UKUITaskWidget::paintEvent(QPaintEvent *event)
     pixmapPainter2.drawPath(rectPath);
 
     // 绘制阴影
-    p.drawPixmap(this->rect(), pixmap, pixmap.rect());
+//    p.drawPixmap(this->rect(), pixmap, pixmap.rect());
 
     // 绘制底色
     p.save();
