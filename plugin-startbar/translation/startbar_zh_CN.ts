@@ -39,7 +39,7 @@
     </message>
     <message>
         <location filename="../startmenu_button.cpp" line="112"/>
-        <source>Logout</source>
+        <source>Log Out</source>
         <translation>注销</translation>
     </message>
     <message>
@@ -64,7 +64,7 @@
     </message>
     <message>
         <location filename="../startmenu_button.cpp" line="140"/>
-        <source>Power Off</source>
+        <source>Shut Down</source>
         <translation>关机</translation>
     </message>
 </context>

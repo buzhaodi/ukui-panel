@@ -52,8 +52,6 @@
 
 #include <KWindowSystem/KWindowSystem>
 #include <KWindowSystem/NETWM>
-//#include <glib.h>
-//#include <gio/gio.h>
 #include <QGSettings>
 // Turn on this to show the time required to load each plugin during startup
 // #define DEBUG_PLUGIN_LOADTIME
@@ -61,7 +59,7 @@
 #include "common_fun/ukuipanel_infomation.h"
 #include "common_fun/dbus-adaptor.h"
 #include "common_fun/panel_commission.h"
-
+#include "windowmanager/windowmanager.h"
 
 /************************************************
  Returns the Position by the string.
@@ -307,7 +305,10 @@ void UKUIPanel::setPanelHide(bool model)
     if (model) {
         hide();
     } else {
+        //切换平板模式任务栏hide后再切回来，任务栏的surface发生了改变。wayland下需要重新设置dock属性
+        setAttribute(Qt::WA_X11NetWmWindowTypeDock);
         show();
+        KWindowSystem::setType(effectiveWinId(), NET::Dock);
         realign();
     }   
 }
@@ -543,9 +544,9 @@ void UKUIPanel::setPanelGeometry(bool animate)
                 rect.moveTop(currentScreen.top());
         } else {
             if (m_hidden)
-                rect.moveTop(currentScreen.height() - PANEL_HIDE_SIZE);
+                rect.moveTop(currentScreen.bottom() - PANEL_HIDE_SIZE);
             else
-                rect.moveBottom(currentScreen.height());
+                rect.moveBottom(currentScreen.bottom());
         }
         qDebug()<<"ukui-panel Rect is :"<<rect;
     } else {
@@ -609,7 +610,7 @@ void UKUIPanel::setPanelGeometry(bool animate)
             m_animation->start();
         } else {
             setMargins();
-            setGeometry(rect);
+            kdk::WindowManager::setGeometry(this->windowHandle(), rect);
         }
     }
     QDBusMessage message =QDBusMessage::createSignal("/panel/position", "org.ukui.panel", "UKuiPanelPosition");
@@ -686,22 +687,13 @@ void UKUIPanel::updateWmStrut()
         // Though the spec only mention Xinerama and did not mention XRandR, the rule should still be applied.
         // At least openbox is implemented like this.
 
-        //修复任务栏在缩放下出现的缝隙问题
-        int panSize = rect.bottom() - rect.top();
-        int x = 0;
-        if(panSize != m_panelSize)
-            x = 1;
-        else
-            x = 0;
-
-
         switch (m_position)
         {
         case UKUIPanel::PositionTop:
             KWindowSystem::setExtendedStrut(wid,
                                             /* Left   */  0, 0, 0,
                                             /* Right  */  0, 0, 0,
-                                            /* Top    */  getReserveDimension()-x, rect.left(), rect.right(),
+                                            /* Top    */  getReserveDimension(), rect.left(), rect.right(),
                                             /* Bottom */  0, 0, 0
                                             );
             break;
@@ -711,7 +703,7 @@ void UKUIPanel::updateWmStrut()
                                             /* Left   */  0, 0, 0,
                                             /* Right  */  0, 0, 0,
                                             /* Top    */  0, 0, 0,
-                                            /* Bottom */  getReserveDimension()-x, rect.left(), rect.right()
+                                            /* Bottom */  getReserveDimension(), rect.left(), rect.right()
                                             );
             break;
 

@@ -20,23 +20,35 @@
 #include <QFile>
 #include <QDebug>
 #include <QDir>
-
+#include "kysdk/applications/windowmanager/windowmanager.h"
 
 ConvertDesktopToWinId::ConvertDesktopToWinId()
 {
     //connect(KWindowSystem::self(), &KWindowSystem::windowAdded, this, &ConvertDesktopToWinId::tranIdToDesktop);
 }
 
-QString ConvertDesktopToWinId::tranIdToDesktop(WId id)
+QString ConvertDesktopToWinId::tranIdToDesktop(int id)
 {
     QString desktopName = confirmDesktopFile(id);
     qDebug() << "desktopName is :" << desktopName;
     return desktopName;
 }
 
-QString ConvertDesktopToWinId::confirmDesktopFile(WId id)
+int ConvertDesktopToWinId::getPidFromInfo(int id)
 {
+    //x环境下输入wid转成pid, wayland下windowId转pid
     KWindowInfo info(id, 0, NET::WM2AllProperties);
+    if (info.valid()) {
+        m_pid = info.pid();
+    } else {
+        m_pid = kdk::WindowManager::getPid(id);
+    }
+    return m_pid;
+}
+
+QString ConvertDesktopToWinId::confirmDesktopFile(int id)
+{
+    m_pid = getPidFromInfo(id);
     m_desktopfilePath = "";
     QDir infoDir(DEKSTOP_FILE_PATH);
     m_list = infoDir.entryInfoList();
@@ -52,12 +64,11 @@ QString ConvertDesktopToWinId::confirmDesktopFile(WId id)
 
     //第一种方法：比较名字一致性
     if (m_desktopfilePath.isEmpty()) {
-        m_classClass = info.windowClassClass().toLower();
-        m_className = info.windowClassName();
+        m_className = kdk::WindowManager::getWindowGroup(id);
 
         //匹配安卓兼容
         if (m_className == "kylin-kmre-window") {
-            searchAndroidApp(info);
+            searchAndroidApp(id);
             return m_desktopfilePath;
         }
 
@@ -67,7 +78,7 @@ QString ConvertDesktopToWinId::confirmDesktopFile(WId id)
             return m_desktopfilePath;
         }
 
-        QFile file(QString("/proc/%1/status").arg(info.pid()));
+        QFile file(QString("/proc/%1/status").arg(m_pid));
         if (file.open(QIODevice::ReadOnly)) {
             char buf[1024];
             qint64 len=file.readLine(buf,sizeof(buf));
@@ -77,15 +88,14 @@ QString ConvertDesktopToWinId::confirmDesktopFile(WId id)
         }
         compareClassName();
     }
-
     //第二种方法：获取点击应用时大部分desktop文件名
     if (m_desktopfilePath.isEmpty()) {
-        searchFromEnviron(info);
+        searchFromEnviron(id);
     }
 
     //第三种方法：比较cmd命令行操作一致性
     if (m_desktopfilePath.isEmpty()) {
-        QFile file(QString("/proc/%1/cmdline").arg(info.pid()));
+        QFile file(QString("/proc/%1/cmdline").arg(m_pid));
         if (file.open(QIODevice::ReadOnly)) {
             char buf[1024];
             qint64 len=file.readLine(buf,sizeof(buf));
@@ -103,14 +113,14 @@ QString ConvertDesktopToWinId::confirmDesktopFile(WId id)
     return m_desktopfilePath;
 }
 
-void ConvertDesktopToWinId::searchAndroidApp(KWindowInfo info)
+void ConvertDesktopToWinId::searchAndroidApp(int id)
 {
     QDir androidDir(QString(QDir::homePath() + ANDROID_FILE_PATH));
     m_androidList = androidDir.entryInfoList();
     m_androidList.removeAll(QDir::homePath() + ANDROID_APP_CURRENT);
     m_androidList.removeAll(QDir::homePath() + ANDROID_APP_UPER);
 
-    QFile file(QString("/proc/%1/cmdline").arg(info.pid()));
+    QFile file(QString("/proc/%1/cmdline").arg(m_pid));
     file.open(QIODevice::ReadOnly);
     QByteArray cmd = file.readAll();
     file.close();
@@ -150,9 +160,9 @@ void ConvertDesktopToWinId::searchTXeduApp(WId id)
     }
 }
 
-void ConvertDesktopToWinId::searchFromEnviron(KWindowInfo info)
+void ConvertDesktopToWinId::searchFromEnviron(int id)
 {
-    QFile file("/proc/" + QString::number(info.pid()) + "/environ");
+    QFile file("/proc/" + QString::number(m_pid) + "/environ");
     file.open(QIODevice::ReadOnly);
     QByteArray BA = file.readAll();
     file.close();
@@ -189,7 +199,7 @@ void ConvertDesktopToWinId::compareClassName()
         }
         path_desktop_name = path_desktop_name.mid(path_desktop_name.lastIndexOf("/") + 1);
         path_desktop_name = path_desktop_name.left(path_desktop_name.lastIndexOf("."));
-        if (path_desktop_name == m_classClass || path_desktop_name == m_className || path_desktop_name == m_statusName)  {
+        if (path_desktop_name == m_className || path_desktop_name == m_statusName)  {
             m_desktopfilePath = fileInfo.filePath();
             break;
         }

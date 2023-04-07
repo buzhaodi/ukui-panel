@@ -20,6 +20,7 @@ set(SOURCES
     ukuitaskwidget.cpp
     ukuitaskclosebutton.cpp
     quicklaunchaction.cpp
+    qml.qrc
 )
 
 find_package(X11 REQUIRED)
@@ -68,7 +69,7 @@ install(FILES
     PERMISSIONS OWNER_EXECUTE OWNER_WRITE OWNER_READ GROUP_EXECUTE GROUP_READ GROUP_WRITE WORLD_READ WORLD_WRITE WORLD_EXECUTE
     GROUP_EXECUTE GROUP_READ
 )
-install(FILES ./preview.qml
+install(FILES ./qml/preview.qml
     DESTINATION "/usr/share/ukui/ukui-panel/plugin-taskbar")
 
 include(../cmake/UkuiPluginTranslationTs.cmake)
