@@ -67,7 +67,7 @@
 #define PANEL_SIZE_SMALL_V 47
 #define POPUP_BORDER_SPACING 4
 #define SETTINGS_SAVE_DELAY 1000
-
+//panel gsettings
 #define PANEL_SETTINGS      "org.ukui.panel.settings"
 #define PANEL_SIZE_KEY      "panelsize"
 #define ICON_SIZE_KEY       "iconsize"
@@ -76,6 +76,12 @@
 #define LOCK_PANEL          "lockpanel"
 #define HIDE_PANEL          "hidepanel"
 #define ABOUT_KYLIN_DISPLAY "aboutkylin-display"
+
+//panel-daemon DBUS
+#define UKUI_PANEL_DAEMON           "org.ukui.panel.daemon"
+#define UKUI_PANEL_DAEMON_PATH      "/convert/desktopwid"
+#define UKUI_PANEL_DAEMON_INTERFACE "org.ukui.panel.daemon"
+#define UKUI_PANEL_DAEMON_METHOD    "WIDToDesktop"
 
 #define TRANSPARENCY_SETTINGS       "org.ukui.control-center.personalise"
 #define TRANSPARENCY_KEY            "transparency"
@@ -92,6 +98,9 @@
 #define STYLE_NAME_KEY_LIGHT       "ukui-light"
 #define STYLE_NAME_KEY_WHITE       "ukui-white"
 #define STYLE_NAME_KEY_ICONTHEME   "iconThemeName"
+
+#define MAX_SIZE_OF_Thumb   16777215
+#define PANEL_CONFIG_PATH  "/usr/share/ukui/ukui-panel/panel-commission.ini"
 
 #endif // COMMON_H
 
