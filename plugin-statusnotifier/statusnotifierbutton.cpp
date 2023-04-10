@@ -46,7 +46,7 @@ StatusNotifierButton::StatusNotifierButton(QString service, QString objectPath, 
     : StatusNotifierButtonAbstract(parent),
     m_menu(nullptr),
     m_menuImporter(nullptr),
-    m_status(Passive),
+    m_status(PASSIVE),
     m_fallbackIcon(QIcon::fromTheme("application-x-executable")),
     m_plugin(plugin)
 {
@@ -61,13 +61,20 @@ StatusNotifierButton::StatusNotifierButton(QString service, QString objectPath, 
 
     hideAbleStatusNotifierButton();
     connect(this,&StatusNotifierButton::paramReady,this,[=]() {
+        qInfo()<<" Itme paramReady:" << "m_id:" << m_id << this->m_iconStatus << !m_paramInit;
         if(!this->m_id.isEmpty() && this->m_iconStatus && !m_paramInit) {
             emit layoutReady();
             m_paramInit = true;
         } else {
             if(this->m_id.isEmpty()) {
-                if(m_count < 5)      //超过5次将不再获取
-                    hideAbleStatusNotifierButton();
+                if(m_count < 10) {     //超过10次将不再获取
+                    QTimer::singleShot(500,[this] {
+                        hideAbleStatusNotifierButton();
+                    });
+                    qWarning()<<"Get item id for the"<<m_count<<"time";
+                } else {
+                    qCritical()<<"count more than 10 times, "<<m_id<<m_toolTipTitle<<service<<"Load failed!";
+                }
                 m_count++;
             }
         }
@@ -95,9 +102,9 @@ StatusNotifierButton::StatusNotifierButton(QString service, QString objectPath, 
     m_interface->propertyGetAsync(QLatin1String("IconThemePath"), [this] (QString value) {
         m_themePath = value;
         //do the logic of icons after we've got the theme path
-        refetchIcon(Active);
-        refetchIcon(Passive);
-        refetchIcon(NeedsAttention);
+        refetchIcon(ACTIVE);
+        refetchIcon(PASSIVE);
+        refetchIcon(NEEDSATTENTION);
     });
     this->setProperty("useIconHighlightEffect", 0x10);
     newToolTip();
@@ -121,17 +128,17 @@ StatusNotifierButton::~StatusNotifierButton()
 
 void StatusNotifierButton::newIcon()
 {
-    refetchIcon(Passive);
+    refetchIcon(ACTIVE);
 }
 
 void StatusNotifierButton::newOverlayIcon()
 {
-    refetchIcon(Active);
+    refetchIcon(ACTIVE);
 }
 
 void StatusNotifierButton::newAttentionIcon()
 {
-    refetchIcon(NeedsAttention);
+    refetchIcon(NEEDSATTENTION);
 }
 
 void StatusNotifierButton::refetchIcon(Status status)
@@ -141,10 +148,10 @@ void StatusNotifierButton::refetchIcon(Status status)
     });
 
     QString nameProperty, pixmapProperty;
-    if (status == Active) {
+    if (status == ACTIVE) {
         nameProperty = QLatin1String("IconName");
         pixmapProperty = QLatin1String("IconPixmap");
-    } else if (status == NeedsAttention) {
+    } else if (status == NEEDSATTENTION) {
         nameProperty = QLatin1String("AttentionIconName");
         pixmapProperty = QLatin1String("AttentionIconPixmap");
     } else {
@@ -181,21 +188,21 @@ void StatusNotifierButton::refetchIcon(Status status)
                 }
             }
             switch (status) {
-                case Active:
+                case ACTIVE:
                     m_icon = nextIcon;
                     break;
-                case NeedsAttention:
+                case NEEDSATTENTION:
                     m_attentionIcon = nextIcon;
                     break;
             }
             resetIcon();
         } else {
             m_interface->propertyGetAsync(pixmapProperty, [this, status, pixmapProperty] (IconPixmapList iconPixmaps) {
+
                 if (iconPixmaps.empty())
                     return;
 
                 QIcon nextIcon;
-
                 for (IconPixmap iconPixmap: iconPixmaps) {
                     if (!iconPixmap.bytes.isNull()) {
                         QImage image((uchar*) iconPixmap.bytes.data(), iconPixmap.width,
@@ -205,14 +212,18 @@ void StatusNotifierButton::refetchIcon(Status status)
                         for (const uchar *src = image.constBits(); src < end; src += 4, dest += 4)
                             qToUnaligned(qToBigEndian<quint32>(qFromUnaligned<quint32>(src)), dest);
 
+                        QString style = m_themeSettings->get(STYLE_NAME).toString();
+                        if(style == STYLE_NAME_KEY_DARK || style == STYLE_NAME_KEY_DEFAULT) {
+                            image = getBlackThemeIcon(image);
+                        }
                         nextIcon.addPixmap(QPixmap::fromImage(image));
                     }
                 }
                 switch (status) {
-                    case Active:
+                    case ACTIVE:
                         m_icon = nextIcon;
                         break;
-                    case NeedsAttention:
+                    case NEEDSATTENTION:
                         m_attentionIcon = nextIcon;
                         break;
                 }
@@ -247,19 +258,20 @@ void StatusNotifierButton::newStatus(QString status)
 {
     Status newStatus;
     if (status == QLatin1String("Passive"))
-        newStatus = Passive;
+        newStatus = PASSIVE;
     else if (status == QLatin1String("Active"))
-        newStatus = Active;
+        newStatus = ACTIVE;
     else if(status == QLatin1String("NeedsAttention"))
-        newStatus = NeedsAttention;
+        newStatus = NEEDSATTENTION;
     else
-        newStatus = Active;
+        newStatus = ACTIVE;
 
     if (m_status == newStatus)
         return;
 
     m_status = newStatus;
     resetIcon();
+    emit layoutUpdate();
 }
 
 void StatusNotifierButton::contextMenuEvent(QContextMenuEvent* event)
@@ -292,7 +304,8 @@ void StatusNotifierButton::mouseMoveEvent(QMouseEvent *e)
             iconPixmap = ico.pixmap(ico.actualSize(size));
             QImage image = iconPixmap.toImage();
             if(m_themeSettings) { //深色模式下，拖拽提示图标反白
-                if(m_themeSettings->get(STYLE_NAME).toString() == STYLE_NAME_KEY_DARK) {
+                QString style = m_themeSettings->get(STYLE_NAME).toString();
+                if(style == STYLE_NAME_KEY_DARK || style == STYLE_NAME_KEY_DEFAULT) {
                     image = getBlackThemeIcon(image);
                     iconPixmap = QPixmap::fromImage(image);
                 }
@@ -301,7 +314,8 @@ void StatusNotifierButton::mouseMoveEvent(QMouseEvent *e)
             iconPixmap = m_iconPixmap;
             QImage image = m_iconPixmap.toImage();
             if(m_themeSettings) { //深色模式下，拖拽提示图标反白
-                if(m_themeSettings->get(STYLE_NAME).toString() == STYLE_NAME_KEY_DARK) {
+                QString style = m_themeSettings->get(STYLE_NAME).toString();
+                if(style == STYLE_NAME_KEY_DARK || style == STYLE_NAME_KEY_DEFAULT) {
                     image = getBlackThemeIcon(image);
                     iconPixmap = QPixmap::fromImage(image);
                 }
@@ -325,7 +339,7 @@ void StatusNotifierButton::mouseMoveEvent(QMouseEvent *e)
         this->setIcon(QIcon());
         drag->exec();
         drag->deleteLater();
-        refetchIcon(Passive);
+        refetchIcon(ACTIVE);
     }
     QToolButton::mouseMoveEvent(e);
 
@@ -346,6 +360,7 @@ void StatusNotifierButton::mouseReleaseEvent(QMouseEvent *event)
             m_menuImporter->updateMenu();
         } else {
             m_interface->ContextMenu(m_cursorLeftPos.x(), m_cursorLeftPos.y());
+            qDebug()<<"Tray proxy "<<m_id<<"contextMenu event.";
         }
     }
     update();
@@ -359,12 +374,11 @@ void StatusNotifierButton::wheelEvent(QWheelEvent *event)
 
 void StatusNotifierButton::resetIcon()
 {
-    this->setVisible(true);
-    if(m_status == Passive) {
+    if(m_status == PASSIVE) {
         this->setVisible(false);
         emit layoutUpdate();
         return;
-    } else if(m_status == Active) {
+    } else if(m_status == ACTIVE) {
         if(!m_icon.isNull())
             setIcon(m_icon);
         else if(!m_overlayIcon.isNull())
@@ -373,7 +387,7 @@ void StatusNotifierButton::resetIcon()
             qInfo()<<"Failed to get icon! Id:"<<m_id<<" status:"<<m_status;
             setIcon(m_fallbackIcon);
         }
-    } else if(m_status == NeedsAttention) {
+    } else if(m_status == NEEDSATTENTION) {
         if(!m_attentionIcon.isNull()) {
             setIcon(m_attentionIcon);
         } else {
@@ -383,6 +397,12 @@ void StatusNotifierButton::resetIcon()
     } else {
         qInfo()<<"Failed to get icon! Id:"<<m_id<<" status:"<<m_status;
         setIcon(m_fallbackIcon);
+    }
+
+    if(m_actionArea == STORAGE) {
+        m_foldState ? this->setVisible(false) : this->setVisible(true);
+    } else {
+        this->setVisible(true);
     }
 
     m_iconStatus=true;
@@ -398,11 +418,12 @@ void StatusNotifierButton::systemThemeChanges()
         connect(m_themeSettings, &QGSettings::changed, this, [=] (const QString &key) {
             if(key == ICON_THEME_NAME) {
                 //主题变化任务栏主动更新图标
-                refetchIcon(Passive);
+                refetchIcon(ACTIVE);
             }
             if(key == STYLE_NAME) {
                 //主题变化重新设置按钮背景颜色属性
                 setHoverBtnProperty();
+                refetchIcon(ACTIVE);
             }
         });
     }
@@ -414,8 +435,10 @@ void StatusNotifierButton::updataItemMenu()
     if (m_menu && !m_menu->isEmpty()) {
         m_plugin->willShowWindow(m_menu);
         m_menu->exec(m_plugin->panel()->calculatePopupWindowPos(m_cursorLeftPos, m_menu->sizeHint()).topLeft()); //任务栏显示右键菜单
+        qDebug()<<"Tray display "<<m_id<<"contextMenu.";
     } else {
         m_interface->ContextMenu(m_cursorLeftPos.x(), m_cursorLeftPos.y()); //应用显示右键菜单
+        qDebug()<<"Tray proxy "<<m_id<<"contextMenu event.";
     }
 }
 
@@ -516,6 +539,31 @@ QString StatusNotifierButton::hideAbleStatusNotifierButton()
         emit paramReady();
     });
     return m_id;
+}
+
+int StatusNotifierButton::getStatus()
+{
+    return m_status;
+}
+
+bool StatusNotifierButton::getFoldState()
+{
+    return m_foldState;
+}
+
+void StatusNotifierButton::setFoldState(bool status)
+{
+    m_foldState = status;
+}
+
+int StatusNotifierButton::getActionArea()
+{
+    return m_actionArea;
+}
+
+void StatusNotifierButton::setActionArea(int actionArea)
+{
+    m_actionArea = actionArea;
 }
 
 void StatusNotifierButton::setHoverBtnProperty()

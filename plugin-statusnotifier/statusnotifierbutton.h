@@ -93,11 +93,14 @@ public:
     ~StatusNotifierButton();
     QString getTypeName() override {return QString("Item");}
 
-    enum Status
-    {
-        Passive, Active, NeedsAttention
-    };
+    enum Status{PASSIVE=0, ACTIVE, NEEDSATTENTION};
+    enum ActionArea{UNDEFINED=0,STORAGE,SHOW,FIXED};
     QString hideAbleStatusNotifierButton();
+    int getStatus();
+    bool getFoldState();
+    void setFoldState(bool status);
+    int getActionArea();
+    void setActionArea(int actionArea);
     static QString mimeDataFormat() { return QLatin1String("x-ukui/statusnotifier-button"); }
 
 public slots:
@@ -118,16 +121,18 @@ private:
     MenuImporter *m_menuImporter;
     QMenu *m_menu;
     Status m_status;
-
     QString m_themePath;
     QIcon m_icon, m_overlayIcon, m_attentionIcon, m_fallbackIcon;
     QPixmap m_iconPixmap;
+
+    bool m_foldState;
+    int m_actionArea = UNDEFINED;
 
     QPoint m_dragStart;
 
     IUKUIPanelPlugin* m_plugin;
 
-    uint m_count = 0;
+    uint m_count = 0; //使用静态变量，节省内存空间
     bool m_paramInit=false;
     QGSettings *m_themeSettings;
     QPoint m_cursorLeftPos;

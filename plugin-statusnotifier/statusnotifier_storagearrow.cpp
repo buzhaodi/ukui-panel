@@ -69,7 +69,7 @@ void StatusNotifierStorageArrow::dragEnterEvent(QDragEnterEvent *event)
 {
     const StatusNotifierButtonMimeData *mimeData = qobject_cast<const StatusNotifierButtonMimeData*>(event->mimeData());
     if (mimeData && mimeData->button()){
-        if(m_gsettings){
+        if(m_gsettings && m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()==false) {
             m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,true);
             setArrowIcon();
         }
@@ -99,18 +99,15 @@ void StatusNotifierStorageArrow::mouseReleaseEvent(QMouseEvent *event)
             if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
                 setIcon(QIcon::fromTheme("ukui-start-symbolic"));
                 m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,false);
-            }
-            else {
+            } else {
                 setIcon(QIcon::fromTheme("ukui-end-symbolic"));
                 m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,true);
             }
-        }
-        else{
+        } else{
             if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
                 setIcon(QIcon::fromTheme("ukui-up-symbolic"));
                 m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,false);
-            }
-            else {
+            } else {
                 setIcon(QIcon::fromTheme("ukui-down-symbolic"));
                 m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,true);
             }
@@ -150,7 +147,8 @@ void StatusNotifierStorageArrow::systemThemeChanges()
     }
 }
 
-void StatusNotifierStorageArrow::resizeEvent(QResizeEvent *event){
+void StatusNotifierStorageArrow::resizeEvent(QResizeEvent *event)
+{
     if (m_plugin->panel()->isHorizontal()) {
         this->setIconSize(QSize(this->width()*0.5,this->width()*0.5));
     } else {

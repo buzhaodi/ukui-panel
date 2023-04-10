@@ -32,6 +32,7 @@
 #include <QPushButton>
 #include "../panel/iukuipanelplugin.h"
 #include "../panel/common_fun/listengsettings.h"
+#include "calendarbuttontext.h"
 
 
 class CalendarButton : public QPushButton
@@ -53,7 +54,7 @@ Q_SIGNALS:
     void pressShowHideCalendar();
 private Q_SLOTS:
     void setControlTime();
-    void updateTimeText(QString timerStr);
+    void updateBtnText(QString timerStr);
 private:
     IUKUIPanelPlugin * m_plugin;
     QWidget *m_parent;
