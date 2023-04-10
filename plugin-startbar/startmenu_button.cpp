@@ -85,12 +85,12 @@ void StartMenuButton::mouseReleaseEvent(QMouseEvent* event)
 
 void StartMenuButton::contextMenuEvent(QContextMenuEvent *event)
 {
-    rightPressMenu=new QMenu();
+    rightPressMenu = new QMenu(this);
     rightPressMenu->setAttribute(Qt::WA_DeleteOnClose);
 
-    QMenu *pUserAction=new QMenu(tr("User Action"));              //用户操作
-    QMenu *pSleepHibernate=new QMenu(tr("Suspend or Hibernate"));   //休眠或睡眠
-    QMenu *pPowerSupply=new QMenu(tr("Power Supply"));            //电源
+    QMenu *pUserAction = new QMenu(tr("User Action"), this);              //用户操作
+    QMenu *pSleepHibernate = new QMenu(tr("Suspend or Hibernate"), this);   //休眠或睡眠
+    QMenu *pPowerSupply = new QMenu(tr("Power Supply"), this);            //电源
     rightPressMenu->addMenu(pUserAction);
     if (QString::compare(getCanHibernateResult(),"yes") == 0 ||
         QString::compare(getCanSuspendResult(),"yes") == 0) {
@@ -109,7 +109,7 @@ void StartMenuButton::contextMenuEvent(QContextMenuEvent *event)
                                );                                     //切换用户
     }
     pUserAction->addAction(QIcon::fromTheme("system-log-out-symbolic"),
-                           tr("Logout"),
+                           tr("Log Out"),
                            this, SLOT(SessionLogout())
                            );                                     //注销
 
@@ -137,12 +137,18 @@ void StartMenuButton::contextMenuEvent(QContextMenuEvent *event)
                                 this, SLOT(TimeShutdown())
                                 );                                  //定时开关机
     pPowerSupply->addAction(QIcon::fromTheme("system-shutdown-symbolic"),
-                            tr("Power Off"),
+                            tr("Shut Down"),
                             this, SLOT(SessionShutdown())
                             );                                      //关机
 
     rightPressMenu->setGeometry(m_plugin->panel()->calculatePopupWindowPos(mapToGlobal(event->pos()), rightPressMenu->sizeHint()));
     rightPressMenu->show();
+    //解决触摸长按时显示出右键菜单后，按钮三态不消失问题
+    QObject::connect(rightPressMenu, &QMenu::destroyed, this, [&](){
+        this->setAttribute(Qt::WA_UnderMouse, false);
+        this->setDown(false);
+        this->update();
+    });
 }
 
 /*开始菜单按钮右键菜单选项，与开始菜单中电源按钮的右键功能是相同的*/

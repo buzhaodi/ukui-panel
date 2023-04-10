@@ -25,9 +25,9 @@ find_package(KF5WindowSystem REQUIRED)
 pkg_check_modules(GLIB2 REQUIRED glib-2.0 gio-2.0 udisks2)
 pkg_check_modules(QGS REQUIRED gsettings-qt)
 
-
 include_directories(${GLIB2_INCLUDE_DIRS})
 include_directories(${QGS_INCLUDE_DIRS})
+
 add_executable(panel-daemon
     jsonwathcer/jsonwacther.cpp
     jsonwathcer/jsonwacther.h
@@ -53,7 +53,20 @@ add_executable(panel-daemon
 
 add_definitions(-DQT_MESSAGELOGCONTEXT)
 
-target_link_libraries(${PROJECT_NAME}  Qt5::Widgets Qt5::DBus Qt5::Network ${GLIB2_LIBRARIES} ${QGS_LIBRARIES} KF5::WindowSystem)
+pkg_check_modules(KYSDKWAYLANDHELPER_PKG kysdk-waylandhelper)
+target_include_directories(${PROJECT_NAME} PRIVATE ${KYSDKWAYLANDHELPER_PKG_INCLUDE_DIRS})
+target_link_directories(${PROJECT_NAME} PRIVATE ${KYSDKWAYLANDHELPER_PKG_LIBRARY_DIRS} KF5::WindowSystem)
+target_link_libraries(${PROJECT_NAME} ${KYSDKWAYLANDHELPER_PKG_LIBRARIES})
+
+target_link_libraries(${PROJECT_NAME}
+    Qt5::Widgets
+    Qt5::DBus
+    Qt5::Network
+    ${GLIB2_LIBRARIES}
+    ${QGS_LIBRARIES}
+    KF5::WindowSystem
+    )
+
 
 install(TARGETS panel-daemon DESTINATION bin)
 

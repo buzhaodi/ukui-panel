@@ -35,7 +35,7 @@
     </message>
     <message>
         <location filename="../startmenu_button.cpp" line="112"/>
-        <source>Logout</source>
+        <source>Log Out</source>
         <translation>ཐོ་ཁོངས་ནས་འདོར་བ།</translation>
     </message>
     <message>
@@ -60,7 +60,7 @@
     </message>
     <message>
         <location filename="../startmenu_button.cpp" line="140"/>
-        <source>Power Off</source>
+        <source>Shut Down</source>
         <translation>འཁོར་ཁ་རྒྱག་པ།</translation>
     </message>
 </context>

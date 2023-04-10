@@ -64,18 +64,14 @@ public:
     void show();
 
     // Layout
-    int indexOf(UKUITaskButton *button) { return layout()->indexOf(button); }
-    int count() { return layout()->count(); }
-    QLayoutItem * itemAt(int i) { return layout()->itemAt(i); }
-    int spacing() { return layout()->spacing(); }
-//    void addButton(UKUITaskButton* button) { layout()->addWidget(button); }
-    void addTaskWidget(UKUITaskWidget* taskWidget) { layout()->addWidget(taskWidget); }
     void removeWidget(QWidget *button) { layout()->removeWidget(button); }
     void pubcloseWindowDelay() { closeWindowDelay(); }
 
 
-    void addWindow(WId window,UKUITaskBar *bar);
-    void onWindowRemoved(WId window);
+    void addWindow(const WindowId& id,UKUITaskBar *bar);
+    void onWindowRemoved(const WindowId& id);
+    void onWindowChanged(const WindowId& id);
+
     void caculateTaskWidget();
     void caculateQmlWidget();
     void showPreviewMode();
@@ -85,12 +81,11 @@ public:
     void removeSrollWidget();
     void caculatePopupWidgetPos();
     QRect calculatePopupWindowPos(QPoint const & absolutePos, QSize const & windowSize) const;
-
+    void setRegionBlur();
 
 protected:
     void dragEnterEvent(QDragEnterEvent * event);
     void dragLeaveEvent(QDragLeaveEvent *event);
-    void dropEvent(QDropEvent * event);
     void leaveEvent(QEvent * event);
     void enterEvent(QEvent * event);
     void paintEvent(QPaintEvent * event);
@@ -106,8 +101,7 @@ private:
 
     bool isKeepShow = false;
 
-    UKUITaskWidgetHash m_widgetHash;
-    UKUITaskWidgetHash m_currentDeskWidget;
+    UKUISdkTaskWidgetHash m_widgetHash;
     int m_allWidgetWidth = 0;
     int m_allWidgetHeight = 0;
     bool m_isShowByList = false;
@@ -117,7 +111,7 @@ private:
     bool m_useOpenGL;
     QDBusInterface *m_interface;
     bool m_isXrender;
-
+    QGSettings *m_changeTheme;
 
 private slots:
     void killTimerDelay();

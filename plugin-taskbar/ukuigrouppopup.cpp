@@ -41,6 +41,8 @@
 #include <QtX11Extras/QX11Info>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
+#include <KWindowEffects>
+#include "common/common.h"
 
 #define OPENGL               "gl2"
 #define XRENDER              "xrender"
@@ -113,7 +115,6 @@ UKUIGroupPopup::UKUIGroupPopup(UKUITaskGroup *group):
     setWindowFlags(Qt::FramelessWindowHint | Qt::ToolTip);
     setAttribute(Qt::WA_AlwaysShowToolTips);
     setAttribute(Qt::WA_TranslucentBackground);
-    setProperty("useSystemStyleBlur", true);
     QSizePolicy sizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     setSizePolicy(sizePolicy);
 
@@ -140,60 +141,27 @@ UKUIGroupPopup::UKUIGroupPopup(UKUITaskGroup *group):
             m_isXrender = true;
         }
     }
+
+//    //监听主题改变，更新图标
+    const QByteArray id_Theme(ORG_UKUI_STYLE);
+    if (QGSettings::isSchemaInstalled(id_Theme)) {
+        m_changeTheme = new QGSettings(id_Theme);
+    } else {
+        qWarning() << "Icon Theme GSettings isn't Installed";
+        return;
+    }
+    connect(m_changeTheme, &QGSettings::changed, this, [=] (const QString &key) {
+        if (key == STYLE_NAME_KEY_ICONTHEME) {
+            for (auto it= m_widgetHash.begin(); it != m_widgetHash.end();it++) {
+                UKUITaskWidget *taskwidget = it.value();
+                taskwidget->updateSdkIcon();
+            }
+        }
+    });
 }
 
 UKUIGroupPopup::~UKUIGroupPopup()
 {
-}
-
-void UKUIGroupPopup::dropEvent(QDropEvent *event)
-{
-    qlonglong temp;
-    QDataStream stream(event->mimeData()->data(UKUITaskButton::mimeDataFormat()));
-    stream >> temp;
-    WId window = (WId) temp;
-
-    UKUITaskButton *button = nullptr;
-    int oldIndex(0);
-    // get current position of the button being dragged
-    for (int i = 0; i < layout()->count(); i++) {
-        UKUITaskButton *b = qobject_cast<UKUITaskButton*>(layout()->itemAt(i)->widget());
-        if (b && b->windowId() == window) {
-            button = b;
-            oldIndex = i;
-            break;
-        }
-    }
-
-    if (button == nullptr) {
-        return;
-    }
-
-    int newIndex = -1;
-    // find the new position to place it in
-    for (int i = 0; i < oldIndex && newIndex == -1; i++) {
-        QWidget *w = layout()->itemAt(i)->widget();
-        if (w && w->pos().y() + w->height() / 2 > event->pos().y()) {
-            newIndex = i;
-        }
-    }
-    const int size = layout()->count();
-    for (int i = size - 1; i > oldIndex && newIndex == -1; i--) {
-        QWidget *w = layout()->itemAt(i)->widget();
-        if (w && w->pos().y() + w->height() / 2 < event->pos().y()) {
-            newIndex = i;
-        }
-    }
-
-    if (newIndex == -1 || newIndex == oldIndex) {
-        return;
-    }
-
-    QVBoxLayout * l = qobject_cast<QVBoxLayout *>(layout());
-    l->takeAt(oldIndex);
-    l->insertWidget(newIndex, button);
-    l->invalidate();
-
 }
 
 void UKUIGroupPopup::dragEnterEvent(QDragEnterEvent *event)
@@ -322,8 +290,9 @@ void UKUIGroupPopup::sendCloseSigToKWin()
     QDBusConnection::sessionBus().send(message);
 }
 
-void UKUIGroupPopup::addWindow(WId window,UKUITaskBar *bar)
+void UKUIGroupPopup::addWindow(const WindowId& id,UKUITaskBar *bar)
 {
+    qint32 window = id.toInt();
     UKUITaskWidget *taskwidget = new UKUITaskWidget(window, bar, this);
     m_useOpenGL = taskwidget->canUseOpenGL();
     m_widgetHash.insert(window,taskwidget);
@@ -343,8 +312,9 @@ void UKUIGroupPopup::addWindow(WId window,UKUITaskBar *bar)
 
 }
 
-void UKUIGroupPopup::onWindowRemoved(WId window)
+void UKUIGroupPopup::onWindowRemoved(const WindowId& id)
 {
+    qint32 window = id.toInt();
     UKUITaskWidget *taskwidget = m_widgetHash.value(window);
     QSize widgetsize = taskwidget->size();
     m_widgetHash.remove(window);
@@ -360,7 +330,7 @@ void UKUIGroupPopup::onWindowRemoved(WId window)
     if(m_isShowByList) {
         int winWidth = LIST_WINDOW_WIDTH;
         int winheight = LIST_WINDOW_HEIGHT;
-        this->setFixedSize(winWidth,  winheight * m_group->visibleButtonsCount());
+        this->setFixedSize(winWidth,  winheight * m_group->visibleSdkButtonsCount());
         caculatePopupWidgetPos();
     } else {
         if(m_group->plugin()->panel()->isHorizontal()) {
@@ -369,6 +339,16 @@ void UKUIGroupPopup::onWindowRemoved(WId window)
             this->setFixedSize(QSize(this->width(), m_allWidgetHeight));
         }
     }
+}
+
+void UKUIGroupPopup::onWindowChanged(const WindowId& id)
+{
+//    if (prop.testFlag(NET::WMIcon) || prop2.testFlag(NET::WM2WindowClass)){
+        for (auto it= m_widgetHash.begin(); it != m_widgetHash.end();it++) {
+            UKUITaskWidget *taskwidget = it.value();
+            taskwidget->updateSdkIcon();
+        }
+//    }
 
 }
 
@@ -386,7 +366,7 @@ void UKUIGroupPopup::caculateTaskWidget()
     QPixmap thumbnail;
     XWindowAttributes attr;
 
-    for (UKUITaskWidgetHash::const_iterator it = m_widgetHash.begin(); it != m_widgetHash.end(); it++) {
+    for (UKUISdkTaskWidgetHash::const_iterator it = m_widgetHash.begin(); it != m_widgetHash.end(); it++) {
         bool visible = KWindowInfo(it.key(), NET::WMDesktop).isOnDesktop(KWindowSystem::currentDesktop());
         UKUITaskWidget *taskwidget = it.value();
         taskwidget->setVisible(visible);
@@ -470,7 +450,7 @@ void UKUIGroupPopup::caculateQmlWidget()
 
     int title_width = 0;
 
-    for (UKUITaskWidgetHash::const_iterator it = m_widgetHash.begin(); it != m_widgetHash.end(); it++) {
+    for (UKUISdkTaskWidgetHash::const_iterator it = m_widgetHash.begin(); it != m_widgetHash.end(); it++) {
         bool visible = KWindowInfo(it.key(), NET::WMDesktop).isOnDesktop(KWindowSystem::currentDesktop());
         UKUITaskWidget *taskwidget = it.value();
         taskwidget->setVisible(visible);
@@ -555,7 +535,7 @@ void UKUIGroupPopup::showAllWindowByList()
     m_isShowByList = true;
     int winWidth = LIST_WINDOW_WIDTH;
     int winheight = LIST_WINDOW_HEIGHT;
-    int popWindowheight = (winheight) * (m_group->visibleButtonsCount());
+    int popWindowheight = (winheight) * (m_group->visibleSdkButtonsCount());
     int screenAvailabelHeight = QApplication::screens().at(0)->size().height() - m_group->plugin()->panel()->panelSize();
     if (!m_group->plugin()->panel()->isHorizontal()) {
         screenAvailabelHeight = QApplication::screens().at(0)->size().height();//panel is vect
@@ -574,7 +554,7 @@ void UKUIGroupPopup::showAllWindowByList()
     m_widget->layout()->setSpacing(8);
     m_scrollArea->setWidget(m_widget);
     /*begin catch preview picture*/
-    for (UKUITaskWidgetHash::const_iterator it = m_widgetHash.begin();it != m_widgetHash.end();it++) {
+    for (UKUISdkTaskWidgetHash::const_iterator it = m_widgetHash.begin();it != m_widgetHash.end();it++) {
         bool visible = KWindowInfo(it.key(), NET::WMDesktop).isOnDesktop(KWindowSystem::currentDesktop());
         UKUITaskWidget *taskwidget = it.value();
         taskwidget->setVisible(visible);
@@ -604,8 +584,6 @@ void UKUIGroupPopup::showAllWindowByList()
     m_scrollArea->verticalScrollBar()->setProperty("drawScrollBarGroove",false);
     m_scrollArea->show();
     this->show();
-
-   // emit popupShown(this);
 }
 
 void UKUIGroupPopup::showAllWindowByThumbnail()
@@ -635,8 +613,24 @@ void UKUIGroupPopup::showAllWindowByThumbnail()
     caculatePopupWidgetPos();
     if (!this->isVisible()) {
         this->show();
-
     }
+    setRegionBlur();
+}
+
+void UKUIGroupPopup::setRegionBlur()
+{
+    QRect rectall[m_widgetHash.size()];
+    QRegion regionall;
+    for (int i = 0; i < m_widget->layout()->count(); i++) {
+        rectall[i] = m_widget->layout()->itemAt(i)->geometry();
+
+        QPainterPath path;
+        path.addRoundRect(rectall[i].x() + 2 , rectall[i].y() + 2, rectall[i].width() - 4, rectall[i].height() - 4, 12, 12);
+        QPolygon polygon = path.toFillPolygon().toPolygon();//获得这个路径上的所有的点
+        QRegion region(polygon);//根据这些点构造这个区域
+        regionall = regionall.united(region);
+    }
+    KWindowEffects::enableBlurBehind(this->winId(), true, regionall);
 }
 
 void UKUIGroupPopup::removeWidget()

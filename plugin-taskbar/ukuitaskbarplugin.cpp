@@ -44,7 +44,7 @@ UKUITaskBarPlugin::~UKUITaskBarPlugin()
 
 void UKUITaskBarPlugin::realign()
 {
-    m_taskBar->realign();
+    m_taskBar->realignSdk();
 }
 
 void UKUITaskBarPlugin::translator()
