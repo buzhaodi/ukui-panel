@@ -434,7 +434,7 @@ void StatusNotifierButton::updataItemMenu()
     m_menu = m_menuImporter->menu();
     if (m_menu && !m_menu->isEmpty()) {
         m_plugin->willShowWindow(m_menu);
-        m_menu->exec(m_plugin->panel()->calculatePopupWindowPos(m_cursorLeftPos, m_menu->sizeHint()).topLeft()); //任务栏显示右键菜单
+        m_menu->exec(m_menuImporter->menu()->actions(), m_plugin->panel()->calculatePopupWindowPos(m_cursorLeftPos, m_menu->sizeHint()).topLeft(), nullptr, this); //任务栏显示右键菜单
         qDebug()<<"Tray display "<<m_id<<"contextMenu.";
     } else {
         m_interface->ContextMenu(m_cursorLeftPos.x(), m_cursorLeftPos.y()); //应用显示右键菜单
