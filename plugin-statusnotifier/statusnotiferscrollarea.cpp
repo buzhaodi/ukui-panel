@@ -246,12 +246,15 @@ void StatusNotiferScrollArea::itemAdded(QString serviceAndPath)
 {
     //判断DISPLAY
     if(serviceAndPath.contains("org.kde.StatusNotifierItem")) {
-        QStringList strList = serviceAndPath.split("-");
-        QString displayNum = getDisplayId(strList.at(1));
-        QString envDisplay = getenv("DISPLAY");
-        if(envDisplay != displayNum) {
-            qInfo()<<"The application displayNum is inconsistent with the envDisplay";
-            return;
+        if(QGuiApplication::platformName() == "xcb") {
+            QString envDisplay = getenv("DISPLAY");
+            QStringList strList = serviceAndPath.split("-");
+            QString displayNum = getDisplayId(strList.at(1));
+            if(envDisplay != displayNum) {
+                qInfo()<<"XCB environment: The application("<<serviceAndPath<<")displayNum("<<envDisplay
+                       << ") is inconsistent with the envDisplay("<<displayNum<<")";
+                return;
+            }
         }
     }
 
@@ -266,6 +269,7 @@ void StatusNotiferScrollArea::itemAdded(QString serviceAndPath)
     connect(button,&StatusNotifierButton::layoutUpdate,this,[=]() {
         resetLayout();
     });
+    qInfo()<<"All current item services :"<<m_services;
     connect(button,&StatusNotifierButton::layoutReady,this,[=]() {
         if(button->m_iconStatus && !button->m_id.isEmpty()) {  //Icon和ID都准备好后再加入布局
             QStringList fixedAppList = readFixedAppSettings();
@@ -274,6 +278,7 @@ void StatusNotiferScrollArea::itemAdded(QString serviceAndPath)
             } else {
                 m_statusNotifierButtons.append(button);
             }
+            qInfo()<<button->m_id<<" button to add layout";
             resetLayout();
         }
     });
@@ -366,6 +371,7 @@ void StatusNotiferScrollArea::resetLayout()
         if(!m_fixedButtons.value(fixed.at(i))==NULL) {
             m_fixedButtons.value(fixed.at(i))->setAcceptDrops(false);
             m_fixedButtons.value(fixed.at(i))->setVisible(true);
+            m_fixedButtons.value(fixed.at(i))->setActionArea(FIXED);
             m_layoutFix->addWidget(m_fixedButtons.value(fixed.at(i)));
         }
     }
@@ -534,7 +540,7 @@ QString StatusNotiferScrollArea::getDisplayId(QString pid)
         QStringList list = QString(array).split("#");
         for(int i=0; i<list.size(); i++) {
             QString str = list.at(i);
-            if(str.contains("DISPLAY=")) {
+            if(str.startsWith(QLatin1String("DISPLAY="),Qt::CaseSensitive)) {
                 QStringList list = str.split("=");
                 qInfo()<<"DISPLAY :"<<list.at(1);
                 return list.at(1);

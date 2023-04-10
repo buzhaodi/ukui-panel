@@ -49,7 +49,9 @@
 #define  UKUI_CONTROL_CENTER_PATH       "/org/freedesktop/Accounts/User1000"
 #define  UKUI_CONTROL_CENTER_INTERFACE  "org.freedesktop.Accounts.User"
 #define  PROPERTIES_NAME                "FormatsLocale"
-#define  US_FORMATS                     "en_US.UTF-8"
+#define  US_FORMATS                        "en_US.UTF-8"
+#define  ZH_CN_FORMATS                     "zh_CN.UTF-8"
+#define  BO_CN_FORMATS                     "bo_CN.UTF-8"  //藏文
 
 #define PANEL_SIZE_LARGE  92
 #define PANEL_SIZE_MEDIUM 70
@@ -90,22 +92,22 @@ CalendarButton::CalendarButton(IUKUIPanelPlugin *plugin, QWidget *parent):
                                          KYSDK_TIMERINTERFACE,
                                          "TimeSignal",
                                          this,
-                                         SLOT(updateTimeText(QString))
+                                         SLOT(updateBtnText(QString))
                                          );
     QDBusConnection::systemBus().connect(KYSDK_TIMERSERVER,
                                          KYSDK_TIMERPATH,
                                          KYSDK_TIMERINTERFACE,
                                          "TimeChangeSignal",
                                          this,
-                                         SLOT(updateTimeText(QString))
+                                         SLOT(updateBtnText(QString))
                                          );
 
     m_listenGsettings = new ListenGsettings();
-    QObject::connect(m_listenGsettings,&ListenGsettings::iconsizechanged,[this]{updateTimeText(QString());});
-    QObject::connect(m_listenGsettings,&ListenGsettings::panelpositionchanged,[this]{updateTimeText(QString());});
+    QObject::connect(m_listenGsettings,&ListenGsettings::iconsizechanged,[this]{updateBtnText(QString());});
+    QObject::connect(m_listenGsettings,&ListenGsettings::panelpositionchanged,[this]{updateBtnText(QString());});
 
     //更新日历按钮内容
-    updateTimeText(QString());
+    updateBtnText(QString());
 }
 
 CalendarButton::~CalendarButton()
@@ -162,7 +164,7 @@ void CalendarButton::initTimeGsettings()
             } else if(key == CALENDAR_FORMAT) {
                 m_calendarFormat = m_timeGsettings->get(CALENDAR_FORMAT).toString();
             }
-            updateTimeText(QString());
+            updateBtnText(QString());
         });
 
         QStringList ketList = m_timeGsettings->keys();
@@ -187,7 +189,7 @@ void CalendarButton::initFontGsettings()
             if(keys == SYSTEM_FONT_SIZE || keys == SYSTEM_FONT){
                 m_systemFontSize = m_fontGsettings->get(SYSTEM_FONT_SIZE).toString();
                 m_systemFont = m_fontGsettings->get(SYSTEM_FONT).toString();
-                updateTimeText(QString());
+                updateBtnText(QString());
             }
         });
 
@@ -218,13 +220,13 @@ void CalendarButton::setControlTime()
 
 /*
  * 更新时间文字显示
- * 横向任务栏显示格式：
+ * 横向任务栏显示格式(中文)：
  *      24小时制：
- *              hh:mm ddd    或    hh:mm ddd
- *              yyyy/MM/dd          MM/dd
+ *              hh:mm ddd
+ *              yyyy/MM/dd
  *      12小时制：
- *              AM hh:mm ddd  或    AM hh:mm
- *              yyyy/MM/dd         ddd MM/dd
+ *              AM hh:mm ddd
+ *              yyyy/MM/dd
  *
  * 纵向任务栏显示格式:
  *      24小时制：
@@ -237,148 +239,21 @@ void CalendarButton::setControlTime()
  *               ddd          或     ddd
  *              yyyy/MM/dd          MM/dd
 */
-void CalendarButton::updateTimeText(QString timerStr)
+void CalendarButton::updateBtnText(QString timerStr)
 {
     Q_UNUSED(timerStr);
-    //获取 上下午、时间、星期、日期（年、月、日）
-    QDateTime dataTimeNow = QDateTime::currentDateTime();
-    QString time = dataTimeNow.toString("A hh:mm");
-    QStringList timeList = time.split(" ", QString::SkipEmptyParts);
-    QString timeAMPM = timeList.at(0);
-    QString time12 = timeList.at(1);
-    QString time24 = dataTimeNow.toString("hh:mm");
-    QString week = dataTimeNow.toString("dddd");
-    QString year = dataTimeNow.toString("yyyy");
-    QString mon = dataTimeNow.toString("MM");
-    QString day = dataTimeNow.toString("dd");
-
-    QList<double_t> systemFonts;
-    systemFonts.append(10);
-    systemFonts.append(12);
-    systemFonts.append(13.5);
-    systemFonts.append(15);
-    double fontSize = m_fontGsettings->get(SYSTEM_FONT_SIZE).toDouble();
-
-    //根据时间日期样式，组合时间文本
+    QString formatsLocale = getFormatsLocale();
     QString displayText;
-    if(m_plugin->panel()->isHorizontal()) {
-        //字号限制，防止调整任务栏大小或者系统增加字号时导致显示不全
-        m_panelSize = m_listenGsettings->m_panelGsettings->get(PANEL_SIZE_KEY).toInt();
-        if(m_panelSize < PANEL_SIZE_MEDIUM) {
-            if(fontSize >= systemFonts.first())
-                this->setFont(QFont(m_systemFont, systemFonts.first()));
-            else
-                this->setFont(QFont(m_systemFont, fontSize));
-        } else if(m_panelSize >= PANEL_SIZE_MEDIUM) {
-            if(fontSize >= systemFonts.last())
-                this->setFont(QFont(m_systemFont, systemFonts.last()));
-            else
-                this->setFont(QFont(m_systemFont, fontSize));
-        }
-
-        if(!QString::compare("24", m_timeFormat)) {
-            //拼接 时间 和 星期
-            displayText = time24 + " " + week + "\n";
-            //拼接 年月日
-            QString data =  year + " " + mon + " " + day;
-            QFontMetrics fontMetrics(this->font());
-            int fontSize = fontMetrics.width(data);
-            bool isShowYear = true;
-            if(fontSize > CALENDAR_BUTTON_WIDTH-5) {
-                isShowYear = false;
-            }
-            if(QString::compare("cn", m_dataFormat)) {
-                if(isShowYear)
-                    data =  year + "-" + mon + "-" + day;
-                else
-                    data =  mon + "-" + day;
-            } else {
-                if(isShowYear)
-                    data =  year + "/" + mon + "/" + day;\
-                else
-                    data =  mon + "/" + day;
-            }
-            displayText += data;
-        } else {
-            // 拼接 AM 时间 星期
-            QString formatsLocale = getFormatsLocale();
-            QString data;
-            QString timeGroup;
-            if(formatsLocale == US_FORMATS) {
-                data = time12 + " " + timeAMPM + " " + week;
-                timeGroup = time12 + " " + timeAMPM;
-            } else {
-                data = timeAMPM + " " + time12 + " " + week;
-                timeGroup = timeAMPM + " " + time12;
-            }
-            QFontMetrics fontMetrics(this->font());
-            int fontSize = fontMetrics.width(data);
-            bool isWrap = false;
-            if(fontSize > CALENDAR_BUTTON_WIDTH-5) {
-                isWrap = true;
-            }
-            //拼接 星期 和 年月日
-            if(QString::compare("cn", m_dataFormat)) {
-                if(isWrap)
-                    displayText =  timeGroup + "\n" + week + " " + mon + "-" + day;
-                else
-                    displayText =  timeGroup + " " + week + "\n" + year + "-" + mon + "-" + day;
-            } else {
-                if(isWrap)
-                    displayText =  timeGroup + "\n" + week + " " + mon + "/" + day;
-                else
-                    displayText =  timeGroup + " " + week + "\n" + year + "/" + mon + "/" + day;
-            }
-        }
+    CalendarButtonText *m_btnText;
+    if(formatsLocale == ZH_CN_FORMATS) {
+        m_btnText = new ZhCnText(m_plugin,this);
+    } else if(formatsLocale == US_FORMATS) {
+        m_btnText = new EnUsText(m_plugin,this);
     } else {
-        //字号择优策略，防止调整任务栏大小或者系统增加字号时导致显示不全
-        QFontMetrics fontMetrics(QFont(m_systemFont, fontSize));
-        int fontWidth = fontMetrics.width(week);
-        if(fontWidth > m_plugin->panel()->panelSize()-5) {
-            int index = systemFonts.indexOf(fontSize);
-            if(index>0) {
-                for(int i=index-1; i>=0; i--) {
-                    QFont font(m_systemFont, systemFonts.at(i));
-                    QFontMetrics fontMetrics(font);
-                    int fontWidth = fontMetrics.width(week);
-                    if(fontWidth <= m_plugin->panel()->panelSize()-5) {
-                        this->setFont(QFont(m_systemFont, systemFonts.at(i)));
-                        break;
-                    }
-                }
-            } else {
-                //容错处理，如果系统 org.ukui.style system-font-size 设置错误，也可保证日期正常显示不遮挡
-                this->setFont(QFont(m_systemFont, systemFonts.first()));
-            }
-        } else {
-            this->setFont(QFont(m_systemFont, fontSize));
-        }
-
-        if(!QString::compare("24", m_timeFormat)) {
-            displayText = time24 + "\n" + week + "\n";
-        } else {
-            displayText = timeAMPM + "\n" + time12 + "\n" + week + "\n";
-        }
-        if(QString::compare("cn", m_dataFormat)) {
-            QString data =  year + "-" + mon + "-" + day;
-            QFontMetrics fontMetrics(this->font());
-            int fontSize = fontMetrics.width(data);
-            if(fontSize > m_plugin->panel()->panelSize()-10) {
-                data =  mon + "-" + day;
-            }
-            displayText += data;
-        } else {
-            QString data =  year + "/" + mon + "/" + day;
-            QFontMetrics fontMetrics(this->font());
-            int fontSize = fontMetrics.width(data);
-            if(fontSize > m_plugin->panel()->panelSize()-10) {
-                data =  mon + "/" + day;
-            }
-            displayText += data;
-        }
+        m_btnText = new OtherLanguagText(m_plugin,this);
     }
-
-    //设置按钮文字
+    displayText = m_btnText->getBtnText();
+    m_btnText->deleteLater();
     this->setText(displayText);
 }
 

@@ -61,13 +61,20 @@ StatusNotifierButton::StatusNotifierButton(QString service, QString objectPath, 
 
     hideAbleStatusNotifierButton();
     connect(this,&StatusNotifierButton::paramReady,this,[=]() {
+        qInfo()<<" Itme paramReady:" << "m_id:" << m_id << this->m_iconStatus << !m_paramInit;
         if(!this->m_id.isEmpty() && this->m_iconStatus && !m_paramInit) {
             emit layoutReady();
             m_paramInit = true;
         } else {
             if(this->m_id.isEmpty()) {
-                if(m_count < 5)      //超过5次将不再获取
-                    hideAbleStatusNotifierButton();
+                if(m_count < 10) {     //超过10次将不再获取
+                    QTimer::singleShot(500,[this] {
+                        hideAbleStatusNotifierButton();
+                    });
+                    qWarning()<<"Get item id for the"<<m_count<<"time";
+                } else {
+                    qCritical()<<"count more than 10 times, "<<m_id<<m_toolTipTitle<<service<<"Load failed!";
+                }
                 m_count++;
             }
         }
@@ -353,6 +360,7 @@ void StatusNotifierButton::mouseReleaseEvent(QMouseEvent *event)
             m_menuImporter->updateMenu();
         } else {
             m_interface->ContextMenu(m_cursorLeftPos.x(), m_cursorLeftPos.y());
+            qDebug()<<"Tray proxy "<<m_id<<"contextMenu event.";
         }
     }
     update();
@@ -427,8 +435,10 @@ void StatusNotifierButton::updataItemMenu()
     if (m_menu && !m_menu->isEmpty()) {
         m_plugin->willShowWindow(m_menu);
         m_menu->exec(m_menuImporter->menu()->actions(), m_plugin->panel()->calculatePopupWindowPos(m_cursorLeftPos, m_menu->sizeHint()).topLeft(), nullptr, this); //任务栏显示右键菜单
+        qDebug()<<"Tray display "<<m_id<<"contextMenu.";
     } else {
         m_interface->ContextMenu(m_cursorLeftPos.x(), m_cursorLeftPos.y()); //应用显示右键菜单
+        qDebug()<<"Tray proxy "<<m_id<<"contextMenu event.";
     }
 }
 

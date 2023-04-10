@@ -631,9 +631,11 @@ void SNIProxy::sendClick(uint8_t mouseButton, int x, int y)
         event->detail = mouseButton;
 
         xcb_send_event(c, false, m_windowId, XCB_EVENT_MASK_BUTTON_PRESS, (char *) event);
+        qInfo()<<"xEmbedToSNI::Forward button press events through the xcb_send_event";
         delete event;
     } else {
         sendXTestPressed(QX11Info::display(), mouseButton);
+        qInfo()<<"xEmbedToSNI::Forward button press events through the sendXTestPressed";
     }
 
     //mouse up
@@ -655,9 +657,11 @@ void SNIProxy::sendClick(uint8_t mouseButton, int x, int y)
         event->detail = mouseButton;
 
         xcb_send_event(c, false, m_windowId, XCB_EVENT_MASK_BUTTON_RELEASE, (char *) event);
+        qInfo()<<"xEmbedToSNI::Forward button release events through the xcb_send_event";
         delete event;
     } else {
         sendXTestReleased(QX11Info::display(), mouseButton);
+        qInfo()<<"xEmbedToSNI::Forward button release events through the sendXTestReleased";
     }
 
 #ifndef VISUAL_DEBUG

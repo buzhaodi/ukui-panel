@@ -94,7 +94,7 @@ public:
     QString getTypeName() override {return QString("Item");}
 
     enum Status{PASSIVE=0, ACTIVE, NEEDSATTENTION};
-    enum ActionArea{STORAGE=0,SHOW};
+    enum ActionArea{UNDEFINED=0,STORAGE,SHOW,FIXED};
     QString hideAbleStatusNotifierButton();
     int getStatus();
     bool getFoldState();
@@ -126,13 +126,13 @@ private:
     QPixmap m_iconPixmap;
 
     bool m_foldState;
-    int m_actionArea;
+    int m_actionArea = UNDEFINED;
 
     QPoint m_dragStart;
 
     IUKUIPanelPlugin* m_plugin;
 
-    uint m_count = 0;
+    uint m_count = 0; //使用静态变量，节省内存空间
     bool m_paramInit=false;
     QGSettings *m_themeSettings;
     QPoint m_cursorLeftPos;

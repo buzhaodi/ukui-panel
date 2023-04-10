@@ -61,7 +61,7 @@ public:
     StatusNotiferScrollArea(IUKUIPanelPlugin *plugin, QWidget *parent = 0);
     ~StatusNotiferScrollArea();
     enum Status{PASSIVE=0, ACTIVE, NEEDSATTENTION};
-    enum ActionArea{STORAGE=0,SHOW};
+    enum ActionArea{UNDEFINED=0,STORAGE,SHOW,FIXED};
 
 protected:
     void wheelEvent(QWheelEvent* event);
