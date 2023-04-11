@@ -670,6 +670,7 @@ private Q_SLOTS:
 
 public:
     QGSettings *m_gsettings;
+    QStringList m_gsettingsKeys;
     QGSettings *m_transparencyGsettings;
     QTimer *m_time;
 
