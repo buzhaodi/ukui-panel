@@ -20,6 +20,10 @@
 #include <QApplication>
 #include <QSessionManager>
 #include <ukui-log4qt.h>
+#include <QStandardPaths>
+#include <QFile>
+#include <fcntl.h>
+#include <syslog.h>
 #include "xcbutilss.h"
 
 namespace Xcb {
@@ -29,6 +33,14 @@ namespace Xcb {
 int main(int argc, char *argv[])
 {
     initUkuiLog4qt("sni-xembed-proxy");
+    /*单例+vnc模式*/
+    QStringList homePath = QStandardPaths::standardLocations(QStandardPaths::HomeLocation);
+    int fd = open(QString(homePath.at(0) + "/.config/sni-xembed-proxy.lock").toUtf8().data(), O_WRONLY | O_CREAT | O_TRUNC, S_IRUSR | S_IWUSR);
+    if (fd < 0) { exit(1); }
+    if (lockf(fd, F_TLOCK, 0)) {
+        syslog(LOG_ERR, "Can't lock single file, sni-xembed-proxy is already running!");
+        exit(0);
+    }
 
     qputenv("QT_QPA_PLATFORM", "xcb");
 

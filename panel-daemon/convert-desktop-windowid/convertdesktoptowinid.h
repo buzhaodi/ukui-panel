@@ -19,7 +19,6 @@
 #ifndef CONVERTDESKTOPTOWINID_H
 #define CONVERTDESKTOPTOWINID_H
 
-#include "convertdesktoptowinid.h"
 #include <QObject>
 #include <KWindowSystem>
 #include <QDir>
@@ -57,7 +56,6 @@ public:
     ~ConvertDesktopToWinId();
     //QList<int> InfoPidList;
     QString m_desktopfilePath = nullptr;
-    QString m_classClass = nullptr;
     QString m_className = nullptr;
     QString m_statusName = nullptr;
     QString m_cmdLine = nullptr;
@@ -67,12 +65,13 @@ public:
     QFileInfoList m_list;
     QFileInfoList m_androidList;
 
-    QString tranIdToDesktop(WId id);
+    QString tranIdToDesktop(int winId);
+    int getPidFromInfo(int winId);
 
 private:
-    QString confirmDesktopFile(WId id);
-    void searchFromEnviron(KWindowInfo info);
-    void searchAndroidApp(KWindowInfo info);
+    QString confirmDesktopFile(int id);
+    void searchFromEnviron(int id);
+    void searchAndroidApp(int id);
     void searchTXeduApp(WId id);
     void compareClassName();
     void compareCmdExec();
@@ -81,6 +80,8 @@ private:
     void compareDesktopClass();
     void containsName();
     QString getDesktopFileName(QString cmd);
+
+    int m_pid;
 };
 
 #endif // CONVERTDESKTOPTOWINID_H

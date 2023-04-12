@@ -33,7 +33,6 @@
 #include <xcb/xcb_image.h>
 
 #include "snidbus.h"
-#include "../panel-daemon/convert-desktop-windowid/convertdesktoptowinid.h"
 
 class SNIProxy : public QObject
 {
@@ -158,6 +157,7 @@ private:
     QImage convertFromNative(xcb_image_t *xcbImage) const;
     QPoint calculateClickPoint() const;
     void stackContainerWindow(const uint32_t stackMode) const;
+    QString winidtoDesktopFileName(const WId& wid) const;
 
     QDBusConnection m_dbus;
     xcb_window_t m_windowId;
