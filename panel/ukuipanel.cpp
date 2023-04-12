@@ -1277,20 +1277,6 @@ void UKUIPanel::showPopupMenu(Plugin *plugin)
     QSettings m_settings(filename, QSettings::IniFormat);
     m_settings.setIniCodec("UTF-8");
 
-    m_settings.beginGroup("NightMode");
-    QString nightmode_action = m_settings.value("nightmode", "").toString();
-    if (nightmode_action.isEmpty()) {
-        nightmode_action = "show";
-    }
-    m_settings.endGroup();
-
-    if(nightmode_action == "show") {
-        QAction * shownightmode = m_menu->addAction(tr("Show Nightmode"));
-        shownightmode->setCheckable(true);
-        shownightmode->setChecked(m_gsettings->get(SHOW_NIGHTMODE).toBool());
-        connect(shownightmode, &QAction::triggered, [this] { showNightModeButton(); });
-    }
-
     m_menu->addAction(tr("Show Desktop"),
                     this, SLOT(showDesktop())
                     );
