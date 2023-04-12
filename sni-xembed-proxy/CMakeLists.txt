@@ -22,6 +22,7 @@ find_package(Qt5DBus REQUIRED)
 find_package(PkgConfig REQUIRED)
 find_package(KF5WindowSystem REQUIRED)
 find_package(Qt5X11Extras REQUIRED)
+find_package(X11 REQUIRED)
 
 add_executable(sni-xembed-proxy
         main.cpp
@@ -29,7 +30,7 @@ add_executable(sni-xembed-proxy
         sniproxy.cpp
         snidbus.cpp
         statusnotifierwatcher_interface.cpp
-        ../panel-daemon/convert-desktop-windowid/convertdesktoptowinid.cpp
+        xtestsender.cpp
 
         snixembedproxy.h
         sniproxy.h
@@ -37,7 +38,7 @@ add_executable(sni-xembed-proxy
         statusnotifierwatcher_interface.h
         systemtraytypedefs.h
         xcbutilss.h
-        ../panel-daemon/convert-desktop-windowid/convertdesktoptowinid.h
+        xtestsender.h
 )
 
 target_link_libraries(sni-xembed-proxy
@@ -53,6 +54,8 @@ target_link_libraries(sni-xembed-proxy
     xcb-shape
     -lukui-log4qt
     -lQt5Xdg
+    ${XCB_LIBS}
+    ${X11_XTest_LIB}
     )
 
 add_definitions(-DQT_NO_KEYWORDS)

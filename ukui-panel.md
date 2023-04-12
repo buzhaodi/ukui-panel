@@ -4,7 +4,7 @@
 
 ## 任务栏介绍
 
-任务栏采用插件加载机制，主要包含startbar(开始菜单)，taskbar(窗口切换区)，statusnotifier(托盘区)，calendar(日历)，nightmode(夜间模式)，showdesktop(显示桌面)这6个插件，下面依次介绍每个插件的功能：
+任务栏采用插件加载机制，主要包含startbar(开始菜单)，taskbar(窗口切换区)，statusnotifier(托盘区)，calendar(日历)，showdesktop(显示桌面)这6个插件，下面依次介绍每个插件的功能：
  * startbar
 	此插件包含开始菜单按钮和显示任务试图按钮，当这两个按钮被左键点击时，任务栏会调用并执行开始菜单或多任务试图所对应的二进制文件，实现相应的功能。
 	在开始菜单按钮上右键可以看到任务栏提供的一些操作（1）用户操作，包括锁屏和注销；（2）休眠或睡眠，依据机器是否支持休眠操作决定休眠选项是否可选；（3）电源，包括重启，定时关机和关机操作。
@@ -18,8 +18,6 @@
 	托盘区的功能是为应用创建一个快捷操作按钮，可以执行相关操作或显示应用状态。应用可通过SNI协议将图标注册到托盘区域。
 * calendar
 	日历插件主要用于显示日历界面和时间，左键单击可以调出日历界面，右键单击可进入控制面板的时间和日期的设置界面。
-* nightmode
-	夜间模式按钮是否展示对应着右键点击任务栏空白处出现的右键菜单中“显示夜间模式按钮”项是否勾选。
 * showdesktop
 	显示桌面按钮的功能是在当前窗口和桌面之间进行切换。
 
@@ -55,7 +53,7 @@ desktop=0                               【任务栏位于0桌面】
 hidable=false						 【任务栏是否隐藏，false代表不隐藏，true代表隐藏】
 lineCount=1                           【任务栏单行显示】
 lockPanel=false                    【任务栏是否锁定，false代表不锁定，true代表锁定】
-plugins=startbar,taskbar,statusnotifier,calendar, nightmode,showdesktop     【任务栏所需要加载的插件，注：此字段从根目录下的配置文件中读取】
+plugins=startbar,taskbar,statusnotifier,calendar, showdesktop     【任务栏所需要加载的插件，注：此字段从根目录下的配置文件中读取】
 position=Bottom                 【任务栏的位置，Bottom代表下，Top代表上，Left代表左， Right代表右】
 reserve-space=true
 show-delay=0                       【延迟显示的时间】

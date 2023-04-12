@@ -15,7 +15,6 @@ ukui-panel contains the following plugins:
    * taskbar
    * statusnotifier
    * calendar
-   * nightmode
    * showdesktop ...
 
 ## Getting Started
