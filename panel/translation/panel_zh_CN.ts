@@ -2,123 +2,169 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="zh_CN">
 <context>
-    <name>UKUIPanel</name>
+    <name>ContextMenu</name>
     <message>
-        <location filename="../ukuipanel.cpp" line="929"/>
+        <location filename="../contextmenu.cpp" line="11"/>
+        <source>Show Taskview</source>
+        <translation>显示“任务视图”按钮</translation>
+    </message>
+    <message>
+        <location filename="../contextmenu.cpp" line="16"/>
+        <source>Show Desktop</source>
+        <translation>显示桌面</translation>
+    </message>
+    <message>
+        <location filename="../contextmenu.cpp" line="23"/>
+        <source>Show System Monitor</source>
+        <translation>系统监视器</translation>
+    </message>
+    <message>
+        <location filename="../contextmenu.cpp" line="32"/>
+        <source>Lock This Panel</source>
+        <translation>锁定任务栏</translation>
+    </message>
+    <message>
+        <location filename="../contextmenu.cpp" line="39"/>
+        <source>About Kylin</source>
+        <translation>关于麒麟</translation>
+    </message>
+    <message>
+        <location filename="../contextmenu.cpp" line="57"/>
         <source>Small</source>
         <translation>小尺寸</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="931"/>
+        <location filename="../contextmenu.cpp" line="59"/>
         <source>Medium</source>
         <translation>中尺寸</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="933"/>
+        <location filename="../contextmenu.cpp" line="61"/>
         <source>Large</source>
         <translation>大尺寸</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="938"/>
+        <location filename="../contextmenu.cpp" line="66"/>
         <source>Adjustment Size</source>
         <translation>调整大小</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="974"/>
+        <location filename="../contextmenu.cpp" line="102"/>
         <source>Up</source>
         <translation>上</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="976"/>
+        <location filename="../contextmenu.cpp" line="104"/>
         <source>Bottom</source>
         <translation>下</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="978"/>
+        <location filename="../contextmenu.cpp" line="106"/>
         <source>Left</source>
         <translation>左</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="980"/>
+        <location filename="../contextmenu.cpp" line="108"/>
         <source>Right</source>
         <translation>右</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="983"/>
+        <location filename="../contextmenu.cpp" line="111"/>
         <source>Adjustment Position</source>
         <translation>调整位置</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="1009"/>
+        <location filename="../contextmenu.cpp" line="136"/>
         <source>Hide Panel</source>
         <translation>隐藏任务栏</translation>
+    </message>
+</context>
+<context>
+    <name>UKUIPanel</name>
+    <message>
+        <source>Small</source>
+        <translation type="vanished">小尺寸</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation type="vanished">中尺寸</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <translation type="vanished">大尺寸</translation>
+    </message>
+    <message>
+        <source>Adjustment Size</source>
+        <translation type="vanished">调整大小</translation>
+    </message>
+    <message>
+        <source>Up</source>
+        <translation type="vanished">上</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation type="vanished">下</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation type="vanished">左</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation type="vanished">右</translation>
+    </message>
+    <message>
+        <source>Adjustment Position</source>
+        <translation type="vanished">调整位置</translation>
+    </message>
+    <message>
+        <source>Hide Panel</source>
+        <translation type="vanished">隐藏任务栏</translation>
     </message>
     <message>
         <source>Set up Panel</source>
         <translation type="vanished">设置任务栏</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="1399"/>
         <source>Show Taskview</source>
-        <translation>显示任务视图按钮</translation>
+        <translation type="vanished">显示“任务视图”按钮</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="1416"/>
-        <source>Show Nightmode</source>
-        <translation>显示夜间模式按钮</translation>
-    </message>
-    <message>
-        <location filename="../ukuipanel.cpp" line="1423"/>
         <source>Show Desktop</source>
-        <translation>显示桌面</translation>
+        <translation type="vanished">显示桌面</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="1431"/>
         <source>Show System Monitor</source>
-        <translation>系统监视器</translation>
+        <translation type="vanished">系统监视器</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="1456"/>
         <source>Lock This Panel</source>
-        <translation>锁定任务栏</translation>
+        <translation type="vanished">锁定任务栏</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="1471"/>
         <source>About Kylin</source>
-        <translation>关于麒麟</translation>
-    </message>
-    <message>
-        <location filename="../ukuipanel.cpp" line="1636"/>
-        <source>Remove Panel</source>
-        <comment>Dialog Title</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../ukuipanel.cpp" line="1637"/>
-        <source>Removing a panel can not be undone.
-Do you want to remove this panel?</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished">关于麒麟</translation>
     </message>
 </context>
 <context>
     <name>main</name>
     <message>
-        <location filename="../ukuipanelapplication.cpp" line="109"/>
+        <location filename="../ukuipanelapplication.cpp" line="79"/>
         <source>Use alternate configuration file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ukuipanelapplication.cpp" line="110"/>
+        <location filename="../ukuipanelapplication.cpp" line="80"/>
         <source>Configuration file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ukuipanelapplication.cpp" line="115"/>
+        <location filename="../ukuipanelapplication.cpp" line="85"/>
         <source>ukui-panel set mode </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ukuipanelapplication.cpp" line="116"/>
+        <location filename="../ukuipanelapplication.cpp" line="86"/>
         <source>panel set option</source>
         <translation type="unfinished"></translation>
     </message>

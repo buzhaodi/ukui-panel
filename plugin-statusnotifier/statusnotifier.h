@@ -30,7 +30,7 @@
 #define STATUSNOTIFIER_PLUGIN_H
 
 #include "../panel/iukuipanelplugin.h"
-#include "statusnotifierwidget.h"
+#include "statusnotiferscrollarea.h"
 
 class StatusNotifier : public QObject, public IUKUIPanelPlugin
 {
@@ -42,10 +42,15 @@ public:
     void realign();
     QString themeId() const { return "StatusNotifier"; }
     virtual Flags flags() const { return SingleInstance | NeedsHandle; }
-    QWidget *widget() { return m_widget; }
+    QWidget *widget() {
+        if(m_scrollArea)
+            return m_scrollArea;
+        else
+            return nullptr;
+    }
 
 private:
-    StatusNotifierWidget *m_widget;
+    StatusNotiferScrollArea *m_scrollArea;
 };
 
 class StatusNotifierLibrary : public QObject, public IUKUIPanelPluginLibrary

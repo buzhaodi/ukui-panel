@@ -85,15 +85,10 @@ public:
         SelectType_Image = 3        //图片背景
     };
 
-    explicit LunarCalendarItem(QWidget *parent = 0);
+    explicit LunarCalendarItem(QString font, QWidget *parent = 0);
     QMap<QString,QMap<QString,QString>> worktime;
     QString handleJsMap(QString year,QString month2day);              //处理js解析出的数据
-
 protected:
-    void enterEvent(QEvent *);
-    void leaveEvent(QEvent *);
-    void mousePressEvent(QMouseEvent *);
-    void mouseReleaseEvent(QMouseEvent *);
     void paintEvent(QPaintEvent *);
     void drawBg(QPainter *painter);
     void drawBgCurrent(QPainter *painter, const QColor &color);
@@ -106,7 +101,7 @@ private:
     bool pressed;                   //鼠标是否按下
 
     bool select;                    //是否选中
-    bool showLunar;                 //显示农历
+    bool showLunar = false;                 //显示农历
     QString bgImage;                //背景图片
     SelectType selectType;          //选中模式
 
@@ -134,7 +129,7 @@ private:
     QColor selectBgColor;           //选中日期背景颜色
     QColor hoverBgColor;            //悬停日期背景颜色
 
-
+    QFont m_font;
 
 public:
 //    QString getHoliday(int month,int day);
@@ -169,7 +164,13 @@ public:
 
     QSize sizeHint()                const;
     QSize minimumSizeHint()         const;
-
+    void setFont(const QFont &font){
+        m_font = font;
+        repaint();
+    }
+    void onEnter();
+    void onLeave();
+    void onSelected();
 public Q_SLOTS:
     //设置是否选中
     void setSelect(bool select);

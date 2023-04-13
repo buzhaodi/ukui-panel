@@ -7,8 +7,6 @@ if [ $? -ne 0 ]; then
         echo "配置文件异常"
 	rm ${HOME}/.config/ukui/panel.conf
 	cp /usr/share/ukui/panel.conf ${HOME}/.config/ukui/
-else
-	echo "配置文件正常"
 fi
 
 plugin_conf=""

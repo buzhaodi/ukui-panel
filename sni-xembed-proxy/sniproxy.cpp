@@ -50,11 +50,17 @@
 //#include "statusnotifieritemadaptor.h"
 #include "statusnotifierwatcher_interface.h"
 
+#include "xtestsender.h"
 
 //#define VISUAL_DEBUG
 
 #define SNI_WATCHER_SERVICE_NAME "org.kde.StatusNotifierWatcher"
 #define SNI_WATCHER_PATH "/StatusNotifierWatcher"
+
+#define UKUI_PANEL_DAEMON           "org.ukui.panel.daemon"
+#define UKUI_PANEL_DAEMON_PATH      "/convert/desktopwid"
+#define UKUI_PANEL_DAEMON_INTERFACE "org.ukui.panel.daemon"
+#define UKUI_PANEL_DAEMON_METHOD    "WIDToDesktop"
 
 static uint16_t s_embedSize = 32; //max size of window to embed. We no longer resize the embedded window as Chromium acts stupidly.
 static unsigned int XEMBED_VERSION = 0;
@@ -122,7 +128,7 @@ SNIProxy::SNIProxy(xcb_window_t wid, QObject* parent):
                     XCB_COPY_FROM_PARENT,          /* depth         */
                      m_containerWid,               /* window Id     */
                      screen->root,                 /* parent window */
-                     0, 0,                         /* x, y          */
+                     0-s_embedSize, 0-s_embedSize, /* x, y          */
                      s_embedSize, s_embedSize,     /* width, height */
                      0,                            /* border_width  */
                      XCB_WINDOW_CLASS_INPUT_OUTPUT,/* class         */
@@ -455,6 +461,21 @@ void SNIProxy::stackContainerWindow(const uint32_t stackMode) const
     xcb_configure_window(c, m_containerWid, XCB_CONFIG_WINDOW_STACK_MODE, stackData);
 }
 
+QString SNIProxy::winidtoDesktopFileName(const WId& wid) const
+{
+    QDBusInterface iface(UKUI_PANEL_DAEMON,
+                         UKUI_PANEL_DAEMON_PATH,
+                         UKUI_PANEL_DAEMON_INTERFACE,
+                         QDBusConnection::sessionBus());
+    if(iface.isValid()) {
+        QDBusReply<QString> reply = iface.call(UKUI_PANEL_DAEMON_METHOD, int(wid));
+        QString processExeName = reply.value();
+        return processExeName;
+    } else {
+        return QString();
+    }
+}
+
 //____________properties__________
 
 QString SNIProxy::Category() const
@@ -471,6 +492,7 @@ QString SNIProxy::Id() const
         return QString::number(m_windowId);
     }
     return title;
+
 }
 
 KDbusImageVector SNIProxy::IconPixmap() const
@@ -494,19 +516,18 @@ QString SNIProxy::Title() const
     KWindowInfo window (m_windowId, NET::WMName,NET::WM2WindowClass);
     //根据应用的dekstop文件查找中文名
     QString toolTip;
-    ConvertDesktopToWinId *getDesktop = new ConvertDesktopToWinId();
-    QString appDesktopPath = getDesktop->tranIdToDesktop(window.win());
-    delete getDesktop;
+    QString appDesktopPath = winidtoDesktopFileName(window.win());
     if(QFile::exists(appDesktopPath)){
-        XdgDesktopFile xdg;
-        xdg.load(appDesktopPath);
-        toolTip = xdg.localizedValue("Name").toString();
-        if(!toolTip.isEmpty()){
-            return toolTip;
-        }
+       XdgDesktopFile xdg;
+       xdg.load(appDesktopPath);
+       toolTip = xdg.localizedValue("Name").toString();
+       if(!toolTip.isEmpty()){
+           return toolTip;
+       }
     }
     toolTip = QString(window.windowClassClass());
     return toolTip;
+
 }
 
 int SNIProxy::WindowId() const
@@ -610,9 +631,11 @@ void SNIProxy::sendClick(uint8_t mouseButton, int x, int y)
         event->detail = mouseButton;
 
         xcb_send_event(c, false, m_windowId, XCB_EVENT_MASK_BUTTON_PRESS, (char *) event);
+        qInfo()<<"xEmbedToSNI::Forward button press events through the xcb_send_event";
         delete event;
     } else {
-//        sendXTestPressed(QX11Info::display(), mouseButton);
+        sendXTestPressed(QX11Info::display(), mouseButton);
+        qInfo()<<"xEmbedToSNI::Forward button press events through the sendXTestPressed";
     }
 
     //mouse up
@@ -634,9 +657,11 @@ void SNIProxy::sendClick(uint8_t mouseButton, int x, int y)
         event->detail = mouseButton;
 
         xcb_send_event(c, false, m_windowId, XCB_EVENT_MASK_BUTTON_RELEASE, (char *) event);
+        qInfo()<<"xEmbedToSNI::Forward button release events through the xcb_send_event";
         delete event;
     } else {
-//        sendXTestReleased(QX11Info::display(), mouseButton);
+        sendXTestReleased(QX11Info::display(), mouseButton);
+        qInfo()<<"xEmbedToSNI::Forward button release events through the sendXTestReleased";
     }
 
 #ifndef VISUAL_DEBUG

@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/">
+        <file>qml/preview.qml</file>
+    </qresource>
+</RCC>

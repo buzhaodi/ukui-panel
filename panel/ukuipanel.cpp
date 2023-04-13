@@ -52,8 +52,9 @@
 
 #include <KWindowSystem/KWindowSystem>
 #include <KWindowSystem/NETWM>
-//#include <glib.h>
-//#include <gio/gio.h>
+#include <KF5/KScreen/kscreen/output.h>
+#include <KF5/KScreen/kscreen/configmonitor.h>
+
 #include <QGSettings>
 // Turn on this to show the time required to load each plugin during startup
 // #define DEBUG_PLUGIN_LOADTIME
@@ -61,11 +62,7 @@
 #include "common_fun/ukuipanel_infomation.h"
 #include "common_fun/dbus-adaptor.h"
 #include "common_fun/panel_commission.h"
-
-#ifdef DEBUG_PLUGIN_LOADTIME
-#include <QElapsedTimer>
-#endif
-
+#include "windowmanager/windowmanager.h"
 
 /************************************************
  Returns the Position by the string.
@@ -110,10 +107,6 @@ QString UKUIPanel::positionToStr(IUKUIPanel::Position position)
     return QString();
 }
 
-
-/************************************************
-
- ************************************************/
 UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidget *parent) :
     QFrame(parent),
     m_settings(settings),
@@ -128,13 +121,11 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
     m_position(IUKUIPanel::PositionBottom),
     m_screenNum(0), //whatever (avoid conditional on uninitialized value)
     m_actualScreenNum(0),
-    m_hidable(false),
     m_visibleMargin(true),
     m_hidden(false),
     m_animationTime(0),
     m_reserveSpace(true),
-    m_animation(nullptr),
-    m_lockPanel(false)
+    m_animation(nullptr)
 {
     qDebug()<<"Panel :: Constructor start";
     //You can find information about the flags and widget attributes in your
@@ -179,7 +170,21 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
     PanelCommission::panelConfigFileValueInit(true);
     PanelCommission::panelConfigFileReset(true);
     qDebug()<<"Panel :: PanelCommission config finished";
-
+    //初始化DBus接口
+    UKuiPanelInformation* dbus = new UKuiPanelInformation;
+    new PanelAdaptor(dbus);
+    QDBusConnection con = QDBusConnection::sessionBus();
+    if(!con.registerService("org.ukui.panel") ||
+            !con.registerObject("/panel/position",dbus)) {
+        qDebug() << "fail" << con.lastError().message();
+    }
+    //初始化判断是否为wayland环境，如果是wayland,则任务栏隐藏无动画，且鼠标再次移开任务栏的隐藏操作需要特殊处理
+    QString platform = QGuiApplication::platformName();
+    if(platform.startsWith(QLatin1String("wayland"),Qt::CaseInsensitive)) {
+        m_isWaylandEnv =true;
+    } else {
+        m_isWaylandEnv = false;
+    }
 
     //UKUIPanel (inherits QFrame) -> lav (QGridLayout) -> UKUIPanelWidget (QFrame) -> UKUIPanelLayout
     UKUIPanelWidget = new QFrame(this);
@@ -213,15 +218,16 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
          */
     connect(QApplication::desktop(), &QDesktopWidget::resized, this, &UKUIPanel::ensureVisible);
     connect(QApplication::desktop(), &QDesktopWidget::screenCountChanged, this, &UKUIPanel::ensureVisible);
-    connect(qApp,&QApplication::primaryScreenChanged,this,&UKUIPanel::ensureVisible);
 
     // connecting to QDesktopWidget::workAreaResized shouldn't be necessary,
     // as we've already connceted to QDesktopWidget::resized, but it actually
     connect(QApplication::desktop(), &QDesktopWidget::workAreaResized,
             this, &UKUIPanel::ensureVisible);
     UKUIPanelApplication *a = reinterpret_cast<UKUIPanelApplication*>(qApp);
-    connect(a, &UKUIPanelApplication::primaryScreenChanged, [=]{
-        setPanelGeometry();
+    m_primaryScreenGeometry = QGuiApplication::screens().at(0)->geometry();
+    KScreen::GetConfigOperation *op = new KScreen::GetConfigOperation();
+    connect(op, &KScreen::GetConfigOperation::finished, this, [this](KScreen::ConfigOperation *op) {
+        configWatch(op);
     });
 
     connect(UKUi::Settings::globalSettings(), SIGNAL(settingsChanged()), this, SLOT(update()));
@@ -230,24 +236,45 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
     connect(m_standaloneWindows.data(), &WindowNotifier::lastHidden, this, &UKUIPanel::hidePanel);
 
     const QByteArray id(PANEL_SETTINGS);
-    m_gsettings = new QGSettings(id);
-    setPosition(0,intToPosition(m_gsettings->get(PANEL_POSITION_KEY).toInt(),PositionBottom),true);
-
-    connect(m_gsettings, &QGSettings::changed, this, [=] (const QString &key){
-        if(key==ICON_SIZE_KEY) {
-            setIconSize(m_gsettings->get(ICON_SIZE_KEY).toInt(),true);
-        }
-        if(key==PANEL_SIZE_KEY) {
-            setPanelSize(m_gsettings->get(PANEL_SIZE_KEY).toInt(),true);
-        }
-        if(key == PANEL_POSITION_KEY) {
+    if (QGSettings::isSchemaInstalled(PANEL_SETTINGS)) {
+        m_gsettings = new QGSettings(id);
+        m_gsettingsKeys = m_gsettings->keys();
+        if (m_gsettingsKeys.contains(PANEL_POSITION_KEY)) {
             setPosition(0,intToPosition(m_gsettings->get(PANEL_POSITION_KEY).toInt(),PositionBottom),true);
         }
-    });
-
-    setPanelSize(m_gsettings->get(PANEL_SIZE_KEY).toInt(),true);
-    setIconSize(m_gsettings->get(ICON_SIZE_KEY).toInt(),true);
-    setPosition(0,intToPosition(m_gsettings->get(PANEL_POSITION_KEY).toInt(),PositionBottom),true);
+        if (m_gsettingsKeys.contains(HIDE_PANEL_KEY)) {
+            m_hidable = m_gsettings->get(HIDE_PANEL_KEY).toBool();
+        }
+        connect(m_gsettings, &QGSettings::changed, this, [=] (const QString &key){
+            if(key == ICON_SIZE_KEY) {
+                setIconSize(m_gsettings->get(ICON_SIZE_KEY).toInt(),true);
+            }
+            if(key == PANEL_SIZE_KEY) {
+                setPanelSize(m_gsettings->get(PANEL_SIZE_KEY).toInt(),true);
+            }
+            if(key == PANEL_POSITION_KEY) {
+                setPosition(0,intToPosition(m_gsettings->get(PANEL_POSITION_KEY).toInt(),PositionBottom),true);
+            }
+            if(key == HIDE_PANEL_KEY) {
+                m_hidable = !m_gsettings->get(HIDE_PANEL_KEY).toBool();
+                if(m_hidable)
+                    m_hideTimer.stop();
+                setHidable(!m_hidable,true);
+                m_hidden = m_hidable;
+                m_showDelayTimer.start();
+                m_time->start(1000);
+            }
+        });
+    }
+    if (m_gsettingsKeys.contains(PANEL_SIZE_KEY)) {
+        setPanelSize(m_gsettings->get(PANEL_SIZE_KEY).toInt(),true);
+    }
+    if (m_gsettingsKeys.contains(ICON_SIZE_KEY)) {
+        setIconSize(m_gsettings->get(ICON_SIZE_KEY).toInt(),true);
+    }
+    if (m_gsettingsKeys.contains(PANEL_POSITION_KEY)) {
+        setPosition(0,intToPosition(m_gsettings->get(PANEL_POSITION_KEY).toInt(),PositionBottom),true);
+    }
 
     m_time = new QTimer(this);
     connect(m_time, &QTimer::timeout, this,[=] (){
@@ -288,19 +315,46 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
     // show it the first time, despite setting
     if (m_hidable) {
         showPanel(false);
-        QTimer::singleShot(PANEL_HIDE_FIRST_TIME, this, SLOT(hidePanel()));
+        hidePanel();
     }
 
     styleAdjust();
     qDebug()<<"Panel :: UKuiPanel  finished";
 
-    UKuiPanelInformation* dbus=new UKuiPanelInformation;
-    new PanelAdaptor(dbus);
-    QDBusConnection con=QDBusConnection::sessionBus();
-    if(!con.registerService("org.ukui.panel") ||
-            !con.registerObject("/panel/position",dbus)) {
-        qDebug()<<"fail";
-    }
+}
+
+void UKUIPanel::configWatch(KScreen::ConfigOperation *op)
+{
+    m_config = op->config();
+
+    KScreen::ConfigMonitor::instance()->addConfig(m_config);
+
+    connect(m_config.data(), &KScreen::Config::primaryOutputChanged,
+        this, [=](const KScreen::OutputPtr &output){
+        if (!output.isNull()) {
+            qDebug() << "primaryOutputChanged:" << output->name() << output->geometry();
+            m_primaryScreenGeometry = output->geometry();
+            QRect rect = caculPanelGeometry(output->geometry());
+            qDebug()<<"primaryOutputChanged  panel rect is"<<rect;
+            kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+            realign();
+        }
+    });
+    connect(m_config.data(), &KScreen::Config::outputAdded,
+            this, [=](const KScreen::OutputPtr &output){
+        if (!output.isNull()) {
+            KScreen::OutputPtr primary = m_config->primaryOutput();
+            m_primaryScreenGeometry = primary->geometry();
+            qDebug()<<"output added primary geometry is"<<primary->geometry();
+            QRect rect = caculPanelGeometry(primary->geometry());
+            qDebug()<<"output added  panel rect is"<<rect;
+            kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+        }
+    });
+    connect(m_config.data(), &KScreen::Config::outputRemoved,
+            this, [=](){
+       qDebug() << "output removed";
+    });
 }
 
 void UKUIPanel::setPanelHide(bool model)
@@ -308,7 +362,10 @@ void UKUIPanel::setPanelHide(bool model)
     if (model) {
         hide();
     } else {
+        //切换平板模式任务栏hide后再切回来，任务栏的surface发生了改变。wayland下需要重新设置dock属性
+        setAttribute(Qt::WA_X11NetWmWindowTypeDock);
         show();
+        KWindowSystem::setType(effectiveWinId(), NET::Dock);
         realign();
     }   
 }
@@ -320,7 +377,6 @@ void UKUIPanel::readSettings()
 
     // Let Hidability be the first thing we read
     // so that every call to realign() is without side-effect
-    m_hidable = m_settings->value(CFG_KEY_HIDABLE, m_hidable).toBool();
     m_hidden = m_hidable;
     m_visibleMargin = m_settings->value(CFG_KEY_VISIBLE_MARGIN, m_visibleMargin).toBool();
     m_animationTime = m_settings->value(CFG_KEY_ANIMATION, m_animationTime).toInt();
@@ -338,16 +394,11 @@ void UKUIPanel::readSettings()
 //                false);
     setAlignment(Alignment(m_settings->value(CFG_KEY_ALIGNMENT, m_alignment).toInt()), false);
     m_reserveSpace = m_settings->value(CFG_KEY_RESERVESPACE, true).toBool();
-    m_lockPanel = m_settings->value(CFG_KEY_LOCKPANEL, false).toBool();
 
     m_settings->endGroup();
 
 }
 
-
-/************************************************
-
- ************************************************/
 void UKUIPanel::saveSettings(bool later)
 {
     mDelaySave.stop();
@@ -367,18 +418,14 @@ void UKUIPanel::saveSettings(bool later)
     m_settings->setValue(CFG_KEY_PERCENT, m_lengthInPercents);
 
     m_settings->setValue(CFG_KEY_SCREENNUM, m_screenNum);
-//    mSettings->setValue(CFG_KEY_POSITION, positionToStr(mPosition));
 
     m_settings->setValue(CFG_KEY_ALIGNMENT, m_alignment);
 
     m_settings->setValue(CFG_KEY_RESERVESPACE, m_reserveSpace);
 
-    m_settings->setValue(CFG_KEY_HIDABLE, m_hidable);
     m_settings->setValue(CFG_KEY_VISIBLE_MARGIN, m_visibleMargin);
     m_settings->setValue(CFG_KEY_ANIMATION, m_animationTime);
     m_settings->setValue(CFG_KEY_SHOW_DELAY, m_showDelayTimer.interval());
-
-    m_settings->setValue(CFG_KEY_LOCKPANEL, m_lockPanel);
 
     m_settings->endGroup();
 }
@@ -387,10 +434,7 @@ void UKUIPanel::saveSettings(bool later)
 /*确保任务栏在调整分辨率和增加·屏幕之后能保持显示正常*/
 void UKUIPanel::ensureVisible()
 {
-    if (!canPlacedOn(m_screenNum, m_position))
-        setPosition(findAvailableScreen(m_position), m_position, false);
-    else
-        m_actualScreenNum = m_screenNum;
+    m_actualScreenNum = m_screenNum;
 
     // the screen size might be changed
     realign();
@@ -508,6 +552,73 @@ void UKUIPanel::priScreenChanged(int x, int y, int width, int height)
     realign();
 }
 
+QRect UKUIPanel::caculPanelGeometry(QRect primaryscreen)
+{
+    QRect rect;
+    if (isHorizontal()) {
+        rect.setHeight(qMax(PANEL_MINIMUM_SIZE, m_panelSize));
+        rect.setWidth(primaryscreen.width());
+            rect.setWidth(qMax(rect.size().width(), m_layout->minimumSize().width()));
+
+        // Horiz panel***************************
+        if (m_position == IUKUIPanel::PositionTop) {
+            if (m_hidden) {
+                rect.moveBottom(primaryscreen.top() + PANEL_HIDE_SIZE);
+                rect.setX(primaryscreen.x());
+                rect.setY(primaryscreen.y() - rect.height() + PANEL_HIDE_SIZE);
+
+            }else {
+                rect.moveTop(primaryscreen.top());
+                rect.setX(primaryscreen.x());
+                rect.setY(primaryscreen.y());
+                rect.setWidth(primaryscreen.width());
+            }
+        } else {
+            if (m_hidden) {
+                rect.moveTop(primaryscreen.bottom() - PANEL_HIDE_SIZE);
+                rect.setX(primaryscreen.x());
+                rect.setY(primaryscreen.y() + primaryscreen.height() - PANEL_HIDE_SIZE);
+            }else {
+                rect.moveBottom(primaryscreen.bottom());
+                rect.setX(primaryscreen.x());
+                rect.setY(primaryscreen.y() + primaryscreen.height() - m_panelSize);
+                rect.setWidth(primaryscreen.width());
+            }
+        }
+    } else {
+        // Vert panel ***************************
+        rect.setWidth(qMax(PANEL_MINIMUM_SIZE, m_panelSize));
+        rect.setHeight(primaryscreen.height());
+        rect.setHeight(qMax(rect.size().height(), m_layout->minimumSize().height()));
+
+        if (m_position == IUKUIPanel::PositionLeft) {
+            if (m_hidden) {
+                rect.moveRight(primaryscreen.left() + PANEL_HIDE_SIZE);
+                rect.setX(primaryscreen.x() - rect.width() + PANEL_HIDE_SIZE);
+                rect.setY(primaryscreen.y());
+            }else {
+                rect.moveLeft(primaryscreen.left());
+                rect.setX(primaryscreen.x());
+                rect.setY(primaryscreen.y());
+                rect.setHeight(primaryscreen.height());
+            }
+        } else {
+            if (m_hidden) {
+                rect.moveLeft(primaryscreen.right() - PANEL_HIDE_SIZE);
+                rect.setX(primaryscreen.x() + primaryscreen.width() - PANEL_HIDE_SIZE);
+                rect.setY(primaryscreen.y());
+            }else {
+                rect.moveRight(primaryscreen.right());
+                rect.setX(primaryscreen.x() + primaryscreen.width() - m_panelSize);
+                rect.setY(primaryscreen.y());
+                rect.setHeight(primaryscreen.height());
+            }
+        }
+    }
+    qDebug()<<"ukui-panel Rect is :"<<rect;
+    return rect;
+}
+
 /*
  The setting frame of the old panel does not follow the main screen
  but can be displayed on any screen
@@ -516,126 +627,44 @@ void UKUIPanel::priScreenChanged(int x, int y, int width, int height)
  */
 void UKUIPanel::setPanelGeometry(bool animate)
 {
-    QRect currentScreen;
-    QRect rect;
-
-    currentScreen=QGuiApplication::screens().at(0)->geometry();
-
-    if (isHorizontal()) {
-        rect.setHeight(qMax(PANEL_MINIMUM_SIZE, m_panelSize));
-        if (m_lengthInPercents)
-            rect.setWidth(currentScreen.width() * m_length / 100.0);
-        else{
-            if (m_length <= 0)
-                rect.setWidth(currentScreen.width() + m_length);
-            else
-                rect.setWidth(m_length);
-        }
-        rect.setWidth(qMax(rect.size().width(), m_layout->minimumSize().width()));
-
-        // Horiz ......................
-        switch (m_alignment)
-        {
-        case UKUIPanel::AlignmentLeft:
-            rect.moveLeft(currentScreen.left());
-            break;
-
-        case UKUIPanel::AlignmentCenter:
-            rect.moveCenter(currentScreen.center());
-            break;
-
-        case UKUIPanel::AlignmentRight:
-            rect.moveRight(currentScreen.right());
-            break;
-        }
-
-        // Vert .......................
-        if (m_position == IUKUIPanel::PositionTop) {
-            if (m_hidden)
-                rect.moveBottom(currentScreen.top() + PANEL_HIDE_SIZE);
-            else
-                rect.moveTop(currentScreen.top());
-        } else {
-            if (m_hidden)
-                rect.moveTop(currentScreen.bottom() - PANEL_HIDE_SIZE);
-            else
-                rect.moveBottom(currentScreen.bottom());
-        }
-        qDebug()<<"ukui-panel Rect is :"<<rect;
-    } else {
-        // Vert panel ***************************
-        rect.setWidth(qMax(PANEL_MINIMUM_SIZE, m_panelSize));
-        if (m_lengthInPercents)
-            rect.setHeight(currentScreen.height() * m_length / 100.0);
-        else {
-            if (m_length <= 0)
-                rect.setHeight(currentScreen.height() + m_length);
-            else
-                rect.setHeight(m_length);
-        }
-
-        rect.setHeight(qMax(rect.size().height(), m_layout->minimumSize().height()));
-
-        // Vert .......................
-        switch (m_alignment)
-        {
-        case UKUIPanel::AlignmentLeft:
-            rect.moveTop(currentScreen.top());
-            break;
-
-        case UKUIPanel::AlignmentCenter:
-            rect.moveCenter(currentScreen.center());
-            break;
-
-        case UKUIPanel::AlignmentRight:
-            rect.moveBottom(currentScreen.bottom());
-            break;
-        }
-
-        // Horiz ......................
-        if (m_position == IUKUIPanel::PositionLeft) {
-            if (m_hidden)
-                rect.moveRight(currentScreen.left() + PANEL_HIDE_SIZE);
-            else
-                rect.moveLeft(currentScreen.left());
-        } else {
-            if (m_hidden)
-                rect.moveLeft(currentScreen.right() - PANEL_HIDE_SIZE);
-            else
-                rect.moveRight(currentScreen.right());
-        }
-    }
+    QRect rect = caculPanelGeometry(m_primaryScreenGeometry);
     if (rect != geometry()) {
         setFixedSize(rect.size());
-        if (animate) {
-            if (m_animation == nullptr) {
-                m_animation = new QPropertyAnimation(this, "geometry");
-                m_animation->setEasingCurve(QEasingCurve::Linear);
-                //Note: for hiding, the margins are set after animation is finished
-                connect(m_animation, &QAbstractAnimation::finished, [this] { if (m_hidden) setMargins(); });
-            }
-            m_animation->setDuration(m_animationTime);
-            m_animation->setStartValue(geometry());
-            m_animation->setEndValue(rect);
-            //Note: for showing-up, the margins are removed instantly
-            if (!m_hidden)
-                setMargins();
-            m_animation->start();
+        if (animate && !m_isWaylandEnv) {
+            setPanelAnimation(geometry(), rect);
         } else {
             setMargins();
-            setGeometry(rect);
+            kdk::WindowManager::setGeometry(this->windowHandle(), rect);
         }
     }
     QDBusMessage message =QDBusMessage::createSignal("/panel/position", "org.ukui.panel", "UKuiPanelPosition");
     QList<QVariant> args;
-    args.append(currentScreen.x());
-    args.append(currentScreen.y());
-    args.append(currentScreen.width());
-    args.append(currentScreen.height());
+    args.append(m_primaryScreenGeometry.x());
+    args.append(m_primaryScreenGeometry.y());
+    args.append(m_primaryScreenGeometry.width());
+    args.append(m_primaryScreenGeometry.height());
     args.append(panelSize());
     args.append(m_gsettings->get(PANEL_POSITION_KEY).toInt());
     message.setArguments(args);
     QDBusConnection::sessionBus().send(message);
+}
+
+void UKUIPanel::setPanelAnimation(QRect startrect, QRect endrect)
+{
+    if (m_animation == nullptr) {
+        m_animation = new QPropertyAnimation(this, "geometry");
+        m_animation->setEasingCurve(QEasingCurve::Linear);
+        //Note: for hiding, the margins are set after animation is finished
+        connect(m_animation, &QAbstractAnimation::finished, [this] { if (m_hidden) setMargins(); });
+    }
+    m_animation->setDuration(m_animationTime);
+    m_animation->setStartValue(startrect);
+    m_animation->setEndValue(endrect);
+    //Note: for showing-up, the margins are removed instantly
+    if (!m_hidden) {
+        setMargins();
+    }
+    m_animation->start();
 }
 
 /*设置边距*/
@@ -674,16 +703,6 @@ void UKUIPanel::realign()
     emit realigned();
     if (!isVisible())
         return;
-#if 0
-    qDebug() << "** Realign *********************";
-    qDebug() << "PanelSize:   " << mPanelSize;
-    qDebug() << "IconSize:      " << mIconSize;
-    qDebug() << "LineCount:     " << mLineCount;
-    qDebug() << "Length:        " << mLength << (mLengthInPercents ? "%" : "px");
-    qDebug() << "Alignment:     " << (mAlignment == 0 ? "center" : (mAlignment < 0 ? "left" : "right"));
-    qDebug() << "Position:      " << positionToStr(mPosition) << "on" << mScreenNum;
-    qDebug() << "Plugins count: " << mPlugins.count();
-#endif
 
     setPanelGeometry();
 
@@ -709,6 +728,7 @@ void UKUIPanel::updateWmStrut()
         // So, we use the geometry of the whole screen to calculate the strut rather than using the geometry of individual monitors.
         // Though the spec only mention Xinerama and did not mention XRandR, the rule should still be applied.
         // At least openbox is implemented like this.
+
         switch (m_position)
         {
         case UKUIPanel::PositionTop:
@@ -760,209 +780,6 @@ void UKUIPanel::updateWmStrut()
 }
 
 
-/************************************************
-  The panel can't be placed on boundary of two displays.
-  This function checks if the panel can be placed on the display
-  @screenNum on @position.
- ************************************************/
-bool UKUIPanel::canPlacedOn(int screenNum, UKUIPanel::Position position)
-{
-    QDesktopWidget* dw = QApplication::desktop();
-
-    switch (position)
-    {
-    case UKUIPanel::PositionTop:
-        for (int i = 0; i < dw->screenCount(); ++i)
-            if (dw->screenGeometry(i).bottom() < dw->screenGeometry(screenNum).top())
-                return false;
-        return true;
-
-    case UKUIPanel::PositionBottom:
-        for (int i = 0; i < dw->screenCount(); ++i)
-            if (dw->screenGeometry(i).top() > dw->screenGeometry(screenNum).bottom())
-                return false;
-        return true;
-
-    case UKUIPanel::PositionLeft:
-        for (int i = 0; i < dw->screenCount(); ++i)
-            if (dw->screenGeometry(i).right() < dw->screenGeometry(screenNum).left())
-                return false;
-        return true;
-
-    case UKUIPanel::PositionRight:
-        for (int i = 0; i < dw->screenCount(); ++i)
-            if (dw->screenGeometry(i).left() > dw->screenGeometry(screenNum).right())
-                return false;
-        return true;
-    }
-
-    return false;
-}
-
-
-/************************************************
-
- ************************************************/
-int UKUIPanel::findAvailableScreen(UKUIPanel::Position position)
-{
-    int current = m_screenNum;
-
-    for (int i = current; i < QApplication::desktop()->screenCount(); ++i)
-        if (canPlacedOn(i, position))
-            return i;
-
-    for (int i = 0; i < current; ++i)
-        if (canPlacedOn(i, position))
-            return i;
-
-    return 0;
-}
-
-/*右键　系统监视器选项*/
-void UKUIPanel::systeMonitor()
-{
-    QProcess *process =new QProcess(this);
-    process->startDetached("/usr/bin/ukui-system-monitor");
-    process->deleteLater();
-}
-
-/*任务栏大小和方向的调整*/
-void UKUIPanel::adjustPanel()
-{
-    QAction *pmenuaction_s;
-    QAction *pmenuaction_m;
-    QAction *pmenuaction_l;
-
-    pmenuaction_s=new QAction(this);
-    pmenuaction_s->setText(tr("Small"));
-    pmenuaction_m=new QAction(this);
-    pmenuaction_m->setText(tr("Medium"));
-    pmenuaction_l=new QAction(this);
-    pmenuaction_l->setText(tr("Large"));
-
-
-    QMenu *pmenu_panelsize;
-    pmenu_panelsize=new QMenu(this);
-    pmenu_panelsize->setTitle(tr("Adjustment Size"));
-    pmenu_panelsize->addAction(pmenuaction_s);
-    pmenu_panelsize->addAction(pmenuaction_m);
-    pmenu_panelsize->addAction(pmenuaction_l);
-    pmenu_panelsize->setWindowOpacity(0.9);
-    m_menu->addMenu(pmenu_panelsize);
-
-    pmenuaction_s->setCheckable(true);
-    pmenuaction_m->setCheckable(true);
-    pmenuaction_l->setCheckable(true);
-    pmenuaction_s->setChecked(m_gsettings->get(PANEL_SIZE_KEY).toInt()==PANEL_SIZE_SMALL);
-    pmenuaction_m->setChecked(m_gsettings->get(PANEL_SIZE_KEY).toInt()==PANEL_SIZE_MEDIUM);
-    pmenuaction_l->setChecked(m_gsettings->get(PANEL_SIZE_KEY).toInt()==PANEL_SIZE_LARGE);
-
-    connect(pmenuaction_s,&QAction::triggered,[this] {
-        m_gsettings->set(PANEL_SIZE_KEY,PANEL_SIZE_SMALL);
-        m_gsettings->set(ICON_SIZE_KEY,ICON_SIZE_SMALL);
-        setIconSize(ICON_SIZE_SMALL,true);
-    });
-    connect(pmenuaction_m,&QAction::triggered,[this] {
-        m_gsettings->set(PANEL_SIZE_KEY,PANEL_SIZE_MEDIUM);
-        m_gsettings->set(ICON_SIZE_KEY,ICON_SIZE_MEDIUM);
-        setIconSize(ICON_SIZE_MEDIUM,true);
-    });
-    connect(pmenuaction_l,&QAction::triggered,[this] {
-        m_gsettings->set(PANEL_SIZE_KEY,PANEL_SIZE_LARGE);
-        m_gsettings->set(ICON_SIZE_KEY,ICON_SIZE_LARGE);
-        setIconSize(ICON_SIZE_LARGE,true);
-    });
-    pmenu_panelsize->setDisabled(m_lockPanel);
-
-    QAction *pmenuaction_top;
-    QAction *pmenuaction_bottom;
-    QAction *pmenuaction_left;
-    QAction *pmenuaction_right;
-    pmenuaction_top=new QAction(this);
-    pmenuaction_top->setText(tr("Up"));
-    pmenuaction_bottom=new QAction(this);
-    pmenuaction_bottom->setText(tr("Bottom"));
-    pmenuaction_left=new QAction(this);
-    pmenuaction_left->setText(tr("Left"));
-    pmenuaction_right=new QAction(this);
-    pmenuaction_right->setText(tr("Right"));
-    QMenu *pmenu_positon;
-    pmenu_positon=new QMenu(this);
-    pmenu_positon->setTitle(tr("Adjustment Position"));
-    pmenu_positon->addAction(pmenuaction_top);
-    pmenu_positon->addAction(pmenuaction_bottom);
-    pmenu_positon->addAction(pmenuaction_left);
-    pmenu_positon->addAction(pmenuaction_right);
-    m_menu->addMenu(pmenu_positon);
-
-    pmenuaction_top->setCheckable(true);
-    pmenuaction_bottom->setCheckable(true);
-    pmenuaction_left->setCheckable(true);
-    pmenuaction_right->setCheckable(true);
-    pmenuaction_top->setChecked(m_gsettings->get(PANEL_POSITION_KEY).toInt()==1);
-    pmenuaction_bottom->setChecked(m_gsettings->get(PANEL_POSITION_KEY).toInt()==0);
-    pmenuaction_left->setChecked(m_gsettings->get(PANEL_POSITION_KEY).toInt()==2);
-    pmenuaction_right->setChecked(m_gsettings->get(PANEL_POSITION_KEY).toInt()==3);
-
-
-    connect(pmenuaction_top,&QAction::triggered, [this] { setPosition(0,PositionTop,true);});
-    connect(pmenuaction_bottom,&QAction::triggered, [this] { setPosition(0,PositionBottom,true);});
-    connect(pmenuaction_left,&QAction::triggered, [this] { setPosition(0,PositionLeft,true);});
-    connect(pmenuaction_right,&QAction::triggered, [this] { setPosition(0,PositionRight,true);});
-    pmenu_positon->setWindowOpacity(0.9);
-    pmenu_positon->setDisabled(m_lockPanel);
-
-
-    m_settings->beginGroup(m_configGroup);
-    QAction * hidepanel = m_menu->addAction(tr("Hide Panel"));
-    hidepanel->setDisabled(m_lockPanel);
-    hidepanel->setCheckable(true);
-    hidepanel->setChecked(m_hidable);
-    connect(hidepanel, &QAction::triggered, [this] {
-        m_settings->beginGroup(m_configGroup);
-        m_hidable = m_settings->value(CFG_KEY_HIDABLE, m_hidable).toBool();
-        m_settings->endGroup();
-        if(m_hidable)
-            m_hideTimer.stop();
-        setHidable(!m_hidable,true);
-        m_hidden = m_hidable;
-        m_showDelayTimer.start();
-        m_time->start(1000);
-    });
-    m_settings->endGroup();
-}
-/*右键　显示桌面选项*/
-void UKUIPanel::showDesktop()
-{
-    KWindowSystem::setShowingDesktop(!KWindowSystem::showingDesktop());
-}
-
-/*右键　显示任务视图　选项*/
-void UKUIPanel::showTaskView()
-{
-//    system("ukui-window-switch --show-workspace");
-    if(m_gsettings->keys().contains(SHOW_TASKVIEW)) {
-        if(m_gsettings->get(SHOW_TASKVIEW).toBool()) {
-            m_gsettings->set(SHOW_TASKVIEW,false);
-        } else {
-            m_gsettings->set(SHOW_TASKVIEW,true);
-        }
-    }
-}
-
-/*右键　显示夜间模式按钮　选项*/
-void UKUIPanel::showNightModeButton()
-{
-//    system("ukui-window-switch --show-workspace");
-    if(m_gsettings->keys().contains(SHOW_NIGHTMODE)) {
-        if(m_gsettings->get(SHOW_NIGHTMODE).toBool()) {
-            m_gsettings->set(SHOW_NIGHTMODE,false);
-        } else {
-            m_gsettings->set(SHOW_NIGHTMODE,true);
-        }
-    }
-}
-
 /*设置任务栏高度*/
 void UKUIPanel::setPanelSize(int value, bool save)
 {
@@ -1004,10 +821,6 @@ void UKUIPanel::setLineCount(int value, bool save)
     }
 }
 
-
-/************************************************
-
- ************************************************/
 void UKUIPanel::setLength(int length, bool inPercents, bool save)
 {
     if (m_length == length &&
@@ -1023,10 +836,6 @@ void UKUIPanel::setLength(int length, bool inPercents, bool save)
     realign();
 }
 
-
-/************************************************
-
- ************************************************/
 void UKUIPanel::setPosition(int screen, IUKUIPanel::Position position, bool save)
 {
     if (m_screenNum == screen &&
@@ -1068,9 +877,6 @@ void UKUIPanel::setPosition(int screen, IUKUIPanel::Position position, bool save
     setPanelGeometry(true);
 }
 
-/************************************************
- *
- ************************************************/
 void UKUIPanel::setAlignment(Alignment value, bool save)
 {
     if (m_alignment == value)
@@ -1149,10 +955,6 @@ bool UKUIPanel::event(QEvent *event)
     return QFrame::event(event);
 }
 
-/************************************************
-
- ************************************************/
-
 void UKUIPanel::showEvent(QShowEvent *event)
 {
     QFrame::showEvent(event);
@@ -1189,19 +991,15 @@ void UKUIPanel::styleAdjust()
     }
 }
 
-/* 使用paintEvent 对panel进行绘制的时候有如下问题：
- * 1.绘制速度需要鼠标事件触发，明显的切换不流畅
- * 2.部分区域绘制不能生效，调整任务栏高度之后才能生效
- */
-
 void UKUIPanel::paintEvent(QPaintEvent *)
 {
     QStyleOption opt;
     opt.init(this);
     QPainter p(this);
-    p.setPen(Qt::NoPen);
-//    p.setBrush(QBrush(QColor(19,22,28,transparency)));
-    QColor color= palette().color(QPalette::Base);
+    QColor col= palette().color(QPalette::BrightText);
+    col.setAlphaF(0.15);
+    p.setPen(col);
+    QColor color= palette().color(QPalette::Window);
     color.setAlpha(m_transparency);
     QBrush brush = QBrush(color);
     p.setBrush(brush);
@@ -1211,134 +1009,11 @@ void UKUIPanel::paintEvent(QPaintEvent *)
     style()->drawPrimitive(QStyle::PE_Widget, &opt, &p, this);
 }
 
-
-/*Right-Clicked Menu of ukui-panel
- * it's a Popup Menu
-*/
-void UKUIPanel::showPopupMenu(Plugin *plugin)
+void UKUIPanel::showPopupMenu()
 {
-    m_menu = new QMenu(this);
+    m_menu = new ContextMenu(this);
     m_menu->setAttribute(Qt::WA_DeleteOnClose);
 
-    /* @new features
-     * //Plugin Menu  负责显示插件的菜单项，ukui３.0的设计暂时不需要插件菜单项
-     * 关于后续的插件右键菜单的详细调整
-     * 如果需要在任务栏菜单项上面添加 插件的菜单选项就放开此功能
-     * 放开此功能可以丰富插件右键菜单，windows是这样做的
-     */
-    if (plugin) {
-        QMenu *m = plugin->popupMenu();
-
-        if (m) {
-            //menu->addTitle(plugin->windowTitle());
-            const auto actions = m->actions();
-            for (auto const & action : actions) {
-                action->setParent(m_menu);
-                action->setDisabled(m_lockPanel);
-                m_menu->addAction(action);
-            }
-            delete m;
-        }
-    }
-
-    m_menu->addSeparator();
-
-    QAction * showtaskview = m_menu->addAction(tr("Show Taskview"));
-    showtaskview->setCheckable(true);
-    showtaskview->setChecked(m_gsettings->get(SHOW_TASKVIEW).toBool());
-    connect(showtaskview, &QAction::triggered, [this] { showTaskView(); });
-
-    QString filename = QDir::homePath() + "/.config/ukui/panel-commission.ini";
-    QSettings m_settings(filename, QSettings::IniFormat);
-    m_settings.setIniCodec("UTF-8");
-
-    m_settings.beginGroup("NightMode");
-    QString nightmode_action = m_settings.value("nightmode", "").toString();
-    if (nightmode_action.isEmpty()) {
-        nightmode_action = "show";
-    }
-    m_settings.endGroup();
-
-    if(nightmode_action == "show") {
-        QAction * shownightmode = m_menu->addAction(tr("Show Nightmode"));
-        shownightmode->setCheckable(true);
-        shownightmode->setChecked(m_gsettings->get(SHOW_NIGHTMODE).toBool());
-        connect(shownightmode, &QAction::triggered, [this] { showNightModeButton(); });
-    }
-
-    m_menu->addAction(tr("Show Desktop"),
-                    this, SLOT(showDesktop())
-                    );
-
-    m_menu->addSeparator();
-
-    if(QFileInfo::exists(QString("/usr/bin/ukui-system-monitor"))) {
-        m_menu->addAction(tr("Show System Monitor"),
-                        this, SLOT(systeMonitor())
-                        );
-    }
-
-    m_menu->addSeparator();
-
-    adjustPanel();
-
-    /*
-    UKUIPanelApplication *a = reinterpret_cast<UKUIPanelApplication*>(qApp);
-    menu->addAction(XdgIcon::fromTheme(QLatin1String("list-add")),
-                   tr("Add New Panel"),
-                   a, SLOT(addNewPanel())
-                  );
-
-
-    if (a->count() > 1)
-    {
-        menu->addAction(XdgIcon::fromTheme(QLatin1String("list-remove")),
-                       tr("Remove Panel", "Menu Item"),
-                       this, SLOT(userRequestForDeletion())
-                      )->setDisabled(mLockPanel);
-    }
-*/
-    m_lockAction = m_menu->addAction(tr("Lock This Panel"));
-    m_lockAction->setCheckable(true);
-    m_lockAction->setChecked(m_lockPanel);
-    connect(m_lockAction, &QAction::triggered, [this] { m_lockPanel = !m_lockPanel; saveSettings(false); });
-
-    //Hidden features, lock the panel
-    /*
-    menu->addAction(XdgIcon::fromTheme(QLatin1String("configure")),
-                   tr("Reset Panel"),
-                   this, SLOT(panelReset())
-                  )->setDisabled(mLockPanel);
-*/
-
-        QAction *about;
-        about=new QAction(this);
-        about->setText(tr("About Kylin"));
-        m_menu->addAction(about);
-        connect(about,&QAction::triggered, [this] {
-            QProcess *process =new QProcess(this);
-            process->start(
-                    "bash",
-                    QStringList() << "-c"
-                                  << "dpkg -l | grep ukui-control-center");
-                process->waitForFinished();
-                QString strResult = process->readAllStandardOutput() + process->readAllStandardError();
-                if (-1 != strResult.indexOf("3.0")) {
-                    QProcess::startDetached(QString("ukui-control-center -a"));
-                } else {
-                    QProcess::startDetached(QString("ukui-control-center -m About"));
-                }
-        });
-
-#ifdef DEBUG
-    menu->addSeparator();
-    menu->addAction("Exit (debug only)", qApp, SLOT(quit()));
-#endif
-
-    /* Note: in multihead & multipanel setup the QMenu::popup/exec places the window
-     * sometimes wrongly (it seems that this bug is somehow connected to misinterpretation
-     * of QDesktopWidget::availableGeometry)
-     */
     m_menu->setGeometry(calculatePopupWindowPos(QCursor::pos(), m_menu->sizeHint()));
     willShowWindow(m_menu);
     m_menu->show();
@@ -1353,9 +1028,6 @@ Plugin* UKUIPanel::findPlugin(const IUKUIPanelPlugin* iPlugin) const
     return nullptr;
 }
 
-/************************************************
-
- ************************************************/
 QRect UKUIPanel::calculatePopupWindowPos(QPoint const & absolutePos, QSize const & windowSize) const
 {
     int x = absolutePos.x(), y = absolutePos.y();
@@ -1470,13 +1142,11 @@ void UKUIPanel::hidePanel()
 
 void UKUIPanel::hidePanelWork()
 {
-    if (!geometry().contains(QCursor::pos())) {
-        if (!m_standaloneWindows->isAnyWindowShown()) {
-            m_hidden = true;
-            setPanelGeometry(m_animationTime > 0);
-        } else {
-            m_hideTimer.start();
-        }
+    if (!m_standaloneWindows->isAnyWindowShown()) {
+        m_hidden = true;
+        setPanelGeometry(m_animationTime > 0);
+    } else {
+        m_hideTimer.start();
     }
     QDBusMessage message =QDBusMessage::createSignal("/panel", "org.ukui.panel.settings", "PanelHided");
     QDBusConnection::sessionBus().send(message);
@@ -1559,10 +1229,12 @@ void UKUIPanel::keyChangedSlot(const QString &key) {
     if(key == "ukui-panel") {
         m_settings->beginGroup(m_configGroup);
         m_settings->sync();
-        m_lockPanel = m_settings->value(CFG_KEY_LOCKPANEL).toBool();
+        if (m_gsettingsKeys.contains(LOCK_PANEL_KEY)) {
+            m_lockPanel = m_gsettings->get(LOCK_PANEL_KEY).toBool();
+        } else {
+            m_lockPanel = false;
+        }
         m_settings->endGroup();
-//        if(m_lockAction!=nullptr)
-//            m_lockAction->setChecked(mLockPanel);
     }
 }
 
@@ -1576,14 +1248,17 @@ void UKUIPanel::keyChangedSlot(const QString &key) {
 IUKUIPanel::Position UKUIPanel::areaDivid(QPoint globalpos) {
     int x = globalpos.rx();
     int y = globalpos.ry();
+    int x_0 = QApplication::screens().at(0)->geometry().x();
+    int y_0 = QApplication::screens().at(0)->geometry().y();
     float W = QApplication::screens().at(0)->size().width();
     float H = QApplication::screens().at(0)->size().height();
     float slope = H / W;
-    if ((x < 100 || x > W - 100) && (y > H - 100 || y < 100)) return m_position;
-    if (y > (int)(x * slope) && y > (int)(H - x * slope)) return PositionBottom;
-    if (y > (int)(x * slope) && y < (int)(H - x * slope)) return PositionLeft;
-    if (y < (int)(x * slope) && y < (int)(H - x * slope)) return PositionTop;
-    if (y < (int)(x * slope) && y > (int)(H - x * slope)) return PositionRight;
+    if ((x - x_0 < 100 || x -x_0 > W - 100) && (y - y_0 > H - 100 || y - y_0 < 100)) return m_position;
+    if ((y - y_0) > (int)((x - x_0) * slope) && (y - y_0) > (int)(H - (x - x_0) * slope)) return PositionBottom;
+    if ((y - y_0) > (int)((x - x_0) * slope) && (y - y_0) < (int)(H - (x - x_0) * slope)) return PositionLeft;
+    if ((y - y_0) < (int)((x - x_0) * slope) && (y - y_0) < (int)(H - (x - x_0) * slope)) return PositionTop;
+    if ((y - y_0) < (int)((x - x_0) * slope) && (y - y_0) > (int)(H - (x - x_0) * slope)) return PositionRight;
+
 }
 
 
@@ -1605,8 +1280,10 @@ void UKUIPanel::mouseMoveEvent(QMouseEvent* event)
         if (panel_h <= PANEL_SIZE_LARGE && panel_h >= PANEL_SIZE_SMALL) {
             setPanelSize(panel_h, true);
             setIconSize(icon_size, true);
-            m_gsettings->set(PANEL_SIZE_KEY, panel_h);
-            m_gsettings->set(ICON_SIZE_KEY, icon_size);
+            if (m_gsettingsKeys.contains(PANEL_SIZE_KEY) && m_gsettingsKeys.contains(ICON_SIZE_KEY)) {
+                m_gsettings->set(PANEL_SIZE_KEY, panel_h);
+                m_gsettings->set(ICON_SIZE_KEY, icon_size);
+            }
         }
         return;
     }
@@ -1625,3 +1302,5 @@ void UKUIPanel::mouseReleaseEvent(QMouseEvent* event)
     emit realigned();
     m_moveLock = -1;
 }
+
+

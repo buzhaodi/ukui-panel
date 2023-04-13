@@ -15,7 +15,7 @@ set(PRIV_HEADERS
     ukuipanellayout.h
     plugin.h
     pluginsettings_p.h
-    highlight-effect.h
+    contextmenu.h
 )
 
 # using UKUi namespace in the public headers.
@@ -48,6 +48,7 @@ set(SOURCES
     ukuipanellayout.cpp
     plugin.cpp
     pluginsettings.cpp
+    contextmenu.cpp
 
     common/ukuiplugininfo.cpp
     common/ukuisettings.cpp
@@ -59,7 +60,6 @@ set(SOURCES
     common_fun/dbus-adaptor.cpp
     common_fun/panel_commission.cpp
     customstyle.cpp
-    highlight-effect.cpp
 )
 
 file(GLOB CONFIG_FILES resources/*.conf resources/*.qss)
@@ -114,6 +114,12 @@ pkg_check_modules(Gsetting REQUIRED gsettings-qt)
 include_directories(${GLIB2_INCLUDE_DIRS})
 include_directories(${GIO2_INCLUDE_DIRS})
 include_directories(${Gsetting_INCLUDE_DIRS})
+
+find_package(PkgConfig REQUIRED)
+find_package(KF5WindowSystem)
+find_package(KF5Screen)
+pkg_check_modules(KYSDKWAYLANDHELPER_PKG kysdk-waylandhelper)
+
 #ADD_DEFINITIONS(-DQT_NO_KEYWORDS)
 target_link_libraries(${PROJECT}
     ${LIBRARIES}
@@ -124,8 +130,13 @@ target_link_libraries(${PROJECT}
     ${GLIB2_LIBRARIES}
     ${GIO2_LIBRARIES}
     ${Gsetting_LIBRARIES}
+    Qt${QT_VERSION_MAJOR}::Quick
+    KF5::Screen
 )
 
+target_include_directories(${PROJECT} PRIVATE ${KYSDKWAYLANDHELPER_PKG_INCLUDE_DIRS})
+target_link_directories(${PROJECT} PRIVATE ${KYSDKWAYLANDHELPER_PKG_LIBRARY_DIRS} KF5::WindowSystem)
+target_link_libraries(${PROJECT} ${KYSDKWAYLANDHELPER_PKG_LIBRARIES})
 
 target_compile_definitions(${PROJECT}
     PRIVATE
