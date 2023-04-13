@@ -80,12 +80,10 @@ public:
 
     explicit LunarCalendarMonthItem(QString fontName, QWidget *parent = 0);
     QMap<QString,QMap<QString,QString>> worktime;
-
+    void onEnter();
+    void onLeave();
+    void onSelected();
 protected:
-    void enterEvent(QEvent *);
-    void leaveEvent(QEvent *);
-    void mousePressEvent(QMouseEvent *);
-    void mouseReleaseEvent(QMouseEvent *);
     void paintEvent(QPaintEvent *);
     void drawBg(QPainter *painter);
     void drawBgCurrent(QPainter *painter, const QColor &color);

@@ -335,40 +335,6 @@ void CustomStyle::drawPrimitive(QStyle::PrimitiveElement element, const QStyleOp
                 painter->drawRoundedRect(option->rect.adjusted(2,2,-2,-2),6,6);
                 painter->restore();
 
-                /*buttom center x:22.5  y:42*/
-                if(m_multileWindow) {
-                    painter->save();
-                    painter->setRenderHint(QPainter::Antialiasing, true);
-                    painter->setPen(Qt::NoPen);
-                    painter->setBrush(option->palette.color(QPalette::Highlight));
-                    painter->drawEllipse(option->rect.topLeft() + QPointF(8.5, 4.5), 2.5, 2.5);
-                    painter->setBrush(option->palette.color(QPalette::Highlight).light(125));
-                    painter->drawEllipse(option->rect.topLeft() + QPointF(4.5, 4.5), 2.5, 2.5);
-                    painter->restore();
-                }
-
-                return;
-            }
-
-            else if(QString::compare(m_pluginName,"closebutton")==0) {
-                painter->save();
-                painter->setRenderHint(QPainter::Antialiasing,true);
-                painter->setPen(Qt::NoPen);
-                painter->drawRoundedRect(option->rect,6,6);
-                if (option->state & State_MouseOver) {
-                    if (option->state & State_Sunken) {
-                        painter->setRenderHint(QPainter::Antialiasing,true);
-                        painter->setPen(Qt::NoPen);
-                        painter->setBrush(QColor(0xd7,0x34,0x35));
-                        painter->drawRoundedRect(option->rect,6,6);
-                    } else {
-                        painter->setRenderHint(QPainter::Antialiasing,true);
-                        painter->setPen(Qt::NoPen);
-                        painter->setBrush(QColor(0xf0,0x41,0x34));
-                        painter->drawRoundedRect(option->rect,4,4);
-                    }
-                }
-                painter->restore();
                 return;
             } else {
                 painter->save();
@@ -391,6 +357,7 @@ void CustomStyle::drawPrimitive(QStyle::PrimitiveElement element, const QStyleOp
                 painter->restore();
                 return;
             }
+        //浅色主题
         } else {
             if(QString::compare(m_pluginName,"taskbutton")==0) {
                 painter->save();
@@ -407,38 +374,6 @@ void CustomStyle::drawPrimitive(QStyle::PrimitiveElement element, const QStyleOp
                 painter->drawRoundedRect(option->rect.adjusted(2,2,-2,-2),6,6);
                 painter->restore();
 
-                if(m_multileWindow) {
-                    painter->save();
-                    painter->setRenderHint(QPainter::Antialiasing, true);
-                    painter->setPen(Qt::NoPen);
-                    painter->setBrush(option->palette.color(QPalette::Highlight));
-                    painter->drawEllipse(option->rect.topLeft() + QPointF(8.5, 4.5), 2.5, 2.5);
-                    painter->setBrush(option->palette.color(QPalette::Highlight).light(125));
-                    painter->drawEllipse(option->rect.topLeft() + QPointF(4.5, 4.5), 2.5, 2.5);
-                    painter->restore();
-                }
-                return;
-            }
-
-            else if(QString::compare(m_pluginName,"closebutton")==0) {
-                painter->save();
-                painter->setRenderHint(QPainter::Antialiasing,true);
-                painter->setPen(Qt::NoPen);
-                painter->drawRoundedRect(option->rect,6,6);
-                if (option->state & State_MouseOver) {
-                    if (option->state & State_Sunken) {
-                        painter->setRenderHint(QPainter::Antialiasing,true);
-                        painter->setPen(Qt::NoPen);
-                        painter->setBrush(QColor(0xd7,0x34,0x35));
-                        painter->drawRoundedRect(option->rect,6,6);
-                    } else {
-                        painter->setRenderHint(QPainter::Antialiasing,true);
-                        painter->setPen(Qt::NoPen);
-                        painter->setBrush(QColor(0xf0,0x41,0x34));
-                        painter->drawRoundedRect(option->rect,4,4);
-                    }
-                }
-                painter->restore();
                 return;
             } else {
                 painter->save();

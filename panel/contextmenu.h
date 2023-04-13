@@ -16,6 +16,7 @@ private:
     void adjustPanel();
 
     QGSettings *m_gsettings;
+    QStringList m_gsettingsKeys;
     bool m_lockPanel;
 
 //signals:

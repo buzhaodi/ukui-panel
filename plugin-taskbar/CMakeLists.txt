@@ -1,7 +1,5 @@
 set(PLUGIN "taskbar")
 
-#set(PROJECT plugin-taskbar)
-
 set(HEADERS
     ukuitaskbar.h
     ukuitaskbutton.h
@@ -22,13 +20,25 @@ set(SOURCES
     ukuitaskwidget.cpp
     ukuitaskclosebutton.cpp
     quicklaunchaction.cpp
+    qml.qrc
 )
-
-#project(${PROJECT})
 
 find_package(X11 REQUIRED)
 
 find_package(PkgConfig)
+
+set(LIBRARIES
+    ${X11_LIBRARIES}
+    Qt5X11Extras
+    Qt::Quick
+    Qt5::QuickWidgets
+)
+
+find_package(QT NAMES Qt6 Qt5 COMPONENTS Core Quick Widgets QuickWidgets REQUIRED)
+find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Quick Widgets QuickWidgets REQUIRED)
+find_package(Qt${QT_VERSION_MAJOR} COMPONENTS QuickWidgets REQUIRED)
+
+
 pkg_check_modules(GIOUNIX2 REQUIRED gio-unix-2.0)
 pkg_check_modules(GLIB2 REQUIRED glib-2.0 gio-2.0)
 pkg_check_modules(KYSDKWAYLANDHELPER_PKG kysdk-waylandhelper)
@@ -43,21 +53,13 @@ include_directories(
     ${GIOUNIX2_INCLUDE_DIRS}
     ${KYSDKWAYLANDHELPER_PKG_INCLUDE_DIRS}
 )
-
-link_directories(
-    ${KYSDKWAYLANDHELPER_PKG_LIBRARY_DIRS}
-)
-
-link_libraries(
-    ${KYSDKWAYLANDHELPER_PKG_LIBRARIES}
-)
+include_directories(/usr/include/ukui-kwin/)
 
 set(LIBRARIES
     Qt5Xdg
     ${GIOUNIX2_LIBRARIES}
     ${X11_LIBRARIES}
     Qt5X11Extras
-    KF5::WindowSystem
 )
 
 install(FILES
@@ -67,6 +69,8 @@ install(FILES
     PERMISSIONS OWNER_EXECUTE OWNER_WRITE OWNER_READ GROUP_EXECUTE GROUP_READ GROUP_WRITE WORLD_READ WORLD_WRITE WORLD_EXECUTE
     GROUP_EXECUTE GROUP_READ
 )
+install(FILES ./qml/preview.qml
+    DESTINATION "/usr/share/ukui/ukui-panel/plugin-taskbar")
 
 include(../cmake/UkuiPluginTranslationTs.cmake)
 ukui_plugin_translate_ts(${PLUGIN})

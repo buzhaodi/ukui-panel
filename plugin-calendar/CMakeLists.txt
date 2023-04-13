@@ -6,7 +6,10 @@ if(CMAKE_COMPILER_IS_GNUCXX)
 endif(CMAKE_COMPILER_IS_GNUCXX)
 
 set(HEADERS
-    ukuicalendar.h
+    ukuicalendarplugin.h
+    ukuicalendarwidget.h
+    calendarbutton.h
+    calendarbuttontext.h
     ukuiwebviewdialog.h
     lunarcalendarwidget/frmlunarcalendarwidget.h
     lunarcalendarwidget/lunarcalendarinfo.h
@@ -20,7 +23,10 @@ set(HEADERS
 )
 
 set(SOURCES
-    ukuicalendar.cpp
+    ukuicalendarplugin.cpp
+    ukuicalendarwidget.cpp
+    calendarbutton.cpp
+    calendarbuttontext.cpp
     ukuiwebviewdialog.cpp
     lunarcalendarwidget/frmlunarcalendarwidget.cpp
     lunarcalendarwidget/lunarcalendarinfo.cpp

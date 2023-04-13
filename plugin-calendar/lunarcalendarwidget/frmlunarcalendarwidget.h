@@ -53,12 +53,15 @@ private Q_SLOTS:
     void cboxSelectType_currentIndexChanged(int index);
     void cboxWeekNameFormat_currentIndexChanged(bool FirstDayisSun);
     void ckShowLunar_stateChanged(bool arg1);
+public Q_SLOTS:
     void changeUpSize();
     void changeDownSize();
-
+    //true: 顯示大窗口
+    //false: 顯示小窗口
+    void showAlmanac(bool big);
 Q_SIGNALS:
-    void yijiChangeUp();
-    void yijiChangeDown();
+    void yijiFChangeUp();
+    void yijiFChangeDown();
     void onShowToday();
 };
 

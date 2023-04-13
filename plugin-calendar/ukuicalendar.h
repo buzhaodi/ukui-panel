@@ -127,8 +127,7 @@ public:
     int16_t mViewHeight = 600 ;
 
     int changeHight = 0;
-    //Restore true:重置到今天页面 false:
-    void changeWidowpos(bool restore = false);
+    void changeWidowpos();
 
 protected:
     /**
@@ -136,7 +135,7 @@ protected:
      * @param event
      */
     virtual void contextMenuEvent(QContextMenuEvent *event);
-    void mouseReleaseEvent(QMouseEvent *event);
+    void mousePressEvent(QMouseEvent *event);
 private:
     frmLunarCalendarWidget *w;
     QDBusInterface *mInterface;

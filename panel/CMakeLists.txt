@@ -15,7 +15,7 @@ set(PRIV_HEADERS
     ukuipanellayout.h
     plugin.h
     pluginsettings_p.h
-    highlight-effect.h
+    contextmenu.h
 )
 
 # using UKUi namespace in the public headers.
@@ -48,6 +48,7 @@ set(SOURCES
     ukuipanellayout.cpp
     plugin.cpp
     pluginsettings.cpp
+    contextmenu.cpp
 
     common/ukuiplugininfo.cpp
     common/ukuisettings.cpp
@@ -59,9 +60,9 @@ set(SOURCES
     common_fun/dbus-adaptor.cpp
     common_fun/panel_commission.cpp
     customstyle.cpp
-    highlight-effect.cpp
 )
 
+file(GLOB CONFIG_FILES resources/*.conf resources/*.qss)
 ############################################
 
 add_definitions(-DCOMPILE_UKUI_PANEL)
@@ -129,6 +130,7 @@ target_link_libraries(${PROJECT}
     ${GLIB2_LIBRARIES}
     ${GIO2_LIBRARIES}
     ${Gsetting_LIBRARIES}
+    Qt${QT_VERSION_MAJOR}::Quick
     KF5::Screen
 )
 
@@ -159,9 +161,7 @@ target_compile_definitions(${PROJECT}
 
 
 install(TARGETS ${PROJECT} RUNTIME DESTINATION bin)
-file(GLOB CONFIG_FILES resources/*.conf resources/*.qss)
 install(FILES ${CONFIG_FILES} DESTINATION ${CMAKE_INSTALL_DATADIR}/ukui)
-
 install(FILES ${PUB_HEADERS} DESTINATION include/ukui)
 install(FILES
     ../man/ukui-panel.1
@@ -171,12 +171,6 @@ install(FILES
 install(FILES
     resources/ukui-panel.desktop
     DESTINATION "/etc/xdg/autostart/"
-    COMPONENT Runtime
-)
-
-install(FILES
-    resources/ukui-panel.desktop
-    DESTINATION "/usr/share/applications/"
     COMPONENT Runtime
 )
 
@@ -208,3 +202,4 @@ install(FILES
 set(PLUGIN panel)
 include(../cmake/UkuiPluginTranslationTs.cmake)
 ukui_plugin_translate_ts(${PLUGIN})
+
