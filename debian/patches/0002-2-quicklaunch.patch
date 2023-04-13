@@ -1,0 +1,34 @@
+From: cckylin-cibot <cckylin-cibot@kylinos.cn>
+Date: Fri, 17 Jun 2022 10:53:00 +0000
+Subject: =?utf-8?b?ITIg6Kej5YazcXVpY2tsYXVuY2jkuK3lh73mlbDlr7zoh7TnvJbor5E=?=
+ =?utf-8?b?5aSx6LSl55qE6Zeu6aKY?=
+
+---
+ plugin-taskbar/quicklaunchaction.cpp | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/plugin-taskbar/quicklaunchaction.cpp b/plugin-taskbar/quicklaunchaction.cpp
+index cfbc7cb..41afd45 100644
+--- a/plugin-taskbar/quicklaunchaction.cpp
++++ b/plugin-taskbar/quicklaunchaction.cpp
+@@ -88,8 +88,8 @@ QuickLaunchAction::QuickLaunchAction(const XdgDesktopFile * xdg,
+     }
+ }
+ 
+-//#if USE_STARTUP_INFO
+-#if HAVE_STARTUP_ICON_GEOMETRY
++#if USE_STARTUP_INFO
++//#if HAVE_STARTUP_ICON_GEOMETRY
+ void pid_callback(GDesktopAppInfo *appinfo, GPid pid, gpointer user_data) {
+     KStartupInfoId* startInfoId = static_cast<KStartupInfoId*>(user_data);
+     KStartupInfoData data;
+@@ -120,7 +120,8 @@ void QuickLaunchAction::execAction(QString additionalAction)
+             XdgDesktopFile xdg;
+             if (xdg.load(exec)) {
+                 if (additionalAction.isEmpty()) {
+-#if HAVE_STARTUP_ICON_GEOMETRY
++//#if HAVE_STARTUP_ICON_GEOMETRY
++#if USE_STARTUP_INFO
+                     bool needCleanup = true;
+                     QWidget * pw = static_cast<QWidget*>(parent());
+                     float scale = qApp->devicePixelRatio();

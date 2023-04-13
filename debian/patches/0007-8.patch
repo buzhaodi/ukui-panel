@@ -1,0 +1,41 @@
+From: cckylin-cibot <cckylin-cibot@kylinos.cn>
+Date: Thu, 23 Jun 2022 06:51:51 +0000
+Subject: =?utf-8?b?ITgg5Y+q5Yik5pat5piv5ZCm5YW35pyJ5bmz5p2/54m55oCn?=
+
+---
+ plugin-taskbar/quicklaunchaction.cpp | 19 ++++++-------------
+ 1 file changed, 6 insertions(+), 13 deletions(-)
+
+diff --git a/plugin-taskbar/quicklaunchaction.cpp b/plugin-taskbar/quicklaunchaction.cpp
+index 6c04e19..6827a88 100644
+--- a/plugin-taskbar/quicklaunchaction.cpp
++++ b/plugin-taskbar/quicklaunchaction.cpp
+@@ -107,22 +107,15 @@ void pid_callback(GDesktopAppInfo *appinfo, GPid pid, gpointer user_data) {
+ 
+ bool QuickLaunchAction::getCurrentMode()
+ {
+-    static QString projectCode = nullptr;
+-    QString deviceName = "v10sp1";
+     bool isTabletmode = false;
+ 
+-    if (nullptr == projectCode) {
+-        QString arg = QString::fromStdString(KDKGetPrjCodeName());
+-        projectCode = arg.toLower();
+-    }
+-    if (QString::compare(projectCode,deviceName) == 0) {
+-        QString feature = QString::fromStdString(KDKGetOSRelease("PRODUCT_FEATURES"));
+-        if (feature == "3") {
+-            isTabletmode = true; //XC
+-        } else {
+-            isTabletmode = false;//主线
+-        }
++    QString feature = QString::fromStdString(KDKGetOSRelease("PRODUCT_FEATURES"));
++    if (feature == "3") {
++        isTabletmode = true;
++    } else {
++        isTabletmode = false;
+     }
++
+     return isTabletmode;
+ }
+ 

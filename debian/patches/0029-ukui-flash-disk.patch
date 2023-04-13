@@ -1,0 +1,27 @@
+From: =?utf-8?b?5L2V5py05bCn?= <18373370753@163.com>
+Date: Tue, 26 Jul 2022 06:53:47 +0000
+Subject: =?utf-8?b?5Yig6ZmkdWt1aS1mbGFzaC1kaXNr?=
+
+---
+ CMakeLists.txt | 4 +---
+ 1 file changed, 1 insertion(+), 3 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 57005fa..bbf1474 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,4 +1,4 @@
+-﻿cmake_minimum_required(VERSION 3.1.0 FATAL_ERROR)
++cmake_minimum_required(VERSION 3.1.0 FATAL_ERROR)
+ project(ukui-panel)
+ 
+ option(WITH_SCREENSAVER_FALLBACK "Include support for converting the deprecated 'screensaver' plugin to 'quicklaunch'. This requires the ukui-leave (ukui-session) to be installed in runtime." OFF)
+@@ -128,8 +128,6 @@ if(TASKBAR_PLUGIN)
+   add_subdirectory(plugin-taskbar)
+ endif()
+ 
+-add_subdirectory(ukui-flash-disk)
+-#add_subdirectory(ukui-calendar)
+ add_subdirectory(panel-daemon)
+ add_subdirectory(sni-daemon)
+ add_subdirectory(sni-xembed-proxy)

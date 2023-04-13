@@ -1,0 +1,41 @@
+From: =?utf-8?b?5L2V5py05bCn?= <18373370753@163.com>
+Date: Tue, 19 Jul 2022 13:09:54 +0000
+Subject: =?utf-8?b?ITI3IOabtOaNouS4tOaXtuaWueahiO+8muWwhuWxj+iUveaJgOaciQ==?=
+ =?utf-8?b?5rKh5pyJ5Zu+5qCH55qE56qX5Y+j5L+u5pS55Li65qC55o2u6buR5ZCN5Y2V6YeM?=
+ =?utf-8?b?55qE6L+b56iL5ZCN5bGP6JS956qX5Y+jIE1lcmdlIHB1bGwgcmVxdWVzdCAhMjcg?=
+ =?utf-8?b?ZnJvbSDljZzokKfluoYvb3Blbmt5bGluL3lhbmd0emU=?=
+
+---
+ panel/resources/panel-commission.ini | 2 +-
+ plugin-taskbar/ukuitaskbar.cpp       | 8 ++++----
+ 2 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/panel/resources/panel-commission.ini b/panel/resources/panel-commission.ini
+index cfb9939..888f5f2 100755
+--- a/panel/resources/panel-commission.ini
++++ b/panel/resources/panel-commission.ini
+@@ -13,4 +13,4 @@ CalendarVersion=new
+ trayname=ukui-volume-control-applet-qt,kylin-nm,ukui-sidebar,indicator-china-weather,ukui-flash-disk,fcitx,sogouimebs-qimpanel,fcitx-qimpanel,explorer.exe,ukui-power-manager-tray,baidu-qimpanel,iflyime-qim,hedronagent,CTJManageTool
+ 
+ [IgnoreWindow]
+-ignoreWindow=ukui-menu,ukui-sidebar,ukui-search
++ignoreWindow=ukui-menu,ukui-sidebar,ukui-search,bluetooth,Form,kylin-nm,ukui-notifications,ukui-power-manager-tray,ukui-volume-control-applet-qt,ukui-flash-disk,ukui-screensaver-dialog
+diff --git a/plugin-taskbar/ukuitaskbar.cpp b/plugin-taskbar/ukuitaskbar.cpp
+index 07f286a..88bb592 100644
+--- a/plugin-taskbar/ukuitaskbar.cpp
++++ b/plugin-taskbar/ukuitaskbar.cpp
+@@ -307,10 +307,10 @@ bool UKUITaskBar::acceptWindow(const WindowId& window) const
+         return false;
+     }
+     //临时方案：任务栏屏蔽掉没有窗口图标的窗口
+-    QIcon windowIcon = WindowManager::getWindowIcon(window);
+-    if (windowIcon.name() == "" || windowIcon.name() == NULL) {
+-        return false;
+-    }
++//    QIcon windowIcon = WindowManager::getWindowIcon(window);
++//    if (windowIcon.name() == "" || windowIcon.name() == NULL) {
++//        return false;
++//    }
+ 
+     return true;
+ }

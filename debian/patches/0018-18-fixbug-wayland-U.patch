@@ -1,0 +1,24 @@
+From: openKylin CI Bot <10071196+openkylin-cibot@user.noreply.gitee.com>
+Date: Mon, 18 Jul 2022 08:43:28 +0000
+Subject: =?utf-8?b?ITE4IGZpeGJ1ZyB3YXlsYW5k5LiLVeebmOiuvuWkh+WIl+ihqOS9jQ==?=
+ =?utf-8?b?572u5byC5bi4IE1lcmdlIHB1bGwgcmVxdWVzdCAhMTggZnJvbSB0aWFudGlhbi9v?=
+ =?utf-8?b?cGVua3lsaW4veWFuZ3R6ZQ==?=
+
+---
+ ukui-flash-disk/mainwindow.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/ukui-flash-disk/mainwindow.cpp b/ukui-flash-disk/mainwindow.cpp
+index d584c7e..93fabe0 100755
+--- a/ukui-flash-disk/mainwindow.cpp
++++ b/ukui-flash-disk/mainwindow.cpp
+@@ -2273,8 +2273,8 @@ void MainWindow::MainWindowShow(bool isUpdate)
+         hign = 0;
+         ui->centralWidget->setFixedSize(0, 0);
+     }
+-    moveBottomNoBase();
+     ui->centralWidget->show();
++    moveBottomNoBase();
+ }
+ 
+ void MainWindow::ifgetPinitMount()

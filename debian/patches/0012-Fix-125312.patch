@@ -1,0 +1,93 @@
+From: cckylin-cibot <cckylin-cibot@kylinos.cn>
+Date: Mon, 4 Jul 2022 07:38:30 +0000
+Subject: =?utf-8?b?KkZpeDojMTI1MzEyIOaJmOebmOWbvuagh+minOiJsuacquWPjeeZvQ==?=
+
+---
+ plugin-statusnotifier/statusnotifierbutton.cpp | 34 +++-----------------------
+ plugin-statusnotifier/statusnotifierbutton.h   |  1 -
+ 2 files changed, 3 insertions(+), 32 deletions(-)
+
+diff --git a/plugin-statusnotifier/statusnotifierbutton.cpp b/plugin-statusnotifier/statusnotifierbutton.cpp
+index 241774f..0394840 100644
+--- a/plugin-statusnotifier/statusnotifierbutton.cpp
++++ b/plugin-statusnotifier/statusnotifierbutton.cpp
+@@ -35,7 +35,6 @@
+ #include "../panel/iukuipanelplugin.h"
+ #include "sniasync.h"
+ #include "../panel/customstyle.h"
+-#include "../panel/highlight-effect.h"
+ #include <QDebug>
+ #include <KWindowEffects>
+ //#include <XdgIcon>
+@@ -106,7 +105,7 @@ StatusNotifierButton::StatusNotifierButton(QString service, QString objectPath,
+         refetchIcon(Passive);
+         refetchIcon(NeedsAttention);
+     });
+-    this->setProperty("useIconHighlightEffect", 0x2);
++    this->setProperty("useIconHighlightEffect", 0x10);
+     newToolTip();
+     systemThemeChanges();
+ 
+@@ -194,9 +193,7 @@ void StatusNotifierButton::refetchIcon(Status status)
+                     }
+                 }
+             }
+-	    nextIcon=HighLightEffect::drawSymbolicColoredIcon(nextIcon);
+-           
+-	    switch (status)
++            switch (status)
+             {
+                 case Active:
+                     mOverlayIcon = nextIcon;
+@@ -231,12 +228,9 @@ void StatusNotifierButton::refetchIcon(Status status)
+                         for (const uchar *src = image.constBits(); src < end; src += 4, dest += 4)
+                             qToUnaligned(qToBigEndian<quint32>(qFromUnaligned<quint32>(src)), dest);
+ 
+-                        //图标反白
+-                        QImage currentImage= getBlackThemeIcon(image);
+-                        nextIcon.addPixmap(QPixmap::fromImage(currentImage));
++                        nextIcon.addPixmap(QPixmap::fromImage(image));
+                     }
+                 }
+-
+                 switch (status)
+                 {
+                     case Active:
+@@ -521,25 +515,3 @@ QString StatusNotifierButton::hideAbleStatusNotifierButton()
+     });
+     return mId;
+ }
+-
+-QImage StatusNotifierButton::getBlackThemeIcon(QImage image)
+-{
+-    QColor standard (31,32,34);
+-    for (int x = 0; x < image.width(); x++) {
+-        for (int y = 0; y < image.height(); y++) {
+-            auto color = image.pixelColor(x, y);
+-            if (color.alpha() > 0) {
+-                if(qAbs(color.red()-standard.red())<20 && qAbs(color.green()-standard.green())<20 && qAbs(color.blue()-standard.blue())<20){
+-                    color.setRed(255);
+-                    color.setGreen(255);
+-                    color.setBlue(255);
+-                    image.setPixelColor(x, y, color);
+-                }
+-                else{
+-                    image.setPixelColor(x, y, color);
+-                }
+-            }
+-        }
+-    }
+-    return image;
+-}
+diff --git a/plugin-statusnotifier/statusnotifierbutton.h b/plugin-statusnotifier/statusnotifierbutton.h
+index a4e7460..ff90562 100644
+--- a/plugin-statusnotifier/statusnotifierbutton.h
++++ b/plugin-statusnotifier/statusnotifierbutton.h
+@@ -92,7 +92,6 @@ public:
+     };
+     QString hideAbleStatusNotifierButton();
+     static QString mimeDataFormat() { return QLatin1String("x-ukui/statusnotifier-button"); }
+-    QImage getBlackThemeIcon(QImage image);
+ 
+ public slots:
+     void newIcon();

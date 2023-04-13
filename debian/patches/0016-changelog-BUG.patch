@@ -1,0 +1,212 @@
+From: buxiaoqing <buxiaoqing@kylinos.cn>
+Date: Sat, 16 Jul 2022 10:57:04 +0800
+Subject: =?utf-8?b?Y2hhbmdlbG9n5pu05paw5bey5L+u5aSNQlVH?=
+
+---
+ panel/translation/panel_zh_CN.ts |   2 +-
+ panel/ukuipanel.cpp              | 117 ++++++++++++++-------------------------
+ panel/ukuipanel.h                |   2 +
+ plugin-taskbar/ukuitaskgroup.cpp |   2 +-
+ 4 files changed, 45 insertions(+), 78 deletions(-)
+
+diff --git a/panel/translation/panel_zh_CN.ts b/panel/translation/panel_zh_CN.ts
+index 4d528f0..4a40f9f 100644
+--- a/panel/translation/panel_zh_CN.ts
++++ b/panel/translation/panel_zh_CN.ts
+@@ -85,7 +85,7 @@
+     <message>
+         <location filename="../ukuipanel.cpp" line="1471"/>
+         <source>About Kylin</source>
+-        <translation>关于麒麟</translation>
++        <translation>关于开放麒麟</translation>
+     </message>
+     <message>
+         <location filename="../ukuipanel.cpp" line="1636"/>
+diff --git a/panel/ukuipanel.cpp b/panel/ukuipanel.cpp
+index 1751f48..e9cb995 100644
+--- a/panel/ukuipanel.cpp
++++ b/panel/ukuipanel.cpp
+@@ -501,13 +501,7 @@ void UKUIPanel::priScreenChanged(int x, int y, int width, int height)
+     realign();
+ }
+ 
+-/*
+- The setting frame of the old panel does not follow the main screen
+- but can be displayed on any screen
+- but the current desktop environment of ukui is set to follow the main screen
+- All default parameters desktop()->screenGeometry are 0
+- */
+-void UKUIPanel::setPanelGeometry(bool animate)
++QRect UKUIPanel::caculPanelGeometry()
+ {
+     QRect currentScreen;
+     QRect rect;
+@@ -516,33 +510,10 @@ void UKUIPanel::setPanelGeometry(bool animate)
+ 
+     if (isHorizontal()) {
+         rect.setHeight(qMax(PANEL_MINIMUM_SIZE, m_panelSize));
+-        if (m_lengthInPercents)
+-            rect.setWidth(currentScreen.width() * m_length / 100.0);
+-        else{
+-            if (m_length <= 0)
+-                rect.setWidth(currentScreen.width() + m_length);
+-            else
+-                rect.setWidth(m_length);
+-        }
++        rect.setWidth(currentScreen.width());
+         rect.setWidth(qMax(rect.size().width(), m_layout->minimumSize().width()));
+ 
+-        // Horiz ......................
+-        switch (m_alignment)
+-        {
+-        case UKUIPanel::AlignmentLeft:
+-            rect.moveLeft(currentScreen.left());
+-            break;
+-
+-        case UKUIPanel::AlignmentCenter:
+-            rect.moveCenter(currentScreen.center());
+-            break;
+-
+-        case UKUIPanel::AlignmentRight:
+-            rect.moveRight(currentScreen.right());
+-            break;
+-        }
+-
+-        // Vert .......................
++        // Horiz panel***************************
+         if (m_position == IUKUIPanel::PositionTop) {
+             if (m_hidden)
+                 rect.moveBottom(currentScreen.top() + PANEL_HIDE_SIZE);
+@@ -558,34 +529,9 @@ void UKUIPanel::setPanelGeometry(bool animate)
+     } else {
+         // Vert panel ***************************
+         rect.setWidth(qMax(PANEL_MINIMUM_SIZE, m_panelSize));
+-        if (m_lengthInPercents)
+-            rect.setHeight(currentScreen.height() * m_length / 100.0);
+-        else {
+-            if (m_length <= 0)
+-                rect.setHeight(currentScreen.height() + m_length);
+-            else
+-                rect.setHeight(m_length);
+-        }
+-
++        rect.setHeight(currentScreen.height());
+         rect.setHeight(qMax(rect.size().height(), m_layout->minimumSize().height()));
+ 
+-        // Vert .......................
+-        switch (m_alignment)
+-        {
+-        case UKUIPanel::AlignmentLeft:
+-            rect.moveTop(currentScreen.top());
+-            break;
+-
+-        case UKUIPanel::AlignmentCenter:
+-            rect.moveCenter(currentScreen.center());
+-            break;
+-
+-        case UKUIPanel::AlignmentRight:
+-            rect.moveBottom(currentScreen.bottom());
+-            break;
+-        }
+-
+-        // Horiz ......................
+         if (m_position == IUKUIPanel::PositionLeft) {
+             if (m_hidden)
+                 rect.moveRight(currentScreen.left() + PANEL_HIDE_SIZE);
+@@ -598,26 +544,27 @@ void UKUIPanel::setPanelGeometry(bool animate)
+                 rect.moveRight(currentScreen.right());
+         }
+     }
++    return rect;
++}
++
++/*
++ The setting frame of the old panel does not follow the main screen
++ but can be displayed on any screen
++ but the current desktop environment of ukui is set to follow the main screen
++ All default parameters desktop()->screenGeometry are 0
++ */
++void UKUIPanel::setPanelGeometry(bool animate)
++{
++    QRect currentScreen;
++    QRect rect;
++
++    currentScreen=QGuiApplication::screens().at(0)->geometry();
++    rect = caculPanelGeometry();
++
+     if (rect != geometry()) {
+         setFixedSize(rect.size());
+-        if (animate) {
+-            if (m_animation == nullptr) {
+-                m_animation = new QPropertyAnimation(this, "geometry");
+-                m_animation->setEasingCurve(QEasingCurve::Linear);
+-                //Note: for hiding, the margins are set after animation is finished
+-                connect(m_animation, &QAbstractAnimation::finished, [this] { if (m_hidden) setMargins(); });
+-            }
+-            m_animation->setDuration(m_animationTime);
+-            m_animation->setStartValue(geometry());
+-            m_animation->setEndValue(rect);
+-            //Note: for showing-up, the margins are removed instantly
+-            if (!m_hidden)
+-                setMargins();
+-            m_animation->start();
+-        } else {
+-            setMargins();
+-            kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+-        }
++        setMargins();
++        kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+     }
+     QDBusMessage message =QDBusMessage::createSignal("/panel/position", "org.ukui.panel", "UKuiPanelPosition");
+     QList<QVariant> args;
+@@ -631,6 +578,24 @@ void UKUIPanel::setPanelGeometry(bool animate)
+     QDBusConnection::sessionBus().send(message);
+ }
+ 
++void UKUIPanel::setPanelAnimation(QRect startrect, QRect endrect)
++{
++    if (m_animation == nullptr) {
++        m_animation = new QPropertyAnimation(this, "geometry");
++        m_animation->setEasingCurve(QEasingCurve::Linear);
++        //Note: for hiding, the margins are set after animation is finished
++        connect(m_animation, &QAbstractAnimation::finished, [this] { if (m_hidden) setMargins(); });
++    }
++    m_animation->setDuration(m_animationTime);
++    m_animation->setStartValue(startrect);
++    m_animation->setEndValue(endrect);
++    //Note: for showing-up, the margins are removed instantly
++    if (!m_hidden) {
++        setMargins();
++    }
++    m_animation->start();
++}
++
+ /*设置边距*/
+ void UKUIPanel::setMargins()
+ {
+diff --git a/panel/ukuipanel.h b/panel/ukuipanel.h
+index 8a88842..1547f0d 100644
+--- a/panel/ukuipanel.h
++++ b/panel/ukuipanel.h
+@@ -512,6 +512,8 @@ private:
+      * \param animate flag if showing/hiding the panel should be animated.
+      */
+     void setPanelGeometry(bool animate = false);
++    QRect caculPanelGeometry();
++    void setPanelAnimation(QRect startrect, QRect endrect);
+     /**
+      * @brief Sets the contents margins of the panel according to its position
+      * and hiddenness. All margins are zero for visible panels.
+diff --git a/plugin-taskbar/ukuitaskgroup.cpp b/plugin-taskbar/ukuitaskgroup.cpp
+index 50c4767..596cda5 100644
+--- a/plugin-taskbar/ukuitaskgroup.cpp
++++ b/plugin-taskbar/ukuitaskgroup.cpp
+@@ -1380,7 +1380,7 @@ void UKUITaskGroup::showAllWindowByThumbnail()
+             }
+         }
+ 
+-        QIcon ico = KWindowSystem::icon(it.key());
++        QIcon ico = WindowManager::getWindowIcon((WindowId)(it.key()));
+         btn->setThumbNail(ico.pixmap(QSize(160,160)));
+         btn->updateTitle();
+         btn->setFixedSize((int)imgWidth, (int)imgHeight);

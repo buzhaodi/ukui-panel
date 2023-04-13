@@ -1,15 +1,3 @@
-ukui-panel (4.0.0.0-ok0.1) yangtze; urgency=medium
-
-  * 解决缺少依赖引起的编译问题
-
- -- hepuyao <hepuyO@kylinos.cn>  Thu, 13 Apr 2023 11:25:27 +0800
-
-ukui-panel (4.0.0.0-ok0.0) yangtze; urgency=medium
-
-  * 版本号升级到4.0.0.0
-
- -- hepuyao <hepuyao@kylinos.cn>  Wed, 12 Apr 2023 18:36:49 +0800
-
 ukui-panel (3.14.0.1-ok3.4) yangtze; urgency=medium
 
   * BUG:#130885 触摸长安容易同时出现日历和右键菜单
