@@ -1,3 +1,9 @@
+ukui-panel (4.0.0.0-ok0.1) yangtze; urgency=medium
+
+  * 解决编译依赖问题
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Thu, 13 Apr 2023 17:47:18 +0800
+
 ukui-panel (4.0.0.0-ok0.0build1) yangtze; urgency=medium
 
   * 版本号升级到4.0.0.0

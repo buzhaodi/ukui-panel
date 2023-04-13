@@ -1,0 +1,30 @@
+From: buxiaoqing <buxiaoqing@kylin.com>
+Date: Thu, 13 Apr 2023 17:49:51 +0800
+Subject: ChangeLog: 4.0.0.0-OK0.1
+
+---
+ panel/contextmenu.cpp | 3 ---
+ 1 file changed, 3 deletions(-)
+
+diff --git a/panel/contextmenu.cpp b/panel/contextmenu.cpp
+index c3cb5af..5fb0177 100644
+--- a/panel/contextmenu.cpp
++++ b/panel/contextmenu.cpp
+@@ -95,17 +95,14 @@ void ContextMenu::adjustPanel()
+     connect(pmenuaction_s,&QAction::triggered,[this] {
+         m_gsettings->set(PANEL_SIZE_KEY,PANEL_SIZE_SMALL);
+         m_gsettings->set(ICON_SIZE_KEY,ICON_SIZE_SMALL);
+-        setIconSize(ICON_SIZE_SMALL,true);
+     });
+     connect(pmenuaction_m,&QAction::triggered,[this] {
+         m_gsettings->set(PANEL_SIZE_KEY,PANEL_SIZE_MEDIUM);
+         m_gsettings->set(ICON_SIZE_KEY,ICON_SIZE_MEDIUM);
+-        setIconSize(ICON_SIZE_MEDIUM,true);
+     });
+     connect(pmenuaction_l,&QAction::triggered,[this] {
+         m_gsettings->set(PANEL_SIZE_KEY,PANEL_SIZE_LARGE);
+         m_gsettings->set(ICON_SIZE_KEY,ICON_SIZE_LARGE);
+-        setIconSize(ICON_SIZE_LARGE,true);
+     });
+     pmenu_panelsize->setDisabled(m_lockPanel);
+ 

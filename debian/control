@@ -39,6 +39,7 @@ Build-Depends: debhelper-compat (= 12),
                libkysdk-waylandhelper-dev,
                libukui-common-dev,
                libkysdk-qtwidgets-dev,
+               qtdeclarative5-dev,
                libkf5screen-dev
 Standards-Version: 4.5.0
 Rules-Requires-Root: no
