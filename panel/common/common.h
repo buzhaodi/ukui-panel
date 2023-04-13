@@ -72,9 +72,9 @@
 #define PANEL_SIZE_KEY      "panelsize"
 #define ICON_SIZE_KEY       "iconsize"
 #define PANEL_POSITION_KEY  "panelposition"
-#define SHOW_TASKVIEW       "showtaskview"
-#define LOCK_PANEL          "lockpanel"
-#define HIDE_PANEL          "hidepanel"
+#define SHOW_TASKVIEW_KEY   "showtaskview"
+#define LOCK_PANEL_KEY          "lockpanel"
+#define HIDE_PANEL_KEY          "hidepanel"
 #define ABOUT_KYLIN_DISPLAY "aboutkylin-display"
 
 //panel-daemon DBUS
