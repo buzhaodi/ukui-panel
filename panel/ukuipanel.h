@@ -40,6 +40,7 @@
 #include "common/ukuisettings.h"
 #include "iukuipanel.h"
 #include "ukuipanelglobals.h"
+#include "contextmenu.h"
 #include <KF5/KScreen/kscreen/config.h>
 #include <KF5/KScreen/kscreen/getconfigoperation.h>
 
@@ -53,7 +54,6 @@ class Settings;
 class PluginInfo;
 }
 class UKUIPanelLayout;
-class ConfigPanelDialog;
 
 class PanelPluginsModel;
 class WindowNotifier;
@@ -86,10 +86,6 @@ class UKUI_PANEL_API UKUIPanel : public QFrame, public IUKUIPanel
 
 
     Q_CLASSINFO("D-Bus Interface", "org.ukui.panel.settings")
-    // for configuration dialog
-    friend class ConfigPanelWidget;
-    friend class ConfigPluginsWidget;
-    friend class ConfigPanelDialog;
     friend class PanelPluginsModel;
 
 public:
@@ -147,7 +143,7 @@ public:
      * @param plugin The plugin whose menu options will be included in the
      * context menu.
      */
-    void showPopupMenu(Plugin *plugin = 0);
+    void showPopupMenu();
 
     // IUKUIPanel overrides ........
     IUKUIPanel::Position position() const override { return m_position; }
@@ -173,25 +169,6 @@ public:
      */
     Plugin *findPlugin(const IUKUIPanelPlugin *iPlugin) const;
 
-
-    /**
-     * @brief Checks if this UKUIPanel can be placed at a given position
-     * on the screen with the given screenNum. The condition for doing so
-     * is that the panel is not located between two screens.
-     *
-     * For example, if position is PositionRight, there should be no screen to
-     * the right of the given screen. That means that there should be no
-     * screen whose left border has a higher x-coordinate than the x-coordinate
-     * of the right border of the given screen. This method iterates over all
-     * screens and checks these conditions.
-     * @param screenNum screen index as it is used by QDesktopWidget methods
-     * @param position position where the panel should be placed
-     * @return true if this panel can be placed at the given position on the
-     * given screen.
-     *
-     * \sa findAvailableScreen(), mScreenNum, mActualScreenNum.
-     */
-    static bool canPlacedOn(int screenNum, UKUIPanel::Position position);
     /**
      * @brief Returns a string representation of the given position. This
      * string is human-readable and can be used in config files.
@@ -227,7 +204,6 @@ public:
     int screenNum() const { return m_screenNum; }
     QColor fontColor() const { return m_fontColor; }
     int reserveSpace() const { return m_reserveSpace; }
-    bool hidable() const { return m_hidable; }
     bool visibleMargin() const { return m_visibleMargin; }
     int animationTime() const { return m_animationTime; }
     int showDelay() const { return m_showDelayTimer.interval(); }
@@ -247,7 +223,7 @@ public:
      */
 //    void updateConfigDialog() const;
 
-public slots:
+public Q_SLOTS:
     /**
      * @brief Shows the QWidget and makes it visible on all desktops. This
      * method is NOT related to showPanel(), hidePanel() and hidePanelWork()
@@ -326,7 +302,7 @@ public slots:
      */
     void ensureVisible();
 
-signals:
+Q_SIGNALS:
     /**
      * @brief This signal gets emitted whenever this panel receives a
      * QEvent::LayoutRequest, i.e. "Widget layout needs to be redone.".
@@ -389,7 +365,7 @@ protected:
     void mouseReleaseEvent(QMouseEvent* event);
     void mousePressEvent(QMouseEvent *event);
 
-public slots:
+public Q_SLOTS:
     /**
      * @brief Shows the ConfigPanelDialog and shows the "Config Panel"
      * page, i.e. calls showConfigPanelPage(). If the dialog does not
@@ -406,7 +382,7 @@ public slots:
      */
 //    void showConfigDialog();
 
-private slots:
+private Q_SLOTS:
     /**
      * @brief Shows the ConfigPanelDialog and shows the "Config Plugins"
      * page, i.e. calls showConfigPluginsPage(). If the dialog does not
@@ -427,11 +403,6 @@ private slots:
      * 2. UKUi::Application::themeChanged(), i.e. when the user changes
      * the theme.
      */
-    void systeMonitor();
-    void showDesktop();
-    void showTaskView();
-    void showNightModeButton();
-    void adjustPanel();
     void realign();
     /**
      * @brief Moves a plugin in PanelPluginsModel, i.e. calls
@@ -443,6 +414,7 @@ private slots:
     void pluginMoved(Plugin * plug);
 private:
     KScreen::ConfigPtr m_config;
+    bool m_isWaylandEnv;
     /**
      * @brief The UKUIPanelLayout of this panel. All the Plugins will be added
      * to the UI via this layout.
@@ -475,19 +447,6 @@ private:
      * (for preventing hide)
      */
     QScopedPointer<WindowNotifier> m_standaloneWindows;
-
-    /**
-     * @brief Returns the screen index of a screen on which this panel could
-     * be placed at the given position. If possible, the current screen index
-     * is preserved. So, if the panel can be placed on the current screen, the
-     * index of that screen will be returned.
-     * @param position position at which the panel should be placed.
-     * @return The current screen index if the panel can be placed on the
-     * current screen or the screen index of a screen that it can be placed on.
-     *
-     * \sa canPlacedOn(), mScreenNum, mActualScreenNum.
-     */
-    int findAvailableScreen(UKUIPanel::Position position);
     /**
      * @brief Update the window manager struts _NET_WM_PARTIAL_STRUT and
      * _NET_WM_STRUT for this widget. "The purpose of struts is to reserve
@@ -675,9 +634,6 @@ private:
      * @brief Pointer to the current ConfigPanelDialog if there is any. Make
      * sure to test this pointer for validity because it is lazily loaded.
      */
-//   QPointer<ConfigPanelDialog> mConfigDialog;
-    //ConfigPanelDialog  *mConfigDialog;
-    //QPointer<ConfigPanelWidget> mConfigWidget;
 
     /**
      * @brief The animation used for showing/hiding an auto-hiding panel.
@@ -706,7 +662,7 @@ private:
 
     void connectToServer();
 
-private slots:
+private Q_SLOTS:
     void keyChangedSlot(const QString &key);
     void priScreenChanged(int x, int y, int width, int height);
     void setPanelHide(bool model);
@@ -714,6 +670,7 @@ private slots:
 
 public:
     QGSettings *m_gsettings;
+    QStringList m_gsettingsKeys;
     QGSettings *m_transparencyGsettings;
     QTimer *m_time;
 

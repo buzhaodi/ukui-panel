@@ -8,70 +8,70 @@
         <translation type="vanished">开始菜单</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="11"/>
+        <location filename="../startmenu_button.cpp" line="44"/>
         <source>UKUI Menu</source>
         <translation>开始菜单</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="51"/>
+        <location filename="../startmenu_button.cpp" line="91"/>
         <source>User Action</source>
         <translation>用户操作</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="52"/>
-        <source>Sleep or Hibernate</source>
+        <location filename="../startmenu_button.cpp" line="92"/>
+        <source>Suspend or Hibernate</source>
         <translation>休眠或睡眠</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="53"/>
+        <location filename="../startmenu_button.cpp" line="93"/>
         <source>Power Supply</source>
         <translation>电源</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="59"/>
+        <location filename="../startmenu_button.cpp" line="102"/>
         <source>Lock Screen</source>
         <translation>锁定屏幕</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="64"/>
+        <location filename="../startmenu_button.cpp" line="107"/>
         <source>Switch User</source>
         <translation>切换用户</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="69"/>
-        <source>Logout</source>
+        <location filename="../startmenu_button.cpp" line="112"/>
+        <source>Log Out</source>
         <translation>注销</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="75"/>
-        <source>Hibernate Mode</source>
+        <location filename="../startmenu_button.cpp" line="118"/>
+        <source>Hibernate</source>
         <translation>休眠</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="80"/>
-        <source>Sleep Mode</source>
+        <location filename="../startmenu_button.cpp" line="125"/>
+        <source>Suspend</source>
         <translation>睡眠</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="84"/>
+        <location filename="../startmenu_button.cpp" line="130"/>
         <source>Restart</source>
         <translation>重启</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="90"/>
+        <location filename="../startmenu_button.cpp" line="136"/>
         <source>TimeShutdown</source>
         <translation>定时关机</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="94"/>
-        <source>Power Off</source>
+        <location filename="../startmenu_button.cpp" line="140"/>
+        <source>Shut Down</source>
         <translation>关机</translation>
     </message>
 </context>
 <context>
     <name>TaskViewButton</name>
     <message>
-        <location filename="../taskview_button.cpp" line="11"/>
+        <location filename="../taskview_button.cpp" line="34"/>
         <source>Show Taskview</source>
         <translation>显示任务视图</translation>
     </message>

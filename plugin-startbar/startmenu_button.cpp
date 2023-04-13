@@ -68,60 +68,61 @@ void StartMenuButton::realign()
     this->setIconSize(QSize(m_plugin->panel()->iconSize(),m_plugin->panel()->iconSize()));
 }
 
-void StartMenuButton::mousePressEvent(QMouseEvent* event)
+void StartMenuButton::mouseReleaseEvent(QMouseEvent* event)
 {
     const Qt::MouseButton b = event->button();
 
     if (Qt::LeftButton == b)
     {
-        if(QFileInfo::exists(QString("/usr/bin/ukui-menu")))
-        {
-            QProcess *process =new QProcess(this);
-            process->startDetached("/usr/bin/ukui-menu");
-            process->deleteLater();
-        }
-        else{qDebug()<<"not find /usr/bin/ukui-start-menu"<<endl;}
+        QDBusInterface iface("org.ukui.menu",
+                             "/org/ukui/menu",
+                             "org.ukui.menu",
+                             QDBusConnection::sessionBus());
+        iface.call("WinKeyResponse");
     }
-    QWidget::mousePressEvent(event);
+    QToolButton::mouseReleaseEvent(event);
 }
 
 void StartMenuButton::contextMenuEvent(QContextMenuEvent *event)
 {
-    rightPressMenu=new QMenu(this);
+    rightPressMenu = new QMenu(this);
     rightPressMenu->setAttribute(Qt::WA_DeleteOnClose);
 
-    QMenu *pUserAction=new QMenu(tr("User Action"),this);              //用户操作
-    QMenu *pSleepHibernate=new QMenu(tr("Sleep or Hibernate"),this);   //重启或休眠
-    QMenu *pPowerSupply=new QMenu(tr("Power Supply"),this);            //电源
+    QMenu *pUserAction = new QMenu(tr("User Action"), this);              //用户操作
+    QMenu *pSleepHibernate = new QMenu(tr("Suspend or Hibernate"), this);   //休眠或睡眠
+    QMenu *pPowerSupply = new QMenu(tr("Power Supply"), this);            //电源
     rightPressMenu->addMenu(pUserAction);
-    rightPressMenu->addMenu(pSleepHibernate);
+    if (QString::compare(getCanHibernateResult(),"yes") == 0 ||
+        QString::compare(getCanSuspendResult(),"yes") == 0) {
+        rightPressMenu->addMenu(pSleepHibernate);
+    }
     rightPressMenu->addMenu(pPowerSupply);
 
     pUserAction->addAction(QIcon::fromTheme("system-lock-screen-symbolic"),
                            tr("Lock Screen"),
                            this, SLOT(ScreenServer())
                            );                                     //锁屏
-    if (hasMultipleUsers()) {
+    if (hasMultipleUsers() && canSwitch()) {
         pUserAction->addAction(QIcon::fromTheme("stock-people-symbolic"),
                                tr("Switch User"),
                                this, SLOT(SessionSwitch())
                                );                                     //切换用户
     }
     pUserAction->addAction(QIcon::fromTheme("system-log-out-symbolic"),
-                           tr("Logout"),
+                           tr("Log Out"),
                            this, SLOT(SessionLogout())
                            );                                     //注销
 
     if(QString::compare(getCanHibernateResult(),"yes") == 0){
         pSleepHibernate->addAction(QIcon::fromTheme("kylin-sleep-symbolic"),
-                                   tr("Hibernate Mode"),
+                                   tr("Hibernate"),
                                    this, SLOT(SessionHibernate())
                                    );                              //休眠
     }
     if(QString::compare(getCanSuspendResult(),"yes") == 0)
     {
         pSleepHibernate->addAction(QIcon::fromTheme("ukui-hebernate-symbolic"),
-                                   tr("Sleep Mode"),
+                                   tr("Suspend"),
                                    this, SLOT(SessionSuspend())
                                    );                                   //睡眠
     }
@@ -136,12 +137,18 @@ void StartMenuButton::contextMenuEvent(QContextMenuEvent *event)
                                 this, SLOT(TimeShutdown())
                                 );                                  //定时开关机
     pPowerSupply->addAction(QIcon::fromTheme("system-shutdown-symbolic"),
-                            tr("Power Off"),
+                            tr("Shut Down"),
                             this, SLOT(SessionShutdown())
                             );                                      //关机
 
     rightPressMenu->setGeometry(m_plugin->panel()->calculatePopupWindowPos(mapToGlobal(event->pos()), rightPressMenu->sizeHint()));
     rightPressMenu->show();
+    //解决触摸长按时显示出右键菜单后，按钮三态不消失问题
+    QObject::connect(rightPressMenu, &QMenu::destroyed, this, [&](){
+        this->setAttribute(Qt::WA_UnderMouse, false);
+        this->setDown(false);
+        this->update();
+    });
 }
 
 /*开始菜单按钮右键菜单选项，与开始菜单中电源按钮的右键功能是相同的*/
@@ -262,6 +269,20 @@ bool StartMenuButton::hasMultipleUsers()
     return reply.value().toBool();
 }
 
+bool StartMenuButton::canSwitch()
+{
+    QDBusInterface interface("org.freedesktop.DisplayManager",
+                             "/org/freedesktop/DisplayManager/Seat0",
+                             "org.freedesktop.DBus.Properties",
+                             QDBusConnection::systemBus());
+    if (!interface.isValid()) {
+        qCritical() << QDBusConnection::systemBus().lastError().message();
+        return false;
+    } else {
+        QDBusReply<QVariant> reply = interface.call("Get","org.freedesktop.DisplayManager.Seat","CanSwitch");
+	return reply.value().toBool();
+    }
+}
 void StartMenuButton::enterEvent(QEvent *) {
     repaint();
     return;

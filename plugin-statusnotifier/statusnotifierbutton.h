@@ -42,10 +42,16 @@
 #include <QString>
 #include <QGSettings>
 #include <dbusmenu-qt5/dbusmenuimporter.h>
+#include "statusnotifierbuttonabstract.h"
 
 #define ORG_UKUI_STYLE  "org.ukui.style"
 #define ICON_THEME_NAME "iconThemeName"
 #define STYLE_NAME "styleName"
+#define STYLE_NAME_KEY_DARK       "ukui-dark"
+#define STYLE_NAME_KEY_BLACK       "ukui-black"
+#define STYLE_NAME_KEY_LIGHT       "ukui-light"
+#define STYLE_NAME_KEY_WHITE       "ukui-white"
+#define STYLE_NAME_KEY_DEFAULT    "ukui-default"
 
 
 #if QT_VERSION < QT_VERSION_CHECK(5, 5, 0)
@@ -78,19 +84,23 @@ class IUKUIPanelPlugin;
 class SniAsync;
 class MenuImporter;
 
-class StatusNotifierButton : public QToolButton
+class StatusNotifierButton : public StatusNotifierButtonAbstract
 {
     Q_OBJECT
 
 public:
     StatusNotifierButton(QString service, QString objectPath, IUKUIPanelPlugin* plugin,  QWidget *parent = 0);
     ~StatusNotifierButton();
+    QString getTypeName() override {return QString("Item");}
 
-    enum Status
-    {
-        Passive, Active, NeedsAttention
-    };
+    enum Status{PASSIVE=0, ACTIVE, NEEDSATTENTION};
+    enum ActionArea{UNDEFINED=0,STORAGE,SHOW,FIXED};
     QString hideAbleStatusNotifierButton();
+    int getStatus();
+    bool getFoldState();
+    void setFoldState(bool status);
+    int getActionArea();
+    void setActionArea(int actionArea);
     static QString mimeDataFormat() { return QLatin1String("x-ukui/statusnotifier-button"); }
 
 public slots:
@@ -101,39 +111,44 @@ public slots:
     void newStatus(QString status);
 
 public:
-    QString mId;
-    bool mIdStatus=false;
-    bool mIconStatus=false;
+    QString m_id;
+    bool m_idStatus=false;
+    bool m_iconStatus=false;
+    QString m_toolTipTitle;
 
 private:
-    SniAsync *interface;
-    MenuImporter *mMenuImporter;
-    QMenu *mMenu;
-    Status mStatus;
+    SniAsync *m_interface;
+    MenuImporter *m_menuImporter;
+    QMenu *m_menu;
+    Status m_status;
+    QString m_themePath;
+    QIcon m_icon, m_overlayIcon, m_attentionIcon, m_fallbackIcon;
+    QPixmap m_iconPixmap;
 
-    QString mThemePath;
-    QIcon mIcon, mOverlayIcon, mAttentionIcon, mFallbackIcon;
+    bool m_foldState;
+    int m_actionArea = UNDEFINED;
 
-    QPoint mDragStart;
+    QPoint m_dragStart;
 
-    IUKUIPanelPlugin* mPlugin;
+    IUKUIPanelPlugin* m_plugin;
 
-    QString drag_status_flag;
-
-    uint mCount = 0;
-    bool mParamInit=false;
-    QGSettings *mThemeSettings;
-    QPoint mCursorLeftPos;
-    const qreal mBtnAlphaF = 0.13; //按钮背景透明度暂时使用UKUI3.1版本的透明度
-
+    uint m_count = 0; //使用静态变量，节省内存空间
+    bool m_paramInit=false;
+    QGSettings *m_themeSettings;
+    QPoint m_cursorLeftPos;
+    const qreal m_blackHoverBtnAlphaF = 0.1;  //深色主题下按钮悬停和按下透明度
+    const qreal m_blackPressBtnAlphaF = 0.05;
+    const qreal m_lightHoverBtnAlphaF = 0.05;  //浅色主题下按钮悬停和按下透明度
+    const qreal m_lightPressBtnAlphaF = 0.1;
 
 signals:
-    void switchButtons(StatusNotifierButton *from, StatusNotifierButton *to);
+    void switchButtons(StatusNotifierButtonAbstract *from, StatusNotifierButtonAbstract *to);
     void sendTitle(QString arg);
     void sendstatus(QString arg);
-    void cleansignal();
+    void cleanSignal();
     void iconReady();
     void layoutReady();
+    void layoutUpdate();
     void paramReady();
 
 protected:
@@ -158,6 +173,9 @@ protected:
 private:
     void systemThemeChanges();
     void updataItemMenu();
+    void setHoverBtnProperty();
+    void setPressBtnProperty();
+    QImage getBlackThemeIcon(QImage image);
 
 };
 
@@ -167,15 +185,15 @@ class StatusNotifierButtonMimeData: public QMimeData
 public:
     StatusNotifierButtonMimeData():
         QMimeData(),
-        mButton(0)
+        m_button(0)
     {
     }
 
-    StatusNotifierButton *button() const { return mButton; }
-    void setButton(StatusNotifierButton *button) { mButton = button; }
+    StatusNotifierButton *button() const { return m_button; }
+    void setButton(StatusNotifierButton *button) { m_button = button; }
 
 private:
-    StatusNotifierButton *mButton;
+    StatusNotifierButton *m_button;
 };
 
 #endif // STATUSNOTIFIERBUTTON_H

@@ -29,8 +29,15 @@
 #include "qdebug.h"
 #include <QGSettings>
 
+//日历字号
+const int day_font_size = 18;
+const int lunar_font_size = 14;
+const int other_font_size = 12;
+
 LunarCalendarItem::LunarCalendarItem(QString font,QWidget *parent) : QWidget(parent),m_font(font)
 {
+    setProperty("useStyleWindowManager",false);
+    setAttribute(Qt::WA_TransparentForMouseEvents,true);
     hover = false;
     pressed = false;
 
@@ -40,7 +47,6 @@ LunarCalendarItem::LunarCalendarItem(QString font,QWidget *parent) : QWidget(par
     selectType = SelectType_Rect;
 
     date = QDate::currentDate();
-    m_clickDate = QDate();
     lunar = "初一";
     dayType = DayType_MonthCurrent;
 
@@ -54,13 +60,15 @@ LunarCalendarItem::LunarCalendarItem(QString font,QWidget *parent) : QWidget(par
             currentTextColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::TEXT);
             otherTextColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::OTHER_TEXT);
             otherLunarColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::OTHER_TEXT);
-            otherLunarColor.setAlphaF(0.5);
+            otherLunarColor.setAlphaF(0.35);
             currentLunarColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::TEXT);
-            currentLunarColor.setAlphaF(0.5);
+            currentLunarColor.setAlphaF(0.45);
             lunarColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::TEXT);
-            lunarColor.setAlphaF(0.5);
+            lunarColor.setAlphaF(0.35);
             selectBgColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::CLICKED);
-            hoverBgColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::CLICKED);
+            //hoverBgColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::CLICKED);
+            qreal mix = 0.2;
+            hoverBgColor = CalendarColor::CalendarColor::mixColor(CalendarColor::CalendarColor::getThemeColor(CalendarColor::CLICKED),mix);
             this->update();
         }
     });
@@ -69,43 +77,35 @@ LunarCalendarItem::LunarCalendarItem(QString font,QWidget *parent) : QWidget(par
     currentTextColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::TEXT);
     otherTextColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::OTHER_TEXT);
     otherLunarColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::OTHER_TEXT);
-    otherLunarColor.setAlphaF(0.5);
+    otherLunarColor.setAlphaF(0.45);
     currentLunarColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::TEXT);
-    currentLunarColor.setAlphaF(0.5);
     lunarColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::TEXT);
-    lunarColor.setAlphaF(0.5);
+    lunarColor.setAlphaF(0.35);
     superColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::WORK);
     selectTextColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::CLICKED_TEXT);
     hoverTextColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::CLICKED_TEXT);
     selectLunarColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::WORK);
     hoverLunarColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::WORK);
     selectBgColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::CLICKED);
-    hoverBgColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::CLICKED);
+    //hoverBgColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::CLICKED);
+    qreal mix = 0.2;
+    hoverBgColor = CalendarColor::CalendarColor::mixColor(CalendarColor::CalendarColor::getThemeColor(CalendarColor::CLICKED),mix);
 }
 
-void LunarCalendarItem::enterEvent(QEvent *)
+void LunarCalendarItem::onEnter()
 {
-    hover = true;
-    this->update();
+        hover = true;
+        this->update();
 }
-
-void LunarCalendarItem::leaveEvent(QEvent *)
+void LunarCalendarItem::onLeave()
 {
-    hover = false;
-    this->update();
+        hover = false;
+        this->update();
 }
-
-void LunarCalendarItem::mousePressEvent(QMouseEvent *)
+void LunarCalendarItem::onSelected()
 {
-    pressed = true;
-    this->update();
     Q_EMIT clicked(date, dayType);
-}
-
-void LunarCalendarItem::mouseReleaseEvent(QMouseEvent *)
-{
-    pressed = false;
-    this->update();
+    update();
 }
 
 QString LunarCalendarItem::handleJsMap(QString year,QString month2day)
@@ -142,34 +142,51 @@ void LunarCalendarItem::paintEvent(QPaintEvent *)
     //对比当前的时间，画选中状态
     if(dateNow == date) {
          drawBgCurrent(&painter, selectBgColor);
+         if(hover || select) {
+            drawBgHover(&painter, hoverBgColor);
+         }
          //设置一个字的颜色
          if (dayType == DayType_MonthCurrent) {
             currentTextColor =CalendarColor::CalendarColor::getThemeColor(CalendarColor::CLICKED_TEXT);
             currentLunarColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::CLICKED_TEXT);
-            currentLunarColor.setAlphaF(0.5);
+            currentLunarColor.setAlphaF(0.45);
          }
-    } else if (hover || select) {
+    } else if (hover) {
         //绘制悬停状态、绘制选中状态
         drawBgHover(&painter, hoverBgColor);
         //设置一个字的颜色
         if (dayType == DayType_MonthCurrent) {
             currentTextColor =CalendarColor::CalendarColor::getThemeColor(CalendarColor::TEXT);
             currentLunarColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::TEXT);
-            currentLunarColor.setAlphaF(0.5);
+            currentLunarColor.setAlphaF(0.45);
+        }else {
+            otherLunarColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::OTHER_TEXT);
+            otherTextColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::OTHER_TEXT);
+            otherLunarColor.setAlphaF(0.15);
         }
-//    } else if (m_clickDate == date){
-//        drawBgHover(&painter, hoverBgColor);
-//        //设置一个字的颜色
-//        if (dayType == DayType_MonthCurrent) {
-//            currentTextColor =CalendarColor::CalendarColor::getThemeColor(CalendarColor::TEXT);
-//            currentLunarColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::TEXT);
-//            currentLunarColor.setAlphaF(0.5);
-//        }
+    } else if (select){
+        if(LunarCalendarWidget::getClickedDate() == date){
+            drawBgHover(&painter, hoverBgColor);
+        }
+        //设置一个字的颜色
+        if (dayType == DayType_MonthCurrent) {
+            currentTextColor =CalendarColor::CalendarColor::getThemeColor(CalendarColor::TEXT);
+            currentLunarColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::TEXT);
+            currentLunarColor.setAlphaF(0.45);
+        }else {
+            otherLunarColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::OTHER_TEXT);
+            otherTextColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::OTHER_TEXT);
+            otherLunarColor.setAlphaF(0.15);
+        }
     }else {
         if (dayType == DayType_MonthCurrent) {
             currentTextColor =CalendarColor::CalendarColor::getThemeColor(CalendarColor::TEXT);
             currentLunarColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::TEXT);
-            currentLunarColor.setAlphaF(0.5);
+            currentLunarColor.setAlphaF(0.45);
+        }else {
+            otherLunarColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::OTHER_TEXT);
+            otherTextColor = CalendarColor::CalendarColor::getThemeColor(CalendarColor::OTHER_TEXT);
+            otherLunarColor.setAlphaF(0.15);
         }
     }
     //绘制日期
@@ -198,7 +215,8 @@ void LunarCalendarItem::drawBgCurrent(QPainter *painter, const QColor &color)
     painter->setBrush(color);
 
     QRect rect = this->rect();
-    painter->drawRoundedRect(rect,4,4);
+    rect = QRect(rect.x()+1,rect.y()+1,rect.width()-2,rect.height()-2);
+    painter->drawRoundedRect(rect,6,6);
     painter->restore();
 }
 
@@ -206,8 +224,9 @@ void LunarCalendarItem::drawBgHover(QPainter *painter, const QColor &color)
 {
     painter->save();
     QRect rect = this->rect();
-    painter->setPen(QPen(color,2));
-    painter->drawRoundedRect(rect,4,4);
+    rect = QRect(rect.x()+1,rect.y()+1,rect.width()-2,rect.height()-2);
+    painter->setPen(QPen(color,3));
+    painter->drawRoundedRect(rect,6,6);
     painter->restore();
 }
 
@@ -216,9 +235,8 @@ void LunarCalendarItem::drawDay(QPainter *painter)
     int width = this->width();
     int height = this->height();
     int side = qMin(width, height);
-
+//    qDebug() << width << height ;
     painter->save();
-
     //根据当前类型选择对应的颜色
     QColor color = currentTextColor;
     if (dayType == DayType_MonthPre || dayType == DayType_MonthNext) {
@@ -230,7 +248,7 @@ void LunarCalendarItem::drawDay(QPainter *painter)
     painter->setPen(color);
 
     QFont font = m_font;
-    font.setPixelSize(side * 0.3);
+    font.setPixelSize(day_font_size);
     //设置文字粗细
     font.setBold(true);
     painter->setFont(font);
@@ -238,20 +256,26 @@ void LunarCalendarItem::drawDay(QPainter *painter)
     QLocale locale = (QLocale::system().name() == "zh_CN" ? (QLocale::Chinese) : (QLocale::English));
     //代码复用率待优化
     if (showLunar) {
-        QRect dayRect = QRect(0, 0, width, height / 1.7);
-        painter->drawText(dayRect, Qt::AlignHCenter | Qt::AlignBottom, QString::number(date.day()));
+        QRect dayRect;
+        if(locale == QLocale::Chinese){
+             dayRect = QRect(0, 0, width, height / 1.7);
+        }
+        else {
+             dayRect = QRect(0, 0, width, height);
+        }
+        painter->drawText(dayRect, Qt::AlignHCenter | Qt::AlignVCenter, QString::number(date.day()));
         if (handleJsMap(date.toString("yyyy"),date.toString("MMdd")) == "2") {
             painter->setPen(Qt::NoPen);
             if(locale == QLocale::Chinese){
                 painter->setBrush(CalendarColor::CalendarColor::getThemeColor(CalendarColor::HOLIDAY));
             }
             QRect dayRect1 = QRect(0, 0, width/3.5,height/3.5);
-            painter->drawRoundedRect(dayRect1,3,3);
-            font.setPixelSize(side / 5);
+            painter->drawRoundedRect(dayRect1,4,4);
+            font.setPixelSize(other_font_size);
             painter->setFont(font);
             painter->setPen(Qt::white);
             if(locale == QLocale::Chinese){
-                painter->drawText(dayRect1, Qt::AlignHCenter | Qt::AlignBottom,"休");
+                painter->drawText(dayRect1, Qt::AlignHCenter | Qt::AlignVCenter,"休");
             }
         } else if (handleJsMap(date.toString("yyyy"),date.toString("MMdd")) == "1") {
             painter->setPen(Qt::NoPen);
@@ -259,12 +283,12 @@ void LunarCalendarItem::drawDay(QPainter *painter)
                 painter->setBrush(CalendarColor::CalendarColor::getThemeColor(CalendarColor::WORK));
             }
             QRect dayRect1 = QRect(0, 0, width/3.5,height/3.5);
-            painter->drawRoundedRect(dayRect1,3,3);
-            font.setPixelSize(side / 5);
+            painter->drawRoundedRect(dayRect1,4,4);
+            font.setPixelSize(other_font_size);
             painter->setFont(font);
             painter->setPen(Qt::white);
             if(locale == QLocale::Chinese){
-                painter->drawText(dayRect1, Qt::AlignHCenter | Qt::AlignBottom,"班");
+                painter->drawText(dayRect1, Qt::AlignHCenter | Qt::AlignVCenter,"班");
             }
         }
     }
@@ -275,15 +299,15 @@ void LunarCalendarItem::drawDay(QPainter *painter)
         if (handleJsMap(date.toString("yyyy"),date.toString("MMdd")) == "2") {
             painter->setPen(Qt::NoPen);
             QRect dayRect1 = QRect(0, 0, width/3.5,height/3.5);
-            painter->drawRoundedRect(dayRect1,3,3);
-            font.setPixelSize(side / 5);
+            painter->drawRoundedRect(dayRect1,6,6);
+            font.setPixelSize(other_font_size);
             painter->setFont(font);
             painter->setPen(Qt::white);
         } else if (handleJsMap(date.toString("yyyy"),date.toString("MMdd")) == "1") {
             painter->setPen(Qt::NoPen);
             QRect dayRect1 = QRect(0, 0, width/3.5,height/3.5);
-            painter->drawRoundedRect(dayRect1,1,1);
-            font.setPixelSize(side / 5);
+            painter->drawRoundedRect(dayRect1,6,6);
+            font.setPixelSize(other_font_size);
             painter->setFont(font);
             painter->setPen(Qt::white);
         }
@@ -296,12 +320,7 @@ void LunarCalendarItem::drawLunar(QPainter *painter)
 {
     int width = this->width();
     int height = this->height();
-    int side = qMin(width, height);
-    int month;
-    int day;
-    QString strHoliday;
     QLocale locale = (QLocale::system().name() == "zh_CN" ? (QLocale::Chinese) : (QLocale::English));
-    //qDebug()<<"LunarCalendarItem语言模式:"<<locale;
     painter->save();
     if (showLunar){
         if(locale == QLocale::Chinese){
@@ -312,29 +331,24 @@ void LunarCalendarItem::drawLunar(QPainter *painter)
 
             //判断当前农历文字是否节日,是节日且是当月则用农历节日颜色显示
             bool exist = (!listDayName.contains(lunar) && dayType != DayType_MonthPre && dayType != DayType_MonthNext);
-
             //根据当前类型选择对应的颜色
             QColor color = currentLunarColor;
             if (dayType == DayType_MonthPre || dayType == DayType_MonthNext) {
                 color = otherLunarColor;
             }
-
             if (exist) {
-                   color = lunarColor;
+                color = currentLunarColor;
             }
-
             painter->setPen(color);
             QFont font = m_font;
-            font.setPixelSize(side * 0.27);
+            font.setPixelSize(lunar_font_size);
             painter->setFont(font);
 
-            QRect lunarRect(0, height / 2, width, height / 2);
-            painter->drawText(lunarRect, Qt::AlignCenter, lunar);
+            QRect lunarRect(0, height / 2 + 4, width, height / 2);
+            painter->drawText(lunarRect, Qt::AlignTop|Qt::AlignHCenter, lunar);
             }
             painter->restore();
         }
-
-
 }
 
 
