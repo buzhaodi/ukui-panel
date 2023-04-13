@@ -605,7 +605,7 @@ QRect UKUIPanel::caculPanelGeometry(QRect primaryscreen)
         } else {
             if (m_hidden) {
                 rect.moveLeft(primaryscreen.right() - PANEL_HIDE_SIZE);
-                rect.setX(primaryscreen.x() + primaryscreen.width() + m_panelSize - PANEL_HIDE_SIZE);
+                rect.setX(primaryscreen.x() + primaryscreen.width() - PANEL_HIDE_SIZE);
                 rect.setY(primaryscreen.y());
             }else {
                 rect.moveRight(primaryscreen.right());
