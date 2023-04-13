@@ -1,8 +1,8 @@
-ukui-panel (4.0.0.0-ok0.0) yangtze; urgency=medium
+ukui-panel (4.0.0.0-ok0.0build1) yangtze; urgency=medium
 
   * 版本号升级到4.0.0.0
 
- -- buxiaoqing <buxiiaoqing@kylinos.cn>  Thu, 13 Apr 2023 16:23:32 +0800
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Thu, 13 Apr 2023 16:28:49 +0800
 
 ukui-panel (3.14.0.1-ok3.4) yangtze; urgency=medium
 
