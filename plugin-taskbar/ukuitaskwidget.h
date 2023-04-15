@@ -57,7 +57,6 @@ public:
 
     void setThumbScale(bool val);
     void setThumbMaximumSize(int w);
-    void updateSdkText();
 
     UKUITaskBar * parentTaskBar() const {return m_parentTaskBar;}
 
@@ -68,8 +67,6 @@ public:
     void setThumbNail(QPixmap _pixmap);
     void setLiveThumbNail(int w, int h);
     void removeLiveThumbNail();
-    void setTitleFixedWidth(int size);
-    void updateTitle();
     void removeThumbNail();
     void addThumbNail();
     void setPixmap(QPixmap _pixmap);
@@ -77,6 +74,9 @@ public:
 
     QString getAndroidAppIcon(const WindowId& windowId);
     bool canUseOpenGL() { return m_canUseOpenGL;}
+
+    Q_INVOKABLE QIcon getWindowIcon();
+    Q_INVOKABLE QString getWindowTitle();
 
 public slots:
     void raiseSdkApplication();
