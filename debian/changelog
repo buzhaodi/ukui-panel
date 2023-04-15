@@ -1,3 +1,11 @@
+ukui-panel (4.0.0.0-ok0.2) yangtze; urgency=medium
+
+  * BUG：无
+  * 需求：无
+  * 其他改动：修复升级任务栏版本后配置文件没有被安装问题
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Sat, 15 Apr 2023 14:19:24 +0800
+
 ukui-panel (4.0.0.0-ok0.1) yangtze; urgency=medium
 
   * 解决编译依赖问题
