@@ -117,7 +117,7 @@ cmake .. && make -j12 && sudo make install
 ```
 tail -f ukui-panel.log
 ```
-如果需要查看打印日志，需要设置系统日志等级 **settings set org.ukui.ukui-log4qt log4j-rootlogger 'DEBUG,daily'**,设置后再使用**tail -f ukui-panel.log**查看。
+如果需要查看打印日志，需要设置系统日志等级 **gsettings set org.ukui.ukui-log4qt log4j-rootlogger 'DEBUG,daily'**,设置后再使用**tail -f ukui-panel.log**查看。
 
 ## 运行
 
