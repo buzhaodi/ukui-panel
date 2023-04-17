@@ -1,7 +1,4 @@
-```
-此文档主要介绍任务栏的接口和主要功能实现逻辑。
-```
-
+# 任务栏（ukui-panel）
 ## 任务栏介绍
 
 ukui-panel是UKUI桌面环境的任务栏。任务栏采用插件加载机制，主要包含startbar(开始菜单)，taskbar(窗口切换区)，statusnotifier(托盘区)，calendar(日历)，showdesktop(显示桌面)这6个插件，下面依次介绍每个插件的功能：
@@ -42,13 +39,13 @@ ukui-panel是UKUI桌面环境的任务栏。任务栏采用插件加载机制，
 
     任务栏有上下左右四个位置可供选择，每个位置有大中小三个尺寸，可通过右键点击任务栏空白处调出右键菜单进行调节，也可通过gsettings命令进行调节。
 
-	获取任务栏当前位置命令：gsettings get org.ukui.panel.settings panelposition ，其中0代表下，1代表上，2代表左，3代表右。
+	获取任务栏当前位置命令：**gsettings get org.ukui.panel.settings panelposition** ，其中0代表下，1代表上，2代表左，3代表右。
 
-	调整位置命令：gsettings set org.ukui.panel.settings panelposition 1，表示将任务栏设置为上方。
+	调整位置命令：**gsettings set org.ukui.panel.settings panelposition 1**，表示将任务栏设置为上方。
 
-	获取任务栏当前大小命名：gsettings get org.ukui.panel.settings panelsize，返回值为任务栏的高度像素值，小尺寸为46，中尺寸为70，大尺寸为92。
+	获取任务栏当前大小命名：**gsettings get org.ukui.panel.settings panelsize**，返回值为任务栏的高度像素值，小尺寸为46，中尺寸为70，大尺寸为92。
 
-	调整大小命令：gsettings set org.ukui.panel.settings panelsize 92，表示将任务栏设置为大尺寸，设置的数值可以为任意值
+	调整大小命令：**gsettings set org.ukui.panel.settings panelsize 92**，表示将任务栏设置为大尺寸，设置的数值可以为任意值
 
 * 隐藏任务栏
 
@@ -62,13 +59,13 @@ ukui-panel是UKUI桌面环境的任务栏。任务栏采用插件加载机制，
 
 *  配置文件作用
 
-	根目录任务栏配置文件地址：/usr/share/ukui/panel.conf
+	根目录任务栏配置文件地址：**/usr/share/ukui/panel.conf**
 
-	用户目录任务栏配置文件地址：~/.config/ukui/panel.conf
+	用户目录任务栏配置文件地址：**~/.config/ukui/panel.conf**
 
 	它们的作用分别是：
 
-	（1）根目录下的配置文件决定了任务栏需要加载哪些插件，即/usr/share/ukui/panel.conf文件中 [panel1] 字段的plugins的值；
+	（1）根目录下的配置文件决定了任务栏需要加载哪些插件，即**/usr/share/ukui/panel.conf**文件中 [panel1] 字段的plugins的值；
 
 	（2）用户目录下的配置文件保存了用户的设置，包括任务栏taskbar固定的应用图标，任务栏的位置和大小、隐藏和显示，以及托盘区收纳和显示区的应用图标；、
 
@@ -77,26 +74,31 @@ ukui-panel是UKUI桌面环境的任务栏。任务栏采用插件加载机制，
 *	配置文件内容
 ```
 [panel1]
-alignment=-1                         【任务栏位置居左，0代表居中，1代表居右】
+alignment=-1            【任务栏位置居左，0代表居中，1代表居右】
 animation-duration=100  【隐藏任务栏的动画时间为100ms】
-desktop=0                               【任务栏位于0桌面】
-hidable=false						 【任务栏是否隐藏，false代表不隐藏，true代表隐藏】
-lineCount=1                           【任务栏单行显示】
-lockPanel=false                    【任务栏是否锁定，false代表不锁定，true代表锁定】
+desktop=0               【任务栏位于0桌面】
+hidable=false			【任务栏是否隐藏，false代表不隐藏，true代表隐藏】
+lineCount=1             【任务栏单行显示】
+lockPanel=false         【任务栏是否锁定，false代表不锁定，true代表锁定】
 plugins=startbar,taskbar,statusnotifier,calendar, showdesktop     【任务栏所需要加载的插件，注：此字段从根目录下的配置文件中读取】
-position=Bottom                 【任务栏的位置，Bottom代表下，Top代表上，Left代表左， Right代表右】
+position=Bottom         【任务栏的位置，Bottom代表下，Top代表上，Left代表左， Right代表右】
 reserve-space=true
-show-delay=0                       【延迟显示的时间】
+show-delay=0            【延迟显示的时间】
 visible-margin=true
-width=100                              【任务栏的长度，数值代表的是占屏幕长度的百分比】
-width-percent=true           【任务栏长度是否以百分比的形式显示】
+width=100               【任务栏的长度，数值代表的是占屏幕长度的百分比】
+width-percent=true      【任务栏长度是否以百分比的形式显示】
 其余字段为各个插件的显示位置和内容，如：3.1以上版本的任务栏的[taskbar]字段包含了固定在任务栏的应用有哪些，默认的是文件管理器，奇安信浏览器，WPS和软件商店
 [statusnotifier]字段包含了托盘应用哪些放在收纳栏里面（hideApp），哪些放在收纳栏外边（showApp）。
 ```
 
-## 编译
+## 编译、安装、运行
 
-在编译任务栏代码前需要安装debian/control文件中写到的编译依赖，安装完所有依赖后，新建一个build文件夹
+在编译任务栏代码前需要安装debian/control文件中的编译依赖
+```
+sudo mk-build-deps -i debain/control
+//如果执行后仍然报缺少依赖，再手动安装缺少的部分
+```
+安装完所有依赖后，新建一个build文件夹
 ```
 mkdir build
 ```
@@ -111,11 +113,11 @@ cmake .. && make -j12 && sudo make install
 
 ## 调试
 
-任务栏采用了ukui-log4qt模块的日志功能，输出的日志在用户目录下的.log文件夹内的ukui-panel.log中，如需调试可在终端输入tail -f ukui-panel.log命令，可实时查看任务栏的日志输出
+任务栏采用了ukui-log4qt模块的日志功能，输出的日志在/**$HOME/.log/ukui-panel.log**中，如需调试可在终端输入**tail -f ukui-panel.log**命令，可实时查看任务栏的日志输出
 ```
 tail -f ukui-panel.log
 ```
-如果需要查看打印日志，需要设置系统日志等级 settings set org.ukui.ukui-log4qt log4j-rootlogger 'DEBUG,daily',设置后再使用tail -f ukui-panel.log查看。
+如果需要查看打印日志，需要设置系统日志等级 **settings set org.ukui.ukui-log4qt log4j-rootlogger 'DEBUG,daily'**,设置后再使用**tail -f ukui-panel.log**查看。
 
 ## 运行
 
