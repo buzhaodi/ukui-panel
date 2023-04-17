@@ -121,7 +121,7 @@ tail -f ukui-panel.log
 
 ## 运行
 
-任务栏的进程共有4个：
+任务栏的进程共有4个,均为开机自启动进程：
 
     ukui-panel    任务栏的GUI界面
 
@@ -130,8 +130,7 @@ tail -f ukui-panel.log
     sni-daemon   SNI协议后台进程，负责监听托盘区图标的注册和注销
 
     sni-xembed-proxy   将使用X协议注册的托盘图标转换成SNI协议
-
-    任务栏的进程均为开机自启动进程
+    
 
 ## 任务栏提供的DBUS接口
 
@@ -158,14 +157,3 @@ tail -f ukui-panel.log
     接口：org.ukui.panel.daemon
 
     方法：WIDToDesktop (Int32 id) ↦ (String arg_0)   //根据窗口id找到其对应的desktop文件，进行分组显示
-
-
-
-
-	
-
-
-
-
-	
-	
