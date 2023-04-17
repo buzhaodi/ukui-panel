@@ -48,7 +48,7 @@
 #define XRENDER              "xrender"
 #define UKUI_KWIN_SERVICE    "org.ukui.KWin"
 #define UKUI_KWIN_PATH       "/Compositor"
-#define UKUI_KWIN_INTERFACE  "org.ukui.kwin.Compositing"
+#define UKUI_KWIN_INTERFACE  "org.kde.kwin.Compositing"
 #define COMPOSITING_TYPE     "compositingType"
 
 QPixmap qimageFromXImage(XImage* ximage)
