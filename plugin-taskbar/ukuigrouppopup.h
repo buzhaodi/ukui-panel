@@ -97,20 +97,19 @@ protected:
 private:
     UKUITaskGroup *m_group;
     QTimer m_closeTimer;
-    bool m_rightclick;
-
+    bool m_rightclick = false;
     bool isKeepShow = false;
+    bool m_isShowByList = false;
+    bool m_useOpenGL = true;
+    bool m_isXrender = false;
 
-    UKUISdkTaskWidgetHash m_widgetHash;
     int m_allWidgetWidth = 0;
     int m_allWidgetHeight = 0;
-    bool m_isShowByList = false;
     QWidget *m_widget;
     QScrollArea *m_scrollArea = NULL;
+    UKUISdkTaskWidgetHash m_widgetHash;
 
-    bool m_useOpenGL;
     QDBusInterface *m_interface;
-    bool m_isXrender;
     QGSettings *m_changeTheme;
 
 private slots:
