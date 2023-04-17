@@ -1,3 +1,11 @@
+ukui-panel (4.0.0.0-ok0.3) yangtze; urgency=medium
+
+  * BUG：无
+  * 需求：无
+  * 其他改动：修复悬浮预览窗偶先崩溃问题
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Mon, 17 Apr 2023 17:25:18 +0800
+
 ukui-panel (4.0.0.0-ok0.2) yangtze; urgency=medium
 
   * BUG：无

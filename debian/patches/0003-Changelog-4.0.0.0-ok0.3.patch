@@ -1,0 +1,51 @@
+From: buxiaoqing <buxiaoqing@kylinos.cn>
+Date: Mon, 17 Apr 2023 17:28:47 +0800
+Subject: Changelog : 4.0.0.0-ok0.3
+
+---
+ plugin-taskbar/ukuigrouppopup.cpp | 2 +-
+ plugin-taskbar/ukuigrouppopup.h   | 9 ++++-----
+ 2 files changed, 5 insertions(+), 6 deletions(-)
+
+diff --git a/plugin-taskbar/ukuigrouppopup.cpp b/plugin-taskbar/ukuigrouppopup.cpp
+index 48feeca..fba0b34 100644
+--- a/plugin-taskbar/ukuigrouppopup.cpp
++++ b/plugin-taskbar/ukuigrouppopup.cpp
+@@ -48,7 +48,7 @@
+ #define XRENDER              "xrender"
+ #define UKUI_KWIN_SERVICE    "org.ukui.KWin"
+ #define UKUI_KWIN_PATH       "/Compositor"
+-#define UKUI_KWIN_INTERFACE  "org.ukui.kwin.Compositing"
++#define UKUI_KWIN_INTERFACE  "org.kde.kwin.Compositing"
+ #define COMPOSITING_TYPE     "compositingType"
+ 
+ QPixmap qimageFromXImage(XImage* ximage)
+diff --git a/plugin-taskbar/ukuigrouppopup.h b/plugin-taskbar/ukuigrouppopup.h
+index 2053c10..a544656 100644
+--- a/plugin-taskbar/ukuigrouppopup.h
++++ b/plugin-taskbar/ukuigrouppopup.h
+@@ -97,20 +97,19 @@ protected:
+ private:
+     UKUITaskGroup *m_group;
+     QTimer m_closeTimer;
+-    bool m_rightclick;
+-
++    bool m_rightclick = false;
+     bool isKeepShow = false;
++    bool m_isShowByList = false;
++    bool m_useOpenGL = true;
++    bool m_isXrender = false;
+ 
+     UKUISdkTaskWidgetHash m_widgetHash;
+     int m_allWidgetWidth = 0;
+     int m_allWidgetHeight = 0;
+-    bool m_isShowByList = false;
+     QWidget *m_widget;
+     QScrollArea *m_scrollArea = NULL;
+ 
+-    bool m_useOpenGL;
+     QDBusInterface *m_interface;
+-    bool m_isXrender;
+     QGSettings *m_changeTheme;
+ 
+ private slots:
