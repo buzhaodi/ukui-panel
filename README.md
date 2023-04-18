@@ -95,6 +95,7 @@ width-percent=true      【任务栏长度是否以百分比的形式显示】
 
 在编译任务栏代码前需要安装debian/control文件中的编译依赖
 ```
+sudo apt install devscripts equivs
 sudo mk-build-deps -i debain/control
 //如果执行后仍然报缺少依赖，再手动安装缺少的部分
 ```
