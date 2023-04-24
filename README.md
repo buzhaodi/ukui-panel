@@ -114,7 +114,7 @@ cmake .. && make -j12 && sudo make install
 
 ## 调试
 
-任务栏采用了ukui-log4qt模块的日志功能，输出的日志在/**$HOME/.log/ukui-panel.log**中，如需调试可在终端输入**tail -f ukui-panel.log**命令，可实时查看任务栏的日志输出
+任务栏采用了ukui-log4qt模块的日志功能，输出的日志在/**$HOME/.log/ukui-panel.log**中，如需调试可在终端输入**tail -f $HOME/.log/ukui-panel.log**命令，可实时查看任务栏的日志输出
 ```
 tail -f ukui-panel.log
 ```
