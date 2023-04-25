@@ -15,6 +15,7 @@ find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Gui Quick Widgets DBus X11Ext
 
 #find kde modules
 find_package(Qt5Xdg REQUIRED)
+find_package(KF5Wayland)
 
 #find other modules
 find_package(PkgConfig REQUIRED)
@@ -54,6 +55,7 @@ target_link_libraries(${PROJECT_NAME}
     ${GLIB2_LIBRARIES}
     ${GIO2_LIBRARIES}
     ${Gsetting_LIBRARIES}
+    KF5::WaylandClient
     )
 
 target_compile_definitions(taskmanager PRIVATE TASKMANAGER_LIBRARY)
