@@ -3,6 +3,7 @@ import QtQuick.Layouts 1.1
 import QtGraphicalEffects 1.0
 import QtQml.Models 2.2
 
+import org.ukui.panel.core 1.0
 import org.kde.plasma.core 2.0 as PlasmaCore
 Column {
     id: root
@@ -25,7 +26,7 @@ Column {
         focus: true
         enabled: true
         color:"#00000000"
-
+        //设置预览图尺寸
         function setValue(value_width, value_height)
         {
             temp_width = value_width;
@@ -39,13 +40,42 @@ Column {
             console.debug("temp_height=",temp_height);
         }
 
-        // 缩略图
-        PlasmaCore.WindowThumbnail {
-            id: tmpWindowThumbnail
-            objectName: "tmpWindowThumbnail"
-            anchors.fill: parent
-            visible: true
-            enabled: true
+        ColumnLayout {
+            id : previewLayout
+            spacing : 8
+            anchors.centerIn : parent
+            Layout.fillHeight : true
+            Layout.fillWidth: true
+
+            TitleComponent{
+                height: 46
+                width : tmpWindowThumbnail.width
+                visible: true
+            }
+
+
+            Rectangle {
+                id : previewArea
+                width : 300
+                height : 150
+//                anchors.fill: root
+                //anchors.horizontalCenter: parent.horizontalCenter
+                color : "transparent"
+                border.color : "#FF00FF"
+                border.width : 2
+                radius :  12
+
+                // 缩略图
+                PlasmaCore.WindowThumbnail {
+                    id: tmpWindowThumbnail
+                    objectName: "tmpWindowThumbnail"
+                    anchors.fill: parent
+                    visible: true
+                    enabled: true
+
+                    winId: tmpWindowThumbnail.winId
+                }
+            }
         }
 
         MouseArea {
@@ -78,14 +108,6 @@ Column {
                 console.debug("tmpWindowThumbnail=",tmpWindowThumbnail.height);
                 root.sendMoveEntered()
             }
-
-            //ljlj 在光标进入和出去后，都会执行一次，执行两次
-//            hoverEnabled: true
-//            onContainsMouseChanged: {
-//                //                console.debug("ljlj onContainsMouseChanged");
-//                console.log("ljlj enter qml..");
-//                root.sendMoveEntered()
-//            }
         }
     }
 }

@@ -44,6 +44,7 @@
 #include "ukuitaskbar.h"
 #include "ukuitaskclosebutton.h"
 #include "common/common.h"
+#include "icontheme.h"
 
 #include <KWindowSystem/KWindowSystem>
 // Necessary for closeApplication()
@@ -60,6 +61,9 @@ UKUITaskWidget::UKUITaskWidget(const WindowId& window, UKUITaskBar * taskbar, QW
 {
     Q_INIT_RESOURCE(qml);
     Q_ASSERT(taskbar);
+
+    qmlRegisterType<IconTheme>("org.ukui.panel.core", 1, 0, "IconTheme");
+
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     setMinimumWidth(1);
     setMinimumHeight(1);
@@ -68,56 +72,26 @@ UKUITaskWidget::UKUITaskWidget(const WindowId& window, UKUITaskBar * taskbar, QW
     setAttribute(Qt::WA_TranslucentBackground);//设置窗口背景透明
     setWindowFlags(Qt::FramelessWindowHint);   //设置无边框窗口
 
-    //for layout
-    m_closeBtn =  new UKUITaskCloseButton(m_sdkWindow, this);
-    m_closeBtn->setIconSize(QSize(19,19));
-    m_closeBtn->setFixedSize(QSize(19,19));
-    m_closeBtn->hide();
-    m_titleLabel = new QLabel(this);
-    m_titleLabel->setMargin(0);
-
+    //放置静态图片预览
     m_thumbnailLabel = new QLabel(this);
     m_thumbnailLabel->setVisible(false);
-    m_appIcon = new QLabel(this);
-    m_vWindowsLayout = new QVBoxLayout(this);
-    m_topBarLayout = new QHBoxLayout(this);
-    m_topBarLayout->setContentsMargins(0,0,0,0);
-
-    m_titleLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-    m_appIcon->setAlignment(Qt::AlignLeft);
-    m_appIcon->setScaledContents(false);
-
-
-    // 自动缩放图片
-    m_thumbnailLabel->setScaledContents(true);
-
-    // 设置控件缩放方式
-    QSizePolicy sizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    m_titleLabel->setSizePolicy(sizePolicy);
-
-    // 设置控件最大尺寸
-    m_titleLabel->setFixedHeight(32);
-    m_titleLabel->setMinimumWidth(1);
+    m_thumbnailLabel->setScaledContents(true);      // 自动缩放图片
     m_thumbnailLabel->setMinimumSize(QSize(1, 1));
-
-    m_titleLabel->setContentsMargins(0, 0, 5, 0);
-    //    m_topBarLayout->setSpacing(5);
-    m_topBarLayout->addWidget(m_appIcon, 0, Qt::AlignLeft | Qt::AlignVCenter);
-    m_topBarLayout->addWidget(m_titleLabel, 10, Qt::AlignLeft);
-    m_topBarLayout->addWidget(m_closeBtn, 0, Qt::AlignRight);
-    m_vWindowsLayout->addLayout(m_topBarLayout);
+    //整体布局
+    m_vWindowsLayout = new QVBoxLayout(this);
     m_vWindowsLayout->setSizeConstraint(QLayout::SetMinAndMaxSize);
     this->setLayout(m_vWindowsLayout);
-    updateSdkText();
+
     updateSdkIcon();
+
     m_DNDTimer->setSingleShot(true);
     m_DNDTimer->setInterval(700);
     connect(m_DNDTimer, SIGNAL(timeout()), this, SLOT(activateSdkWithDraggable()));
-    connect(m_closeBtn, SIGNAL(sigClicked()), this, SLOT(closeSdkApplication()));
     //qml动态预览
     getSysTransparency();
     m_tempView = new QQuickView();
-    m_tempView->setSource(QUrl("qrc:/qml/preview.qml"));
+    m_tempView->rootContext()->setContextProperty("ukuitaskwidget", this);
+    m_tempView->setSource(QUrl("qrc:/qml/PreviewItem.qml"));
     m_tempView->setResizeMode(QQuickView::SizeRootObjectToView);
     QSurfaceFormat surfaceFormat;
     surfaceFormat.setAlphaBufferSize(8);//设置透明通道位数
@@ -126,7 +100,7 @@ UKUITaskWidget::UKUITaskWidget(const WindowId& window, UKUITaskBar * taskbar, QW
     if (m_tempView->rendererInterface()->graphicsApi() < 2) {
         m_canUseOpenGL = false;
     }
-
+    //放置动态预览
     m_thumbnailPreview = new QWidget(this);
     m_thumbnailPreview = QWidget::createWindowContainer(m_tempView, this);
     m_thumbnailPreview->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
@@ -147,17 +121,6 @@ UKUITaskWidget::~UKUITaskWidget()
     this->deleteLater();
 }
 
-void UKUITaskWidget::updateSdkText()
-{
-    QString title = WindowManager::getWindowTitle(m_sdkWindow);
-
-    m_titleLabel->setToolTip(title);
-    QTimer::singleShot(0,this,[=](){
-        QString formatAppName = m_titleLabel->fontMetrics().elidedText(title,Qt::ElideRight, m_titleLabel->width());
-        m_titleLabel->setText(formatAppName);
-    });
-}
-
 void UKUITaskWidget::updateSdkIcon()
 {
     QIcon ico;
@@ -167,8 +130,6 @@ void UKUITaskWidget::updateSdkIcon()
             ico = QIcon::fromTheme(getAndroidAppIcon(m_sdkWindow));
         }
     }
-
-    m_appIcon->setPixmap(ico.pixmap(QSize(19,19)));
     setIcon(ico);
 }
 
@@ -227,13 +188,9 @@ void UKUITaskWidget::mousePressEvent(QMouseEvent* event)
 void UKUITaskWidget::mouseReleaseEvent(QMouseEvent* event)
 {
     if (event->button() == Qt::LeftButton) {
-        //        if (isChecked())
-        //            minimizeApplication();
-        //        else
         raiseSdkApplication();
     }
     m_status = NORMAL;
-    m_closeBtn->hide();
     update();
     QWidget::mouseReleaseEvent(event);
 
@@ -242,7 +199,6 @@ void UKUITaskWidget::mouseReleaseEvent(QMouseEvent* event)
 void UKUITaskWidget::enterEvent(QEvent *)
 {
     m_status = HOVER;
-    m_closeBtn->show();
     sendSigToKwin();
     repaint();
 }
@@ -250,7 +206,6 @@ void UKUITaskWidget::enterEvent(QEvent *)
 void UKUITaskWidget::leaveEvent(QEvent *)
 {
     m_status = NORMAL;
-    m_closeBtn->hide();
     repaint();
 }
 QMimeData * UKUITaskWidget::mimeData()
@@ -270,7 +225,6 @@ void UKUITaskWidget::mouseMoveEvent(QMouseEvent* event)
 void UKUITaskWidget::keepShow()
 {
     m_status = HOVER;
-    m_closeBtn->show();
     repaint();
     //TODO:发信号给group
     emit signalKeepShow(true);
@@ -305,7 +259,6 @@ void UKUITaskWidget::keepLeave()
         m_timer->stop();
     }
     m_status = NORMAL;
-    m_closeBtn->hide();
     repaint();
     emit signalKeepLeave(true);
 
@@ -497,11 +450,6 @@ void UKUITaskWidget::paintEvent(QPaintEvent *event)
 
     col.setAlphaF(m_transparency);
     p.fillPath(rectPath, col);
-    //预览窗标题文字颜色
-    QPalette pal = m_titleLabel->palette();
-    QColor coll = pal.color( QPalette::Text);
-    pal.setColor(QPalette::Text, coll);
-    m_titleLabel->setPalette(pal);
     p.restore();
 
 }
@@ -509,10 +457,6 @@ void UKUITaskWidget::paintEvent(QPaintEvent *event)
 bool UKUITaskWidget::hasDragAndDropHover() const
 {
     return m_DNDTimer->isActive();
-}
-void UKUITaskWidget::updateTitle()
-{
-    updateSdkText();
 }
 
 void UKUITaskWidget::setThumbNail(QPixmap _pixmap)
@@ -538,13 +482,11 @@ void UKUITaskWidget::addThumbNail()
         m_thumbnailLabel = new QLabel(this);
         m_thumbnailLabel->setScaledContents(true);
         m_thumbnailLabel->setMinimumSize(QSize(1, 1));
-        //        m_vWindowsLayout->addLayout(m_topBarLayout, 100);
-        //m_vWindowsLayout->addWidget(m_thumbnailLabel, 0, Qt::AlignCenter);
     } else {
         return;
     }
 }
-
+//设置动态预览尺寸
 void UKUITaskWidget::setLiveThumbNail(int w, int h)
 {
     QColor col;
@@ -561,7 +503,6 @@ void UKUITaskWidget::setLiveThumbNail(int w, int h)
     float tmp_imgHeight = h;
     QObject *pRect = m_tempView->findChild<QObject *>("rect1");
     QMetaObject::invokeMethod(pRect, "setValue", Q_ARG(QVariant, QVariant(tmp_imgWidth)), Q_ARG(QVariant, QVariant(tmp_imgHeight)));
-
 }
 
 void UKUITaskWidget::removeLiveThumbNail()
@@ -571,16 +512,20 @@ void UKUITaskWidget::removeLiveThumbNail()
     }
 }
 
-void UKUITaskWidget::setTitleFixedWidth(int size)
-{
-    m_titleLabel->setFixedWidth(size);
-    m_titleLabel->adjustSize();
-}
-
 void UKUITaskWidget::setThumbMaximumSize(int w) {
     this->m_thumbnailLabel->setMaximumWidth(w);
 }
 
 void UKUITaskWidget::setThumbScale(bool val) {
     this->m_thumbnailLabel->setScaledContents(val);
+}
+
+QIcon UKUITaskWidget::getWindowIcon()
+{
+    return WindowManager::getWindowIcon(m_sdkWindow);
+}
+
+QString UKUITaskWidget::getWindowTitle()
+{
+    return WindowManager::getWindowTitle(m_sdkWindow);
 }

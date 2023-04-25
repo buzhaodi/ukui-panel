@@ -351,7 +351,7 @@ void UKUIGroupPopup::onWindowChanged(const WindowId& id)
 //    }
 
 }
-
+//静态预览
 void UKUIGroupPopup::caculateTaskWidget()
 {
     int winWidth = PREVIEW_WINDOW_WIDTH;
@@ -415,10 +415,8 @@ void UKUIGroupPopup::caculateTaskWidget()
             }
         }
         taskwidget->setThumbNail(thumbnail);
-        taskwidget->updateTitle();
         taskwidget->setFixedSize((int)imgWidth, (int)imgHeight);
         title_width = taskwidget->width() - 75;
-        taskwidget->setTitleFixedWidth(title_width);
         m_widget->layout()->setContentsMargins(0,0,0,0);
         m_widget->layout()->setSpacing(8);
         if(taskwidget->isVisibleTo(this)) {
@@ -440,7 +438,7 @@ void UKUIGroupPopup::caculateTaskWidget()
         this->setFixedSize(QSize(winWidth, totalLenth));
     }
 }
-
+//动态预览
 void UKUIGroupPopup::caculateQmlWidget()
 {
     int winWidth = PREVIEW_WINDOW_WIDTH;
@@ -482,7 +480,6 @@ void UKUIGroupPopup::caculateQmlWidget()
         qDebug()<<"qmlHeight:"<<qmlHeight;
 
         taskwidget->setLiveThumbNail((int)qmlWidth , (int)qmlHeight);
-        taskwidget->updateTitle();
         if (m_group->plugin()->panel()->isHorizontal()) {
             taskwidget->setFixedSize(qmlWidth + PREVIEW_SPACEING * 2, winHeight);
             if(taskwidget->isVisibleTo(this)) {
@@ -495,7 +492,6 @@ void UKUIGroupPopup::caculateQmlWidget()
             }
         }
         title_width = qmlWidth - 64;
-        taskwidget->setTitleFixedWidth(title_width);
         m_widget->layout()->setContentsMargins(0,0,0,0);
         m_widget->layout()->setSpacing(8);
         if (taskwidget->isVisibleTo(this)) {
@@ -529,7 +525,7 @@ void UKUIGroupPopup::showPreviewMode()
     }
 
 }
-
+//列表模式
 void UKUIGroupPopup::showAllWindowByList()
 {
     m_isShowByList = true;
@@ -559,8 +555,6 @@ void UKUIGroupPopup::showAllWindowByList()
         UKUITaskWidget *taskwidget = it.value();
         taskwidget->setVisible(visible);
         taskwidget->clearMask();
-        taskwidget->setTitleFixedWidth(m_widget->width());
-        taskwidget->updateTitle();
         taskwidget->setParent(m_scrollArea);
         taskwidget->removeLiveThumbNail();
         taskwidget->removeThumbNail();

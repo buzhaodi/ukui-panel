@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/">
-        <file>qml/preview.qml</file>
+        <file>qml/PreviewItem.qml</file>
+        <file>qml/TitleComponent.qml</file>
     </qresource>
 </RCC>
