@@ -164,6 +164,7 @@ endforeach()
 message(STATUS "*********************************************************************")
 
 add_subdirectory(panel)
+add_subdirectory(libtaskmanager)
 
 file(GLOB_RECURSE QRC_SOURCE_FILES ${CMAKE_CURRENT_SOURCE_DIR}/*.qrc)
 
