@@ -16,6 +16,7 @@ find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Gui Quick Widgets DBus X11Ext
 #find kde modules
 find_package(Qt5Xdg REQUIRED)
 find_package(KF5Wayland)
+find_package(KF5I18n)
 find_package(ECM ${KF5_MIN_VERSION} REQUIRED NO_MODULE)
 set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH} ${CMAKE_SOURCE_DIR}/cmake)
 include(FindQtWaylandScanner)
@@ -26,17 +27,35 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(GLIB2 REQUIRED glib-2.0)
 pkg_check_modules(GIO2 REQUIRED gio-2.0)
 pkg_check_modules(Gsetting REQUIRED gsettings-qt)
+pkg_check_modules(PipeWire REQUIRED libpipewire-0.3)
 include_directories(${GLIB2_INCLUDE_DIRS})
 include_directories(${GIO2_INCLUDE_DIRS})
 include_directories(${Gsetting_INCLUDE_DIRS})
+include_directories(${PipeWire_INCLUDE_DIRS})
 
 #generate libtaskmanager.so
-add_library(taskmanager taskmanagerplugin.cpp)
+set (taskmanager_LIB_SRCS
+    screencastingrequest.cpp
+    screencastingrequest.h
+    screencasting.cpp
+    screencasting.h
+    pipewirecore.cpp
+    pipewirecore.h
+    pipewiresourcestream.cpp
+    pipewiresourcestream.h
+    pipewiresourceitem.cpp
+    pipewiresourceitem.h
+    taskmanagerplugin.cpp
+    taskmanagerplugin.h
+    )
+add_library(taskmanager SHARED ${taskmanager_LIB_SRCS})
 
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
     Qt5::Core
     Qt5::Gui
+    Qt5::Gui_EGL
+    Qt::GuiPrivate
     Qt5::Quick
     Qt5::Widgets
     Qt5::DBus
@@ -45,7 +64,9 @@ target_link_libraries(${PROJECT_NAME}
     ${GLIB2_LIBRARIES}
     ${GIO2_LIBRARIES}
     ${Gsetting_LIBRARIES}
+    ${PipeWire_LIBRARIES}
     KF5::WaylandClient
+    KF5::I18n
     )
 
 #generate log files
@@ -70,4 +91,7 @@ ecm_add_qtwayland_client_protocol(SRCS
 target_compile_definitions(taskmanager PRIVATE TASKMANAGER_LIBRARY)
 target_sources(taskmanager PUBLIC pipewirecore.cpp pipewiresourceitem.cpp pipewiresourcestream.cpp
     screencasting.cpp screencastingrequest.cpp ${SRCS})
+
+set(taskmanager_LIB_DIR /usr/share/ukui/ukui-panel/libtaskmanager)
+install(TARGETS taskmanager DESTINATION ${taskmanager_LIB_DIR})
 
