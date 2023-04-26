@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.14)
+cmake_minimum_required(VERSION 3.16)
 
 project(taskmanager LANGUAGES CXX)
 
@@ -16,6 +16,10 @@ find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Gui Quick Widgets DBus X11Ext
 #find kde modules
 find_package(Qt5Xdg REQUIRED)
 find_package(KF5Wayland)
+find_package(ECM ${KF5_MIN_VERSION} REQUIRED NO_MODULE)
+set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH} ${CMAKE_SOURCE_DIR}/cmake)
+include(FindQtWaylandScanner)
+include(ECMQtDeclareLoggingCategory)
 
 #find other modules
 find_package(PkgConfig REQUIRED)
@@ -26,22 +30,8 @@ include_directories(${GLIB2_INCLUDE_DIRS})
 include_directories(${GIO2_INCLUDE_DIRS})
 include_directories(${Gsetting_INCLUDE_DIRS})
 
-
-add_library(taskmanager SHARED
-  libtaskmanager_global.h
-  screencastingrequest.cpp
-  screencastingrequest.h
-  screencasting.cpp
-  screencasting.h
-  pipewirecore.cpp
-  pipewirecore.h
-  pipewiresourcestream.cpp
-  pipewiresourcestream.h
-  pipewiresourceitem.cpp
-  pipewiresourceitem.h
-  taskmanagerplugin.cpp
-  taskmanagerplugin.h
-)
+#generate libtaskmanager.so
+add_library(taskmanager taskmanagerplugin.cpp)
 
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
@@ -58,4 +48,26 @@ target_link_libraries(${PROJECT_NAME}
     KF5::WaylandClient
     )
 
+#generate log files
+ecm_qt_declare_logging_category(SRCS
+                            HEADER logging.h
+                            IDENTIFIER PIPEWIRE_LOGGING
+                            CATEGORY_NAME plasma_workspace_pipewire_logging
+                            DESCRIPTION "PipeWire components for window thumbnails"
+                            EXPORT PlasmaWorkspacePipeWire)
+ecm_qt_install_logging_categories(
+    EXPORT PlasmaWorkspacePipeWire
+    FILE myproject.categories
+    DESTINATION "./"
+)
+
+#generate wayland protocol files
+set(PLASMA_WAYLAND_PROTOCOLS_DIR /usr/share/plasma-wayland-protocols)
+ecm_add_qtwayland_client_protocol(SRCS
+    PROTOCOL ${PLASMA_WAYLAND_PROTOCOLS_DIR}/screencast.xml
+    BASENAME zkde-screencast-unstable-v1
+)
 target_compile_definitions(taskmanager PRIVATE TASKMANAGER_LIBRARY)
+target_sources(taskmanager PUBLIC pipewirecore.cpp pipewiresourceitem.cpp pipewiresourcestream.cpp
+    screencasting.cpp screencastingrequest.cpp ${SRCS})
+
