@@ -83,6 +83,12 @@ Screencasting::Screencasting(QObject *parent)
 {
 }
 
+Screencasting::Screencasting(Registry *registry, int id, int version, QObject *parent)
+    : QObject(parent)
+    , d(new ScreencastingPrivate(registry, id, version, this))
+{
+}
+
 Screencasting::~Screencasting() = default;
 
 ScreencastingStream *Screencasting::createWindowStream(const QString &uuid, CursorMode mode)
