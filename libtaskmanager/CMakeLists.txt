@@ -34,22 +34,17 @@ include_directories(${Gsetting_INCLUDE_DIRS})
 include_directories(${PipeWire_INCLUDE_DIRS})
 
 #generate libtaskmanager.so
-set (taskmanager_LIB_SRCS
-    screencastingrequest.cpp
-    screencastingrequest.h
-    screencasting.cpp
-    screencasting.h
-    pipewirecore.cpp
-    pipewirecore.h
-    pipewiresourcestream.cpp
-    pipewiresourcestream.h
-    pipewiresourceitem.cpp
-    pipewiresourceitem.h
-    taskmanagerplugin.cpp
-    taskmanagerplugin.h
+set (PLUGIN_SRCS
+    screencastingrequest.cpp     screencastingrequest.h
+    screencasting.cpp            screencasting.h
+    pipewirecore.cpp             pipewirecore.h
+    pipewiresourcestream.cpp     pipewiresourcestream.h
+    pipewiresourceitem.cpp       pipewiresourceitem.h
+    taskmanagerplugin.cpp        taskmanagerplugin.h
     )
-add_library(taskmanager SHARED ${taskmanager_LIB_SRCS})
 
+add_library(${PROJECT_NAME} SHARED ${PLUGIN_SRCS})
+target_compile_definitions(${PROJECT_NAME} PRIVATE PLUGIN_IMPORT_URI="${PLUGIN_IMPORT_URI}")
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
     Qt5::Core
@@ -88,10 +83,14 @@ ecm_add_qtwayland_client_protocol(SRCS
     PROTOCOL ${PLASMA_WAYLAND_PROTOCOLS_DIR}/screencast.xml
     BASENAME zkde-screencast-unstable-v1
 )
-target_compile_definitions(taskmanager PRIVATE TASKMANAGER_LIBRARY)
-target_sources(taskmanager PUBLIC pipewirecore.cpp pipewiresourceitem.cpp pipewiresourcestream.cpp
+
+target_sources(${PROJECT_NAME} PUBLIC pipewirecore.cpp pipewiresourceitem.cpp pipewiresourcestream.cpp
     screencasting.cpp screencastingrequest.cpp ${SRCS})
 
+set(PLUGIN_IMPORT_URI "org.ukui.panel.taskmanager")
+set(PLUGIN_INSTALL_PATH "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt5/qml/org/ukui/panel/taskmanager")
 set(taskmanager_LIB_DIR /usr/share/ukui/ukui-panel/libtaskmanager)
-install(TARGETS taskmanager DESTINATION ${taskmanager_LIB_DIR})
+install(FILES qmldir DESTINATION ${PLUGIN_INSTALL_PATH})
+install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION ${PLUGIN_INSTALL_PATH})
+
 
