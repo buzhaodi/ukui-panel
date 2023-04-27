@@ -223,6 +223,13 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
     // as we've already connceted to QDesktopWidget::resized, but it actually
     connect(QApplication::desktop(), &QDesktopWidget::workAreaResized,
             this, &UKUIPanel::ensureVisible);
+    //适配KScreen后，分辨率改变的信号无法获取，需要从SettingsDaemon拿分辨率改变的信号
+    QDBusConnection::sessionBus().connect(QString(USD_SERVICE),
+                                          QString(USD_XRANDER_PATH),
+                                          QString(USD_XRANDER_INTERFACE),
+                                          QString(PRIMARY_CHANGED),
+                                          this, SLOT(primaryChangedSlot(int, int, int, int, int)));
+
     UKUIPanelApplication *a = reinterpret_cast<UKUIPanelApplication*>(qApp);
     m_primaryScreenGeometry = QGuiApplication::screens().at(0)->geometry();
     KScreen::GetConfigOperation *op = new KScreen::GetConfigOperation();
@@ -439,7 +446,12 @@ void UKUIPanel::ensureVisible()
     // the screen size might be changed
     realign();
 }
-
+void UKUIPanel::primaryChangedSlot(int x, int y, int w, int h, int r)
+{
+    qDebug() << " primaryChanged from USD " << x << y << w << h << r;
+    m_primaryScreenGeometry = QRect(x, y, w, h);
+    realign();
+}
 
 UKUIPanel::~UKUIPanel()
 {
