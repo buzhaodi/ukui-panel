@@ -301,6 +301,7 @@ public Q_SLOTS:
      * where the desired position is possible.
      */
     void ensureVisible();
+    void primaryChanged(int x, int y, int w, int h, int r);
 
 Q_SIGNALS:
     /**
