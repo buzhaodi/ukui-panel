@@ -1,7 +1,6 @@
 #ifndef SCREENCASTINGREQUEST_H
 #define SCREENCASTINGREQUEST_H
 
-#include "libtaskmanager_global.h"
 #include "screencasting.h"
 #include <QObject>
 
@@ -9,6 +8,10 @@ class ScreencastingStream;
 
 class ScreencastingRequest : public QObject
 {
+    Q_OBJECT
+    Q_PROPERTY(QString uuid READ uuid WRITE setUuid NOTIFY uuidChanged)
+    Q_PROPERTY(quint32 nodeId READ nodeId NOTIFY nodeIdChanged)
+
 public:
     ScreencastingRequest(QObject *parent = nullptr);
     ~ScreencastingRequest();
@@ -22,6 +25,7 @@ Q_SIGNALS:
     void nodeIdChanged(quint32 nodeId);
     void uuidChanged(const QString &uuid);
     void closeRunningStreams();
+    void cursorModeChanged(Screencasting::CursorMode cursorMode);
 
 private:
     void setNodeid(uint nodeId);

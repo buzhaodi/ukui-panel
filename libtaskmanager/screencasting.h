@@ -18,7 +18,6 @@ class Output;
 }
 
 class ScreencastingPrivate;
-class ScreencastingSourcePrivate;
 class ScreencastingStreamPrivate;
 class ScreencastingStream : public QObject
 {
@@ -41,8 +40,28 @@ private:
 
 class Screencasting : public QObject
 {
+    Q_OBJECT
 public:
-    Screencasting();
+    explicit Screencasting(QObject *parent = nullptr);
+    explicit Screencasting(KWayland::Client::Registry *registry, int id, int version, QObject *parent = nullptr);
+    ~Screencasting() override;
+
+    enum CursorMode {
+        Hidden = 1,
+        Embedded = 2,
+        Metadata = 4,
+    };
+    Q_ENUM(CursorMode);
+
+
+    ScreencastingStream *createWindowStream(const QString &uuid, CursorMode mode);
+
+    void setup(zkde_screencast_unstable_v1 *screencasting);
+    void destroy();
+
+private:
+    QScopedPointer<ScreencastingPrivate> d;
+
 };
 
 #endif // SCREENCASTING_H

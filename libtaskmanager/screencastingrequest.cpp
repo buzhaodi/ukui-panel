@@ -27,8 +27,8 @@ public:
                     if (interfaceName != "zkde_screencast_unstable_v1")
                         return;
 
-//                    m_screencasting = new Screencasting(registry, name, version, this);
-//                    Q_EMIT created(m_screencasting);
+                    m_screencasting = new Screencasting(registry, name, version, this);
+                    Q_EMIT created(m_screencasting);
                 });
 
         registry->create(connection);
@@ -106,23 +106,23 @@ void ScreencastingRequest::setUuid(const QString &uuid)
 
 void ScreencastingRequest::create(Screencasting *screencasting)
 {
-//    auto stream = screencasting->createWindowStream(m_uuid, Screencasting::CursorMode::Hidden);
-//    stream->setObjectName(m_uuid);
+    auto stream = screencasting->createWindowStream(m_uuid, Screencasting::CursorMode::Hidden);
+    stream->setObjectName(m_uuid);
 
-//    connect(stream, &ScreencastingStream::created, this, [stream, this](int nodeId) {
-//        if (stream->objectName() == m_uuid) {
-//            setNodeid(nodeId);
-//        }
-//    });
-//    connect(stream, &ScreencastingStream::failed, this, [](const QString &error) {
-//        qWarning() << "error creating screencast" << error;
-//    });
-//    connect(stream, &ScreencastingStream::closed, this, [this, stream] {
-//        if (stream->nodeId() == m_nodeId) {
-//            setNodeid(0);
-//        }
-//    });
-//    connect(this, &ScreencastingRequest::closeRunningStreams, stream, &QObject::deleteLater);
+    connect(stream, &ScreencastingStream::created, this, [stream, this](int nodeId) {
+        if (stream->objectName() == m_uuid) {
+            setNodeid(nodeId);
+        }
+    });
+    connect(stream, &ScreencastingStream::failed, this, [](const QString &error) {
+        qWarning() << "error creating screencast" << error;
+    });
+    connect(stream, &ScreencastingStream::closed, this, [this, stream] {
+        if (stream->nodeId() == m_nodeId) {
+            setNodeid(0);
+        }
+    });
+    connect(this, &ScreencastingRequest::closeRunningStreams, stream, &QObject::deleteLater);
 }
 
 #include "screencastingrequest.moc"

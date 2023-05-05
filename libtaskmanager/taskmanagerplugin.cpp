@@ -8,7 +8,7 @@ namespace TaskManager
 {
 void TaskManagerPlugin::registerTypes(const char *uri)
 {
-    Q_ASSERT(uri == QLatin1String("org.ukui.panel.taskmanager"));
+    Q_ASSERT(QLatin1String(uri) == QLatin1String(PLUGIN_IMPORT_URI));
 
     qmlRegisterType<PipeWireSourceItem>(uri, 0, 1, "PipeWireSourceItem");
     qmlRegisterType<ScreencastingRequest>(uri, 0, 1, "ScreencastingRequest");
