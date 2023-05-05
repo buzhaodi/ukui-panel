@@ -99,6 +99,12 @@
 #define STYLE_NAME_KEY_WHITE       "ukui-white"
 #define STYLE_NAME_KEY_ICONTHEME   "iconThemeName"
 
+//USD primary screen changed Infomation
+#define USD_SERVICE                "org.ukui.SettingsDaemon"
+#define USD_XRANDER_PATH           "/org/ukui/SettingsDaemon/xrandr"
+#define USD_XRANDER_INTERFACE      "org.ukui.SettingsDaemon.xrandr"
+#define PRIMARY_CHANGED            "primaryChanged"
+
 #define MAX_SIZE_OF_Thumb   16777215
 #define PANEL_CONFIG_PATH  "/usr/share/ukui/ukui-panel/panel-commission.ini"
 
