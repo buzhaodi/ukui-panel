@@ -529,3 +529,74 @@ QString UKUITaskWidget::getWindowTitle()
 {
     return WindowManager::getWindowTitle(m_sdkWindow);
 }
+
+int UKUITaskWidget::getQmlWindowHeight()
+{
+    QString platform = QGuiApplication::platformName();
+    if (platform.startsWith(QLatin1String("wayland"),Qt::CaseInsensitive)) {
+        return 144;
+    }
+
+    int winWidth = PREVIEW_WINDOW_WIDTH;
+    int winHeight = PREVIEW_WINDOW_HEIGHT;
+    int titleHeight = PREVIEW_TITLE_HEIGHT;
+    float qmlWidth = 0;
+    float qmlHeight = 0;
+    KWindowInfo info(m_sdkWindow.toInt(), NET::WMGeometry | NET::WMName);
+    int appwidth = info.geometry().width();
+    int appheight =info.geometry().height();
+    qDebug()<<"appwidth:"<<appwidth;
+    qDebug()<<"appheight:"<<appheight;
+    if (plugin()->panel()->isHorizontal()) {
+        qmlHeight = winHeight - titleHeight - PREVIEW_SPACEING * 2;
+        qmlWidth = (float)appwidth / (float)appheight * qmlHeight;
+        if (qmlWidth > PREVIEW_WINDOW_WIDTH) {
+            qmlWidth = PREVIEW_WINDOW_WIDTH;
+        }
+    } else {
+        qmlWidth = winWidth - PREVIEW_SPACEING * 2;
+        qmlHeight = (float)appheight / (float)appwidth * qmlWidth;
+        if ((int)qmlHeight > PREVIEW_WINDOW_HEIGHT) {
+            qmlHeight = PREVIEW_WINDOW_HEIGHT;
+        }
+    }
+    qDebug()<<"qmlWidth:"<<qmlWidth;
+    qDebug()<<"qmlHeight:"<<qmlHeight;
+    return (int)qmlHeight;
+
+}
+
+int UKUITaskWidget::getQmlWindowWidth()
+{
+    QString platform = QGuiApplication::platformName();
+    if (platform.startsWith(QLatin1String("wayland"),Qt::CaseInsensitive)) {
+        return 256;
+    }
+    int winWidth = PREVIEW_WINDOW_WIDTH;
+    int winHeight = PREVIEW_WINDOW_HEIGHT;
+    int titleHeight = PREVIEW_TITLE_HEIGHT;
+    float qmlWidth = 0;
+    float qmlHeight = 0;
+    KWindowInfo info(m_sdkWindow.toInt(), NET::WMGeometry | NET::WMName);
+    int appwidth = info.geometry().width();
+    int appheight =info.geometry().height();
+    qDebug()<<"appwidth:"<<appwidth;
+    qDebug()<<"appheight:"<<appheight;
+    if (plugin()->panel()->isHorizontal()) {
+        qmlHeight = winHeight - titleHeight - PREVIEW_SPACEING * 2;
+        qmlWidth = (float)appwidth / (float)appheight * qmlHeight;
+        if (qmlWidth > PREVIEW_WINDOW_WIDTH) {
+            qmlWidth = PREVIEW_WINDOW_WIDTH;
+        }
+    } else {
+        qmlWidth = winWidth - PREVIEW_SPACEING * 2;
+        qmlHeight = (float)appheight / (float)appwidth * qmlWidth;
+        if ((int)qmlHeight > PREVIEW_WINDOW_HEIGHT) {
+            qmlHeight = PREVIEW_WINDOW_HEIGHT;
+        }
+    }
+    qDebug()<<"qmlWidth:"<<qmlWidth;
+    qDebug()<<"qmlHeight:"<<qmlHeight;
+    return (int)qmlWidth;
+
+}

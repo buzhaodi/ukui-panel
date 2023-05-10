@@ -77,6 +77,8 @@ public:
 
     Q_INVOKABLE QIcon getWindowIcon();
     Q_INVOKABLE QString getWindowTitle();
+    Q_INVOKABLE int getQmlWindowHeight();
+    Q_INVOKABLE int getQmlWindowWidth();
 
 public slots:
     void raiseSdkApplication();
