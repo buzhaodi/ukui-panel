@@ -31,6 +31,8 @@ Column {
         {
             temp_width = value_width;
             temp_height = value_height;
+            previewArea.width = value_width
+            previewArea.height = value_height
 
         }
 
@@ -42,24 +44,27 @@ Column {
 
         ColumnLayout {
             id : previewLayout
-            spacing : 8
+            spacing : 0
             anchors.centerIn : parent
             Layout.fillHeight : true
             Layout.fillWidth: true
 
             TitleComponent{
-                height: 46
+                height: 40
                 width : tmpWindowThumbnail.width
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top: root.top
                 visible: true
             }
 
 
             Rectangle {
                 id : previewArea
-                width : 300
-                height : 150
+                width : ukuitaskwidget.getQmlWindowWidth()
+                height : ukuitaskwidget.getQmlWindowHeight()
 //                anchors.fill: root
-                //anchors.horizontalCenter: parent.horizontalCenter
+                anchors.horizontalCenter: parent.horizontalCenter
+//                anchors.verticalCenter: parent.verticalCenter
                 color : "transparent"
                 border.color : "#FF00FF"
                 border.width : 2

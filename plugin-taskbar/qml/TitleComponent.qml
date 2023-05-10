@@ -18,7 +18,7 @@ Rectangle {
 
     RowLayout {
         id : captionRow
-        spacing : 8
+        spacing : 0
         Layout.preferredHeight: root.height
         Layout.fillWidth: true
         anchors.rightMargin: captionRow.spacing
@@ -42,12 +42,13 @@ Rectangle {
         }
         Label {
             id : caption
-            verticalAlignment: Qt.AlignVCenter
+//            verticalAlignment: Qt.AlignVCenter
             elide : Text.ElideRight
             Layout.fillWidth : true
             height : parent.height
+            width: root.width - 60
             text : ukuitaskwidget.getWindowTitle()
-            font.pixelSize: 14
+            font.pixelSize: 12
         }
         Rectangle {
             id : closebutton

@@ -43,9 +43,9 @@
 #include "ukuitaskwidget.h"
 #include "ukuitaskbar.h"
 
-#define PREVIEW_WINDOW_WIDTH  420
-#define PREVIEW_WINDOW_HEIGHT 264
-#define PREVIEW_TITLE_HEIGHT  46
+#define PREVIEW_WINDOW_WIDTH  272
+#define PREVIEW_WINDOW_HEIGHT 192
+#define PREVIEW_TITLE_HEIGHT  40
 #define PREVIEW_SPACEING      8
 #define LIST_WINDOW_WIDTH     246
 #define LIST_WINDOW_HEIGHT    46
