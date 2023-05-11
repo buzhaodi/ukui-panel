@@ -89,7 +89,7 @@ private:
     QWidget *m_outWidget; //最外层大窗口，是托盘活动区和托盘固定区的父窗口
     QWidget *m_statusNotifierWidget;    //托盘活动区窗口
     QWidget *m_statusNotifierFixedWidget; //托盘固定区窗口（不允许图标拖动）
-    QGSettings *m_btnIsShowgsettings;
+    QGSettings *m_btnIsShowgsettings = nullptr;
     UKUi::GridLayout *m_layout;
     UKUi::GridLayout *m_layoutFix;
     QGridLayout *m_outLayout;
@@ -106,7 +106,7 @@ private:
     QList<StatusNotifierButton*> m_statusNotifierButtons;
     QList<StatusNotifierButton*> m_statusNotifierFixedButtons;
     StatusNotifierStorageArrow *m_arrowBtn;
-    QGSettings *m_gsettings;
+    QGSettings *m_gsettings = nullptr;
 };
 
 #endif // STATUSNOTIFERSCROLLAREA_H

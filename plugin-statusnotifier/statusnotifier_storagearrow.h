@@ -56,11 +56,11 @@ private:
     void setPressBtnProperty();
 
 private:
-    QGSettings *m_gsettings;
+    QGSettings *m_gsettings = nullptr;
     QWidget *m_parent;
     int m_panelPosition;
     IUKUIPanelPlugin* m_plugin;
-    QGSettings *m_themeSettings;
+    QGSettings *m_themeSettings = nullptr;
     const qreal m_blackHoverBtnAlphaF = 0.1;  //深色主题下按钮悬停和按下透明度
     const qreal m_blackPressBtnAlphaF = 0.05;
     const qreal m_lightHoverBtnAlphaF = 0.05;  //浅色主题下按钮悬停和按下透明度

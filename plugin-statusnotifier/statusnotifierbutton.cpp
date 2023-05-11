@@ -212,7 +212,8 @@ void StatusNotifierButton::refetchIcon(Status status)
                         for (const uchar *src = image.constBits(); src < end; src += 4, dest += 4)
                             qToUnaligned(qToBigEndian<quint32>(qFromUnaligned<quint32>(src)), dest);
 
-                        QString style = m_themeSettings->get(STYLE_NAME).toString();
+                        QString style;
+                        if(m_themeSettings) style = m_themeSettings->get(STYLE_NAME).toString();
                         if(style == STYLE_NAME_KEY_DARK || style == STYLE_NAME_KEY_DEFAULT) {
                             image = getBlackThemeIcon(image);
                         }
