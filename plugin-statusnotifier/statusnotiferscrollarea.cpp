@@ -152,7 +152,7 @@ void StatusNotiferScrollArea::realign()
         m_layout->setColumnCount(0);
         m_layout->setEnabled(true);
         int widgetWidth;
-        if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
+        if(m_gsettings && m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
             widgetWidth = (m_activeButtons.size()+1)*uint(panel->panelSize()*0.7);
         } else {
             widgetWidth = (m_activeButtons.size()-m_hideButtons.size()+1)*uint(panel->panelSize()*0.7);
@@ -192,7 +192,7 @@ void StatusNotiferScrollArea::realign()
         m_layout->setRowCount(0);
         m_layout->setEnabled(true);
         int heightWidth;
-        if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
+        if(m_gsettings && m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
             heightWidth = (m_activeButtons.size()+1)*uint(panel->panelSize()*0.7);
         } else {
             heightWidth = (m_activeButtons.size()-m_hideButtons.size()+1)*uint(panel->panelSize()*0.7);
@@ -262,7 +262,8 @@ void StatusNotiferScrollArea::itemAdded(QString serviceAndPath)
     QString serv = serviceAndPath.left(slash);
     QString path = serviceAndPath.mid(slash);
     StatusNotifierButton *button = new StatusNotifierButton(serv, path, m_plugin, m_statusNotifierWidget);
-    button->setFoldState(!m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool());
+
+    button->setFoldState(m_gsettings ? (!m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) : false);
     m_services.insert(serviceAndPath, button);
     connect(button, SIGNAL(switchButtons(StatusNotifierButtonAbstract*,StatusNotifierButtonAbstract*)),
                 this, SLOT(switchButtons(StatusNotifierButtonAbstract*,StatusNotifierButtonAbstract*)));
@@ -342,7 +343,7 @@ void StatusNotiferScrollArea::resetLayout()
     m_hideButtons.clear();
     for(int i=0;i<hide.size();i++) {
         if(!m_activeButtons.value(hide.at(i))==NULL) {
-            m_activeButtons.value(hide.at(i))->setVisible(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool());
+            m_activeButtons.value(hide.at(i))->setVisible(m_gsettings ? m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool() : false);
             m_activeButtons.value(hide.at(i))->setActionArea(STORAGE);
             m_layout->addWidget(m_activeButtons.value(hide.at(i)));
             m_hideButtons.insert(hide.at(i),m_activeButtons.value(hide.at(i)));
@@ -500,12 +501,12 @@ void StatusNotiferScrollArea::exchangeHideAndShow()
     QMap<QString, StatusNotifierButton*>::const_iterator i;
     for(i=hideButtons.constBegin();i!=hideButtons.constEnd();++i) {
         if(i.value()->getStatus()!=PASSIVE) {
-            bool status = m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool();
+            bool status = m_gsettings ? m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool() : false;
             i.value()->setVisible(status);
         }
     }
 
-    bool status = m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool();
+    bool status = m_gsettings ? m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool() : false;
     for(int i=0;i<m_statusNotifierButtons.size();i++) {
         m_statusNotifierButtons.at(i)->setFoldState(!status);
     }
