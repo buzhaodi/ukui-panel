@@ -1,10 +1,10 @@
-ukui-panel (4.0.0.0-ok0.4) yangtze; urgency=medium
+ukui-panel (4.0.0.0-ok0.5) yangtze; urgency=medium
 
   * BUG: I69TB2 修改分辨率任务栏位置显示的不对
   * 需求：无
   * 其他改动：无
 
- -- buxiaoqing <buxiaoqing@kylinos.cn>  Fri, 05 May 2023 18:25:39 +0800
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Fri, 05 May 2023 18:35:39 +0800
 
 ukui-panel (4.0.0.0-ok0.3) yangtze; urgency=medium
 
