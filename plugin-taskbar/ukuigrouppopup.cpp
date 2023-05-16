@@ -231,6 +231,7 @@ void UKUIGroupPopup::paintEvent(QPaintEvent *event)
     QStyleOption opt;
     opt.initFrom(this);
     p.setBrush(QBrush(QColor(0xff,0x14,0x14,0xb2)));
+//    p.drawRect(this->rect());
     style()->drawPrimitive(QStyle::PE_Widget, &opt, &p, this);
 }
 
@@ -464,8 +465,9 @@ void UKUIGroupPopup::caculateQmlWidget()
         qDebug()<<"appwidth:"<<appwidth;
         qDebug()<<"appheight:"<<appheight;
         if (m_group->plugin()->panel()->isHorizontal()) {
-            qmlHeight = winHeight - titleHeight - PREVIEW_SPACEING * 2;
-            qmlWidth = (float)appwidth / (float)appheight * qmlHeight;
+            qmlHeight = winHeight - titleHeight - PREVIEW_SPACEING * 2 + 40;
+//            qmlHeight = winHeight - PREVIEW_SPACEING * 2;
+            qmlWidth = (float)appwidth / (float)appheight * (qmlHeight);
             if (qmlWidth > PREVIEW_WINDOW_WIDTH) {
                 qmlWidth = PREVIEW_WINDOW_WIDTH;
             }
@@ -502,9 +504,11 @@ void UKUIGroupPopup::caculateQmlWidget()
     if (m_group->plugin()->panel()->isHorizontal()) {
         m_allWidgetWidth = totalLenth + space;
         this->setFixedSize(QSize(totalLenth + space, winHeight - PREVIEW_SPACEING));
+        qWarning() << "==========================" << totalLenth + space << winHeight - PREVIEW_SPACEING;
     } else {
         m_allWidgetHeight = totalLenth;
         this->setFixedSize(QSize(winWidth, totalLenth - PREVIEW_SPACEING));
+        qWarning() << "--------------------------" << winWidth << totalLenth - PREVIEW_SPACEING;
     }
 }
 
@@ -608,7 +612,7 @@ void UKUIGroupPopup::showAllWindowByThumbnail()
     if (!this->isVisible()) {
         this->show();
     }
-    setRegionBlur();
+//    setRegionBlur();
 }
 
 void UKUIGroupPopup::setRegionBlur()

@@ -501,8 +501,8 @@ void UKUITaskWidget::setLiveThumbNail(int w, int h)
 
     float tmp_imgWidth = w;
     float tmp_imgHeight = h;
-    QObject *pRect = m_tempView->findChild<QObject *>("rect1");
-    QMetaObject::invokeMethod(pRect, "setValue", Q_ARG(QVariant, QVariant(tmp_imgWidth)), Q_ARG(QVariant, QVariant(tmp_imgHeight)));
+//    QObject *pRect = m_tempView->findChild<QObject *>("rect1");
+//    QMetaObject::invokeMethod(pRect, "setValue", Q_ARG(QVariant, QVariant(tmp_imgWidth)), Q_ARG(QVariant, QVariant(tmp_imgHeight)));
 }
 
 void UKUITaskWidget::removeLiveThumbNail()
