@@ -58,15 +58,15 @@ CustomStyle::CustomStyle(const QString &proxyStyleName, bool multileWins, QObjec
     m_multileWindow=multileWins;
 
     const QByteArray id(ORG_UKUI_STYLE);
-        QStringList stylelist;
-        stylelist<<STYLE_NAME_KEY_DARK<<STYLE_NAME_KEY_BLACK<<STYLE_NAME_KEY_DEFAULT;
-        if (QGSettings::isSchemaInstalled(id)) {
-            m_gsettings = new QGSettings(id);
-            if (stylelist.contains(m_gsettings->get(STYLE_NAME).toString()))
-                m_isDarkStyle=true;
-            else
-                m_isDarkStyle=false;
-        }
+    QStringList stylelist;
+    stylelist<<STYLE_NAME_KEY_DARK<<STYLE_NAME_KEY_BLACK<<STYLE_NAME_KEY_DEFAULT;
+    if (QGSettings::isSchemaInstalled(id)) {
+        m_gsettings = new QGSettings(id);
+        if (stylelist.contains(m_gsettings->get(STYLE_NAME).toString()))
+            m_isDarkStyle=true;
+        else
+            m_isDarkStyle=false;
+
         connect(m_gsettings, &QGSettings::changed, this, [=] (const QString &key) {
             if (key==STYLE_NAME) {
                 if (stylelist.contains(m_gsettings->get(STYLE_NAME).toString())) {
@@ -76,7 +76,9 @@ CustomStyle::CustomStyle(const QString &proxyStyleName, bool multileWins, QObjec
                     m_isDarkStyle=false;
             }
         });
+    }
 }
+
 CustomStyle::~CustomStyle()
 {
 };

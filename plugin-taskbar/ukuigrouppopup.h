@@ -71,7 +71,6 @@ public:
     void addWindow(const WindowId& id,UKUITaskBar *bar);
     void onWindowRemoved(const WindowId& id);
     void onWindowChanged(const WindowId& id);
-
     void caculateTaskWidget();
     void caculateQmlWidget();
     void showPreviewMode();
