@@ -126,7 +126,7 @@ private:
     QHBoxLayout *m_topBarLayout;
 
     QProcess *m_cmdProcess;
-    QWidget *m_thumbnailPreview;
+    QWidget *m_thumbnailPreview = nullptr;
     QQuickView *m_tempView;
     QObject *m_tempItem;
     QObject *m_tempRecl;

@@ -68,6 +68,7 @@ UKUITaskGroup::UKUITaskGroup(const QString &groupName, const WindowId& window, U
     : UKUITaskButton(groupName, window, parent, parent),
     m_groupName(groupName),
     m_popup(new UKUIGroupPopup(this)),
+    m_waylandPopup(new WaylandPreviewPopup(this)),
     m_preventPopup(false),
     m_timer(new QTimer(this)),
     m_parent(parent)
@@ -88,6 +89,8 @@ UKUITaskGroup::UKUITaskGroup(const QString &groupName, const WindowId& window, U
     connect(parent, &UKUITaskBar::showOnlySettingChanged, this, &UKUITaskGroup::refreshSdkVisibility);
     m_timer->setTimerType(Qt::PreciseTimer);
     connect(m_timer, SIGNAL(timeout()), SLOT(timeout()));
+
+    m_isWaylandEnv = m_parent->getIfWaylandEnv();
 }
 
 UKUITaskGroup::~UKUITaskGroup()
@@ -214,6 +217,11 @@ UKUITaskButton * UKUITaskGroup::addWindow(const WindowId& id)
     return btn;
 }
 
+void UKUITaskGroup::setWindowIdList(qint64 winId)
+{
+    m_windowIdList.append(winId);
+}
+
 /*changeTaskButtonStyle in class UKUITaskGroup not class UKUITaskButton
  * because class UKUITaskButton can not get m_buttonHash.size
  */
@@ -251,6 +259,8 @@ void UKUITaskGroup::onWindowRemoved(const WindowId& window)
 {
     qint32 windowid = window.toInt();
     m_popup->onWindowRemoved(window);
+    m_waylandPopup->removeWaylandPreFromPopup(windowid);
+    m_windowIdList.removeAll(windowid);
     if (m_sdkButtonHash.contains(windowid)) {
         UKUITaskButton *button = m_sdkButtonHash.value(windowid);
         m_sdkButtonHash.remove(windowid);
@@ -426,15 +436,14 @@ void UKUITaskGroup::setPopupVisible(bool visible, bool fast)
         return;
     }
     if (visible && !m_preventPopup) {
-//        QTimer::singleShot(400, this,SLOT(showPreviewMode()));
         showPreviewMode();
         /* for origin preview
         plugin()->willShowWindow(m_popup);
         m_popup->show();
-        qDebug()<<"setPopupVisible ********";
         emit popupShown(this);*/
     } else {
         m_popup->hide(fast);
+        m_waylandPopup->hide();
     }
 }
 
@@ -641,7 +650,19 @@ void UKUITaskGroup::timeout()
 
 void UKUITaskGroup::showPreviewMode()
 {
-    m_popup->showPreviewMode();
+    if (!m_isWaylandEnv) {
+        m_popup->showPreviewMode();
+    } else {
+        qDebug() << "Now Is Wayland Environment";
+        if (!m_waylandPopup) {
+            m_waylandPopup = new WaylandPreviewPopup(this);
+            m_waylandPopup->addWaylandPreviewToPopup(m_windowIdList);
+            m_waylandPopup->show();
+        } else {
+            m_waylandPopup->addWaylandPreviewToPopup(m_windowIdList);
+            m_waylandPopup->show();
+        }
+    }
 
 }
 

@@ -37,6 +37,7 @@
 #include "ukuitaskbar.h"
 #include "ukuigrouppopup.h"
 #include "ukuitaskbutton.h"
+#include "waylandpreviewpopup.h"
 //QT
 #include <QTimer>
 #include <QApplication>
@@ -48,7 +49,7 @@ class QVBoxLayout;
 class IUKUIPanelPlugin;
 
 class UKUIGroupPopup;
-class UKUiMasterPopup;
+class WaylandPreviewPopup;
 
 class UKUITaskGroup: public UKUITaskButton
 {
@@ -75,6 +76,7 @@ public:
     void singleSdkWindowClick();
     void setAutoRotation(bool value, IUKUIPanel::Position position);
     int visibleSdkButtonsCount() const;
+    void setWindowIdList(qint64 winId);
 
 public slots:
     void onWindowRemoved(const WindowId& window);
@@ -120,6 +122,7 @@ private:
     UKUITaskGroup *m_qckLchBtn;
     QString m_groupName;
     UKUIGroupPopup * m_popup;
+    WaylandPreviewPopup *m_waylandPopup = nullptr;
     UKUISdkTaskButtonHash m_sdkButtonHash;
     UKUISdkTaskButtonHash m_sdkVisibleHash;
     TaskGroupStatus m_taskGroupStatus;
@@ -129,6 +132,9 @@ private:
     QSize recalculateFrameSize();
     QPoint recalculateFramePosition();
     bool m_preventPopup;
+    bool m_isWaylandEnv = false;
+    QList<qint64> m_windowIdList;
+
 
     void recalculateFrameIfVisible();
     void initSdkDesktopFileName(const WindowId& window);

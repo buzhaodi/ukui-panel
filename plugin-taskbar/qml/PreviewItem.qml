@@ -4,7 +4,7 @@ import QtGraphicalEffects 1.0
 import QtQml.Models 2.2
 
 import org.kde.plasma.core 2.0 as PlasmaCore
-Column {
+Item {
     id: root
     signal sendWinId()
     signal sendMoveEntered()
@@ -20,7 +20,6 @@ Column {
         property int temp_height:100
         anchors.horizontalCenter: parent.horizontalCenter
         visible: true
-        //        activeFocus: true	//留着这行会段错误
         activeFocusOnTab: true
         focus: true
         enabled: true
@@ -39,7 +38,7 @@ Column {
             console.debug("temp_height=",temp_height);
         }
 
-        // 缩略图
+        // X环境下 缩略图
         PlasmaCore.WindowThumbnail {
             id: tmpWindowThumbnail
             objectName: "tmpWindowThumbnail"
@@ -78,14 +77,6 @@ Column {
                 console.debug("tmpWindowThumbnail=",tmpWindowThumbnail.height);
                 root.sendMoveEntered()
             }
-
-            //ljlj 在光标进入和出去后，都会执行一次，执行两次
-//            hoverEnabled: true
-//            onContainsMouseChanged: {
-//                //                console.debug("ljlj onContainsMouseChanged");
-//                console.log("ljlj enter qml..");
-//                root.sendMoveEntered()
-//            }
         }
     }
 }
