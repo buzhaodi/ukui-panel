@@ -662,6 +662,8 @@ private:
     int m_moveLock = -1;
 
     void connectToServer();
+    void connectToStatusManager();
+
 
 private Q_SLOTS:
     void keyChangedSlot(const QString &key);
