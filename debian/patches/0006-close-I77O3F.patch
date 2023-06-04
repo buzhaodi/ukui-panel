@@ -1,0 +1,60 @@
+From: handsome_feng <jianfengli@ubuntukylin.com>
+Date: Sun, 4 Jun 2023 18:39:49 +0800
+Subject: close I77O3F
+
+---
+ panel/ukuipanel.cpp | 19 +++++++++++++++++++
+ panel/ukuipanel.h   |  2 ++
+ 2 files changed, 21 insertions(+)
+
+diff --git a/panel/ukuipanel.cpp b/panel/ukuipanel.cpp
+index e7e3378..f74023d 100644
+--- a/panel/ukuipanel.cpp
++++ b/panel/ukuipanel.cpp
+@@ -310,7 +310,9 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
+                                  "com.kylin.statusmanager.interface","mode_change_signal",
+                                  this,SLOT(setPanelHide(bool)));
+     } else {
++        qWarning()<<"Cann't connect kylin-status-manager";
+         setPanelHide(false);
++        QTimer::singleShot(1000,[this] { connectToStatusManager();});
+     }
+     qDebug()<<"Panel :: show UKuiPanel finished";	
+     //给session发信号，告知任务栏已经启动完成，可以启动下一个组件
+@@ -1221,6 +1223,23 @@ bool UKUIPanel::isPluginSingletonAndRunnig(QString const & pluginId) const
+         return plugin->iPlugin()->flags().testFlag(IUKUIPanelPlugin::SingleInstance);
+ }
+ 
++void UKUIPanel::connectToStatusManager()
++{
++    m_interface = new QDBusInterface("com.kylin.statusmanager.interface","/",
++                                     "com.kylin.statusmanager.interface",
++                                     QDBusConnection::sessionBus(),this);
++
++    if (m_interface->isValid()) {
++        QDBusReply<bool> status = m_interface->call("get_current_tabletmode");
++        setPanelHide(status);
++        QDBusConnection::sessionBus().connect("com.kylin.statusmanager.interface","/",
++                                              "com.kylin.statusmanager.interface","mode_change_signal",
++                                              this,SLOT(setPanelHide(bool)));
++    } else {
++        QTimer::singleShot(1000,[this] { connectToStatusManager();});
++    }
++}
++
+ void UKUIPanel::connectToServer(){
+     m_cloudInterface = new QDBusInterface("org.kylinssoclient.dbus",
+                                           "/org/kylinssoclient/path",
+diff --git a/panel/ukuipanel.h b/panel/ukuipanel.h
+index 3b84153..8abaced 100644
+--- a/panel/ukuipanel.h
++++ b/panel/ukuipanel.h
+@@ -662,6 +662,8 @@ private:
+     int m_moveLock = -1;
+ 
+     void connectToServer();
++    void connectToStatusManager();
++
+ 
+ private Q_SLOTS:
+     void keyChangedSlot(const QString &key);
