@@ -1,3 +1,9 @@
+ukui-panel (4.0.0.0-ok0.6) yangtze; urgency=medium
+
+  * close: #I77O3F, 修复切换平板模式，仍存在pc模式任务栏.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Sun, 04 Jun 2023 18:38:02 +0800
+
 ukui-panel (4.0.0.0-ok0.5) yangtze; urgency=medium
 
   * BUG: I69TB2 修改分辨率任务栏位置显示的不对
