@@ -46,6 +46,11 @@
       <arg name="orientation" type="s" direction="in"/>
     </method>
 
+    <method name="Hover">
+        <arg name="x" type="i" direction="in"/>
+        <arg name="y" type="i" direction="in"/>
+    </method>
+
     <signal name="NewTitle">
     </signal>
 

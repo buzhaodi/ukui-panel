@@ -514,6 +514,10 @@ void StatusNotifierButton::resizeEvent(QResizeEvent *event)
 
 void StatusNotifierButton::enterEvent(QEvent *event)
 {
+    QMouseEvent *mouseEvent = static_cast<QMouseEvent *>(event);
+    if(mouseEvent) {
+        m_interface->Hover(QCursor::pos().x(), QCursor::pos().y());
+    }
     update();
 }
 

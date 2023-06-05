@@ -95,6 +95,7 @@ public slots:
     inline QDBusPendingReply<> ContextMenu(int x, int y) { return mSni.ContextMenu(x, y); }
     inline QDBusPendingReply<> Scroll(int delta, const QString &orientation) { return mSni.Scroll(delta, orientation); }
     inline QDBusPendingReply<> SecondaryActivate(int x, int y) { return mSni.SecondaryActivate(x, y); }
+    inline QDBusPendingReply<> Hover(int x, int y) { return mSni.Hover(x, y); }
 
 signals:
     //Forwarded signals from org::kde::StatusNotifierItem
