@@ -105,6 +105,16 @@ void WaylandPreviewPopup::addWaylandPreviewToPopup(QList<qint64> windowIdList)
         waylandPreviewAdded(uuid);
     }
     this->setFixedSize(windowIdList.size() * WAYLAND_PREVIEW_WIDTH, WAYLAND_PREVIEW_HEIGHT);
+    if (m_group->plugin()->panel()->isHorizontal()) {
+        int screenwidth = QGuiApplication::screens().at(0)->geometry().width();
+        if (this->width() > screenwidth) {
+            this->setFixedWidth(screenwidth);
+        }
+    } else {
+        if (this->height() > QGuiApplication::screens().at(0)->geometry().height()) {
+            this->setFixedHeight(QGuiApplication::screens().at(0)->geometry().height());
+        }
+    }
 }
 
 void WaylandPreviewPopup::waylandPreviewAdded(QUuid uuid)
@@ -120,6 +130,7 @@ void WaylandPreviewPopup::waylandPreviewAdded(QUuid uuid)
     surfaceFormat.setAlphaBufferSize(8);//设置透明通道位数
     m_waylandPreview->setFormat(surfaceFormat);
     m_waylandPreview->setClearBeforeRendering(true);
+
     //wayland preview Item. For connecting qml signals
     m_waylandPreviewItem = m_waylandPreview->rootObject();
     QObject::connect(m_waylandPreviewItem, SIGNAL(sendUuid(QString)), this, SLOT(activeApplication(QString)));
@@ -131,7 +142,6 @@ void WaylandPreviewPopup::waylandPreviewAdded(QUuid uuid)
     m_waylandPreviewWidget = QWidget::createWindowContainer(m_waylandPreview, this);
     m_waylandRecl = m_waylandPreviewItem->findChild<QObject *>("waylandThumbnail");
     m_waylandRecl->setProperty("windowUuid", uuid);
-    m_waylandPreviewWidget->setFixedSize(WAYLAND_PREVIEW_WIDTH, WAYLAND_PREVIEW_HEIGHT);
     m_waylandWidgetHash.insert(uuid, m_waylandPreviewWidget);
     this->layout()->addWidget(m_waylandPreviewWidget);
 }

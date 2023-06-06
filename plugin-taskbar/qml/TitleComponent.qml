@@ -29,21 +29,22 @@ Item {
         }
         Label {
             id : caption
-//            verticalAlignment: Qt.AlignVCenter
             elide : Text.ElideRight
             Layout.fillWidth : true
             height : parent.height
             text : waylandPreview.getWindowTitle()
             font.pixelSize: 12
         }
-        Rectangle {
+        Button {
             id : closebutton
-            height : 19
-            width : 19
-            Layout.rightMargin: 0
-            color : "transparent"
+            Layout.preferredHeight: 19
+            Layout.preferredWidth: 19
+            Layout.rightMargin: 8
             visible : true
-            IconTheme{
+            background: Rectangle {
+            color: "transparent"
+            }
+            IconTheme {
                 anchors.fill : parent
                 iconName : "window-close-symbolic"
             }
