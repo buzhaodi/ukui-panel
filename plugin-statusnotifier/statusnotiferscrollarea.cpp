@@ -64,6 +64,14 @@ StatusNotiferScrollArea::StatusNotiferScrollArea(IUKUIPanelPlugin *plugin, QWidg
         settings->setValue("alignment",alignmentBackup);
     }
 
+    //监听平板和PC模式切换
+    QDBusConnection::sessionBus().connect("com.kylin.statusmanager.interface",
+                                          "/",
+                                          "com.kylin.statusmanager.interface",
+                                          "mode_change_signal",
+                                          this,
+                                          SLOT(tabletPcSwitch(bool)));
+
     //监听托盘应用注册
     m_watcher = new StatusNotifierWatcher;
     connect(m_watcher, &StatusNotifierWatcher::StatusNotifierItemRegistered,
@@ -554,5 +562,11 @@ QString StatusNotiferScrollArea::getDisplayId(QString pid)
     }
 }
 
+void StatusNotiferScrollArea::tabletPcSwitch(bool state)
+{
+    if(!state) { //切换回PC模式时刷新托盘
+        resetLayout();
+    }
+}
 
 

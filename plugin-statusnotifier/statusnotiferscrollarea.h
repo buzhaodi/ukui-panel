@@ -74,6 +74,7 @@ public Q_SLOTS:
 private Q_SLOTS:
     void switchButtons(StatusNotifierButtonAbstract *srcButton, StatusNotifierButtonAbstract *dstButton);
     void arrowbtnAddButton(StatusNotifierButtonAbstract *srcButton, StatusNotifierButtonAbstract *dstButton);
+    void tabletPcSwitch(bool state);
 
 private:
     void saveSettings(QString button1,QString button2);
