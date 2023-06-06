@@ -146,18 +146,18 @@ UKUIGroupPopup::UKUIGroupPopup(UKUITaskGroup *group):
     const QByteArray id_Theme(ORG_UKUI_STYLE);
     if (QGSettings::isSchemaInstalled(id_Theme)) {
         m_changeTheme = new QGSettings(id_Theme);
+        connect(m_changeTheme, &QGSettings::changed, this, [=] (const QString &key) {
+            if (key == STYLE_NAME_KEY_ICONTHEME) {
+                for (auto it= m_widgetHash.begin(); it != m_widgetHash.end();it++) {
+                    UKUITaskWidget *taskwidget = it.value();
+                    taskwidget->updateSdkIcon();
+                }
+            }
+        });
     } else {
         qWarning() << "Icon Theme GSettings isn't Installed";
         return;
     }
-    connect(m_changeTheme, &QGSettings::changed, this, [=] (const QString &key) {
-        if (key == STYLE_NAME_KEY_ICONTHEME) {
-            for (auto it= m_widgetHash.begin(); it != m_widgetHash.end();it++) {
-                UKUITaskWidget *taskwidget = it.value();
-                taskwidget->updateSdkIcon();
-            }
-        }
-    });
 }
 
 UKUIGroupPopup::~UKUIGroupPopup()

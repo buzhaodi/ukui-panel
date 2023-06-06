@@ -248,6 +248,19 @@ void UKUITaskBar::initMaskUI()
     setMaskPostion();
 }
 
+bool UKUITaskBar::getIfWaylandEnv()
+{
+    //初始化判断是否为wayland环境，如果是wayland,则使用pipeware接口调用动态预览
+    bool isWaylandEnv;
+    QString platform = QGuiApplication::platformName();
+    if(platform.startsWith(QLatin1String("wayland"),Qt::CaseInsensitive)) {
+        isWaylandEnv = true;
+    } else {
+        isWaylandEnv = false;
+    }
+    return isWaylandEnv;
+}
+
 void UKUITaskBar::setMaskPostion()
 {
     if(panel()->isHorizontal()) {
@@ -634,6 +647,7 @@ void UKUITaskBar::addWindow(const WindowId& window)
     m_knownSdkWindows[window.toInt()] = group;
     m_sdkSwid.push_back(window.toInt());
     group->addWindow(window);
+    group->setWindowIdList(window.toInt());
     group->groupName();
     group->updateSdkIcon();
 }

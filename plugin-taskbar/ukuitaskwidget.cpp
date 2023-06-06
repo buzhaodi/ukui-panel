@@ -117,7 +117,7 @@ UKUITaskWidget::UKUITaskWidget(const WindowId& window, UKUITaskBar * taskbar, QW
     //qml动态预览
     getSysTransparency();
     m_tempView = new QQuickView();
-    m_tempView->setSource(QUrl("qrc:/qml/preview.qml"));
+    m_tempView->setSource(QUrl("qrc:/qml/PreviewItem.qml"));
     m_tempView->setResizeMode(QQuickView::SizeRootObjectToView);
     QSurfaceFormat surfaceFormat;
     surfaceFormat.setAlphaBufferSize(8);//设置透明通道位数
@@ -127,7 +127,6 @@ UKUITaskWidget::UKUITaskWidget(const WindowId& window, UKUITaskBar * taskbar, QW
         m_canUseOpenGL = false;
     }
 
-    m_thumbnailPreview = new QWidget(this);
     m_thumbnailPreview = QWidget::createWindowContainer(m_tempView, this);
     m_thumbnailPreview->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 

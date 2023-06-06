@@ -115,6 +115,7 @@ public:
     //virtual QLayoutItem *takeAt(int index) = 0;
     void saveSdkSettings();
     void refreshQuickLaunch();
+    bool getIfWaylandEnv();
     friend class FilectrlAdaptor;
     QStringList m_ignoreWindow;
 

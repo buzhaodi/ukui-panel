@@ -95,21 +95,23 @@ void StatusNotifierStorageArrow::mouseReleaseEvent(QMouseEvent *event)
     setHoverBtnProperty();
 
     if(event->button() == Qt::LeftButton) {
-        if(m_plugin->panel()->isHorizontal()) {
-            if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
-                setIcon(QIcon::fromTheme("ukui-start-symbolic"));
-                m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,false);
+        if(m_gsettings) {
+            if(m_plugin->panel()->isHorizontal()) {
+                if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
+                    setIcon(QIcon::fromTheme("ukui-start-symbolic"));
+                    m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,false);
+                } else {
+                    setIcon(QIcon::fromTheme("ukui-end-symbolic"));
+                    m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,true);
+                }
             } else {
-                setIcon(QIcon::fromTheme("ukui-end-symbolic"));
-                m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,true);
-            }
-        } else{
-            if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
-                setIcon(QIcon::fromTheme("ukui-up-symbolic"));
-                m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,false);
-            } else {
-                setIcon(QIcon::fromTheme("ukui-down-symbolic"));
-                m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,true);
+                if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
+                    setIcon(QIcon::fromTheme("ukui-up-symbolic"));
+                    m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,false);
+                } else {
+                    setIcon(QIcon::fromTheme("ukui-down-symbolic"));
+                    m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,true);
+                }
             }
         }
     }
@@ -118,17 +120,19 @@ void StatusNotifierStorageArrow::mouseReleaseEvent(QMouseEvent *event)
 
 void StatusNotifierStorageArrow::setArrowIcon()
 {
-    if(m_plugin->panel()->isHorizontal()) {
-        if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
-            setIcon(QIcon::fromTheme("ukui-end-symbolic"));
+    if(m_gsettings) {
+        if(m_plugin->panel()->isHorizontal()) {
+            if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
+                setIcon(QIcon::fromTheme("ukui-end-symbolic"));
+            } else {
+                setIcon(QIcon::fromTheme("ukui-start-symbolic"));
+            }
         } else {
-            setIcon(QIcon::fromTheme("ukui-start-symbolic"));
-        }
-    } else {
-        if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
-            setIcon(QIcon::fromTheme("ukui-down-symbolic"));
-        } else {
-            setIcon(QIcon::fromTheme("ukui-up-symbolic"));
+            if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
+                setIcon(QIcon::fromTheme("ukui-down-symbolic"));
+            } else {
+                setIcon(QIcon::fromTheme("ukui-up-symbolic"));
+            }
         }
     }
 }

@@ -134,7 +134,7 @@ private:
 
     uint m_count = 0; //使用静态变量，节省内存空间
     bool m_paramInit=false;
-    QGSettings *m_themeSettings;
+    QGSettings *m_themeSettings = nullptr;
     QPoint m_cursorLeftPos;
     const qreal m_blackHoverBtnAlphaF = 0.1;  //深色主题下按钮悬停和按下透明度
     const qreal m_blackPressBtnAlphaF = 0.05;
