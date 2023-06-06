@@ -1,0 +1,3075 @@
+From: buxiaoqing <buxiaoqing@kylinos.cn>
+Date: Tue, 6 Jun 2023 18:14:48 +0800
+Subject: update changelog: 4.0.0.0-ok0.7
+
+---
+ CMakeLists.txt                                     |   1 +
+ libtaskmanager/CMakeLists.txt                      |  96 ++++++
+ libtaskmanager/pipewirecore.cpp                    |  93 ++++++
+ libtaskmanager/pipewirecore.h                      |  34 ++
+ libtaskmanager/pipewiresourceitem.cpp              | 284 ++++++++++++++++
+ libtaskmanager/pipewiresourceitem.h                |  56 ++++
+ libtaskmanager/pipewiresourcestream.cpp            | 364 +++++++++++++++++++++
+ libtaskmanager/pipewiresourcestream.h              |  86 +++++
+ libtaskmanager/qmldir                              |   2 +
+ libtaskmanager/screencasting.cpp                   | 109 ++++++
+ libtaskmanager/screencasting.h                     |  67 ++++
+ libtaskmanager/screencastingrequest.cpp            | 128 ++++++++
+ libtaskmanager/screencastingrequest.h              |  39 +++
+ libtaskmanager/taskmanagerplugin.cpp               |  18 +
+ libtaskmanager/taskmanagerplugin.h                 |  20 ++
+ panel/customstyle.cpp                              |  20 +-
+ .../lunarcalendarwidget/lunarcalendarwidget.cpp    |  26 +-
+ .../lunarcalendarwidget/picturetowhite.cpp         |  22 +-
+ plugin-statusnotifier/statusnotiferscrollarea.cpp  |  13 +-
+ plugin-statusnotifier/statusnotiferscrollarea.h    |   4 +-
+ .../statusnotifier_storagearrow.cpp                |  52 +--
+ .../statusnotifier_storagearrow.h                  |   4 +-
+ plugin-statusnotifier/statusnotifierbutton.cpp     |   3 +-
+ plugin-statusnotifier/statusnotifierbutton.h       |   2 +-
+ plugin-taskbar/CMakeLists.txt                      |  12 +-
+ plugin-taskbar/icontheme.cpp                       |  40 +++
+ plugin-taskbar/icontheme.h                         |  28 ++
+ plugin-taskbar/qml.qrc                             |   5 +-
+ plugin-taskbar/qml/PipeWireThumbnail.qml           |  24 ++
+ plugin-taskbar/qml/PreviewItem.qml                 |  83 +++++
+ plugin-taskbar/qml/TitleComponent.qml              |  54 +++
+ plugin-taskbar/qml/WaylandPreviewItem.qml          |  80 +++++
+ plugin-taskbar/qml/preview.qml                     |  92 ------
+ plugin-taskbar/ukuigrouppopup.cpp                  |  16 +-
+ plugin-taskbar/ukuigrouppopup.h                    |   1 -
+ plugin-taskbar/ukuitaskbar.cpp                     |  14 +
+ plugin-taskbar/ukuitaskbar.h                       |   1 +
+ plugin-taskbar/ukuitaskgroup.cpp                   |  27 +-
+ plugin-taskbar/ukuitaskgroup.h                     |   8 +-
+ plugin-taskbar/ukuitaskwidget.cpp                  |   3 +-
+ plugin-taskbar/ukuitaskwidget.h                    |   2 +-
+ plugin-taskbar/waylandpreviewpopup.cpp             | 348 ++++++++++++++++++++
+ plugin-taskbar/waylandpreviewpopup.h               |  92 ++++++
+ 43 files changed, 2292 insertions(+), 181 deletions(-)
+ create mode 100644 libtaskmanager/CMakeLists.txt
+ create mode 100644 libtaskmanager/pipewirecore.cpp
+ create mode 100644 libtaskmanager/pipewirecore.h
+ create mode 100644 libtaskmanager/pipewiresourceitem.cpp
+ create mode 100644 libtaskmanager/pipewiresourceitem.h
+ create mode 100644 libtaskmanager/pipewiresourcestream.cpp
+ create mode 100644 libtaskmanager/pipewiresourcestream.h
+ create mode 100644 libtaskmanager/qmldir
+ create mode 100644 libtaskmanager/screencasting.cpp
+ create mode 100644 libtaskmanager/screencasting.h
+ create mode 100644 libtaskmanager/screencastingrequest.cpp
+ create mode 100644 libtaskmanager/screencastingrequest.h
+ create mode 100644 libtaskmanager/taskmanagerplugin.cpp
+ create mode 100644 libtaskmanager/taskmanagerplugin.h
+ create mode 100644 plugin-taskbar/icontheme.cpp
+ create mode 100644 plugin-taskbar/icontheme.h
+ create mode 100644 plugin-taskbar/qml/PipeWireThumbnail.qml
+ create mode 100644 plugin-taskbar/qml/PreviewItem.qml
+ create mode 100644 plugin-taskbar/qml/TitleComponent.qml
+ create mode 100644 plugin-taskbar/qml/WaylandPreviewItem.qml
+ delete mode 100644 plugin-taskbar/qml/preview.qml
+ create mode 100644 plugin-taskbar/waylandpreviewpopup.cpp
+ create mode 100644 plugin-taskbar/waylandpreviewpopup.h
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 11a2fb6..b536b3f 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -164,6 +164,7 @@ endforeach()
+ message(STATUS "*********************************************************************")
+ 
+ add_subdirectory(panel)
++add_subdirectory(libtaskmanager)
+ 
+ file(GLOB_RECURSE QRC_SOURCE_FILES ${CMAKE_CURRENT_SOURCE_DIR}/*.qrc)
+ 
+diff --git a/libtaskmanager/CMakeLists.txt b/libtaskmanager/CMakeLists.txt
+new file mode 100644
+index 0000000..3581e9e
+--- /dev/null
++++ b/libtaskmanager/CMakeLists.txt
+@@ -0,0 +1,96 @@
++cmake_minimum_required(VERSION 3.16)
++
++project(taskmanager LANGUAGES CXX)
++
++set(CMAKE_INCLUDE_CURRENT_DIR ON)
++set(CMAKE_AUTOUIC ON)
++set(CMAKE_AUTOMOC ON)
++set(CMAKE_AUTORCC ON)
++set(CMAKE_CXX_STANDARD 11)
++set(CMAKE_CXX_STANDARD_REQUIRED ON)
++
++#find QT modules
++find_package(QT NAMES Qt6 Qt5 COMPONENTS Core Gui Quick Widgets DBus X11Extras REQUIRED)
++find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Gui Quick Widgets DBus X11Extras REQUIRED)
++
++#find kde modules
++find_package(Qt5Xdg REQUIRED)
++find_package(KF5Wayland)
++find_package(KF5I18n)
++find_package(ECM ${KF5_MIN_VERSION} REQUIRED NO_MODULE)
++set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH} ${CMAKE_SOURCE_DIR}/cmake)
++include(FindQtWaylandScanner)
++include(ECMQtDeclareLoggingCategory)
++
++#find other modules
++find_package(PkgConfig REQUIRED)
++pkg_check_modules(GLIB2 REQUIRED glib-2.0)
++pkg_check_modules(GIO2 REQUIRED gio-2.0)
++pkg_check_modules(Gsetting REQUIRED gsettings-qt)
++pkg_check_modules(PipeWire REQUIRED libpipewire-0.3)
++include_directories(${GLIB2_INCLUDE_DIRS})
++include_directories(${GIO2_INCLUDE_DIRS})
++include_directories(${Gsetting_INCLUDE_DIRS})
++include_directories(${PipeWire_INCLUDE_DIRS})
++
++#generate libtaskmanager.so
++set (PLUGIN_SRCS
++    screencastingrequest.cpp     screencastingrequest.h
++    screencasting.cpp            screencasting.h
++    pipewirecore.cpp             pipewirecore.h
++    pipewiresourcestream.cpp     pipewiresourcestream.h
++    pipewiresourceitem.cpp       pipewiresourceitem.h
++    taskmanagerplugin.cpp        taskmanagerplugin.h
++    )
++
++add_library(${PROJECT_NAME} SHARED ${PLUGIN_SRCS})
++target_compile_definitions(${PROJECT_NAME} PRIVATE PLUGIN_IMPORT_URI="${PLUGIN_IMPORT_URI}")
++target_link_libraries(${PROJECT_NAME}
++    PRIVATE
++    Qt5::Core
++    Qt5::Gui
++    Qt5::Gui_EGL
++    Qt::GuiPrivate
++    Qt5::Quick
++    Qt5::Widgets
++    Qt5::DBus
++    Qt5::X11Extras
++    Qt5Xdg
++    ${GLIB2_LIBRARIES}
++    ${GIO2_LIBRARIES}
++    ${Gsetting_LIBRARIES}
++    ${PipeWire_LIBRARIES}
++    KF5::WaylandClient
++    KF5::I18n
++    )
++
++#generate log files
++ecm_qt_declare_logging_category(SRCS
++                            HEADER logging.h
++                            IDENTIFIER PIPEWIRE_LOGGING
++                            CATEGORY_NAME plasma_workspace_pipewire_logging
++                            DESCRIPTION "PipeWire components for window thumbnails"
++                            EXPORT PlasmaWorkspacePipeWire)
++ecm_qt_install_logging_categories(
++    EXPORT PlasmaWorkspacePipeWire
++    FILE myproject.categories
++    DESTINATION "./"
++)
++
++#generate wayland protocol files
++set(PLASMA_WAYLAND_PROTOCOLS_DIR /usr/share/plasma-wayland-protocols)
++ecm_add_qtwayland_client_protocol(SRCS
++    PROTOCOL ${PLASMA_WAYLAND_PROTOCOLS_DIR}/screencast.xml
++    BASENAME zkde-screencast-unstable-v1
++)
++
++target_sources(${PROJECT_NAME} PUBLIC pipewirecore.cpp pipewiresourceitem.cpp pipewiresourcestream.cpp
++    screencasting.cpp screencastingrequest.cpp ${SRCS})
++
++set(PLUGIN_IMPORT_URI "org.ukui.panel.taskmanager")
++set(PLUGIN_INSTALL_PATH "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt5/qml/org/ukui/panel/taskmanager")
++set(taskmanager_LIB_DIR /usr/share/ukui/ukui-panel/libtaskmanager)
++install(FILES qmldir DESTINATION ${PLUGIN_INSTALL_PATH})
++install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION ${PLUGIN_INSTALL_PATH})
++
++
+diff --git a/libtaskmanager/pipewirecore.cpp b/libtaskmanager/pipewirecore.cpp
+new file mode 100644
+index 0000000..01b0fa8
+--- /dev/null
++++ b/libtaskmanager/pipewirecore.cpp
+@@ -0,0 +1,93 @@
++#include "pipewirecore.h"
++#include "logging.h"
++#include <KLocalizedString>
++#include <QSocketNotifier>
++#include <spa/utils/result.h>
++
++PipeWireCore::PipeWireCore()
++{
++    pw_init(nullptr, nullptr);
++    pwCoreEvents.version = PW_VERSION_CORE_EVENTS;
++    pwCoreEvents.error = &PipeWireCore::onCoreError;
++}
++
++void PipeWireCore::onCoreError(void *data, uint32_t id, int seq, int res, const char *message)
++{
++    Q_UNUSED(seq)
++
++    qCWarning(PIPEWIRE_LOGGING) << "PipeWire remote error: " << message;
++    if (id == PW_ID_CORE && res == -EPIPE) {
++        PipeWireCore *pw = static_cast<PipeWireCore *>(data);
++        Q_EMIT pw->pipewireFailed(QString::fromUtf8(message));
++    }
++}
++
++PipeWireCore::~PipeWireCore()
++{
++    if (pwMainLoop) {
++        pw_loop_leave(pwMainLoop);
++    }
++
++    if (pwCore) {
++        pw_core_disconnect(pwCore);
++    }
++
++    if (pwContext) {
++        pw_context_destroy(pwContext);
++    }
++
++    if (pwMainLoop) {
++        pw_loop_destroy(pwMainLoop);
++    }
++}
++
++bool PipeWireCore::init()
++{
++    pwMainLoop = pw_loop_new(nullptr);
++    pw_loop_enter(pwMainLoop);
++
++    QSocketNotifier *notifier = new QSocketNotifier(pw_loop_get_fd(pwMainLoop), QSocketNotifier::Read, this);
++    connect(notifier, &QSocketNotifier::activated, this, [this] {
++        int result = pw_loop_iterate(pwMainLoop, 0);
++        if (result < 0)
++            qCWarning(PIPEWIRE_LOGGING) << "pipewire_loop_iterate failed: " << spa_strerror(result);
++    });
++
++    pwContext = pw_context_new(pwMainLoop, nullptr, 0);
++    if (!pwContext) {
++        qCWarning(PIPEWIRE_LOGGING) << "Failed to create PipeWire context";
++        m_error = i18n("Failed to create PipeWire context");
++        return false;
++    }
++
++    pwCore = pw_context_connect(pwContext, nullptr, 0);
++    if (!pwCore) {
++        qCWarning(PIPEWIRE_LOGGING) << "Failed to connect PipeWire context";
++        m_error = i18n("Failed to connect PipeWire context");
++        return false;
++    }
++
++    if (pw_loop_iterate(pwMainLoop, 0) < 0) {
++        qCWarning(PIPEWIRE_LOGGING) << "Failed to start main PipeWire loop";
++        m_error = i18n("Failed to start main PipeWire loop");
++        return false;
++    }
++
++    pw_core_add_listener(pwCore, &coreListener, &pwCoreEvents, this);
++    return true;
++}
++
++QSharedPointer<PipeWireCore> PipeWireCore::self()
++{
++    static QWeakPointer<PipeWireCore> global;
++    QSharedPointer<PipeWireCore> ret;
++    if (global) {
++        ret = global.toStrongRef();
++    } else {
++        ret.reset(new PipeWireCore);
++        if (ret->init()) {
++            global = ret;
++        }
++    }
++    return ret;
++}
+diff --git a/libtaskmanager/pipewirecore.h b/libtaskmanager/pipewirecore.h
+new file mode 100644
+index 0000000..aa00150
+--- /dev/null
++++ b/libtaskmanager/pipewirecore.h
+@@ -0,0 +1,34 @@
++#ifndef PIPEWIRECORE_H
++#define PIPEWIRECORE_H
++
++
++#include <QObject>
++#include <pipewire/pipewire.h>
++
++class PipeWireCore : public QObject
++{
++    Q_OBJECT
++public:
++    PipeWireCore();
++
++    static void onCoreError(void *data, uint32_t id, int seq, int res, const char *message);
++
++    ~PipeWireCore();
++
++    bool init();
++
++    static QSharedPointer<PipeWireCore> self();
++
++    struct pw_core *pwCore = nullptr;
++    struct pw_context *pwContext = nullptr;
++    struct pw_loop *pwMainLoop = nullptr;
++    spa_hook coreListener;
++    QString m_error;
++
++    pw_core_events pwCoreEvents = {};
++
++Q_SIGNALS:
++    void pipewireFailed(const QString &message);
++};
++
++#endif // PIPEWIRECORE_H
+diff --git a/libtaskmanager/pipewiresourceitem.cpp b/libtaskmanager/pipewiresourceitem.cpp
+new file mode 100644
+index 0000000..027f8e8
+--- /dev/null
++++ b/libtaskmanager/pipewiresourceitem.cpp
+@@ -0,0 +1,284 @@
++#include "pipewiresourceitem.h"
++#include "pipewiresourcestream.h"
++#include <QGuiApplication>
++#include <QOpenGLContext>
++#include <QOpenGLTexture>
++#include <QQuickWindow>
++#include <QRunnable>
++#include <QSGImageNode>
++#include <QSocketNotifier>
++#include <QThread>
++#include <qpa/qplatformnativeinterface.h>
++
++#include <EGL/egl.h>
++#include <EGL/eglext.h>
++#include <libdrm/drm_fourcc.h>
++
++#include <QtPlatformHeaders/QEGLNativeContext>
++
++static void pwInit()
++{
++    pw_init(nullptr, nullptr);
++}
++Q_COREAPP_STARTUP_FUNCTION(pwInit);
++
++class DiscardEglPixmapRunnable : public QRunnable
++{
++public:
++    DiscardEglPixmapRunnable(EGLImageKHR image, QOpenGLTexture *texture)
++        : m_image(image)
++        , m_texture(texture)
++    {
++    }
++
++    void run() override
++    {
++        if (m_image != EGL_NO_IMAGE_KHR) {
++            static auto eglDestroyImageKHR = (PFNEGLDESTROYIMAGEKHRPROC)eglGetProcAddress("eglDestroyImageKHR");
++            eglDestroyImageKHR(eglGetCurrentDisplay(), m_image);
++        }
++
++        delete m_texture;
++    }
++
++private:
++    const EGLImageKHR m_image;
++    QOpenGLTexture *m_texture;
++};
++
++PipeWireSourceItem::PipeWireSourceItem(QQuickItem *parent)
++    : QQuickItem(parent)
++{
++    setFlag(ItemHasContents, true);
++
++    connect(this, &QQuickItem::visibleChanged, this, [this]() {
++        if (m_stream)
++            m_stream->setActive(isVisible());
++    });
++}
++
++PipeWireSourceItem::~PipeWireSourceItem()
++{
++}
++
++void PipeWireSourceItem::itemChange(QQuickItem::ItemChange change, const QQuickItem::ItemChangeData &data)
++{
++    switch (change) {
++    case ItemVisibleHasChanged:
++        if (m_stream)
++            m_stream->setActive(isVisible() && data.boolValue && isComponentComplete());
++        break;
++    case ItemSceneChange:
++        m_needsRecreateTexture = true;
++        releaseResources();
++        break;
++    default:
++        break;
++    }
++}
++
++void PipeWireSourceItem::releaseResources()
++{
++    if (window()) {
++        window()->scheduleRenderJob(new DiscardEglPixmapRunnable(m_image, m_texture.take()), QQuickWindow::NoStage);
++        m_image = EGL_NO_IMAGE_KHR;
++    }
++}
++
++void PipeWireSourceItem::setNodeId(uint nodeId)
++{
++    if (nodeId == m_nodeId)
++        return;
++
++    m_nodeId = nodeId;
++
++    if (m_nodeId == 0) {
++        m_stream.reset(nullptr);
++        m_createNextTexture = [] {
++            return nullptr;
++        };
++    } else {
++        m_stream.reset(new PipeWireSourceStream(this));
++        m_stream->createStream(m_nodeId);
++        if (!m_stream->error().isEmpty()) {
++            m_stream.reset(nullptr);
++            m_nodeId = 0;
++            return;
++        }
++        m_stream->setActive(isVisible() && isComponentComplete());
++
++        connect(m_stream.data(), &PipeWireSourceStream::dmabufTextureReceived, this, &PipeWireSourceItem::updateTextureDmaBuf);
++        connect(m_stream.data(), &PipeWireSourceStream::imageTextureReceived, this, &PipeWireSourceItem::updateTextureImage);
++    }
++
++    Q_EMIT nodeIdChanged(nodeId);
++}
++
++QSGNode *PipeWireSourceItem::updatePaintNode(QSGNode *node, QQuickItem::UpdatePaintNodeData *)
++{
++    if (Q_UNLIKELY(!m_createNextTexture)) {
++        return node;
++    }
++
++    auto texture = m_createNextTexture();
++    if (!texture) {
++        delete node;
++        return nullptr;
++    }
++
++    if (m_needsRecreateTexture) {
++        delete node;
++        node = nullptr;
++        m_needsRecreateTexture = false;
++    }
++
++    QSGImageNode *textureNode = static_cast<QSGImageNode *>(node);
++    if (!textureNode) {
++        textureNode = window()->createImageNode();
++        textureNode->setOwnsTexture(true);
++    }
++    textureNode->setTexture(texture);
++
++    const auto br = boundingRect().toRect();
++    QRect rect({0, 0}, texture->textureSize().scaled(br.size(), Qt::KeepAspectRatio));
++    rect.moveCenter(br.center());
++    textureNode->setRect(rect);
++
++    return textureNode;
++}
++
++QString PipeWireSourceItem::error() const
++{
++    return m_stream->error();
++}
++
++static EGLImage createImage(EGLDisplay display, const QVector<DmaBufPlane> &planes, uint32_t format, const QSize &size)
++{
++    const bool hasModifiers = planes[0].modifier != DRM_FORMAT_MOD_INVALID;
++
++    QVector<EGLint> attribs;
++    attribs << EGL_WIDTH << size.width() << EGL_HEIGHT << size.height() << EGL_LINUX_DRM_FOURCC_EXT << EGLint(format)
++
++            << EGL_DMA_BUF_PLANE0_FD_EXT << planes[0].fd << EGL_DMA_BUF_PLANE0_OFFSET_EXT << EGLint(planes[0].offset) << EGL_DMA_BUF_PLANE0_PITCH_EXT
++            << EGLint(planes[0].stride);
++
++    if (hasModifiers) {
++        attribs << EGL_DMA_BUF_PLANE0_MODIFIER_LO_EXT << EGLint(planes[0].modifier & 0xffffffff) << EGL_DMA_BUF_PLANE0_MODIFIER_HI_EXT
++                << EGLint(planes[0].modifier >> 32);
++    }
++
++    if (planes.count() > 1) {
++        attribs << EGL_DMA_BUF_PLANE1_FD_EXT << planes[1].fd << EGL_DMA_BUF_PLANE1_OFFSET_EXT << EGLint(planes[1].offset) << EGL_DMA_BUF_PLANE1_PITCH_EXT
++                << EGLint(planes[1].stride);
++
++        if (hasModifiers) {
++            attribs << EGL_DMA_BUF_PLANE1_MODIFIER_LO_EXT << EGLint(planes[1].modifier & 0xffffffff) << EGL_DMA_BUF_PLANE1_MODIFIER_HI_EXT
++                    << EGLint(planes[1].modifier >> 32);
++        }
++    }
++
++    if (planes.count() > 2) {
++        attribs << EGL_DMA_BUF_PLANE2_FD_EXT << planes[2].fd << EGL_DMA_BUF_PLANE2_OFFSET_EXT << EGLint(planes[2].offset) << EGL_DMA_BUF_PLANE2_PITCH_EXT
++                << EGLint(planes[2].stride);
++
++        if (hasModifiers) {
++            attribs << EGL_DMA_BUF_PLANE2_MODIFIER_LO_EXT << EGLint(planes[2].modifier & 0xffffffff) << EGL_DMA_BUF_PLANE2_MODIFIER_HI_EXT
++                    << EGLint(planes[2].modifier >> 32);
++        }
++    }
++
++    if (planes.count() > 3) {
++        attribs << EGL_DMA_BUF_PLANE3_FD_EXT << planes[3].fd << EGL_DMA_BUF_PLANE3_OFFSET_EXT << EGLint(planes[3].offset) << EGL_DMA_BUF_PLANE3_PITCH_EXT
++                << EGLint(planes[3].stride);
++
++        if (hasModifiers) {
++            attribs << EGL_DMA_BUF_PLANE3_MODIFIER_LO_EXT << EGLint(planes[3].modifier & 0xffffffff) << EGL_DMA_BUF_PLANE3_MODIFIER_HI_EXT
++                    << EGLint(planes[3].modifier >> 32);
++        }
++    }
++
++    attribs << EGL_NONE;
++
++    static auto eglCreateImageKHR = (PFNEGLCREATEIMAGEKHRPROC)eglGetProcAddress("eglCreateImageKHR");
++    Q_ASSERT(eglCreateImageKHR);
++
++    EGLImage ret = eglCreateImageKHR(display, EGL_NO_CONTEXT, EGL_LINUX_DMA_BUF_EXT, (EGLClientBuffer) nullptr, attribs.data());
++    if (ret == EGL_NO_IMAGE_KHR) {
++        qWarning() << "invalid image" << glGetError();
++    }
++    //     Q_ASSERT(ret);
++    return ret;
++}
++
++void PipeWireSourceItem::updateTextureDmaBuf(const QVector<DmaBufPlane> &planes, uint32_t format)
++{
++    static auto s_glEGLImageTargetTexture2DOES = (PFNGLEGLIMAGETARGETTEXTURE2DOESPROC)eglGetProcAddress("glEGLImageTargetTexture2DOES");
++    if (!s_glEGLImageTargetTexture2DOES) {
++        qWarning() << "glEGLImageTargetTexture2DOES is not available" << window();
++        return;
++    }
++    if (!window() || !window()->openglContext() || !m_stream) {
++        qWarning() << "need a window and a context" << window();
++        return;
++    }
++
++    const EGLDisplay display = static_cast<EGLDisplay>(QGuiApplication::platformNativeInterface()->nativeResourceForIntegration("egldisplay"));
++    if (m_image) {
++        static auto eglDestroyImageKHR = (PFNEGLDESTROYIMAGEKHRPROC)eglGetProcAddress("eglDestroyImageKHR");
++        eglDestroyImageKHR(display, m_image);
++    }
++
++    const auto size = m_stream->size();
++    m_image = createImage(display, planes, format, size);
++    if (m_image == EGL_NO_IMAGE_KHR) {
++        QImage img(200, 200, QImage::Format_ARGB32_Premultiplied);
++        img.fill(Qt::blue);
++        updateTextureImage(img);
++        return;
++    }
++
++    m_createNextTexture = [this, size, format] {
++        if (!m_texture) {
++            m_texture.reset(new QOpenGLTexture(QOpenGLTexture::Target2D));
++            bool created = m_texture->create();
++            Q_ASSERT(created);
++        }
++
++        m_texture->bind();
++
++        s_glEGLImageTargetTexture2DOES(GL_TEXTURE_2D, (GLeglImageOES)m_image);
++
++        m_texture->setWrapMode(QOpenGLTexture::ClampToEdge);
++        m_texture->setMinMagFilters(QOpenGLTexture::Linear, QOpenGLTexture::Linear);
++        m_texture->release();
++        m_texture->setSize(size.width(), size.height());
++
++        int textureId = m_texture->textureId();
++        QQuickWindow::CreateTextureOption textureOption = format == DRM_FORMAT_ARGB8888 ? QQuickWindow::TextureHasAlphaChannel : QQuickWindow::TextureIsOpaque;
++        return window()->createTextureFromNativeObject(QQuickWindow::NativeObjectTexture, &textureId, 0 /*a vulkan thing?*/, size, textureOption);
++    };
++    if (window()->isVisible()) {
++        update();
++    }
++}
++
++void PipeWireSourceItem::updateTextureImage(const QImage &image)
++{
++    if (!window()) {
++        qWarning() << "pass";
++        return;
++    }
++
++    m_createNextTexture = [this, image] {
++        return window()->createTextureFromImage(image, QQuickWindow::TextureIsOpaque);
++    };
++    if (window()->isVisible())
++        update();
++}
++
++void PipeWireSourceItem::componentComplete()
++{
++    if (m_stream)
++        m_stream->setActive(isVisible());
++    QQuickItem::componentComplete();
++}
+diff --git a/libtaskmanager/pipewiresourceitem.h b/libtaskmanager/pipewiresourceitem.h
+new file mode 100644
+index 0000000..23b253d
+--- /dev/null
++++ b/libtaskmanager/pipewiresourceitem.h
+@@ -0,0 +1,56 @@
++#ifndef PIPEWIRESOURCEITEM_H
++#define PIPEWIRESOURCEITEM_H
++
++#include <QQuickItem>
++#include <functional>
++
++#include <pipewire/pipewire.h>
++#include <spa/param/format-utils.h>
++#include <spa/param/props.h>
++#include <spa/param/video/format-utils.h>
++
++struct DmaBufPlane;
++class PipeWireSourceStream;
++class QSGTexture;
++class QOpenGLTexture;
++typedef void *EGLImage;
++
++class PipeWireSourceItem : public QQuickItem
++{
++    Q_OBJECT
++    Q_PROPERTY(uint nodeId READ nodeId WRITE setNodeId NOTIFY nodeIdChanged)
++
++public:
++    PipeWireSourceItem(QQuickItem *parent = nullptr);
++    ~PipeWireSourceItem() override;
++
++    QSGNode *updatePaintNode(QSGNode *node, UpdatePaintNodeData *data) override;
++    Q_SCRIPTABLE QString error() const;
++
++    void setNodeId(uint nodeId);
++    uint nodeId() const
++    {
++        return m_nodeId;
++    }
++
++    void componentComplete() override;
++    void releaseResources() override;
++
++Q_SIGNALS:
++    void nodeIdChanged(uint nodeId);
++
++private:
++    void itemChange(ItemChange change, const ItemChangeData &data) override;
++    void updateTextureDmaBuf(const QVector<DmaBufPlane> &plane, uint32_t format);
++    void updateTextureImage(const QImage &image);
++
++    uint m_nodeId = 0;
++    std::function<QSGTexture *()> m_createNextTexture;
++    QScopedPointer<PipeWireSourceStream> m_stream;
++    QScopedPointer<QOpenGLTexture> m_texture;
++
++    EGLImage m_image = nullptr;
++    bool m_needsRecreateTexture = false;
++};
++
++#endif // PIPEWIRESOURCEITEM_H
+diff --git a/libtaskmanager/pipewiresourcestream.cpp b/libtaskmanager/pipewiresourcestream.cpp
+new file mode 100644
+index 0000000..60c66e1
+--- /dev/null
++++ b/libtaskmanager/pipewiresourcestream.cpp
+@@ -0,0 +1,364 @@
++#include "pipewiresourcestream.h"
++
++#include "logging.h"
++#include "pipewirecore.h"
++
++#include <fcntl.h>
++#include <libdrm/drm_fourcc.h>
++#include <spa/utils/result.h>
++#include <sys/ioctl.h>
++#include <sys/mman.h>
++#include <unistd.h>
++
++#include <QGuiApplication>
++#include <QLoggingCategory>
++#include <QOpenGLTexture>
++#include <QSocketNotifier>
++#include <QVersionNumber>
++#include <qpa/qplatformnativeinterface.h>
++
++#include <KLocalizedString>
++
++#include <EGL/egl.h>
++#include <EGL/eglext.h>
++
++#include <QtPlatformHeaders/QEGLNativeContext>
++#undef Status
++
++#if !PW_CHECK_VERSION(0, 3, 29)
++#define SPA_POD_PROP_FLAG_MANDATORY (1u << 3)
++#endif
++#if !PW_CHECK_VERSION(0, 3, 33)
++#define SPA_POD_PROP_FLAG_DONT_FIXATE (1u << 4)
++#endif
++
++static uint32_t SpaPixelFormatToDrmFormat(uint32_t spa_format)
++{
++    switch (spa_format) {
++    case SPA_VIDEO_FORMAT_RGBA:
++        return DRM_FORMAT_ABGR8888;
++    case SPA_VIDEO_FORMAT_RGBx:
++        return DRM_FORMAT_XBGR8888;
++    case SPA_VIDEO_FORMAT_BGRA:
++        return DRM_FORMAT_ARGB8888;
++    case SPA_VIDEO_FORMAT_BGRx:
++        return DRM_FORMAT_XRGB8888;
++    default:
++        return DRM_FORMAT_INVALID;
++    }
++}
++
++static std::vector<uint64_t> queryDmaBufModifiers(EGLDisplay display, uint32_t format)
++{
++    static auto eglQueryDmaBufModifiersEXT = (PFNEGLQUERYDMABUFMODIFIERSEXTPROC)eglGetProcAddress("eglQueryDmaBufModifiersEXT");
++    static auto eglQueryDmaBufFormatsEXT = (PFNEGLQUERYDMABUFFORMATSEXTPROC)eglGetProcAddress("eglQueryDmaBufFormatsEXT");
++    if (!eglQueryDmaBufFormatsEXT || !eglQueryDmaBufModifiersEXT) {
++        return {};
++    }
++
++    uint32_t drm_format = SpaPixelFormatToDrmFormat(format);
++    if (drm_format == DRM_FORMAT_INVALID) {
++        qCDebug(PIPEWIRE_LOGGING) << "Failed to find matching DRM format." << format;
++        return {};
++    }
++
++    EGLint count = 0;
++    EGLBoolean success = eglQueryDmaBufFormatsEXT(display, 0, nullptr, &count);
++
++    if (!success || count == 0) {
++        qCWarning(PIPEWIRE_LOGGING) << "Failed to query DMA-BUF format count.";
++        return {};
++    }
++
++    std::vector<uint32_t> formats(count);
++    if (!eglQueryDmaBufFormatsEXT(display, count, reinterpret_cast<EGLint *>(formats.data()), &count)) {
++        if (!success)
++            qCWarning(PIPEWIRE_LOGGING) << "Failed to query DMA-BUF formats.";
++        return {};
++    }
++
++    if (std::find(formats.begin(), formats.end(), drm_format) == formats.end()) {
++        qCDebug(PIPEWIRE_LOGGING) << "Format " << drm_format << " not supported for modifiers.";
++        return {DRM_FORMAT_MOD_INVALID};
++    }
++
++    success = eglQueryDmaBufModifiersEXT(display, drm_format, 0, nullptr, nullptr, &count);
++    if (!success) {
++        qCWarning(PIPEWIRE_LOGGING) << "Failed to query DMA-BUF modifier count.";
++        return {};
++    }
++
++    std::vector<uint64_t> modifiers(count);
++    if (count > 0) {
++        if (!eglQueryDmaBufModifiersEXT(display, drm_format, count, modifiers.data(), nullptr, &count)) {
++            qCWarning(PIPEWIRE_LOGGING) << "Failed to query DMA-BUF modifiers.";
++        }
++    }
++
++    // Support modifier-less buffers
++    modifiers.push_back(DRM_FORMAT_MOD_INVALID);
++    return modifiers;
++}
++
++void PipeWireSourceStream::onStreamStateChanged(void *data, pw_stream_state old, pw_stream_state state, const char *error_message)
++{
++    PipeWireSourceStream *pw = static_cast<PipeWireSourceStream *>(data);
++    qCDebug(PIPEWIRE_LOGGING) << "state changed" << pw_stream_state_as_string(old) << "->" << pw_stream_state_as_string(state) << error_message;
++
++    switch (state) {
++    case PW_STREAM_STATE_ERROR:
++        qCWarning(PIPEWIRE_LOGGING) << "Stream error: " << error_message;
++        break;
++    case PW_STREAM_STATE_PAUSED:
++        Q_EMIT pw->streamReady();
++        break;
++    case PW_STREAM_STATE_STREAMING:
++        Q_EMIT pw->startStreaming();
++        break;
++    case PW_STREAM_STATE_CONNECTING:
++        break;
++    case PW_STREAM_STATE_UNCONNECTED:
++        if (!pw->m_stopped) {
++            Q_EMIT pw->stopStreaming();
++        }
++        break;
++    }
++}
++
++static spa_pod *buildFormat(spa_pod_builder *builder, spa_video_format format, const std::vector<uint64_t> &modifiers = {})
++{
++    spa_pod_frame f[2];
++    const spa_rectangle pw_min_screen_bounds{1, 1};
++    const spa_rectangle pw_max_screen_bounds{UINT32_MAX, UINT32_MAX};
++
++    spa_pod_builder_push_object(builder, &f[0], SPA_TYPE_OBJECT_Format, SPA_PARAM_EnumFormat);
++    spa_pod_builder_add(builder, SPA_FORMAT_mediaType, SPA_POD_Id(SPA_MEDIA_TYPE_video), 0);
++    spa_pod_builder_add(builder, SPA_FORMAT_mediaSubtype, SPA_POD_Id(SPA_MEDIA_SUBTYPE_raw), 0);
++    spa_pod_builder_add(builder, SPA_FORMAT_VIDEO_format, SPA_POD_Id(format), 0);
++
++    if (modifiers.size()) {
++        auto pw_version = QVersionNumber::fromString(pw_get_library_version());
++
++        // SPA_POD_PROP_FLAG_DONT_FIXATE can be used with PipeWire >= 0.3.33
++        if (pw_version >= QVersionNumber(0, 3, 33)) {
++            spa_pod_builder_prop(builder, SPA_FORMAT_VIDEO_modifier, SPA_POD_PROP_FLAG_MANDATORY | SPA_POD_PROP_FLAG_DONT_FIXATE);
++        } else {
++            spa_pod_builder_prop(builder, SPA_FORMAT_VIDEO_modifier, SPA_POD_PROP_FLAG_MANDATORY);
++        }
++        spa_pod_builder_push_choice(builder, &f[1], SPA_CHOICE_Enum, 0);
++        // mofifiers from the array
++        for (auto it = modifiers.begin(); it != modifiers.end(); it++) {
++            spa_pod_builder_long(builder, *it);
++            if (it == modifiers.begin()) {
++                spa_pod_builder_long(builder, *it);
++            }
++        }
++        spa_pod_builder_pop(builder, &f[1]);
++    }
++
++    spa_pod_builder_add(builder, SPA_FORMAT_VIDEO_size, SPA_POD_CHOICE_RANGE_Rectangle(&pw_min_screen_bounds, &pw_min_screen_bounds, &pw_max_screen_bounds), 0);
++
++    return static_cast<spa_pod *>(spa_pod_builder_pop(builder, &f[0]));
++}
++
++void PipeWireSourceStream::onStreamParamChanged(void *data, uint32_t id, const struct spa_pod *format)
++{
++    if (!format || id != SPA_PARAM_Format) {
++        return;
++    }
++
++    PipeWireSourceStream *pw = static_cast<PipeWireSourceStream *>(data);
++    spa_format_video_raw_parse(format, &pw->videoFormat);
++
++    const int32_t width = pw->videoFormat.size.width;
++    const int32_t height = pw->videoFormat.size.height;
++    const int bpp = pw->videoFormat.format == SPA_VIDEO_FORMAT_RGB || pw->videoFormat.format == SPA_VIDEO_FORMAT_BGR ? 3 : 4;
++    const quint32 stride = SPA_ROUND_UP_N(width * bpp, 4);
++    qCDebug(PIPEWIRE_LOGGING) << "Stream format changed";
++    const int32_t size = height * stride;
++
++    uint8_t paramsBuffer[1024];
++    spa_pod_builder pod_builder = SPA_POD_BUILDER_INIT(paramsBuffer, sizeof(paramsBuffer));
++
++    const auto bufferTypes = pw->m_allowDmaBuf && spa_pod_find_prop(format, nullptr, SPA_FORMAT_VIDEO_modifier)
++        ? (1 << SPA_DATA_DmaBuf) | (1 << SPA_DATA_MemFd) | (1 << SPA_DATA_MemPtr)
++        : (1 << SPA_DATA_MemFd) | (1 << SPA_DATA_MemPtr);
++
++    const spa_pod *param = (spa_pod *)spa_pod_builder_add_object(&pod_builder,
++                                                                 SPA_TYPE_OBJECT_ParamBuffers,
++                                                                 SPA_PARAM_Buffers,
++                                                                 SPA_PARAM_BUFFERS_buffers,
++                                                                 SPA_POD_CHOICE_RANGE_Int(16, 2, 16),
++                                                                 SPA_PARAM_BUFFERS_blocks,
++                                                                 SPA_POD_Int(1),
++                                                                 SPA_PARAM_BUFFERS_size,
++                                                                 SPA_POD_Int(size),
++                                                                 SPA_PARAM_BUFFERS_stride,
++                                                                 SPA_POD_CHOICE_RANGE_Int(stride, stride, INT32_MAX),
++                                                                 SPA_PARAM_BUFFERS_align,
++                                                                 SPA_POD_Int(16),
++                                                                 SPA_PARAM_BUFFERS_dataType,
++                                                                 SPA_POD_CHOICE_FLAGS_Int(bufferTypes));
++    pw_stream_update_params(pw->pwStream, &param, 1);
++}
++
++static void onProcess(void *data)
++{
++    PipeWireSourceStream *stream = static_cast<PipeWireSourceStream *>(data);
++    stream->process();
++}
++
++PipeWireSourceStream::PipeWireSourceStream(QObject *parent)
++    : QObject(parent)
++{
++    pwStreamEvents.version = PW_VERSION_STREAM_EVENTS;
++    pwStreamEvents.process = &onProcess;
++    pwStreamEvents.state_changed = &PipeWireSourceStream::onStreamStateChanged;
++    pwStreamEvents.param_changed = &PipeWireSourceStream::onStreamParamChanged;
++}
++
++PipeWireSourceStream::~PipeWireSourceStream()
++{
++    m_stopped = true;
++    if (pwStream) {
++        pw_stream_destroy(pwStream);
++    }
++}
++
++uint PipeWireSourceStream::framerate()
++{
++    if (pwStream) {
++        return videoFormat.max_framerate.num / videoFormat.max_framerate.denom;
++    }
++
++    return 0;
++}
++
++uint PipeWireSourceStream::nodeId()
++{
++    return pwNodeId;
++}
++
++bool PipeWireSourceStream::createStream(uint nodeid)
++{
++    pwCore = PipeWireCore::self();
++    if (!pwCore->m_error.isEmpty()) {
++        m_error = pwCore->m_error;
++        return false;
++    }
++
++    connect(pwCore.data(), &PipeWireCore::pipewireFailed, this, &PipeWireSourceStream::coreFailed);
++
++    pwStream = pw_stream_new(pwCore->pwCore, "plasma-screencast", nullptr);
++    pwNodeId = nodeid;
++    pw_stream_add_listener(pwStream, &streamListener, &pwStreamEvents, this);
++
++    uint8_t buffer[4096];
++    spa_pod_builder podBuilder = SPA_POD_BUILDER_INIT(buffer, sizeof(buffer));
++
++    const QVector<spa_video_format> formats =
++        {SPA_VIDEO_FORMAT_RGBx, SPA_VIDEO_FORMAT_RGBA, SPA_VIDEO_FORMAT_BGRx, SPA_VIDEO_FORMAT_BGRA, SPA_VIDEO_FORMAT_RGB, SPA_VIDEO_FORMAT_BGR};
++    QVector<const spa_pod *> params;
++    params.reserve(formats.size() * 2);
++    const EGLDisplay display = static_cast<EGLDisplay>(QGuiApplication::platformNativeInterface()->nativeResourceForIntegration("egldisplay"));
++    for (spa_video_format format : formats) {
++        if (m_allowDmaBuf) {
++            if (auto modifiers = queryDmaBufModifiers(display, format); modifiers.size() > 0) {
++                params += buildFormat(&podBuilder, format, modifiers);
++            }
++        }
++
++        params += buildFormat(&podBuilder, format, {});
++    }
++
++    pw_stream_flags s = (pw_stream_flags)(PW_STREAM_FLAG_DONT_RECONNECT | PW_STREAM_FLAG_AUTOCONNECT);
++    if (pw_stream_connect(pwStream, PW_DIRECTION_INPUT, pwNodeId, s, params.data(), params.size()) != 0) {
++        qCWarning(PIPEWIRE_LOGGING) << "Could not connect to stream";
++        pw_stream_destroy(pwStream);
++        return false;
++    }
++    return true;
++}
++
++void PipeWireSourceStream::handleFrame(struct pw_buffer *buffer)
++{
++    spa_buffer *spaBuffer = buffer->buffer;
++
++    if (spaBuffer->datas->chunk->size == 0) {
++        return;
++    }
++
++    if (spaBuffer->datas->type == SPA_DATA_MemFd) {
++        uint8_t *map =
++            static_cast<uint8_t *>(mmap(nullptr, spaBuffer->datas->maxsize + spaBuffer->datas->mapoffset, PROT_READ, MAP_PRIVATE, spaBuffer->datas->fd, 0));
++
++        if (map == MAP_FAILED) {
++            qCWarning(PIPEWIRE_LOGGING) << "Failed to mmap the memory: " << strerror(errno);
++            return;
++        }
++        const QImage::Format format = spaBuffer->datas->chunk->stride / videoFormat.size.width == 3 ? QImage::Format_RGB888 : QImage::Format_ARGB32;
++
++        QImage img(map, videoFormat.size.width, videoFormat.size.height, spaBuffer->datas->chunk->stride, format);
++        Q_EMIT imageTextureReceived(img.copy());
++
++        munmap(map, spaBuffer->datas->maxsize + spaBuffer->datas->mapoffset);
++    } else if (spaBuffer->datas->type == SPA_DATA_DmaBuf) {
++        QVector<DmaBufPlane> planes;
++        planes.reserve(spaBuffer->n_datas);
++        for (uint i = 0; i < spaBuffer->n_datas; ++i) {
++            const auto &data = spaBuffer->datas[i];
++
++            DmaBufPlane plane;
++            plane.fd = data.fd;
++            plane.stride = data.chunk->stride;
++            plane.offset = data.chunk->offset;
++            plane.modifier = DRM_FORMAT_MOD_INVALID;
++            planes += plane;
++        }
++        Q_EMIT dmabufTextureReceived(planes, DRM_FORMAT_ARGB8888);
++    } else if (spaBuffer->datas->type == SPA_DATA_MemPtr) {
++        QImage img(static_cast<uint8_t *>(spaBuffer->datas->data),
++                   videoFormat.size.width,
++                   videoFormat.size.height,
++                   spaBuffer->datas->chunk->stride,
++                   QImage::Format_ARGB32);
++        Q_EMIT imageTextureReceived(img);
++    } else {
++        qWarning() << "unsupported buffer type" << spaBuffer->datas->type;
++        QImage errorImage(200, 200, QImage::Format_ARGB32_Premultiplied);
++        errorImage.fill(Qt::red);
++        Q_EMIT imageTextureReceived(errorImage);
++    }
++}
++
++void PipeWireSourceStream::coreFailed(const QString &errorMessage)
++{
++    m_error = errorMessage;
++    Q_EMIT stopStreaming();
++}
++
++void PipeWireSourceStream::process()
++{
++    pw_buffer *buf = pw_stream_dequeue_buffer(pwStream);
++    if (!buf) {
++        return;
++    }
++
++    handleFrame(buf);
++
++    pw_stream_queue_buffer(pwStream, buf);
++}
++
++void PipeWireSourceStream::stop()
++{
++    if (!m_stopped)
++        pw_stream_set_active(pwStream, false);
++    m_stopped = true;
++    delete this;
++}
++
++void PipeWireSourceStream::setActive(bool active)
++{
++    Q_ASSERT(pwStream);
++    pw_stream_set_active(pwStream, active);
++}
+diff --git a/libtaskmanager/pipewiresourcestream.h b/libtaskmanager/pipewiresourcestream.h
+new file mode 100644
+index 0000000..faa50e4
+--- /dev/null
++++ b/libtaskmanager/pipewiresourcestream.h
+@@ -0,0 +1,86 @@
++#ifndef PIPEWIRESOURCESTREAM_H
++#define PIPEWIRESOURCESTREAM_H
++
++#include <QHash>
++#include <QObject>
++#include <QSharedPointer>
++#include <QSize>
++
++#include <pipewire/pipewire.h>
++#include <spa/param/format-utils.h>
++#include <spa/param/props.h>
++#include <spa/param/video/format-utils.h>
++
++#undef Status
++
++namespace KWin
++{
++class AbstractEglBackend;
++class GLTexture;
++}
++class PipeWireCore;
++
++typedef void *EGLDisplay;
++
++struct DmaBufPlane {
++    int fd; /// The dmabuf file descriptor
++    uint32_t offset; /// The offset from the start of buffer
++    uint32_t stride; /// The distance from the start of a row to the next row in bytes
++    uint64_t modifier = 0; /// The layout modifier
++};
++
++class PipeWireSourceStream : public QObject
++{
++    Q_OBJECT
++public:
++    explicit PipeWireSourceStream(QObject *parent);
++    ~PipeWireSourceStream();
++
++    static void onStreamParamChanged(void *data, uint32_t id, const struct spa_pod *format);
++    static void onStreamStateChanged(void *data, pw_stream_state old, pw_stream_state state, const char *error_message);
++
++    uint framerate();
++    uint nodeId();
++    QString error() const
++    {
++        return m_error;
++    }
++
++    QSize size() const
++    {
++        return QSize(videoFormat.size.width, videoFormat.size.height);
++    }
++    bool createStream(uint nodeid);
++    void stop();
++    void setActive(bool active);
++
++    void handleFrame(struct pw_buffer *buffer);
++    void process();
++
++    bool setAllowDmaBuf(bool allowed);
++
++Q_SIGNALS:
++    void streamReady();
++    void startStreaming();
++    void stopStreaming();
++    void dmabufTextureReceived(const QVector<DmaBufPlane> &planes, uint32_t format);
++    void imageTextureReceived(const QImage &image);
++
++private:
++    void coreFailed(const QString &errorMessage);
++
++    QSharedPointer<PipeWireCore> pwCore;
++    pw_stream *pwStream = nullptr;
++    spa_hook streamListener;
++    pw_stream_events pwStreamEvents = {};
++
++    uint32_t pwNodeId = 0;
++
++    bool m_stopped = false;
++
++    spa_video_info_raw videoFormat;
++    QString m_error;
++    bool m_allowDmaBuf = true;
++};
++
++#endif // PIPEWIRESOURCESTREAM_H
+diff --git a/libtaskmanager/qmldir b/libtaskmanager/qmldir
+new file mode 100644
+index 0000000..2100f2c
+--- /dev/null
++++ b/libtaskmanager/qmldir
+@@ -0,0 +1,2 @@
++module org.ukui.panel.taskmanager
++plugin taskmanager
+diff --git a/libtaskmanager/screencasting.cpp b/libtaskmanager/screencasting.cpp
+new file mode 100644
+index 0000000..a6163fd
+--- /dev/null
++++ b/libtaskmanager/screencasting.cpp
+@@ -0,0 +1,109 @@
++#include "screencasting.h"
++#include "qwayland-zkde-screencast-unstable-v1.h"
++#include <KWayland/Client/output.h>
++#include <KWayland/Client/plasmawindowmanagement.h>
++#include <KWayland/Client/registry.h>
++#include <QDebug>
++#include <QRect>
++
++
++using namespace KWayland::Client;
++
++class ScreencastingStreamPrivate : public QtWayland::zkde_screencast_stream_unstable_v1
++{
++public:
++    ScreencastingStreamPrivate(ScreencastingStream *q)
++        : q(q)
++    {
++    }
++    ~ScreencastingStreamPrivate()
++    {
++        close();
++        q->deleteLater();
++    }
++
++    void zkde_screencast_stream_unstable_v1_created(uint32_t node) override
++    {
++        m_nodeId = node;
++        Q_EMIT q->created(node);
++    }
++
++    void zkde_screencast_stream_unstable_v1_closed() override
++    {
++        Q_EMIT q->closed();
++    }
++
++    void zkde_screencast_stream_unstable_v1_failed(const QString &error) override
++    {
++        Q_EMIT q->failed(error);
++    }
++
++    uint m_nodeId = 0;
++    QPointer<ScreencastingStream> q;
++};
++
++ScreencastingStream::ScreencastingStream(QObject *parent)
++    : QObject(parent)
++    , d(new ScreencastingStreamPrivate(this))
++{
++}
++
++ScreencastingStream::~ScreencastingStream() = default;
++
++quint32 ScreencastingStream::nodeId() const
++{
++    return d->m_nodeId;
++}
++
++class ScreencastingPrivate : public QtWayland::zkde_screencast_unstable_v1
++{
++public:
++    ScreencastingPrivate(Registry *registry, int id, int version, Screencasting *q)
++        : QtWayland::zkde_screencast_unstable_v1(*registry, id, version)
++        , q(q)
++    {
++    }
++
++    ScreencastingPrivate(::zkde_screencast_unstable_v1 *screencasting, Screencasting *q)
++        : QtWayland::zkde_screencast_unstable_v1(screencasting)
++        , q(q)
++    {
++    }
++
++    ~ScreencastingPrivate()
++    {
++        destroy();
++    }
++
++    Screencasting *const q;
++};
++
++Screencasting::Screencasting(QObject *parent)
++    :QObject(parent)
++{
++}
++
++Screencasting::Screencasting(Registry *registry, int id, int version, QObject *parent)
++    : QObject(parent)
++    , d(new ScreencastingPrivate(registry, id, version, this))
++{
++}
++
++Screencasting::~Screencasting() = default;
++
++ScreencastingStream *Screencasting::createWindowStream(const QString &uuid, CursorMode mode)
++{
++    auto stream = new ScreencastingStream(this);
++    stream->d->init(d->stream_window(uuid, mode));
++    return stream;
++}
++
++void Screencasting::setup(::zkde_screencast_unstable_v1 *screencasting)
++{
++    d.reset(new ScreencastingPrivate(screencasting, this));
++}
++
++void Screencasting::destroy()
++{
++    d.reset(nullptr);
++}
+diff --git a/libtaskmanager/screencasting.h b/libtaskmanager/screencasting.h
+new file mode 100644
+index 0000000..4dfdc28
+--- /dev/null
++++ b/libtaskmanager/screencasting.h
+@@ -0,0 +1,67 @@
++#ifndef SCREENCASTING_H
++#define SCREENCASTING_H
++#include <QObject>
++#include <QSharedPointer>
++#include <QVector>
++#include <optional>
++
++struct zkde_screencast_unstable_v1;
++
++namespace KWayland
++{
++namespace Client
++{
++class PlasmaWindow;
++class Registry;
++class Output;
++}
++}
++
++class ScreencastingPrivate;
++class ScreencastingStreamPrivate;
++class ScreencastingStream : public QObject
++{
++    Q_OBJECT
++public:
++    ScreencastingStream(QObject *parent);
++    ~ScreencastingStream() override;
++
++    quint32 nodeId() const;
++
++Q_SIGNALS:
++    void created(quint32 nodeid);
++    void failed(const QString &error);
++    void closed();
++
++private:
++    friend class Screencasting;
++    QScopedPointer<ScreencastingStreamPrivate> d;
++};
++
++class Screencasting : public QObject
++{
++    Q_OBJECT
++public:
++    explicit Screencasting(QObject *parent = nullptr);
++    explicit Screencasting(KWayland::Client::Registry *registry, int id, int version, QObject *parent = nullptr);
++    ~Screencasting() override;
++
++    enum CursorMode {
++        Hidden = 1,
++        Embedded = 2,
++        Metadata = 4,
++    };
++    Q_ENUM(CursorMode);
++
++
++    ScreencastingStream *createWindowStream(const QString &uuid, CursorMode mode);
++
++    void setup(zkde_screencast_unstable_v1 *screencasting);
++    void destroy();
++
++private:
++    QScopedPointer<ScreencastingPrivate> d;
++
++};
++
++#endif // SCREENCASTING_H
+diff --git a/libtaskmanager/screencastingrequest.cpp b/libtaskmanager/screencastingrequest.cpp
+new file mode 100644
+index 0000000..688d866
+--- /dev/null
++++ b/libtaskmanager/screencastingrequest.cpp
+@@ -0,0 +1,128 @@
++#include "screencastingrequest.h"
++#include <KWayland/Client/connection_thread.h>
++#include <KWayland/Client/registry.h>
++#include <QCoreApplication>
++#include <QDebug>
++#include <QPointer>
++#include <functional>
++
++class ScreencastingSingleton : public QObject
++{
++    Q_OBJECT
++public:
++    ScreencastingSingleton(QObject *parent)
++        : QObject(parent)
++    {
++        KWayland::Client::ConnectionThread *connection = KWayland::Client::ConnectionThread::fromApplication(this);
++        if (!connection) {
++            return;
++        }
++
++        KWayland::Client::Registry *registry = new KWayland::Client::Registry(this);
++
++        connect(registry,
++                &KWayland::Client::Registry::interfaceAnnounced,
++                this,
++                [this, registry](const QByteArray &interfaceName, quint32 name, quint32 version) {
++                    if (interfaceName != "zkde_screencast_unstable_v1")
++                        return;
++
++                    m_screencasting = new Screencasting(registry, name, version, this);
++                    Q_EMIT created(m_screencasting);
++                });
++
++        registry->create(connection);
++        registry->setup();
++    }
++
++    static ScreencastingSingleton *self()
++    {
++        static QPointer<ScreencastingSingleton> s_self;
++        if (!s_self && QCoreApplication::instance())
++            s_self = new ScreencastingSingleton(QCoreApplication::instance());
++        return s_self;
++    }
++
++    void requestInterface(ScreencastingRequest *item)
++    {
++        if (!m_screencasting) {
++            connect(this, &ScreencastingSingleton::created, item, &ScreencastingRequest::create, Qt::UniqueConnection);
++        } else {
++            item->create(m_screencasting);
++        }
++    }
++
++Q_SIGNALS:
++    void created(Screencasting *screencasting);
++
++private:
++    Screencasting *m_screencasting = nullptr;
++};
++
++
++ScreencastingRequest::ScreencastingRequest(QObject *parent)
++    :QObject(parent)
++{
++}
++
++ScreencastingRequest::~ScreencastingRequest() = default;
++
++quint32 ScreencastingRequest::nodeId() const
++{
++    return m_nodeId;
++}
++
++void ScreencastingRequest::setNodeid(uint nodeId)
++{
++    if (nodeId == m_nodeId) {
++        return;
++    }
++
++    m_nodeId = nodeId;
++    Q_EMIT nodeIdChanged(nodeId);
++}
++
++QString ScreencastingRequest::uuid() const
++{
++    return m_uuid;
++}
++
++void ScreencastingRequest::setUuid(const QString &uuid)
++{
++    if (m_uuid == uuid) {
++        return;
++    }
++
++    Q_EMIT closeRunningStreams();
++    setNodeid(0);
++
++    m_uuid = uuid;
++    if (!m_uuid.isEmpty()) {
++        ScreencastingSingleton::self()->requestInterface(this);
++    }
++
++    Q_EMIT uuidChanged(uuid);
++}
++
++void ScreencastingRequest::create(Screencasting *screencasting)
++{
++    auto stream = screencasting->createWindowStream(m_uuid, Screencasting::CursorMode::Hidden);
++    stream->setObjectName(m_uuid);
++
++    connect(stream, &ScreencastingStream::created, this, [stream, this](int nodeId) {
++        if (stream->objectName() == m_uuid) {
++            setNodeid(nodeId);
++        }
++    });
++    connect(stream, &ScreencastingStream::failed, this, [](const QString &error) {
++        qWarning() << "error creating screencast" << error;
++    });
++    connect(stream, &ScreencastingStream::closed, this, [this, stream] {
++        if (stream->nodeId() == m_nodeId) {
++            setNodeid(0);
++        }
++    });
++    connect(this, &ScreencastingRequest::closeRunningStreams, stream, &QObject::deleteLater);
++}
++
++#include "screencastingrequest.moc"
+diff --git a/libtaskmanager/screencastingrequest.h b/libtaskmanager/screencastingrequest.h
+new file mode 100644
+index 0000000..ffc5aae
+--- /dev/null
++++ b/libtaskmanager/screencastingrequest.h
+@@ -0,0 +1,39 @@
++#ifndef SCREENCASTINGREQUEST_H
++#define SCREENCASTINGREQUEST_H
++
++#include "screencasting.h"
++#include <QObject>
++
++class ScreencastingStream;
++
++class ScreencastingRequest : public QObject
++{
++    Q_OBJECT
++    Q_PROPERTY(QString uuid READ uuid WRITE setUuid NOTIFY uuidChanged)
++    Q_PROPERTY(quint32 nodeId READ nodeId NOTIFY nodeIdChanged)
++
++public:
++    ScreencastingRequest(QObject *parent = nullptr);
++    ~ScreencastingRequest();
++
++    void setUuid(const QString &uuid);
++    QString uuid() const;
++    quint32 nodeId() const;
++
++    void create(Screencasting *screencasting);
++Q_SIGNALS:
++    void nodeIdChanged(quint32 nodeId);
++    void uuidChanged(const QString &uuid);
++    void closeRunningStreams();
++    void cursorModeChanged(Screencasting::CursorMode cursorMode);
++
++private:
++    void setNodeid(uint nodeId);
++
++    ScreencastingStream *m_stream = nullptr;
++    QString m_uuid;
++    KWayland::Client::Output *m_output = nullptr;
++    quint32 m_nodeId = 0;
++};
++
++#endif // SCREENCASTINGREQUEST_H
+diff --git a/libtaskmanager/taskmanagerplugin.cpp b/libtaskmanager/taskmanagerplugin.cpp
+new file mode 100644
+index 0000000..9e499f4
+--- /dev/null
++++ b/libtaskmanager/taskmanagerplugin.cpp
+@@ -0,0 +1,18 @@
++#include "taskmanagerplugin.h"
++#include "pipewiresourceitem.h"
++#include "screencasting.h"
++#include "screencastingrequest.h"
++
++
++namespace TaskManager
++{
++void TaskManagerPlugin::registerTypes(const char *uri)
++{
++    Q_ASSERT(QLatin1String(uri) == QLatin1String("org.ukui.panel.taskmanager"));
++
++    qmlRegisterType<PipeWireSourceItem>(uri, 0, 1, "PipeWireSourceItem");
++    qmlRegisterType<ScreencastingRequest>(uri, 0, 1, "ScreencastingRequest");
++    qmlRegisterUncreatableType<Screencasting>(uri, 0, 1, "Screencasting", "Use ScreencastingItem");
++}
++
++}
+diff --git a/libtaskmanager/taskmanagerplugin.h b/libtaskmanager/taskmanagerplugin.h
+new file mode 100644
+index 0000000..4acb113
+--- /dev/null
++++ b/libtaskmanager/taskmanagerplugin.h
+@@ -0,0 +1,20 @@
++#ifndef TASKMANAGERPLUGIN_H
++#define TASKMANAGERPLUGIN_H
++
++#include <QQmlEngine>
++#include <QQmlExtensionPlugin>
++
++namespace TaskManager
++{
++class TaskManagerPlugin : public QQmlExtensionPlugin
++{
++    Q_OBJECT
++    Q_PLUGIN_METADATA(IID QQmlExtensionInterface_iid)
++
++public:
++    void registerTypes(const char *uri) override;
++};
++
++}
++
++#endif // TASKMANAGERPLUGIN_H
+diff --git a/panel/customstyle.cpp b/panel/customstyle.cpp
+index fd8bf47..a27dd98 100644
+--- a/panel/customstyle.cpp
++++ b/panel/customstyle.cpp
+@@ -58,15 +58,15 @@ CustomStyle::CustomStyle(const QString &proxyStyleName, bool multileWins, QObjec
+     m_multileWindow=multileWins;
+ 
+     const QByteArray id(ORG_UKUI_STYLE);
+-        QStringList stylelist;
+-        stylelist<<STYLE_NAME_KEY_DARK<<STYLE_NAME_KEY_BLACK<<STYLE_NAME_KEY_DEFAULT;
+-        if (QGSettings::isSchemaInstalled(id)) {
+-            m_gsettings = new QGSettings(id);
+-            if (stylelist.contains(m_gsettings->get(STYLE_NAME).toString()))
+-                m_isDarkStyle=true;
+-            else
+-                m_isDarkStyle=false;
+-        }
++    QStringList stylelist;
++    stylelist<<STYLE_NAME_KEY_DARK<<STYLE_NAME_KEY_BLACK<<STYLE_NAME_KEY_DEFAULT;
++    if (QGSettings::isSchemaInstalled(id)) {
++        m_gsettings = new QGSettings(id);
++        if (stylelist.contains(m_gsettings->get(STYLE_NAME).toString()))
++            m_isDarkStyle=true;
++        else
++            m_isDarkStyle=false;
++
+         connect(m_gsettings, &QGSettings::changed, this, [=] (const QString &key) {
+             if (key==STYLE_NAME) {
+                 if (stylelist.contains(m_gsettings->get(STYLE_NAME).toString())) {
+@@ -76,7 +76,9 @@ CustomStyle::CustomStyle(const QString &proxyStyleName, bool multileWins, QObjec
+                     m_isDarkStyle=false;
+             }
+         });
++    }
+ }
++
+ CustomStyle::~CustomStyle()
+ {
+ };
+diff --git a/plugin-calendar/lunarcalendarwidget/lunarcalendarwidget.cpp b/plugin-calendar/lunarcalendarwidget/lunarcalendarwidget.cpp
+index 7e5e6ad..5caa49f 100644
+--- a/plugin-calendar/lunarcalendarwidget/lunarcalendarwidget.cpp
++++ b/plugin-calendar/lunarcalendarwidget/lunarcalendarwidget.cpp
+@@ -141,21 +141,21 @@ LunarCalendarWidget::LunarCalendarWidget(QWidget *parent) : QWidget(parent)
+         m_fontName = style_settings->get(SYSTEM_FONT).toString();
+         qDebug() << m_fontName;
+         m_font.setFamily(m_fontName);
++        connect(style_settings, &QGSettings::changed, this, [=] (const QString &key){
++            if (key == STYLE_NAME) {
++                dark_style = stylelist.contains(style_settings->get(STYLE_NAME).toString());
++                _timeUpdate();
++                setColor(dark_style);
++            } else if (key == SYSTEM_FONT){
++                m_fontName = style_settings->get(SYSTEM_FONT).toString();
++                qDebug() << m_fontName;
++                m_font.setFamily(m_fontName);
++            } else {
++                qDebug()<<"key!=STYLE_NAME";
++            }
++        });
+     }
+ 
+-    connect(style_settings, &QGSettings::changed, this, [=] (const QString &key){
+-        if(key==STYLE_NAME){
+-            dark_style=stylelist.contains(style_settings->get(STYLE_NAME).toString());
+-            _timeUpdate();
+-            setColor(dark_style);
+-        }else if(key == SYSTEM_FONT){
+-            m_fontName = style_settings->get(SYSTEM_FONT).toString();
+-            qDebug() << m_fontName;
+-            m_font.setFamily(m_fontName);
+-        }else{
+-            qDebug()<<"key!=STYLE_NAME";
+-        }
+-    });
+ 
+ 
+ 
+diff --git a/plugin-calendar/lunarcalendarwidget/picturetowhite.cpp b/plugin-calendar/lunarcalendarwidget/picturetowhite.cpp
+index 2c71d8d..d5507cd 100644
+--- a/plugin-calendar/lunarcalendarwidget/picturetowhite.cpp
++++ b/plugin-calendar/lunarcalendarwidget/picturetowhite.cpp
+@@ -31,20 +31,20 @@ void PictureToWhite::initGsettingValue()
+         m_pgsettings = new QGSettings(id);
+         if (stylelist.contains(m_pgsettings->get(STYLE_NAME).toString()) && m_pgsettings->get(STYLE_NAME).toString() == STYLE_NAME_KEY_LIGHT){
+             tray_icon_color = TRAY_ICON_COLOR_LOGHT;
+-        }else{
++        } else {
+             tray_icon_color = TRAY_ICON_COLOR_DRAK;
+         }
+-    }
+-    connect(m_pgsettings, &QGSettings::changed, this, [=] (const QString &key) {
+-        if (key==STYLE_NAME) {
+-            if (stylelist.contains(m_pgsettings->get(STYLE_NAME).toString()) && m_pgsettings->get(STYLE_NAME).toString() == STYLE_NAME_KEY_LIGHT){
+-                tray_icon_color = TRAY_ICON_COLOR_LOGHT;
+-            }else{
+-                tray_icon_color = TRAY_ICON_COLOR_DRAK;
+-            }
++        connect(m_pgsettings, &QGSettings::changed, this, [=] (const QString &key) {
++            if (key == STYLE_NAME) {
++                if (stylelist.contains(m_pgsettings->get(STYLE_NAME).toString()) && m_pgsettings->get(STYLE_NAME).toString() == STYLE_NAME_KEY_LIGHT){
++                    tray_icon_color = TRAY_ICON_COLOR_LOGHT;
++                }else{
++                    tray_icon_color = TRAY_ICON_COLOR_DRAK;
++                }
+ 
+-        }
+-    });
++            }
++        });
++    }
+ }
+ 
+ QPixmap PictureToWhite::drawSymbolicColoredPixmap(const QPixmap &source)
+diff --git a/plugin-statusnotifier/statusnotiferscrollarea.cpp b/plugin-statusnotifier/statusnotiferscrollarea.cpp
+index 72cf63a..4ad44cf 100644
+--- a/plugin-statusnotifier/statusnotiferscrollarea.cpp
++++ b/plugin-statusnotifier/statusnotiferscrollarea.cpp
+@@ -152,7 +152,7 @@ void StatusNotiferScrollArea::realign()
+         m_layout->setColumnCount(0);
+         m_layout->setEnabled(true);
+         int widgetWidth;
+-        if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
++        if(m_gsettings && m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
+             widgetWidth = (m_activeButtons.size()+1)*uint(panel->panelSize()*0.7);
+         } else {
+             widgetWidth = (m_activeButtons.size()-m_hideButtons.size()+1)*uint(panel->panelSize()*0.7);
+@@ -192,7 +192,7 @@ void StatusNotiferScrollArea::realign()
+         m_layout->setRowCount(0);
+         m_layout->setEnabled(true);
+         int heightWidth;
+-        if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
++        if(m_gsettings && m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
+             heightWidth = (m_activeButtons.size()+1)*uint(panel->panelSize()*0.7);
+         } else {
+             heightWidth = (m_activeButtons.size()-m_hideButtons.size()+1)*uint(panel->panelSize()*0.7);
+@@ -262,7 +262,8 @@ void StatusNotiferScrollArea::itemAdded(QString serviceAndPath)
+     QString serv = serviceAndPath.left(slash);
+     QString path = serviceAndPath.mid(slash);
+     StatusNotifierButton *button = new StatusNotifierButton(serv, path, m_plugin, m_statusNotifierWidget);
+-    button->setFoldState(!m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool());
++
++    button->setFoldState(m_gsettings ? (!m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) : false);
+     m_services.insert(serviceAndPath, button);
+     connect(button, SIGNAL(switchButtons(StatusNotifierButtonAbstract*,StatusNotifierButtonAbstract*)),
+                 this, SLOT(switchButtons(StatusNotifierButtonAbstract*,StatusNotifierButtonAbstract*)));
+@@ -342,7 +343,7 @@ void StatusNotiferScrollArea::resetLayout()
+     m_hideButtons.clear();
+     for(int i=0;i<hide.size();i++) {
+         if(!m_activeButtons.value(hide.at(i))==NULL) {
+-            m_activeButtons.value(hide.at(i))->setVisible(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool());
++            m_activeButtons.value(hide.at(i))->setVisible(m_gsettings ? m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool() : false);
+             m_activeButtons.value(hide.at(i))->setActionArea(STORAGE);
+             m_layout->addWidget(m_activeButtons.value(hide.at(i)));
+             m_hideButtons.insert(hide.at(i),m_activeButtons.value(hide.at(i)));
+@@ -500,12 +501,12 @@ void StatusNotiferScrollArea::exchangeHideAndShow()
+     QMap<QString, StatusNotifierButton*>::const_iterator i;
+     for(i=hideButtons.constBegin();i!=hideButtons.constEnd();++i) {
+         if(i.value()->getStatus()!=PASSIVE) {
+-            bool status = m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool();
++            bool status = m_gsettings ? m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool() : false;
+             i.value()->setVisible(status);
+         }
+     }
+ 
+-    bool status = m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool();
++    bool status = m_gsettings ? m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool() : false;
+     for(int i=0;i<m_statusNotifierButtons.size();i++) {
+         m_statusNotifierButtons.at(i)->setFoldState(!status);
+     }
+diff --git a/plugin-statusnotifier/statusnotiferscrollarea.h b/plugin-statusnotifier/statusnotiferscrollarea.h
+index 200b61d..5854c8a 100644
+--- a/plugin-statusnotifier/statusnotiferscrollarea.h
++++ b/plugin-statusnotifier/statusnotiferscrollarea.h
+@@ -89,7 +89,7 @@ private:
+     QWidget *m_outWidget; //最外层大窗口，是托盘活动区和托盘固定区的父窗口
+     QWidget *m_statusNotifierWidget;    //托盘活动区窗口
+     QWidget *m_statusNotifierFixedWidget; //托盘固定区窗口（不允许图标拖动）
+-    QGSettings *m_btnIsShowgsettings;
++    QGSettings *m_btnIsShowgsettings = nullptr;
+     UKUi::GridLayout *m_layout;
+     UKUi::GridLayout *m_layoutFix;
+     QGridLayout *m_outLayout;
+@@ -106,7 +106,7 @@ private:
+     QList<StatusNotifierButton*> m_statusNotifierButtons;
+     QList<StatusNotifierButton*> m_statusNotifierFixedButtons;
+     StatusNotifierStorageArrow *m_arrowBtn;
+-    QGSettings *m_gsettings;
++    QGSettings *m_gsettings = nullptr;
+ };
+ 
+ #endif // STATUSNOTIFERSCROLLAREA_H
+diff --git a/plugin-statusnotifier/statusnotifier_storagearrow.cpp b/plugin-statusnotifier/statusnotifier_storagearrow.cpp
+index 9016454..dc45331 100644
+--- a/plugin-statusnotifier/statusnotifier_storagearrow.cpp
++++ b/plugin-statusnotifier/statusnotifier_storagearrow.cpp
+@@ -95,21 +95,23 @@ void StatusNotifierStorageArrow::mouseReleaseEvent(QMouseEvent *event)
+     setHoverBtnProperty();
+ 
+     if(event->button() == Qt::LeftButton) {
+-        if(m_plugin->panel()->isHorizontal()) {
+-            if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
+-                setIcon(QIcon::fromTheme("ukui-start-symbolic"));
+-                m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,false);
+-            } else {
+-                setIcon(QIcon::fromTheme("ukui-end-symbolic"));
+-                m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,true);
+-            }
+-        } else{
+-            if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
+-                setIcon(QIcon::fromTheme("ukui-up-symbolic"));
+-                m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,false);
++        if(m_gsettings) {
++            if(m_plugin->panel()->isHorizontal()) {
++                if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
++                    setIcon(QIcon::fromTheme("ukui-start-symbolic"));
++                    m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,false);
++                } else {
++                    setIcon(QIcon::fromTheme("ukui-end-symbolic"));
++                    m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,true);
++                }
+             } else {
+-                setIcon(QIcon::fromTheme("ukui-down-symbolic"));
+-                m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,true);
++                if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
++                    setIcon(QIcon::fromTheme("ukui-up-symbolic"));
++                    m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,false);
++                } else {
++                    setIcon(QIcon::fromTheme("ukui-down-symbolic"));
++                    m_gsettings->set(SHOW_STATUSNOTIFIER_BUTTON,true);
++                }
+             }
+         }
+     }
+@@ -118,17 +120,19 @@ void StatusNotifierStorageArrow::mouseReleaseEvent(QMouseEvent *event)
+ 
+ void StatusNotifierStorageArrow::setArrowIcon()
+ {
+-    if(m_plugin->panel()->isHorizontal()) {
+-        if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
+-            setIcon(QIcon::fromTheme("ukui-end-symbolic"));
+-        } else {
+-            setIcon(QIcon::fromTheme("ukui-start-symbolic"));
+-        }
+-    } else {
+-        if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
+-            setIcon(QIcon::fromTheme("ukui-down-symbolic"));
++    if(m_gsettings) {
++        if(m_plugin->panel()->isHorizontal()) {
++            if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
++                setIcon(QIcon::fromTheme("ukui-end-symbolic"));
++            } else {
++                setIcon(QIcon::fromTheme("ukui-start-symbolic"));
++            }
+         } else {
+-            setIcon(QIcon::fromTheme("ukui-up-symbolic"));
++            if(m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
++                setIcon(QIcon::fromTheme("ukui-down-symbolic"));
++            } else {
++                setIcon(QIcon::fromTheme("ukui-up-symbolic"));
++            }
+         }
+     }
+ }
+diff --git a/plugin-statusnotifier/statusnotifier_storagearrow.h b/plugin-statusnotifier/statusnotifier_storagearrow.h
+index ef84efb..17721d5 100644
+--- a/plugin-statusnotifier/statusnotifier_storagearrow.h
++++ b/plugin-statusnotifier/statusnotifier_storagearrow.h
+@@ -56,11 +56,11 @@ private:
+     void setPressBtnProperty();
+ 
+ private:
+-    QGSettings *m_gsettings;
++    QGSettings *m_gsettings = nullptr;
+     QWidget *m_parent;
+     int m_panelPosition;
+     IUKUIPanelPlugin* m_plugin;
+-    QGSettings *m_themeSettings;
++    QGSettings *m_themeSettings = nullptr;
+     const qreal m_blackHoverBtnAlphaF = 0.1;  //深色主题下按钮悬停和按下透明度
+     const qreal m_blackPressBtnAlphaF = 0.05;
+     const qreal m_lightHoverBtnAlphaF = 0.05;  //浅色主题下按钮悬停和按下透明度
+diff --git a/plugin-statusnotifier/statusnotifierbutton.cpp b/plugin-statusnotifier/statusnotifierbutton.cpp
+index a312c35..006042e 100644
+--- a/plugin-statusnotifier/statusnotifierbutton.cpp
++++ b/plugin-statusnotifier/statusnotifierbutton.cpp
+@@ -212,7 +212,8 @@ void StatusNotifierButton::refetchIcon(Status status)
+                         for (const uchar *src = image.constBits(); src < end; src += 4, dest += 4)
+                             qToUnaligned(qToBigEndian<quint32>(qFromUnaligned<quint32>(src)), dest);
+ 
+-                        QString style = m_themeSettings->get(STYLE_NAME).toString();
++                        QString style;
++                        if(m_themeSettings) style = m_themeSettings->get(STYLE_NAME).toString();
+                         if(style == STYLE_NAME_KEY_DARK || style == STYLE_NAME_KEY_DEFAULT) {
+                             image = getBlackThemeIcon(image);
+                         }
+diff --git a/plugin-statusnotifier/statusnotifierbutton.h b/plugin-statusnotifier/statusnotifierbutton.h
+index 9587742..846c331 100644
+--- a/plugin-statusnotifier/statusnotifierbutton.h
++++ b/plugin-statusnotifier/statusnotifierbutton.h
+@@ -134,7 +134,7 @@ private:
+ 
+     uint m_count = 0; //使用静态变量，节省内存空间
+     bool m_paramInit=false;
+-    QGSettings *m_themeSettings;
++    QGSettings *m_themeSettings = nullptr;
+     QPoint m_cursorLeftPos;
+     const qreal m_blackHoverBtnAlphaF = 0.1;  //深色主题下按钮悬停和按下透明度
+     const qreal m_blackPressBtnAlphaF = 0.05;
+diff --git a/plugin-taskbar/CMakeLists.txt b/plugin-taskbar/CMakeLists.txt
+index fad4453..e6b55c6 100644
+--- a/plugin-taskbar/CMakeLists.txt
++++ b/plugin-taskbar/CMakeLists.txt
+@@ -8,7 +8,9 @@ set(HEADERS
+     ukuigrouppopup.h
+     ukuitaskwidget.h
+     ukuitaskclosebutton.h
+-        quicklaunchaction.h
++    quicklaunchaction.h
++    waylandpreviewpopup.h
++    icontheme.h
+ )
+ 
+ set(SOURCES
+@@ -20,6 +22,8 @@ set(SOURCES
+     ukuitaskwidget.cpp
+     ukuitaskclosebutton.cpp
+     quicklaunchaction.cpp
++    waylandpreviewpopup.cpp
++    icontheme.cpp
+     qml.qrc
+ )
+ 
+@@ -60,6 +64,7 @@ set(LIBRARIES
+     ${GIOUNIX2_LIBRARIES}
+     ${X11_LIBRARIES}
+     Qt5X11Extras
++    KF5::WaylandClient
+ )
+ 
+ install(FILES
+@@ -69,8 +74,9 @@ install(FILES
+     PERMISSIONS OWNER_EXECUTE OWNER_WRITE OWNER_READ GROUP_EXECUTE GROUP_READ GROUP_WRITE WORLD_READ WORLD_WRITE WORLD_EXECUTE
+     GROUP_EXECUTE GROUP_READ
+ )
+-install(FILES ./qml/preview.qml
+-    DESTINATION "/usr/share/ukui/ukui-panel/plugin-taskbar")
++file(GLOB QML_FILES "${PROJECT_SOURCE_DIR}/plugin-taskbar/qml/*.qml")
++install(FILES ${QML_FILES}
++    DESTINATION "/usr/share/ukui/ukui-panel/plugin-taskbar/qml")
+ 
+ include(../cmake/UkuiPluginTranslationTs.cmake)
+ ukui_plugin_translate_ts(${PLUGIN})
+diff --git a/plugin-taskbar/icontheme.cpp b/plugin-taskbar/icontheme.cpp
+new file mode 100644
+index 0000000..de5d8df
+--- /dev/null
++++ b/plugin-taskbar/icontheme.cpp
+@@ -0,0 +1,40 @@
++#include "icontheme.h"
++
++IconTheme::IconTheme(QQuickPaintedItem *parent)
++    : QQuickPaintedItem(parent)
++{
++
++}
++
++void IconTheme::setIcon(const QIcon &icon)
++{
++    m_icon = icon;
++}
++
++void IconTheme::setIconFromName(const QString &iconName)
++{
++    if(!QIcon::hasThemeIcon(iconName)) {
++        qWarning() << "Error: setIconFromName, icon dose not exist. name:" << iconName;
++        m_icon = QIcon::fromTheme("application-x-desktop");
++        return;
++    }
++    m_icon = QIcon::fromTheme(iconName, m_icon);
++}
++
++void IconTheme::setDefaultIcon()
++{
++    QString defaultIconPath = "/usr/share/ukui-panel/panel/img/application-x-desktop.png";
++    if (!QFile::exists(defaultIconPath)) {
++        qWarning() << "Error: setDefaultIcon, icon path does not exist. path:" << defaultIconPath;
++        return;
++    }
++    m_icon = QIcon("/usr/share/ukui-panel/panel/img/application-x-desktop.png");
++}
++void IconTheme::paint(QPainter *painter)
++{
++    if (m_icon.isNull()) {
++        setDefaultIcon();
++        return;
++    }
++    m_icon.paint(painter, boundingRect().toRect());
++}
+diff --git a/plugin-taskbar/icontheme.h b/plugin-taskbar/icontheme.h
+new file mode 100644
+index 0000000..a1a093c
+--- /dev/null
++++ b/plugin-taskbar/icontheme.h
+@@ -0,0 +1,28 @@
++#ifndef ICONTHEME_H
++#define ICONTHEME_H
++
++#include <QtQuick/QQuickPaintedItem>
++#include <QIcon>
++
++class IconTheme : public QQuickPaintedItem
++{
++    Q_OBJECT
++    Q_PROPERTY(QString iconName WRITE setIconFromName)
++    Q_PROPERTY(QIcon icon READ icon WRITE setIcon)
++
++public:
++    IconTheme(QQuickPaintedItem *parent = nullptr);
++
++    QIcon icon() { return m_icon; }
++    void setIcon(const QIcon &icon);
++
++    void setIconFromName(const QString &iconName);
++    void setDefaultIcon();
++    void paint(QPainter *painter);
++
++private:
++    QIcon m_icon;
++};
++
++
++#endif // ICONTHEME_H
+diff --git a/plugin-taskbar/qml.qrc b/plugin-taskbar/qml.qrc
+index bcfd7b9..0279c1d 100644
+--- a/plugin-taskbar/qml.qrc
++++ b/plugin-taskbar/qml.qrc
+@@ -1,5 +1,8 @@
+ <RCC>
+     <qresource prefix="/">
+-        <file>qml/preview.qml</file>
++        <file>qml/PreviewItem.qml</file>
++        <file>qml/PipeWireThumbnail.qml</file>
++        <file>qml/TitleComponent.qml</file>
++        <file>qml/WaylandPreviewItem.qml</file>
+     </qresource>
+ </RCC>
+diff --git a/plugin-taskbar/qml/PipeWireThumbnail.qml b/plugin-taskbar/qml/PipeWireThumbnail.qml
+new file mode 100644
+index 0000000..8d2fa63
+--- /dev/null
++++ b/plugin-taskbar/qml/PipeWireThumbnail.qml
+@@ -0,0 +1,24 @@
++import QtQuick 2.15
++import QtQuick.Window 2.15
++
++import org.ukui.panel.taskmanager 0.1 as TaskManager
++
++Item {
++    property alias windowUuid: waylandItem.uuid
++
++    anchors.fill: parent
++
++    TaskManager.PipeWireSourceItem {
++        visible: waylandItem.nodeId > 0
++        nodeId: waylandItem.nodeId
++        onNodeIdChanged : console.debug("onNodeIdChanged nodeId is ", waylandItem.nodeId)
++
++
++        anchors.fill: parent
++
++        TaskManager.ScreencastingRequest {
++            id: waylandItem
++            uuid: ""
++        }
++    }
++}
+diff --git a/plugin-taskbar/qml/PreviewItem.qml b/plugin-taskbar/qml/PreviewItem.qml
+new file mode 100644
+index 0000000..32a624c
+--- /dev/null
++++ b/plugin-taskbar/qml/PreviewItem.qml
+@@ -0,0 +1,83 @@
++import QtQuick 2.6
++import QtQuick.Layouts 1.1
++import QtGraphicalEffects 1.0
++import QtQml.Models 2.2
++
++import org.kde.plasma.core 2.0 as PlasmaCore
++Item {
++    id: root
++    signal sendWinId()
++    signal sendMoveEntered()
++    signal sendMoveLeaved()
++    signal sendRightButtonClicked()
++
++    Rectangle {
++        id: rect1
++        objectName: "rect1";
++        width: temp_width*1
++        height: temp_height*1
++        property int temp_width:100
++        property int temp_height:100
++        anchors.horizontalCenter: parent.horizontalCenter
++        visible: true
++        activeFocusOnTab: true
++        focus: true
++        enabled: true
++        color:"#00000000"
++
++        function setValue(value_width, value_height)
++        {
++            temp_width = value_width;
++            temp_height = value_height;
++
++        }
++
++        Component.onCompleted: {
++            console.debug("main.qml log");
++            console.debug("temp_width=",temp_width);
++            console.debug("temp_height=",temp_height);
++        }
++
++        // X环境下 缩略图
++        PlasmaCore.WindowThumbnail {
++            id: tmpWindowThumbnail
++            objectName: "tmpWindowThumbnail"
++            anchors.fill: parent
++            visible: true
++            enabled: true
++        }
++
++        MouseArea {
++            anchors.fill: parent
++            acceptedButtons: Qt.LeftButton | Qt.RightButton
++            onClicked: {
++                // TODO:
++                if (mouse.button == Qt.LeftButton) {
++                    console.log("left mouse button");
++                    root.sendWinId()
++                }
++                if (mouse.button == Qt.RightButton) {
++                    console.log("right mouse button");
++                    root.sendRightButtonClicked()
++                }
++            }
++
++            onExited: {
++                console.log("leave qml..");
++                root.sendMoveLeaved()
++            }
++
++            //ljlj 只在光标进入后执行一次
++            hoverEnabled: true
++            onEntered: {
++                console.log("enter qml..");
++                console.debug("temp_width=",rect1.width);
++                console.debug("temp_height=",rect1.height);
++                console.debug("tmpWindowThumbnail=",tmpWindowThumbnail.width);
++                console.debug("tmpWindowThumbnail=",tmpWindowThumbnail.height);
++                root.sendMoveEntered()
++            }
++        }
++    }
++}
++
+diff --git a/plugin-taskbar/qml/TitleComponent.qml b/plugin-taskbar/qml/TitleComponent.qml
+new file mode 100644
+index 0000000..6800b35
+--- /dev/null
++++ b/plugin-taskbar/qml/TitleComponent.qml
+@@ -0,0 +1,54 @@
++import QtQuick 2.6
++import QtQuick.Layouts 1.3
++import QtQuick.Controls 2.5
++
++import org.ukui.panel.core 1.0
++
++Item {
++    id: root
++    visible: true
++
++    RowLayout {
++        id : captionRow
++        spacing : 8
++        anchors.fill: parent
++        Layout.preferredHeight: root.height
++        Layout.fillWidth: true
++
++        Rectangle {
++            id : iconItem
++            Layout.leftMargin: 0
++            height : 24
++            width : 32
++            color : "transparent"
++            visible : true
++            IconTheme{
++                anchors.fill : parent
++                icon : waylandPreview.getWindowIcon()
++            }
++        }
++        Label {
++            id : caption
++            elide : Text.ElideRight
++            Layout.fillWidth : true
++            height : parent.height
++            text : waylandPreview.getWindowTitle()
++            font.pixelSize: 12
++        }
++        Button {
++            id : closebutton
++            Layout.preferredHeight: 19
++            Layout.preferredWidth: 19
++            Layout.rightMargin: 8
++            visible : true
++            background: Rectangle {
++            color: "transparent"
++            }
++            IconTheme {
++                anchors.fill : parent
++                iconName : "window-close-symbolic"
++            }
++        }
++    }
++}
++
+diff --git a/plugin-taskbar/qml/WaylandPreviewItem.qml b/plugin-taskbar/qml/WaylandPreviewItem.qml
+new file mode 100644
+index 0000000..e87658c
+--- /dev/null
++++ b/plugin-taskbar/qml/WaylandPreviewItem.qml
+@@ -0,0 +1,80 @@
++import QtQuick 2.6
++import QtQuick.Layouts 1.1
++import QtGraphicalEffects 1.0
++import QtQml.Models 2.2
++
++import org.ukui.panel.core 1.0
++
++Item {
++    id: root
++    signal sendUuid(string uuid)
++    signal enterWlPreview()
++    signal leaveWlPreview()
++    signal sendRightButtonClicked(string uuid)
++
++    anchors.fill: parent
++    visible: true
++    activeFocusOnTab: true
++    focus: true
++    enabled: true
++
++    ColumnLayout {
++        id : previewLayout
++        spacing : 0
++        anchors.fill : parent
++
++        TitleComponent{
++            height: 40
++            Layout.fillWidth: true
++            visible: true
++        }
++
++        Item {
++            id : previewArea
++            Layout.fillWidth: true
++            Layout.fillHeight: true
++            //Wayland环境下 缩略图
++            PipeWireThumbnail{
++                id: waylandThumbnail
++                objectName: "waylandThumbnail"
++                windowUuid: waylandThumbnail.windowUuid
++                onWindowUuidChanged: console.debug("onWindowUuidChanged windowUuid is ", waylandThumbnail.windowUuid)
++                Component.onCompleted: {
++                            console.debug(" windowUuid is ", waylandThumbnail.windowUuid)
++                }
++            }
++        }
++    }
++
++    MouseArea {
++        anchors.fill: parent
++        acceptedButtons: Qt.LeftButton | Qt.RightButton
++        onClicked: {
++            // TODO:
++            if (mouse.button == Qt.LeftButton) {
++                console.log("left mouse button");
++                root.sendUuid(waylandThumbnail.windowUuid)
++            }
++            if (mouse.button == Qt.RightButton) {
++                console.log("right mouse button");
++                root.sendRightButtonClicked(waylandThumbnail.windowUuid)
++            }
++        }
++
++        onExited: {
++            console.log("leave qml..");
++            root.leaveWlPreview()
++        }
++
++        //ljlj 只在光标进入后执行一次
++        hoverEnabled: true
++        onEntered: {
++            console.log("enter qml..");
++            console.debug("temp_width=",root.width);
++            console.debug("temp_height=",root.height);
++            root.enterWlPreview()
++        }
++    }
++}
++
++
+diff --git a/plugin-taskbar/qml/preview.qml b/plugin-taskbar/qml/preview.qml
+deleted file mode 100644
+index 72d2642..0000000
+--- a/plugin-taskbar/qml/preview.qml
++++ /dev/null
+@@ -1,92 +0,0 @@
+-import QtQuick 2.6
+-import QtQuick.Layouts 1.1
+-import QtGraphicalEffects 1.0
+-import QtQml.Models 2.2
+-
+-import org.kde.plasma.core 2.0 as PlasmaCore
+-Column {
+-    id: root
+-    signal sendWinId()
+-    signal sendMoveEntered()
+-    signal sendMoveLeaved()
+-    signal sendRightButtonClicked()
+-
+-    Rectangle {
+-        id: rect1
+-        objectName: "rect1";
+-        width: temp_width*1
+-        height: temp_height*1
+-        property int temp_width:100
+-        property int temp_height:100
+-        anchors.horizontalCenter: parent.horizontalCenter
+-        visible: true
+-        //        activeFocus: true	//留着这行会段错误
+-        activeFocusOnTab: true
+-        focus: true
+-        enabled: true
+-        color:"#00000000"
+-
+-        function setValue(value_width, value_height)
+-        {
+-            temp_width = value_width;
+-            temp_height = value_height;
+-
+-        }
+-
+-        Component.onCompleted: {
+-            console.debug("main.qml log");
+-            console.debug("temp_width=",temp_width);
+-            console.debug("temp_height=",temp_height);
+-        }
+-
+-        // 缩略图
+-        PlasmaCore.WindowThumbnail {
+-            id: tmpWindowThumbnail
+-            objectName: "tmpWindowThumbnail"
+-            anchors.fill: parent
+-            visible: true
+-            enabled: true
+-        }
+-
+-        MouseArea {
+-            anchors.fill: parent
+-            acceptedButtons: Qt.LeftButton | Qt.RightButton
+-            onClicked: {
+-                // TODO:
+-                if (mouse.button == Qt.LeftButton) {
+-                    console.log("left mouse button");
+-                    root.sendWinId()
+-                }
+-                if (mouse.button == Qt.RightButton) {
+-                    console.log("right mouse button");
+-                    root.sendRightButtonClicked()
+-                }
+-            }
+-
+-            onExited: {
+-                console.log("leave qml..");
+-                root.sendMoveLeaved()
+-            }
+-
+-            //ljlj 只在光标进入后执行一次
+-            hoverEnabled: true
+-            onEntered: {
+-                console.log("enter qml..");
+-                console.debug("temp_width=",rect1.width);
+-                console.debug("temp_height=",rect1.height);
+-                console.debug("tmpWindowThumbnail=",tmpWindowThumbnail.width);
+-                console.debug("tmpWindowThumbnail=",tmpWindowThumbnail.height);
+-                root.sendMoveEntered()
+-            }
+-
+-            //ljlj 在光标进入和出去后，都会执行一次，执行两次
+-//            hoverEnabled: true
+-//            onContainsMouseChanged: {
+-//                //                console.debug("ljlj onContainsMouseChanged");
+-//                console.log("ljlj enter qml..");
+-//                root.sendMoveEntered()
+-//            }
+-        }
+-    }
+-}
+-
+diff --git a/plugin-taskbar/ukuigrouppopup.cpp b/plugin-taskbar/ukuigrouppopup.cpp
+index fba0b34..8de4e84 100644
+--- a/plugin-taskbar/ukuigrouppopup.cpp
++++ b/plugin-taskbar/ukuigrouppopup.cpp
+@@ -146,18 +146,18 @@ UKUIGroupPopup::UKUIGroupPopup(UKUITaskGroup *group):
+     const QByteArray id_Theme(ORG_UKUI_STYLE);
+     if (QGSettings::isSchemaInstalled(id_Theme)) {
+         m_changeTheme = new QGSettings(id_Theme);
++        connect(m_changeTheme, &QGSettings::changed, this, [=] (const QString &key) {
++            if (key == STYLE_NAME_KEY_ICONTHEME) {
++                for (auto it= m_widgetHash.begin(); it != m_widgetHash.end();it++) {
++                    UKUITaskWidget *taskwidget = it.value();
++                    taskwidget->updateSdkIcon();
++                }
++            }
++        });
+     } else {
+         qWarning() << "Icon Theme GSettings isn't Installed";
+         return;
+     }
+-    connect(m_changeTheme, &QGSettings::changed, this, [=] (const QString &key) {
+-        if (key == STYLE_NAME_KEY_ICONTHEME) {
+-            for (auto it= m_widgetHash.begin(); it != m_widgetHash.end();it++) {
+-                UKUITaskWidget *taskwidget = it.value();
+-                taskwidget->updateSdkIcon();
+-            }
+-        }
+-    });
+ }
+ 
+ UKUIGroupPopup::~UKUIGroupPopup()
+diff --git a/plugin-taskbar/ukuigrouppopup.h b/plugin-taskbar/ukuigrouppopup.h
+index a544656..b37c042 100644
+--- a/plugin-taskbar/ukuigrouppopup.h
++++ b/plugin-taskbar/ukuigrouppopup.h
+@@ -71,7 +71,6 @@ public:
+     void addWindow(const WindowId& id,UKUITaskBar *bar);
+     void onWindowRemoved(const WindowId& id);
+     void onWindowChanged(const WindowId& id);
+-
+     void caculateTaskWidget();
+     void caculateQmlWidget();
+     void showPreviewMode();
+diff --git a/plugin-taskbar/ukuitaskbar.cpp b/plugin-taskbar/ukuitaskbar.cpp
+index e8a6b6d..c00b13a 100644
+--- a/plugin-taskbar/ukuitaskbar.cpp
++++ b/plugin-taskbar/ukuitaskbar.cpp
+@@ -248,6 +248,19 @@ void UKUITaskBar::initMaskUI()
+     setMaskPostion();
+ }
+ 
++bool UKUITaskBar::getIfWaylandEnv()
++{
++    //初始化判断是否为wayland环境，如果是wayland,则使用pipeware接口调用动态预览
++    bool isWaylandEnv;
++    QString platform = QGuiApplication::platformName();
++    if(platform.startsWith(QLatin1String("wayland"),Qt::CaseInsensitive)) {
++        isWaylandEnv = true;
++    } else {
++        isWaylandEnv = false;
++    }
++    return isWaylandEnv;
++}
++
+ void UKUITaskBar::setMaskPostion()
+ {
+     if(panel()->isHorizontal()) {
+@@ -634,6 +647,7 @@ void UKUITaskBar::addWindow(const WindowId& window)
+     m_knownSdkWindows[window.toInt()] = group;
+     m_sdkSwid.push_back(window.toInt());
+     group->addWindow(window);
++    group->setWindowIdList(window.toInt());
+     group->groupName();
+     group->updateSdkIcon();
+ }
+diff --git a/plugin-taskbar/ukuitaskbar.h b/plugin-taskbar/ukuitaskbar.h
+index 024634d..1ba480a 100644
+--- a/plugin-taskbar/ukuitaskbar.h
++++ b/plugin-taskbar/ukuitaskbar.h
+@@ -115,6 +115,7 @@ public:
+     //virtual QLayoutItem *takeAt(int index) = 0;
+     void saveSdkSettings();
+     void refreshQuickLaunch();
++    bool getIfWaylandEnv();
+     friend class FilectrlAdaptor;
+     QStringList m_ignoreWindow;
+ 
+diff --git a/plugin-taskbar/ukuitaskgroup.cpp b/plugin-taskbar/ukuitaskgroup.cpp
+index affc079..1855969 100644
+--- a/plugin-taskbar/ukuitaskgroup.cpp
++++ b/plugin-taskbar/ukuitaskgroup.cpp
+@@ -68,6 +68,7 @@ UKUITaskGroup::UKUITaskGroup(const QString &groupName, const WindowId& window, U
+     : UKUITaskButton(groupName, window, parent, parent),
+     m_groupName(groupName),
+     m_popup(new UKUIGroupPopup(this)),
++    m_waylandPopup(new WaylandPreviewPopup(this)),
+     m_preventPopup(false),
+     m_timer(new QTimer(this)),
+     m_parent(parent)
+@@ -88,6 +89,8 @@ UKUITaskGroup::UKUITaskGroup(const QString &groupName, const WindowId& window, U
+     connect(parent, &UKUITaskBar::showOnlySettingChanged, this, &UKUITaskGroup::refreshSdkVisibility);
+     m_timer->setTimerType(Qt::PreciseTimer);
+     connect(m_timer, SIGNAL(timeout()), SLOT(timeout()));
++
++    m_isWaylandEnv = m_parent->getIfWaylandEnv();
+ }
+ 
+ UKUITaskGroup::~UKUITaskGroup()
+@@ -214,6 +217,11 @@ UKUITaskButton * UKUITaskGroup::addWindow(const WindowId& id)
+     return btn;
+ }
+ 
++void UKUITaskGroup::setWindowIdList(qint64 winId)
++{
++    m_windowIdList.append(winId);
++}
++
+ /*changeTaskButtonStyle in class UKUITaskGroup not class UKUITaskButton
+  * because class UKUITaskButton can not get m_buttonHash.size
+  */
+@@ -251,6 +259,8 @@ void UKUITaskGroup::onWindowRemoved(const WindowId& window)
+ {
+     qint32 windowid = window.toInt();
+     m_popup->onWindowRemoved(window);
++    m_waylandPopup->removeWaylandPreFromPopup(windowid);
++    m_windowIdList.removeAll(windowid);
+     if (m_sdkButtonHash.contains(windowid)) {
+         UKUITaskButton *button = m_sdkButtonHash.value(windowid);
+         m_sdkButtonHash.remove(windowid);
+@@ -426,15 +436,14 @@ void UKUITaskGroup::setPopupVisible(bool visible, bool fast)
+         return;
+     }
+     if (visible && !m_preventPopup) {
+-//        QTimer::singleShot(400, this,SLOT(showPreviewMode()));
+         showPreviewMode();
+         /* for origin preview
+         plugin()->willShowWindow(m_popup);
+         m_popup->show();
+-        qDebug()<<"setPopupVisible ********";
+         emit popupShown(this);*/
+     } else {
+         m_popup->hide(fast);
++        m_waylandPopup->hide();
+     }
+ }
+ 
+@@ -641,7 +650,19 @@ void UKUITaskGroup::timeout()
+ 
+ void UKUITaskGroup::showPreviewMode()
+ {
+-    m_popup->showPreviewMode();
++    if (!m_isWaylandEnv) {
++        m_popup->showPreviewMode();
++    } else {
++        qDebug() << "Now Is Wayland Environment";
++        if (!m_waylandPopup) {
++            m_waylandPopup = new WaylandPreviewPopup(this);
++            m_waylandPopup->addWaylandPreviewToPopup(m_windowIdList);
++            m_waylandPopup->show();
++        } else {
++            m_waylandPopup->addWaylandPreviewToPopup(m_windowIdList);
++            m_waylandPopup->show();
++        }
++    }
+ 
+ }
+ 
+diff --git a/plugin-taskbar/ukuitaskgroup.h b/plugin-taskbar/ukuitaskgroup.h
+index db93e26..f694b3b 100644
+--- a/plugin-taskbar/ukuitaskgroup.h
++++ b/plugin-taskbar/ukuitaskgroup.h
+@@ -37,6 +37,7 @@
+ #include "ukuitaskbar.h"
+ #include "ukuigrouppopup.h"
+ #include "ukuitaskbutton.h"
++#include "waylandpreviewpopup.h"
+ //QT
+ #include <QTimer>
+ #include <QApplication>
+@@ -48,7 +49,7 @@ class QVBoxLayout;
+ class IUKUIPanelPlugin;
+ 
+ class UKUIGroupPopup;
+-class UKUiMasterPopup;
++class WaylandPreviewPopup;
+ 
+ class UKUITaskGroup: public UKUITaskButton
+ {
+@@ -75,6 +76,7 @@ public:
+     void singleSdkWindowClick();
+     void setAutoRotation(bool value, IUKUIPanel::Position position);
+     int visibleSdkButtonsCount() const;
++    void setWindowIdList(qint64 winId);
+ 
+ public slots:
+     void onWindowRemoved(const WindowId& window);
+@@ -120,6 +122,7 @@ private:
+     UKUITaskGroup *m_qckLchBtn;
+     QString m_groupName;
+     UKUIGroupPopup * m_popup;
++    WaylandPreviewPopup *m_waylandPopup = nullptr;
+     UKUISdkTaskButtonHash m_sdkButtonHash;
+     UKUISdkTaskButtonHash m_sdkVisibleHash;
+     TaskGroupStatus m_taskGroupStatus;
+@@ -129,6 +132,9 @@ private:
+     QSize recalculateFrameSize();
+     QPoint recalculateFramePosition();
+     bool m_preventPopup;
++    bool m_isWaylandEnv = false;
++    QList<qint64> m_windowIdList;
++
+ 
+     void recalculateFrameIfVisible();
+     void initSdkDesktopFileName(const WindowId& window);
+diff --git a/plugin-taskbar/ukuitaskwidget.cpp b/plugin-taskbar/ukuitaskwidget.cpp
+index 1df75e3..017332b 100644
+--- a/plugin-taskbar/ukuitaskwidget.cpp
++++ b/plugin-taskbar/ukuitaskwidget.cpp
+@@ -117,7 +117,7 @@ UKUITaskWidget::UKUITaskWidget(const WindowId& window, UKUITaskBar * taskbar, QW
+     //qml动态预览
+     getSysTransparency();
+     m_tempView = new QQuickView();
+-    m_tempView->setSource(QUrl("qrc:/qml/preview.qml"));
++    m_tempView->setSource(QUrl("qrc:/qml/PreviewItem.qml"));
+     m_tempView->setResizeMode(QQuickView::SizeRootObjectToView);
+     QSurfaceFormat surfaceFormat;
+     surfaceFormat.setAlphaBufferSize(8);//设置透明通道位数
+@@ -127,7 +127,6 @@ UKUITaskWidget::UKUITaskWidget(const WindowId& window, UKUITaskBar * taskbar, QW
+         m_canUseOpenGL = false;
+     }
+ 
+-    m_thumbnailPreview = new QWidget(this);
+     m_thumbnailPreview = QWidget::createWindowContainer(m_tempView, this);
+     m_thumbnailPreview->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+ 
+diff --git a/plugin-taskbar/ukuitaskwidget.h b/plugin-taskbar/ukuitaskwidget.h
+index dd1c010..c2db754 100644
+--- a/plugin-taskbar/ukuitaskwidget.h
++++ b/plugin-taskbar/ukuitaskwidget.h
+@@ -126,7 +126,7 @@ private:
+     QHBoxLayout *m_topBarLayout;
+ 
+     QProcess *m_cmdProcess;
+-    QWidget *m_thumbnailPreview;
++    QWidget *m_thumbnailPreview = nullptr;
+     QQuickView *m_tempView;
+     QObject *m_tempItem;
+     QObject *m_tempRecl;
+diff --git a/plugin-taskbar/waylandpreviewpopup.cpp b/plugin-taskbar/waylandpreviewpopup.cpp
+new file mode 100644
+index 0000000..6ccf85c
+--- /dev/null
++++ b/plugin-taskbar/waylandpreviewpopup.cpp
+@@ -0,0 +1,348 @@
++#include "waylandpreviewpopup.h"
++
++#include <QCoreApplication>
++#include<QDebug>
++
++WaylandSource::WaylandSource(QObject *parent)
++    : QObject{parent}
++{
++    m_connection = KWayland::Client::ConnectionThread::fromApplication(this);
++
++    if (!m_connection) {
++        return;
++    }
++
++    m_registry = new KWayland::Client::Registry(this);
++    m_registry->create(m_connection);
++    QObject::connect(m_registry, &KWayland::Client::Registry::plasmaWindowManagementAnnounced,
++                     [this](quint32 name, quint32 version) {
++        m_windowManagement = m_registry->createPlasmaWindowManagement(name, version, this);
++        connect(m_windowManagement, &KWayland::Client::PlasmaWindowManagement::windowCreated, this, [this](KWayland::Client::PlasmaWindow *w) {
++            m_widToUuid.insert(w->internalId(), w->uuid());
++            if (w->title() == "ukui-panel wayland preview") {
++                m_popupWinId = w->internalId();
++            }
++            if (w->title().contains("ukui-panel wayland preview")) {
++                m_popupWinIdList.append(w->internalId());
++            }
++        });
++
++    });
++
++    m_registry->setup();
++    m_connection->roundtrip();
++
++}
++
++QUuid WaylandSource::getUuidFromWid(qint64 winId)
++{
++    QUuid uuid = m_widToUuid.value(winId);
++    if (uuid != "") {
++        qDebug() << __func__ << "Window winId is :" << winId;
++        qDebug() << __func__ <<"Window uuid is :" << uuid;
++        return uuid;
++    } else {
++        qDebug() << "Can't get window uuid from winId" << winId;
++        return "";
++    }
++}
++
++qint64 WaylandSource::getWinIdFromUuid(QUuid uuid)
++{
++    qint64 winId = m_widToUuid.key(uuid);
++    if (winId != 0) {
++        qDebug() << __func__ << "Window winId is :" << winId;
++        return winId;
++    } else {
++        qDebug() << "Can't get window winId from uuid" << winId;
++        return 0;
++    }
++
++}
++
++WaylandPreviewPopup::WaylandPreviewPopup(UKUITaskGroup *group)
++{
++
++    Q_INIT_RESOURCE(qml);
++
++    m_group = group;
++
++    setWindowFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
++    QSizePolicy sizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
++    setSizePolicy(sizePolicy);
++    setWindowIcon(getWindowIcon());
++    setWindowTitle("ukui-panel wayland preview");
++
++    qmlRegisterType<IconTheme>("org.ukui.panel.core", 1, 0, "IconTheme");
++    if (m_group->plugin()->panel()->isHorizontal()) {
++        setLayout(new QHBoxLayout);
++    } else {
++        setLayout(new QVBoxLayout);
++    }
++    layout()->setSpacing(8);
++    layout()->setMargin(0);
++
++    //wayland resource
++    m_waylandSource = new WaylandSource(this);
++
++    m_hideTimer.setSingleShot(true);
++    m_hideTimer.setInterval(400);
++    connect(&m_hideTimer, &QTimer::timeout, this, &WaylandPreviewPopup::delayHidePopup);
++
++}
++
++WaylandPreviewPopup::~WaylandPreviewPopup()
++{
++}
++
++void WaylandPreviewPopup::addWaylandPreviewToPopup(QList<qint64> windowIdList)
++{
++    for (int i = 0; i < windowIdList.size(); i++) {
++        QUuid uuid = m_waylandSource->getUuidFromWid(windowIdList.at(i));
++        if (m_waylandWidgetHash.keys().contains(uuid)) {
++            continue;
++        }
++        waylandPreviewAdded(uuid);
++    }
++    this->setFixedSize(windowIdList.size() * WAYLAND_PREVIEW_WIDTH, WAYLAND_PREVIEW_HEIGHT);
++    if (m_group->plugin()->panel()->isHorizontal()) {
++        int screenwidth = QGuiApplication::screens().at(0)->geometry().width();
++        if (this->width() > screenwidth) {
++            this->setFixedWidth(screenwidth);
++        }
++    } else {
++        if (this->height() > QGuiApplication::screens().at(0)->geometry().height()) {
++            this->setFixedHeight(QGuiApplication::screens().at(0)->geometry().height());
++        }
++    }
++}
++
++void WaylandPreviewPopup::waylandPreviewAdded(QUuid uuid)
++{
++    //wayland preview
++    m_waylandPreview = new QQuickView(this->windowHandle());
++    m_waylandPreview->rootContext()->setContextProperty("waylandPreview", this);
++    m_waylandPreview->setSource(QUrl("qrc:/qml/WaylandPreviewItem.qml"));
++    m_waylandPreview->setResizeMode(QQuickView::SizeRootObjectToView);
++    QSurfaceFormat surfaceFormat;
++    surfaceFormat.setDepthBufferSize(24);
++    surfaceFormat.setStencilBufferSize(8);
++    surfaceFormat.setAlphaBufferSize(8);//设置透明通道位数
++    m_waylandPreview->setFormat(surfaceFormat);
++    m_waylandPreview->setClearBeforeRendering(true);
++
++    //wayland preview Item. For connecting qml signals
++    m_waylandPreviewItem = m_waylandPreview->rootObject();
++    QObject::connect(m_waylandPreviewItem, SIGNAL(sendUuid(QString)), this, SLOT(activeApplication(QString)));
++    QObject::connect(m_waylandPreviewItem, SIGNAL(enterWlPreview()), this, SLOT(keepShow()));
++    QObject::connect(m_waylandPreviewItem, SIGNAL(leaveWlPreview()), this, SLOT(keepLeave()));
++    QObject::connect(m_waylandPreviewItem, SIGNAL(sendRightButtonClicked(QString)), this, SLOT(rightButtonMenu(QString)));
++
++    //wayland preview widget
++    m_waylandPreviewWidget = QWidget::createWindowContainer(m_waylandPreview, this);
++    m_waylandRecl = m_waylandPreviewItem->findChild<QObject *>("waylandThumbnail");
++    m_waylandRecl->setProperty("windowUuid", uuid);
++    m_waylandWidgetHash.insert(uuid, m_waylandPreviewWidget);
++    this->layout()->addWidget(m_waylandPreviewWidget);
++}
++
++void WaylandPreviewPopup::removeWaylandPreFromPopup(qint64 windowId)
++{
++    QUuid uuid = m_waylandSource->getUuidFromWid(windowId);
++    waylandPreviewRemove(uuid);
++
++}
++
++void WaylandPreviewPopup::waylandPreviewRemove(QUuid uuid)
++{
++    QWidget *waylandwidget = m_waylandWidgetHash.value(uuid);
++    this->layout()->removeWidget(waylandwidget);
++    waylandwidget->deleteLater();
++}
++
++QIcon WaylandPreviewPopup::getWindowIcon()
++{
++    return WindowManager::getWindowIcon(m_group->sdkWindowId());
++}
++
++QString WaylandPreviewPopup::getWindowTitle()
++{
++    return WindowManager::getWindowTitle(m_group->sdkWindowId());
++}
++
++void WaylandPreviewPopup::show()
++{
++    QWidget::show();
++    kdk::WindowManager::setSkipSwitcher(this->windowHandle(), true);
++    kdk::WindowManager::setSkipTaskBar(this->windowHandle(), true);
++    setPopupGeometry();
++}
++
++void WaylandPreviewPopup::hide()
++{
++    qDebug() << __func__;
++    if (!m_isKeepShow) {
++        kdk::WindowManager::closeWindow(m_waylandSource->m_popupWinId);
++    }
++
++    if (m_waylandSource->m_popupWinIdList.size() > 1) {
++        //more than one preview is showing, and their titles are different. Need to close them all.
++        for (int i = 0; i < m_waylandSource->m_popupWinIdList.size(); i++) {
++            kdk::WindowManager::closeWindow(m_waylandSource->m_popupWinIdList.at(i));
++        }
++    }
++}
++
++void WaylandPreviewPopup::keepShow()
++{
++    if (m_hideTimer.isActive()) {
++        m_hideTimer.stop();
++    }
++    m_isKeepShow = true;
++}
++
++void WaylandPreviewPopup::keepLeave()
++{
++    m_isKeepShow = false;
++    m_hideTimer.start();
++}
++
++void WaylandPreviewPopup::delayHidePopup()
++{
++    hide();
++}
++
++void WaylandPreviewPopup::rightButtonMenu(QString uuid)
++{
++    qDebug() << __func__;
++    m_isKeepShow = true;
++    m_previewWinId = m_waylandSource->getWinIdFromUuid(uuid);
++    WindowInfo info = WindowManager::getwindowInfo(m_previewWinId);
++
++    QMenu * menu = new QMenu(this);
++    menu->setAttribute(Qt::WA_DeleteOnClose);
++    /* 对应预览图右键功能 关闭 还原 最大化  最小化 置顶 取消置顶*/
++    QAction *close = menu->addAction(QIcon::fromTheme("window-close-symbolic"), tr("close"));
++    QAction *restore = menu->addAction(QIcon::fromTheme("window-restore-symbolic"), tr("restore"));
++    QAction *maxim = menu->addAction(QIcon::fromTheme("window-maximize-symbolic"), tr("maximaze"));
++    maxim->setEnabled(!info.isMaximized());
++    QAction *minim = menu->addAction(QIcon::fromTheme("window-minimize-symbolic"), tr("minimize"));
++    QAction *above = menu->addAction(QIcon::fromTheme("ukui-fixed-symbolic"), tr("above"));
++    QAction *clear = menu->addAction(QIcon::fromTheme("ukui-unfixed-symbolic"), tr("clear"));
++
++    connect(close, SIGNAL(triggered()), this, SLOT(closeApplication()));
++    connect(restore, SIGNAL(triggered()), this, SLOT(deMaximizeApplication()));
++    connect(maxim, SIGNAL(triggered()), this, SLOT(maximizeApplication()));
++    connect(minim, SIGNAL(triggered()), this, SLOT(minimizeApplication()));
++    connect(above, SIGNAL(triggered()), this, SLOT(setWindowKeepAbove()));
++    connect(clear, SIGNAL(triggered()), this, SLOT(setWindowClearAbove()));
++    above->setEnabled(!info.isKeepAbove());
++    clear->setEnabled(info.isKeepAbove());
++    menu->exec(cursor().pos());
++    menu->show();
++    QObject::connect(menu, &QMenu::destroyed, this, [&](){
++        m_isKeepShow = false;
++    });
++
++}
++
++void WaylandPreviewPopup::activeApplication(QString uuid)
++{
++    qDebug() << __func__ << uuid;
++    qint64 winId = m_waylandSource->getWinIdFromUuid(uuid);
++    WindowInfo info = WindowManager::getwindowInfo(winId);
++    WindowManager::activateWindow(winId);
++
++    this->hide();
++}
++
++void WaylandPreviewPopup::closeApplication()
++{
++    WindowManager::closeWindow(m_previewWinId);
++    hide();
++}
++
++void WaylandPreviewPopup::deMaximizeApplication()
++{
++    WindowManager::activateWindow(m_previewWinId);
++    hide();
++}
++
++void WaylandPreviewPopup::maximizeApplication()
++{
++    WindowManager::maximizeWindow(m_previewWinId);
++    hide();
++}
++
++void WaylandPreviewPopup::minimizeApplication()
++{
++    WindowManager::minimizeWindow(m_previewWinId);
++    hide();
++}
++
++void WaylandPreviewPopup::setWindowKeepAbove()
++{
++    WindowManager::activateWindow(m_previewWinId);
++    WindowManager::keepWindowAbove(m_previewWinId);
++    hide();
++}
++
++void WaylandPreviewPopup::setWindowClearAbove()
++{
++    WindowManager::keepWindowAbove(m_previewWinId);
++    hide();
++}
++
++void WaylandPreviewPopup::setPopupGeometry()
++{
++    int previewPosition = 0;
++
++    if (m_group->plugin()->panel()->isHorizontal()) {
++        if (this->size().width()/2 < QCursor::pos().x()) {
++            previewPosition = 0 - this->size().width()/2 + m_group->plugin()->panel()->panelSize()/2;
++        } else {
++            previewPosition = 0 -(QCursor::pos().x() + m_group->plugin()->panel()->panelSize()/2);
++        }
++        QRect rect = calculatePopupWindowPos(m_group->mapToGlobal(QPoint(previewPosition,0)), this->size());
++        kdk::WindowManager::setGeometry(this->windowHandle(), rect);
++    } else {
++        if (this->size().height()/2 < QCursor::pos().y()) {
++            previewPosition = 0 - this->size().height()/2 + m_group->plugin()->panel()->panelSize()/2;
++        } else {
++            previewPosition = 0 -(QCursor::pos().y() + m_group->plugin()->panel()->panelSize()/2);
++        }
++        QRect rect = calculatePopupWindowPos(m_group->mapToGlobal(QPoint(previewPosition,0)), this->size());
++        kdk::WindowManager::setGeometry(this->windowHandle(), rect);
++    }
++}
++
++QRect WaylandPreviewPopup::calculatePopupWindowPos(QPoint const & absolutePos, QSize const & windowSize) const
++{
++    int margin = 8;
++    int panelsize = m_group->plugin()->panel()->panelSize();
++    QRect currentScreenGeometry = QGuiApplication::screens().at(0)->geometry();
++
++    QRect rect = m_group->plugin()->panel()->calculatePopupWindowPos(absolutePos, windowSize);
++
++    int x = rect.x(), y = rect.y();
++    switch (m_group->plugin()->panel()->position())
++    {
++    case IUKUIPanel::PositionTop:
++        y = rect.y() + margin;
++        break;
++
++    case IUKUIPanel::PositionBottom:
++        y = currentScreenGeometry.height() - panelsize - (this->height()) - margin;
++        break;
++
++    case IUKUIPanel::PositionLeft:
++        x = rect.x() + margin;
++        break;
++
++    case IUKUIPanel::PositionRight:
++        x = currentScreenGeometry.width() - panelsize - this->width() - margin;
++        break;
++    }
++    QRect res(QPoint(x, y), windowSize);
++    return res;
++}
+diff --git a/plugin-taskbar/waylandpreviewpopup.h b/plugin-taskbar/waylandpreviewpopup.h
+new file mode 100644
+index 0000000..fb98ab1
+--- /dev/null
++++ b/plugin-taskbar/waylandpreviewpopup.h
+@@ -0,0 +1,92 @@
++#ifndef WAYLANDPREVIEWPOPUP_H
++#define WAYLANDPREVIEWPOPUP_H
++//Qt
++#include <QWidget>
++#include <QMap>
++#include <QtQuick/QQuickView>
++//KDE
++#include <KWayland/Client/plasmawindowmanagement.h>
++#include <KWayland/Client/registry.h>
++#include <KWayland/Client/connection_thread.h>
++//SDK
++#include <windowmanager/windowmanager.h>
++//ukui-panel
++#include "ukuitaskgroup.h"
++#include "icontheme.h"
++
++#define WAYLAND_PREVIEW_WIDTH  380
++#define WAYLAND_PREVIEW_HEIGHT 220
++
++class WaylandSource : public QObject
++{
++    Q_OBJECT
++public:
++    explicit WaylandSource(QObject *parent = nullptr);
++
++    QUuid getUuidFromWid(qint64 winId);
++    qint64 getWinIdFromUuid(QUuid uuid);
++    WindowId m_popupWinId;
++    QList<WindowId> m_popupWinIdList;
++
++
++signals:
++
++private:
++    KWayland::Client::Registry *m_registry = nullptr;
++    KWayland::Client::PlasmaWindowManagement *m_windowManagement = nullptr;
++    KWayland::Client::ConnectionThread *m_connection = nullptr;
++
++    QMap<qint32, QUuid> m_widToUuid;
++};
++
++class WaylandPreviewPopup : public QWidget
++{
++    Q_OBJECT
++public:
++    WaylandPreviewPopup(UKUITaskGroup *group);
++    ~WaylandPreviewPopup();
++
++    Q_INVOKABLE QIcon getWindowIcon();
++    Q_INVOKABLE QString getWindowTitle();
++
++    void addWaylandPreviewToPopup(QList<qint64> windowIdList);
++    void removeWaylandPreFromPopup(qint64 windowId);
++    void hide();
++    void show();
++
++private:
++    UKUITaskGroup *m_group;
++    QQuickView *m_waylandPreview;
++    QWidget *m_waylandPreviewWidget;
++    QObject *m_waylandPreviewItem;
++    QObject *m_waylandRecl;
++    WaylandSource *m_waylandSource;
++    WindowId m_previewWinId;
++    QHash<QUuid, QWidget*> m_waylandWidgetHash;
++    QTimer m_hideTimer;
++    bool m_isKeepShow = false;
++
++
++    void waylandPreviewAdded(QUuid uuid);
++    void waylandPreviewRemove(QUuid uuid);
++    void setPopupGeometry();
++    QRect calculatePopupWindowPos(QPoint const & absolutePos, QSize const & windowSize) const;
++
++private slots:
++    void keepShow();
++    void keepLeave();
++    void activeApplication(QString uuid);
++    void rightButtonMenu(QString uuid);
++    void delayHidePopup();
++
++    //rightButton click slot
++    void closeApplication();
++    void deMaximizeApplication();
++    void maximizeApplication();
++    void minimizeApplication();
++    void setWindowKeepAbove();
++    void setWindowClearAbove();
++
++};
++
++#endif // WAYLANDPREVIEWPOPUP_H
