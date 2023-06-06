@@ -1,3 +1,9 @@
+ukui-panel (4.0.0.0-ok0.7) yangtze; urgency=medium
+
+  * fix: #I72LCE:【wayland】【任务栏】打开任意应用，鼠标悬浮在任务栏图标上，无缩略图
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Tue, 06 Jun 2023 18:12:15 +0800
+
 ukui-panel (4.0.0.0-ok0.6) yangtze; urgency=medium
 
   * close: #I77O3F, 修复切换平板模式，仍存在pc模式任务栏.
