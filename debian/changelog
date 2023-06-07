@@ -1,3 +1,9 @@
+ukui-panel (4.0.0.0-ok0.8) yangtze; urgency=medium
+
+  * 解决0.7编译失败问题
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 07 Jun 2023 18:16:03 +0800
+
 ukui-panel (4.0.0.0-ok0.7) yangtze; urgency=medium
 
   * fix: #I72LCE:【wayland】【任务栏】打开任意应用，鼠标悬浮在任务栏图标上，无缩略图
