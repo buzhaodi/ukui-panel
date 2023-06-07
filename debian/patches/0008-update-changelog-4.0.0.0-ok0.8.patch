@@ -1,0 +1,66 @@
+From: buxiaoqing <buxiaoqing@kylinos.cn>
+Date: Wed, 7 Jun 2023 18:20:22 +0800
+Subject: update changelog : 4.0.0.0-ok0.8
+
+---
+ panel-daemon/CMakeLists.txt                       |  2 +-
+ plugin-statusnotifier/statusnotiferscrollarea.cpp | 14 ++++++++++++++
+ plugin-statusnotifier/statusnotiferscrollarea.h   |  1 +
+ 3 files changed, 16 insertions(+), 1 deletion(-)
+
+diff --git a/panel-daemon/CMakeLists.txt b/panel-daemon/CMakeLists.txt
+index e58e87e..e49da1c 100644
+--- a/panel-daemon/CMakeLists.txt
++++ b/panel-daemon/CMakeLists.txt
+@@ -22,7 +22,7 @@ find_package(Qt5DBus REQUIRED)
+ find_package(PkgConfig REQUIRED)
+ find_package(KF5WindowSystem REQUIRED)
+ 
+-pkg_check_modules(GLIB2 REQUIRED glib-2.0 gio-2.0 udisks2)
++pkg_check_modules(GLIB2 REQUIRED glib-2.0 gio-2.0)
+ pkg_check_modules(QGS REQUIRED gsettings-qt)
+ 
+ include_directories(${GLIB2_INCLUDE_DIRS})
+diff --git a/plugin-statusnotifier/statusnotiferscrollarea.cpp b/plugin-statusnotifier/statusnotiferscrollarea.cpp
+index 4ad44cf..0b6f53d 100644
+--- a/plugin-statusnotifier/statusnotiferscrollarea.cpp
++++ b/plugin-statusnotifier/statusnotiferscrollarea.cpp
+@@ -64,6 +64,14 @@ StatusNotiferScrollArea::StatusNotiferScrollArea(IUKUIPanelPlugin *plugin, QWidg
+         settings->setValue("alignment",alignmentBackup);
+     }
+ 
++    //监听平板和PC模式切换
++    QDBusConnection::sessionBus().connect("com.kylin.statusmanager.interface",
++                                          "/",
++                                          "com.kylin.statusmanager.interface",
++                                          "mode_change_signal",
++                                          this,
++                                          SLOT(tabletPcSwitch(bool)));
++
+     //监听托盘应用注册
+     m_watcher = new StatusNotifierWatcher;
+     connect(m_watcher, &StatusNotifierWatcher::StatusNotifierItemRegistered,
+@@ -555,5 +563,11 @@ QString StatusNotiferScrollArea::getDisplayId(QString pid)
+     }
+ }
+ 
++void StatusNotiferScrollArea::tabletPcSwitch(bool state)
++{
++    if(!state) { //切换回PC模式时刷新托盘
++        resetLayout();
++    }
++}
+ 
+ 
+diff --git a/plugin-statusnotifier/statusnotiferscrollarea.h b/plugin-statusnotifier/statusnotiferscrollarea.h
+index 5854c8a..780fb9f 100644
+--- a/plugin-statusnotifier/statusnotiferscrollarea.h
++++ b/plugin-statusnotifier/statusnotiferscrollarea.h
+@@ -74,6 +74,7 @@ public Q_SLOTS:
+ private Q_SLOTS:
+     void switchButtons(StatusNotifierButtonAbstract *srcButton, StatusNotifierButtonAbstract *dstButton);
+     void arrowbtnAddButton(StatusNotifierButtonAbstract *srcButton, StatusNotifierButtonAbstract *dstButton);
++    void tabletPcSwitch(bool state);
+ 
+ private:
+     void saveSettings(QString button1,QString button2);
