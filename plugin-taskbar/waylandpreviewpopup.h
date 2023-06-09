@@ -64,12 +64,14 @@ private:
     WindowId m_previewWinId;
     QHash<QUuid, QWidget*> m_waylandWidgetHash;
     QTimer m_hideTimer;
+    QWidget *m_widget;
     bool m_isKeepShow = false;
 
 
     void waylandPreviewAdded(QUuid uuid);
     void waylandPreviewRemove(QUuid uuid);
     void setPopupGeometry();
+    void removeAllWidgets();
     QRect calculatePopupWindowPos(QPoint const & absolutePos, QSize const & windowSize) const;
 
 private slots:

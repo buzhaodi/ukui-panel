@@ -79,7 +79,8 @@ WaylandPreviewPopup::WaylandPreviewPopup(UKUITaskGroup *group)
     } else {
         setLayout(new QVBoxLayout);
     }
-    layout()->setSpacing(8);
+    this->setAttribute(Qt::WA_TranslucentBackground);
+    layout()->setSpacing(0);
     layout()->setMargin(0);
 
     //wayland resource
@@ -97,13 +98,27 @@ WaylandPreviewPopup::~WaylandPreviewPopup()
 
 void WaylandPreviewPopup::addWaylandPreviewToPopup(QList<qint64> windowIdList)
 {
+    if (this->layout()->count() > 0) {
+        removeAllWidgets();
+    }
+    m_widget = new QWidget(this);
+    m_widget->setAttribute(Qt::WA_TranslucentBackground);
+    if (m_group->plugin()->panel()->isHorizontal()) {
+        m_widget->setLayout(new QHBoxLayout);
+    } else {
+        m_widget->setLayout(new QVBoxLayout);
+    }
+
     for (int i = 0; i < windowIdList.size(); i++) {
         QUuid uuid = m_waylandSource->getUuidFromWid(windowIdList.at(i));
-        if (m_waylandWidgetHash.keys().contains(uuid)) {
-            continue;
-        }
+//        if (m_waylandWidgetHash.keys().contains(uuid)) {
+//            continue;
+//        }
         waylandPreviewAdded(uuid);
     }
+
+    this->layout()->addWidget(m_widget);
+
     if (m_group->plugin()->panel()->isHorizontal()) {
         this->setFixedSize(windowIdList.size() * WAYLAND_PREVIEW_WIDTH, WAYLAND_PREVIEW_HEIGHT);
         int screenwidth = QGuiApplication::screens().at(0)->geometry().width();
@@ -144,7 +159,7 @@ void WaylandPreviewPopup::waylandPreviewAdded(QUuid uuid)
     m_waylandRecl = m_waylandPreviewItem->findChild<QObject *>("waylandThumbnail");
     m_waylandRecl->setProperty("windowUuid", uuid);
     m_waylandWidgetHash.insert(uuid, m_waylandPreviewWidget);
-    this->layout()->addWidget(m_waylandPreviewWidget);
+    m_widget->layout()->addWidget(m_waylandPreviewWidget);
 }
 
 void WaylandPreviewPopup::removeWaylandPreFromPopup(qint64 windowId)
@@ -159,6 +174,26 @@ void WaylandPreviewPopup::waylandPreviewRemove(QUuid uuid)
     QWidget *waylandwidget = m_waylandWidgetHash.value(uuid);
     this->layout()->removeWidget(waylandwidget);
     waylandwidget->deleteLater();
+}
+
+void WaylandPreviewPopup::removeAllWidgets()
+{
+    if (m_widget) {
+        this->layout()->removeWidget(m_widget);
+        QHBoxLayout *hLayout = dynamic_cast<QHBoxLayout*>(m_widget->layout());
+        QVBoxLayout *vLayout = dynamic_cast<QVBoxLayout*>(m_widget->layout());
+        if (hLayout != NULL) {
+            hLayout->deleteLater();
+            hLayout = NULL;
+        }
+        if (vLayout != NULL) {
+            vLayout->deleteLater();
+            vLayout = NULL;
+        }
+        m_widget->deleteLater();
+        m_widget = NULL;
+    }
+
 }
 
 QIcon WaylandPreviewPopup::getWindowIcon()
