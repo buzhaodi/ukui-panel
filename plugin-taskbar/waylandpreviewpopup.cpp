@@ -104,13 +104,14 @@ void WaylandPreviewPopup::addWaylandPreviewToPopup(QList<qint64> windowIdList)
         }
         waylandPreviewAdded(uuid);
     }
-    this->setFixedSize(windowIdList.size() * WAYLAND_PREVIEW_WIDTH, WAYLAND_PREVIEW_HEIGHT);
     if (m_group->plugin()->panel()->isHorizontal()) {
+        this->setFixedSize(windowIdList.size() * WAYLAND_PREVIEW_WIDTH, WAYLAND_PREVIEW_HEIGHT);
         int screenwidth = QGuiApplication::screens().at(0)->geometry().width();
         if (this->width() > screenwidth) {
             this->setFixedWidth(screenwidth);
         }
     } else {
+        this->setFixedSize(WAYLAND_PREVIEW_WIDTH, windowIdList.size() * WAYLAND_PREVIEW_HEIGHT);
         if (this->height() > QGuiApplication::screens().at(0)->geometry().height()) {
             this->setFixedHeight(QGuiApplication::screens().at(0)->geometry().height());
         }
