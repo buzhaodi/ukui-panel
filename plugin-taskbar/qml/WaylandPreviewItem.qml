@@ -23,7 +23,7 @@ Item {
         spacing : 0
         anchors.fill : parent
 
-        TitleComponent{
+        TitleComponent {
             height: 40
             Layout.fillWidth: true
             visible: true
@@ -33,6 +33,12 @@ Item {
             id : previewArea
             Layout.fillWidth: true
             Layout.fillHeight: true
+            property bool  isHidden: waylandPreview.isWindowHide
+            onIsHiddenChanged: {
+                if (waylandPreview.isWindowHide) {
+                    waylandThumbnail.windowUuid = ""
+                }
+            }
             //Wayland环境下 缩略图
             PipeWireThumbnail{
                 id: waylandThumbnail

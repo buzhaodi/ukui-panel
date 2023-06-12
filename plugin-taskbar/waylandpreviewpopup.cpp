@@ -193,7 +193,6 @@ void WaylandPreviewPopup::removeAllWidgets()
         m_widget->deleteLater();
         m_widget = NULL;
     }
-
 }
 
 QIcon WaylandPreviewPopup::getWindowIcon()
@@ -208,6 +207,9 @@ QString WaylandPreviewPopup::getWindowTitle()
 
 void WaylandPreviewPopup::show()
 {
+    m_isHiden = false;
+    emit hideStatusChanged();
+
     QWidget::show();
     kdk::WindowManager::setSkipSwitcher(this->windowHandle(), true);
     kdk::WindowManager::setSkipTaskBar(this->windowHandle(), true);
@@ -216,6 +218,9 @@ void WaylandPreviewPopup::show()
 
 void WaylandPreviewPopup::hide()
 {
+    m_isHiden = true;
+    emit hideStatusChanged();
+
     qDebug() << __func__;
     if (!m_isKeepShow) {
         kdk::WindowManager::closeWindow(m_waylandSource->m_popupWinId);
