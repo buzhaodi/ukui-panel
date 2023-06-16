@@ -306,14 +306,14 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
     if (m_interface->isValid()) {
         QDBusReply<bool> status = m_interface->call("get_current_tabletmode");
         setPanelHide(status);
-        QDBusConnection::sessionBus().connect("com.kylin.statusmanager.interface","/",
-                                 "com.kylin.statusmanager.interface","mode_change_signal",
-                                 this,SLOT(setPanelHide(bool)));
     } else {
         qWarning()<<"Cann't connect kylin-status-manager";
         setPanelHide(false);
-        QTimer::singleShot(1000,[this] { connectToStatusManager();});
     }
+    QDBusConnection::sessionBus().connect("com.kylin.statusmanager.interface","/",
+                             "com.kylin.statusmanager.interface","mode_change_signal",
+                             this,SLOT(setPanelHide(bool)));
+
     qDebug()<<"Panel :: show UKuiPanel finished";	
     //给session发信号，告知任务栏已经启动完成，可以启动下一个组件
     QDBusInterface interface(UKUI_SERVICE,
@@ -1221,23 +1221,6 @@ bool UKUIPanel::isPluginSingletonAndRunnig(QString const & pluginId) const
         return false;
     else
         return plugin->iPlugin()->flags().testFlag(IUKUIPanelPlugin::SingleInstance);
-}
-
-void UKUIPanel::connectToStatusManager()
-{
-    m_interface = new QDBusInterface("com.kylin.statusmanager.interface","/",
-                                     "com.kylin.statusmanager.interface",
-                                     QDBusConnection::sessionBus(),this);
-
-    if (m_interface->isValid()) {
-        QDBusReply<bool> status = m_interface->call("get_current_tabletmode");
-        setPanelHide(status);
-        QDBusConnection::sessionBus().connect("com.kylin.statusmanager.interface","/",
-                                              "com.kylin.statusmanager.interface","mode_change_signal",
-                                              this,SLOT(setPanelHide(bool)));
-    } else {
-        QTimer::singleShot(1000,[this] { connectToStatusManager();});
-    }
 }
 
 void UKUIPanel::connectToServer(){

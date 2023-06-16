@@ -48,6 +48,7 @@ public:
 
     Q_INVOKABLE QIcon getWindowIcon();
     Q_INVOKABLE QString getWindowTitle();
+    Q_PROPERTY(bool isWindowHide READ getWindowHideStatus NOTIFY hideStatusChanged);
 
     void addWaylandPreviewToPopup(QList<qint64> windowIdList);
     void removeWaylandPreFromPopup(qint64 windowId);
@@ -64,12 +65,16 @@ private:
     WindowId m_previewWinId;
     QHash<QUuid, QWidget*> m_waylandWidgetHash;
     QTimer m_hideTimer;
+    QWidget *m_widget;
     bool m_isKeepShow = false;
+    bool m_isHiden = true;
 
 
     void waylandPreviewAdded(QUuid uuid);
     void waylandPreviewRemove(QUuid uuid);
     void setPopupGeometry();
+    void removeAllWidgets();
+    bool getWindowHideStatus() {return m_isHiden;}
     QRect calculatePopupWindowPos(QPoint const & absolutePos, QSize const & windowSize) const;
 
 private slots:
@@ -86,6 +91,9 @@ private slots:
     void minimizeApplication();
     void setWindowKeepAbove();
     void setWindowClearAbove();
+
+signals:
+    void hideStatusChanged();
 
 };
 

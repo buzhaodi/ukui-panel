@@ -662,8 +662,6 @@ private:
     int m_moveLock = -1;
 
     void connectToServer();
-    void connectToStatusManager();
-
 
 private Q_SLOTS:
     void keyChangedSlot(const QString &key);
@@ -677,7 +675,7 @@ public:
     QGSettings *m_transparencyGsettings;
     QTimer *m_time;
 
-    QDBusInterface *m_interface;
+    QDBusInterface *m_interface = nullptr;
 
 };
 
