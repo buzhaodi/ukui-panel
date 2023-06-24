@@ -600,12 +600,7 @@ void UKUIGroupPopup::showAllWindowByThumbnail()
     } else {
         m_widget->setLayout(new QVBoxLayout);
     }
-
-    if (m_useOpenGL && !m_isXrender) {
-        caculateQmlWidget();
-    } else {
-        caculateTaskWidget();
-    }
+    caculateTaskWidget();
 
     m_group->plugin()->willShowWindow(this);
     this->layout()->addWidget(m_widget);
