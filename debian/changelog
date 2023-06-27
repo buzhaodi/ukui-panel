@@ -1,3 +1,9 @@
+ukui-panel (4.0.0.0-ok0.9) yangtze; urgency=medium
+
+  * X环境下预览图退回静态预览
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Tue, 27 Jun 2023 17:04:44 +0800
+
 ukui-panel (4.0.0.0-ok0.8) yangtze; urgency=medium
 
   * 解决0.7编译失败问题

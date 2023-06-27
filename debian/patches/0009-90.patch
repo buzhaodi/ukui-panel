@@ -1,0 +1,276 @@
+From: =?utf-8?b?5Y2c6JCn5bqG?= <9500352+nicole_123@user.noreply.gitee.com>
+Date: Tue, 27 Jun 2023 09:11:47 +0000
+Subject: =?utf-8?b?ITkwIOeOr+Wig+S4i+WKqOaAgemihOiniOWtmOWcqOmXrumimO+8jA==?=
+ =?utf-8?b?5Li05pe26YeH55So6Z2Z5oCB6aKE6KeI5Zu+55qE5pa55byPIE1lcmdlIHB1bGwg?=
+ =?utf-8?b?cmVxdWVzdCAhOTAgZnJvbSDljZzokKfluoYvWEltYWdl?=
+
+---
+ panel/ukuipanel.cpp                       | 25 +++------------
+ panel/ukuipanel.h                         |  4 +--
+ plugin-taskbar/qml/WaylandPreviewItem.qml |  8 ++++-
+ plugin-taskbar/ukuigrouppopup.cpp         |  7 +---
+ plugin-taskbar/waylandpreviewpopup.cpp    | 53 +++++++++++++++++++++++++++----
+ plugin-taskbar/waylandpreviewpopup.h      |  8 +++++
+ 6 files changed, 68 insertions(+), 37 deletions(-)
+
+diff --git a/panel/ukuipanel.cpp b/panel/ukuipanel.cpp
+index f74023d..50e715b 100644
+--- a/panel/ukuipanel.cpp
++++ b/panel/ukuipanel.cpp
+@@ -306,14 +306,14 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
+     if (m_interface->isValid()) {
+         QDBusReply<bool> status = m_interface->call("get_current_tabletmode");
+         setPanelHide(status);
+-        QDBusConnection::sessionBus().connect("com.kylin.statusmanager.interface","/",
+-                                 "com.kylin.statusmanager.interface","mode_change_signal",
+-                                 this,SLOT(setPanelHide(bool)));
+     } else {
+         qWarning()<<"Cann't connect kylin-status-manager";
+         setPanelHide(false);
+-        QTimer::singleShot(1000,[this] { connectToStatusManager();});
+     }
++    QDBusConnection::sessionBus().connect("com.kylin.statusmanager.interface","/",
++                             "com.kylin.statusmanager.interface","mode_change_signal",
++                             this,SLOT(setPanelHide(bool)));
++
+     qDebug()<<"Panel :: show UKuiPanel finished";	
+     //给session发信号，告知任务栏已经启动完成，可以启动下一个组件
+     QDBusInterface interface(UKUI_SERVICE,
+@@ -1223,23 +1223,6 @@ bool UKUIPanel::isPluginSingletonAndRunnig(QString const & pluginId) const
+         return plugin->iPlugin()->flags().testFlag(IUKUIPanelPlugin::SingleInstance);
+ }
+ 
+-void UKUIPanel::connectToStatusManager()
+-{
+-    m_interface = new QDBusInterface("com.kylin.statusmanager.interface","/",
+-                                     "com.kylin.statusmanager.interface",
+-                                     QDBusConnection::sessionBus(),this);
+-
+-    if (m_interface->isValid()) {
+-        QDBusReply<bool> status = m_interface->call("get_current_tabletmode");
+-        setPanelHide(status);
+-        QDBusConnection::sessionBus().connect("com.kylin.statusmanager.interface","/",
+-                                              "com.kylin.statusmanager.interface","mode_change_signal",
+-                                              this,SLOT(setPanelHide(bool)));
+-    } else {
+-        QTimer::singleShot(1000,[this] { connectToStatusManager();});
+-    }
+-}
+-
+ void UKUIPanel::connectToServer(){
+     m_cloudInterface = new QDBusInterface("org.kylinssoclient.dbus",
+                                           "/org/kylinssoclient/path",
+diff --git a/panel/ukuipanel.h b/panel/ukuipanel.h
+index 8abaced..10c4b70 100644
+--- a/panel/ukuipanel.h
++++ b/panel/ukuipanel.h
+@@ -662,8 +662,6 @@ private:
+     int m_moveLock = -1;
+ 
+     void connectToServer();
+-    void connectToStatusManager();
+-
+ 
+ private Q_SLOTS:
+     void keyChangedSlot(const QString &key);
+@@ -677,7 +675,7 @@ public:
+     QGSettings *m_transparencyGsettings;
+     QTimer *m_time;
+ 
+-    QDBusInterface *m_interface;
++    QDBusInterface *m_interface = nullptr;
+ 
+ };
+ 
+diff --git a/plugin-taskbar/qml/WaylandPreviewItem.qml b/plugin-taskbar/qml/WaylandPreviewItem.qml
+index e87658c..6307a1e 100644
+--- a/plugin-taskbar/qml/WaylandPreviewItem.qml
++++ b/plugin-taskbar/qml/WaylandPreviewItem.qml
+@@ -23,7 +23,7 @@ Item {
+         spacing : 0
+         anchors.fill : parent
+ 
+-        TitleComponent{
++        TitleComponent {
+             height: 40
+             Layout.fillWidth: true
+             visible: true
+@@ -33,6 +33,12 @@ Item {
+             id : previewArea
+             Layout.fillWidth: true
+             Layout.fillHeight: true
++            property bool  isHidden: waylandPreview.isWindowHide
++            onIsHiddenChanged: {
++                if (waylandPreview.isWindowHide) {
++                    waylandThumbnail.windowUuid = ""
++                }
++            }
+             //Wayland环境下 缩略图
+             PipeWireThumbnail{
+                 id: waylandThumbnail
+diff --git a/plugin-taskbar/ukuigrouppopup.cpp b/plugin-taskbar/ukuigrouppopup.cpp
+index 8de4e84..1978fe7 100644
+--- a/plugin-taskbar/ukuigrouppopup.cpp
++++ b/plugin-taskbar/ukuigrouppopup.cpp
+@@ -600,12 +600,7 @@ void UKUIGroupPopup::showAllWindowByThumbnail()
+     } else {
+         m_widget->setLayout(new QVBoxLayout);
+     }
+-
+-    if (m_useOpenGL && !m_isXrender) {
+-        caculateQmlWidget();
+-    } else {
+-        caculateTaskWidget();
+-    }
++    caculateTaskWidget();
+ 
+     m_group->plugin()->willShowWindow(this);
+     this->layout()->addWidget(m_widget);
+diff --git a/plugin-taskbar/waylandpreviewpopup.cpp b/plugin-taskbar/waylandpreviewpopup.cpp
+index 6ccf85c..85db55c 100644
+--- a/plugin-taskbar/waylandpreviewpopup.cpp
++++ b/plugin-taskbar/waylandpreviewpopup.cpp
+@@ -79,7 +79,8 @@ WaylandPreviewPopup::WaylandPreviewPopup(UKUITaskGroup *group)
+     } else {
+         setLayout(new QVBoxLayout);
+     }
+-    layout()->setSpacing(8);
++    this->setAttribute(Qt::WA_TranslucentBackground);
++    layout()->setSpacing(0);
+     layout()->setMargin(0);
+ 
+     //wayland resource
+@@ -97,20 +98,35 @@ WaylandPreviewPopup::~WaylandPreviewPopup()
+ 
+ void WaylandPreviewPopup::addWaylandPreviewToPopup(QList<qint64> windowIdList)
+ {
++    if (this->layout()->count() > 0) {
++        removeAllWidgets();
++    }
++    m_widget = new QWidget(this);
++    m_widget->setAttribute(Qt::WA_TranslucentBackground);
++    if (m_group->plugin()->panel()->isHorizontal()) {
++        m_widget->setLayout(new QHBoxLayout);
++    } else {
++        m_widget->setLayout(new QVBoxLayout);
++    }
++
+     for (int i = 0; i < windowIdList.size(); i++) {
+         QUuid uuid = m_waylandSource->getUuidFromWid(windowIdList.at(i));
+-        if (m_waylandWidgetHash.keys().contains(uuid)) {
+-            continue;
+-        }
++//        if (m_waylandWidgetHash.keys().contains(uuid)) {
++//            continue;
++//        }
+         waylandPreviewAdded(uuid);
+     }
+-    this->setFixedSize(windowIdList.size() * WAYLAND_PREVIEW_WIDTH, WAYLAND_PREVIEW_HEIGHT);
++
++    this->layout()->addWidget(m_widget);
++
+     if (m_group->plugin()->panel()->isHorizontal()) {
++        this->setFixedSize(windowIdList.size() * WAYLAND_PREVIEW_WIDTH, WAYLAND_PREVIEW_HEIGHT);
+         int screenwidth = QGuiApplication::screens().at(0)->geometry().width();
+         if (this->width() > screenwidth) {
+             this->setFixedWidth(screenwidth);
+         }
+     } else {
++        this->setFixedSize(WAYLAND_PREVIEW_WIDTH, windowIdList.size() * WAYLAND_PREVIEW_HEIGHT);
+         if (this->height() > QGuiApplication::screens().at(0)->geometry().height()) {
+             this->setFixedHeight(QGuiApplication::screens().at(0)->geometry().height());
+         }
+@@ -143,7 +159,7 @@ void WaylandPreviewPopup::waylandPreviewAdded(QUuid uuid)
+     m_waylandRecl = m_waylandPreviewItem->findChild<QObject *>("waylandThumbnail");
+     m_waylandRecl->setProperty("windowUuid", uuid);
+     m_waylandWidgetHash.insert(uuid, m_waylandPreviewWidget);
+-    this->layout()->addWidget(m_waylandPreviewWidget);
++    m_widget->layout()->addWidget(m_waylandPreviewWidget);
+ }
+ 
+ void WaylandPreviewPopup::removeWaylandPreFromPopup(qint64 windowId)
+@@ -160,6 +176,25 @@ void WaylandPreviewPopup::waylandPreviewRemove(QUuid uuid)
+     waylandwidget->deleteLater();
+ }
+ 
++void WaylandPreviewPopup::removeAllWidgets()
++{
++    if (m_widget) {
++        this->layout()->removeWidget(m_widget);
++        QHBoxLayout *hLayout = dynamic_cast<QHBoxLayout*>(m_widget->layout());
++        QVBoxLayout *vLayout = dynamic_cast<QVBoxLayout*>(m_widget->layout());
++        if (hLayout != NULL) {
++            hLayout->deleteLater();
++            hLayout = NULL;
++        }
++        if (vLayout != NULL) {
++            vLayout->deleteLater();
++            vLayout = NULL;
++        }
++        m_widget->deleteLater();
++        m_widget = NULL;
++    }
++}
++
+ QIcon WaylandPreviewPopup::getWindowIcon()
+ {
+     return WindowManager::getWindowIcon(m_group->sdkWindowId());
+@@ -172,6 +207,9 @@ QString WaylandPreviewPopup::getWindowTitle()
+ 
+ void WaylandPreviewPopup::show()
+ {
++    m_isHiden = false;
++    emit hideStatusChanged();
++
+     QWidget::show();
+     kdk::WindowManager::setSkipSwitcher(this->windowHandle(), true);
+     kdk::WindowManager::setSkipTaskBar(this->windowHandle(), true);
+@@ -180,6 +218,9 @@ void WaylandPreviewPopup::show()
+ 
+ void WaylandPreviewPopup::hide()
+ {
++    m_isHiden = true;
++    emit hideStatusChanged();
++
+     qDebug() << __func__;
+     if (!m_isKeepShow) {
+         kdk::WindowManager::closeWindow(m_waylandSource->m_popupWinId);
+diff --git a/plugin-taskbar/waylandpreviewpopup.h b/plugin-taskbar/waylandpreviewpopup.h
+index fb98ab1..d329435 100644
+--- a/plugin-taskbar/waylandpreviewpopup.h
++++ b/plugin-taskbar/waylandpreviewpopup.h
+@@ -48,6 +48,7 @@ public:
+ 
+     Q_INVOKABLE QIcon getWindowIcon();
+     Q_INVOKABLE QString getWindowTitle();
++    Q_PROPERTY(bool isWindowHide READ getWindowHideStatus NOTIFY hideStatusChanged);
+ 
+     void addWaylandPreviewToPopup(QList<qint64> windowIdList);
+     void removeWaylandPreFromPopup(qint64 windowId);
+@@ -64,12 +65,16 @@ private:
+     WindowId m_previewWinId;
+     QHash<QUuid, QWidget*> m_waylandWidgetHash;
+     QTimer m_hideTimer;
++    QWidget *m_widget;
+     bool m_isKeepShow = false;
++    bool m_isHiden = true;
+ 
+ 
+     void waylandPreviewAdded(QUuid uuid);
+     void waylandPreviewRemove(QUuid uuid);
+     void setPopupGeometry();
++    void removeAllWidgets();
++    bool getWindowHideStatus() {return m_isHiden;}
+     QRect calculatePopupWindowPos(QPoint const & absolutePos, QSize const & windowSize) const;
+ 
+ private slots:
+@@ -87,6 +92,9 @@ private slots:
+     void setWindowKeepAbove();
+     void setWindowClearAbove();
+ 
++signals:
++    void hideStatusChanged();
++
+ };
+ 
+ #endif // WAYLANDPREVIEWPOPUP_H
