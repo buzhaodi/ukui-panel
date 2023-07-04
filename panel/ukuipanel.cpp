@@ -888,7 +888,8 @@ void UKUIPanel::setPosition(int screen, IUKUIPanel::Position position, bool save
 
     realign();
     m_gsettings->set(PANEL_POSITION_KEY,position);
-    setPanelGeometry(true);
+    QRect rect = caculPanelGeometry(m_primaryScreenGeometry);
+    kdk::WindowManager::setGeometry(this->windowHandle(), rect);
 }
 
 void UKUIPanel::setAlignment(Alignment value, bool save)

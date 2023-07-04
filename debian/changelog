@@ -1,3 +1,9 @@
+ukui-panel (4.0.0.0-ok0.10) yangtze; urgency=medium
+
+  * fix : I7GYN5 【wayland】【任务栏】无法调整任务栏位置为"上" 
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Tue, 04 Jul 2023 13:36:23 +0800
+
 ukui-panel (4.0.0.0-ok0.9) yangtze; urgency=medium
 
   * X环境下预览图退回静态预览
