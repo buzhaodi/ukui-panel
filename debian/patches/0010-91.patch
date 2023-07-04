@@ -1,0 +1,23 @@
+From: =?utf-8?b?5Y2c6JCn5bqG?= <9500352+nicole_123@user.noreply.gitee.com>
+Date: Tue, 4 Jul 2023 05:50:39 +0000
+Subject: =?utf-8?b?ITkxIOS/ruWkjeiwg+aVtOS4uuS4iuS4jeeUn+aViOmXrumimCBNZXJn?=
+ =?utf-8?b?ZSBwdWxsIHJlcXVlc3QgITkxIGZyb20g5Y2c6JCn5bqGL2ZpeGlzc3Vlcw==?=
+
+---
+ panel/ukuipanel.cpp | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/panel/ukuipanel.cpp b/panel/ukuipanel.cpp
+index 50e715b..cc86e39 100644
+--- a/panel/ukuipanel.cpp
++++ b/panel/ukuipanel.cpp
+@@ -888,7 +888,8 @@ void UKUIPanel::setPosition(int screen, IUKUIPanel::Position position, bool save
+ 
+     realign();
+     m_gsettings->set(PANEL_POSITION_KEY,position);
+-    setPanelGeometry(true);
++    QRect rect = caculPanelGeometry(m_primaryScreenGeometry);
++    kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+ }
+ 
+ void UKUIPanel::setAlignment(Alignment value, bool save)
