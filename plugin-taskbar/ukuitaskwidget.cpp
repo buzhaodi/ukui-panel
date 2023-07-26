@@ -116,26 +116,26 @@ UKUITaskWidget::UKUITaskWidget(const WindowId& window, UKUITaskBar * taskbar, QW
     connect(m_closeBtn, SIGNAL(sigClicked()), this, SLOT(closeSdkApplication()));
     //qml动态预览
     getSysTransparency();
-    m_tempView = new QQuickView();
-    m_tempView->setSource(QUrl("qrc:/qml/PreviewItem.qml"));
-    m_tempView->setResizeMode(QQuickView::SizeRootObjectToView);
-    QSurfaceFormat surfaceFormat;
-    surfaceFormat.setAlphaBufferSize(8);//设置透明通道位数
-    m_tempView->setFormat(surfaceFormat);
-    m_tempView->setClearBeforeRendering(true);
-    if (m_tempView->rendererInterface()->graphicsApi() < 2) {
-        m_canUseOpenGL = false;
-    }
+//    m_tempView = new QQuickView();
+//    m_tempView->setSource(QUrl("qrc:/qml/PreviewItem.qml"));
+//    m_tempView->setResizeMode(QQuickView::SizeRootObjectToView);
+//    QSurfaceFormat surfaceFormat;
+//    surfaceFormat.setAlphaBufferSize(8);//设置透明通道位数
+//    m_tempView->setFormat(surfaceFormat);
+//    m_tempView->setClearBeforeRendering(true);
+//    if (m_tempView->rendererInterface()->graphicsApi() < 2) {
+//        m_canUseOpenGL = false;
+//    }
 
-    m_thumbnailPreview = QWidget::createWindowContainer(m_tempView, this);
-    m_thumbnailPreview->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+//    m_thumbnailPreview = QWidget::createWindowContainer(m_tempView, this);
+//    m_thumbnailPreview->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
-    m_tempItem = m_tempView->rootObject();
-    // emit in qml
-    QObject::connect(m_tempItem, SIGNAL(sendWinId()), this, SLOT(raiseSdkApplication()));
-    QObject::connect(m_tempItem, SIGNAL(sendMoveEntered()), this, SLOT(keepShow()));
-    QObject::connect(m_tempItem, SIGNAL(sendMoveLeaved()), this, SLOT(keepLeave()));
-    QObject::connect(m_tempItem, SIGNAL(sendRightButtonClicked()), this, SLOT(rightButtonMenu()));
+//    m_tempItem = m_tempView->rootObject();
+//    // emit in qml
+//    QObject::connect(m_tempItem, SIGNAL(sendWinId()), this, SLOT(raiseSdkApplication()));
+//    QObject::connect(m_tempItem, SIGNAL(sendMoveEntered()), this, SLOT(keepShow()));
+//    QObject::connect(m_tempItem, SIGNAL(sendMoveLeaved()), this, SLOT(keepLeave()));
+//    QObject::connect(m_tempItem, SIGNAL(sendRightButtonClicked()), this, SLOT(rightButtonMenu()));
 
     m_timer->setTimerType(Qt::PreciseTimer);
     connect(m_timer, SIGNAL(timeout()), SLOT(sendSigToKwin()));
@@ -546,20 +546,20 @@ void UKUITaskWidget::addThumbNail()
 
 void UKUITaskWidget::setLiveThumbNail(int w, int h)
 {
-    QColor col;
-    col = this->palette().color(QPalette::Window);
-    col.setAlphaF(m_transparency);
-    m_tempView->setColor(col);
+//    QColor col;
+//    col = this->palette().color(QPalette::Window);
+//    col.setAlphaF(m_transparency);
+//    m_tempView->setColor(col);
 
-    m_tempRecl = m_tempItem->findChild<QObject *>("tmpWindowThumbnail");
-    m_tempRecl->setProperty("winId", m_sdkWindow.toInt());
-    m_thumbnailPreview->setFixedSize(w,h);
-    m_vWindowsLayout->addWidget(m_thumbnailPreview);
+//    m_tempRecl = m_tempItem->findChild<QObject *>("tmpWindowThumbnail");
+//    m_tempRecl->setProperty("winId", m_sdkWindow.toInt());
+//    m_thumbnailPreview->setFixedSize(w,h);
+//    m_vWindowsLayout->addWidget(m_thumbnailPreview);
 
-    float tmp_imgWidth = w;
-    float tmp_imgHeight = h;
-    QObject *pRect = m_tempView->findChild<QObject *>("rect1");
-    QMetaObject::invokeMethod(pRect, "setValue", Q_ARG(QVariant, QVariant(tmp_imgWidth)), Q_ARG(QVariant, QVariant(tmp_imgHeight)));
+//    float tmp_imgWidth = w;
+//    float tmp_imgHeight = h;
+//    QObject *pRect = m_tempView->findChild<QObject *>("rect1");
+//    QMetaObject::invokeMethod(pRect, "setValue", Q_ARG(QVariant, QVariant(tmp_imgWidth)), Q_ARG(QVariant, QVariant(tmp_imgHeight)));
 
 }
 
