@@ -127,9 +127,9 @@ private:
 
     QProcess *m_cmdProcess;
     QWidget *m_thumbnailPreview = nullptr;
-    QQuickView *m_tempView;
-    QObject *m_tempItem;
-    QObject *m_tempRecl;
+//    QQuickView *m_tempView;
+//    QObject *m_tempItem;
+//    QObject *m_tempRecl;
     bool m_canUseOpenGL = true;
 
     QGSettings *m_transparencyGsettings;
