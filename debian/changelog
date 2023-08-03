@@ -1,3 +1,9 @@
+ukui-panel (4.0.0.0-ok0.12) yangtze; urgency=medium
+
+  * fix(日历按钮):解决日历右键托盘位置异常并且有标题栏问题(issue#I7DBUM) 
+
+ -- zhaikangning <zhaikangning@kylinos.cn>  Thu, 03 Aug 2023 18:09:54 +0800
+
 ukui-panel (4.0.0.0-ok0.11) yangtze; urgency=medium
 
   * 回退动态预览相关功能，彻底改为静态预览

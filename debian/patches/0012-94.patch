@@ -1,0 +1,55 @@
+From: =?utf-8?b?5Y2c6JCn5bqG?= <9500352+nicole_123@user.noreply.gitee.com>
+Date: Thu, 3 Aug 2023 10:15:28 +0000
+Subject: =?utf-8?b?ITk0IOino+WGs+aXpeWOhuWPs+mUruiPnOWNleaYvuekuuS9jee9rg==?=
+ =?utf-8?b?5byC5bi45LiU5pyJ5qCH6aKY5qCP6Zeu6aKYIE1lcmdlIHB1bGwgcmVxdWVzdCAh?=
+ =?utf-8?b?OTQgZnJvbSB6aGFpa2FuZ25pbmcvZml4LSNJN0RCVU0=?=
+
+---
+ plugin-calendar/calendarbutton.cpp     | 6 ++----
+ plugin-calendar/calendarbuttontext.cpp | 4 ++--
+ 2 files changed, 4 insertions(+), 6 deletions(-)
+
+diff --git a/plugin-calendar/calendarbutton.cpp b/plugin-calendar/calendarbutton.cpp
+index 1e61b5c..634b440 100644
+--- a/plugin-calendar/calendarbutton.cpp
++++ b/plugin-calendar/calendarbutton.cpp
+@@ -66,9 +66,7 @@ CalendarButton::CalendarButton(IUKUIPanelPlugin *plugin, QWidget *parent):
+     //设置按钮样式和属性
+     this->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+     this->setFlat(true);
+-    /*按钮边距固定0px，尽可能多显示日期信息。CalendarButton不继承ToolButton的原因就是
+-    主题框架提供的ToolButton的边距是固定值，无法修改*/
+-    this->setStyleSheet("padding: 0px;}");
++
+     const QByteArray id(ORG_UKUI_STYLE);
+     if (QGSettings::isSchemaInstalled(id)) {
+         m_styleGsettings = new QGSettings(id);
+@@ -128,7 +126,7 @@ CalendarButton::~CalendarButton()
+ 
+ void CalendarButton::contextMenuEvent(QContextMenuEvent *event)
+ {
+-    m_menuCalender = new QMenu();
++    m_menuCalender = new QMenu(this);
+     m_menuCalender->setAttribute(Qt::WA_DeleteOnClose);
+     m_menuCalender->setGeometry(m_plugin->panel()->calculatePopupWindowPos
+                               (mapToGlobal(event->pos()),
+diff --git a/plugin-calendar/calendarbuttontext.cpp b/plugin-calendar/calendarbuttontext.cpp
+index c58cca4..5b9dc45 100644
+--- a/plugin-calendar/calendarbuttontext.cpp
++++ b/plugin-calendar/calendarbuttontext.cpp
+@@ -185,13 +185,13 @@ void CalendarButtonText::setOptimalFont(QStringList textList, int btnMaxLength)
+ 
+     //判断最长字体的是否可以显示下，选取最优字体
+     int maxFontWidth = fontMetrics.width(textList.at(maxIndex));
+-    if(maxFontWidth > btnMaxLength-INSIDE_SPAC) {
++    if(maxFontWidth > (btnMaxLength - INSIDE_SPAC*2)) {
+         int index = systemFonts.indexOf(fontSizeCurrent);
+         if(index>0) {
+             for(int i=index-1; i>=0; i--) {
+                 QFontMetrics fontMetrics(QFont(systemFont, systemFonts.at(i)));
+                 int width = fontMetrics.width(textList.at(maxIndex));
+-                if(width <= btnMaxLength-INSIDE_SPAC) {
++                if(width <= (btnMaxLength - INSIDE_SPAC*2)) {
+                     m_parent->setFont(QFont(systemFont, systemFonts.at(i)));
+                     break;
+                 }
