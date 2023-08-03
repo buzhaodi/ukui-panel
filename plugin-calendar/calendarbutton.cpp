@@ -66,9 +66,7 @@ CalendarButton::CalendarButton(IUKUIPanelPlugin *plugin, QWidget *parent):
     //设置按钮样式和属性
     this->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     this->setFlat(true);
-    /*按钮边距固定0px，尽可能多显示日期信息。CalendarButton不继承ToolButton的原因就是
-    主题框架提供的ToolButton的边距是固定值，无法修改*/
-    this->setStyleSheet("padding: 0px;}");
+
     const QByteArray id(ORG_UKUI_STYLE);
     if (QGSettings::isSchemaInstalled(id)) {
         m_styleGsettings = new QGSettings(id);
@@ -128,7 +126,7 @@ CalendarButton::~CalendarButton()
 
 void CalendarButton::contextMenuEvent(QContextMenuEvent *event)
 {
-    m_menuCalender = new QMenu();
+    m_menuCalender = new QMenu(this);
     m_menuCalender->setAttribute(Qt::WA_DeleteOnClose);
     m_menuCalender->setGeometry(m_plugin->panel()->calculatePopupWindowPos
                               (mapToGlobal(event->pos()),

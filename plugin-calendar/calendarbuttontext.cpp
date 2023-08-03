@@ -185,13 +185,13 @@ void CalendarButtonText::setOptimalFont(QStringList textList, int btnMaxLength)
 
     //判断最长字体的是否可以显示下，选取最优字体
     int maxFontWidth = fontMetrics.width(textList.at(maxIndex));
-    if(maxFontWidth > btnMaxLength-INSIDE_SPAC) {
+    if(maxFontWidth > (btnMaxLength - INSIDE_SPAC*2)) {
         int index = systemFonts.indexOf(fontSizeCurrent);
         if(index>0) {
             for(int i=index-1; i>=0; i--) {
                 QFontMetrics fontMetrics(QFont(systemFont, systemFonts.at(i)));
                 int width = fontMetrics.width(textList.at(maxIndex));
-                if(width <= btnMaxLength-INSIDE_SPAC) {
+                if(width <= (btnMaxLength - INSIDE_SPAC*2)) {
                     m_parent->setFont(QFont(systemFont, systemFonts.at(i)));
                     break;
                 }
