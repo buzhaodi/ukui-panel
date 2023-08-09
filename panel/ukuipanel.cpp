@@ -451,7 +451,20 @@ void UKUIPanel::ensureVisible()
 void UKUIPanel::primaryChangedSlot(int x, int y, int w, int h, int r)
 {
     qDebug() << " primaryChanged from USD " << x << y << w << h << r;
-    m_primaryScreenGeometry = QRect(x, y, w, h);
+    if (QGuiApplication::screens().size() < 1) {
+        qWarning() << "No Valid Screen !!!";
+        return;
+    }
+
+    if (QGuiApplication::screens().at(0)->geometry().width() != w
+            || QGuiApplication::screens().at(0)->geometry().height() != h)
+    {
+        qWarning() << "The Screen size obtained from USD and QGuiApplication dose not match,Follow QGuiApplication !!";
+        qWarning() << "---------From USD             " << x << y << w << h << r;
+        qWarning() << "---------From QGuiApplication " << QGuiApplication::screens().at(0)->geometry();
+    }
+
+    m_primaryScreenGeometry = QGuiApplication::screens().at(0)->geometry();
     realign();
 }
 
@@ -651,6 +664,7 @@ void UKUIPanel::setPanelGeometry(bool animate)
             kdk::WindowManager::setGeometry(this->windowHandle(), rect);
         }
     }
+
     QDBusMessage message =QDBusMessage::createSignal("/panel/position", "org.ukui.panel", "UKuiPanelPosition");
     QList<QVariant> args;
     args.append(m_primaryScreenGeometry.x());
