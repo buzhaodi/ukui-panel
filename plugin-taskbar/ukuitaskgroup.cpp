@@ -654,14 +654,14 @@ void UKUITaskGroup::showPreviewMode()
         m_popup->showPreviewMode();
     } else {
         qDebug() << "Now Is Wayland Environment";
-        if (!m_waylandPopup) {
-            m_waylandPopup = new WaylandPreviewPopup(this);
-            m_waylandPopup->addWaylandPreviewToPopup(m_windowIdList);
-            m_waylandPopup->show();
-        } else {
-            m_waylandPopup->addWaylandPreviewToPopup(m_windowIdList);
-            m_waylandPopup->show();
-        }
+//        if (!m_waylandPopup) {
+//            m_waylandPopup = new WaylandPreviewPopup(this);
+//            m_waylandPopup->addWaylandPreviewToPopup(m_windowIdList);
+//            m_waylandPopup->show();
+//        } else {
+//            m_waylandPopup->addWaylandPreviewToPopup(m_windowIdList);
+//            m_waylandPopup->show();
+//        }
     }
 
 }
