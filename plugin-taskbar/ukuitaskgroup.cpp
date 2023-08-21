@@ -189,9 +189,9 @@ void UKUITaskGroup::AddtoTaskBar()
  ************************************************/
 void UKUITaskGroup::closeGroup()
 {
-     for (UKUISdkTaskButtonHash::const_iterator it = m_sdkButtonHash.begin(); it != m_sdkButtonHash.end(); ++it) {
-        WindowManager::closeWindow(it.key());
-    }
+     for (UKUISdkTaskButtonHash::const_iterator it = m_sdkButtonHash.begin(); it != m_sdkButtonHash.end();) {
+        WindowManager::closeWindow(it++.key());
+     }
 }
 
 /************************************************
