@@ -1,0 +1,83 @@
+From: Mouse Zhang <mousezhang@openkylin.top>
+Date: Thu, 24 Aug 2023 10:38:12 +0800
+Subject: chore(changelog): update changelog 4.0.0.0-ok0.13
+
+---
+ panel/ukuipanel.cpp              | 16 +++++++++++++++-
+ plugin-taskbar/ukuitaskgroup.cpp | 22 +++++++++++-----------
+ 2 files changed, 26 insertions(+), 12 deletions(-)
+
+diff --git a/panel/ukuipanel.cpp b/panel/ukuipanel.cpp
+index cc86e39..81794cd 100644
+--- a/panel/ukuipanel.cpp
++++ b/panel/ukuipanel.cpp
+@@ -451,7 +451,20 @@ void UKUIPanel::ensureVisible()
+ void UKUIPanel::primaryChangedSlot(int x, int y, int w, int h, int r)
+ {
+     qDebug() << " primaryChanged from USD " << x << y << w << h << r;
+-    m_primaryScreenGeometry = QRect(x, y, w, h);
++    if (QGuiApplication::screens().size() < 1) {
++        qWarning() << "No Valid Screen !!!";
++        return;
++    }
++
++    if (QGuiApplication::screens().at(0)->geometry().width() != w
++            || QGuiApplication::screens().at(0)->geometry().height() != h)
++    {
++        qWarning() << "The Screen size obtained from USD and QGuiApplication dose not match,Follow QGuiApplication !!";
++        qWarning() << "---------From USD             " << x << y << w << h << r;
++        qWarning() << "---------From QGuiApplication " << QGuiApplication::screens().at(0)->geometry();
++    }
++
++    m_primaryScreenGeometry = QGuiApplication::screens().at(0)->geometry();
+     realign();
+ }
+ 
+@@ -651,6 +664,7 @@ void UKUIPanel::setPanelGeometry(bool animate)
+             kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+         }
+     }
++
+     QDBusMessage message =QDBusMessage::createSignal("/panel/position", "org.ukui.panel", "UKuiPanelPosition");
+     QList<QVariant> args;
+     args.append(m_primaryScreenGeometry.x());
+diff --git a/plugin-taskbar/ukuitaskgroup.cpp b/plugin-taskbar/ukuitaskgroup.cpp
+index 1855969..800cbd8 100644
+--- a/plugin-taskbar/ukuitaskgroup.cpp
++++ b/plugin-taskbar/ukuitaskgroup.cpp
+@@ -189,9 +189,9 @@ void UKUITaskGroup::AddtoTaskBar()
+  ************************************************/
+ void UKUITaskGroup::closeGroup()
+ {
+-     for (UKUISdkTaskButtonHash::const_iterator it = m_sdkButtonHash.begin(); it != m_sdkButtonHash.end(); ++it) {
+-        WindowManager::closeWindow(it.key());
+-    }
++     for (UKUISdkTaskButtonHash::const_iterator it = m_sdkButtonHash.begin(); it != m_sdkButtonHash.end();) {
++        WindowManager::closeWindow(it++.key());
++     }
+ }
+ 
+ /************************************************
+@@ -654,14 +654,14 @@ void UKUITaskGroup::showPreviewMode()
+         m_popup->showPreviewMode();
+     } else {
+         qDebug() << "Now Is Wayland Environment";
+-        if (!m_waylandPopup) {
+-            m_waylandPopup = new WaylandPreviewPopup(this);
+-            m_waylandPopup->addWaylandPreviewToPopup(m_windowIdList);
+-            m_waylandPopup->show();
+-        } else {
+-            m_waylandPopup->addWaylandPreviewToPopup(m_windowIdList);
+-            m_waylandPopup->show();
+-        }
++//        if (!m_waylandPopup) {
++//            m_waylandPopup = new WaylandPreviewPopup(this);
++//            m_waylandPopup->addWaylandPreviewToPopup(m_windowIdList);
++//            m_waylandPopup->show();
++//        } else {
++//            m_waylandPopup->addWaylandPreviewToPopup(m_windowIdList);
++//            m_waylandPopup->show();
++//        }
+     }
+ 
+ }

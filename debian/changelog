@@ -1,3 +1,11 @@
+ukui-panel (4.0.0.0-ok0.13) yangtze; urgency=medium
+
+  * fix(preview): remove preview on wayland
+  * fix(任务栏位置):解决切换分辨率导致任务栏消失问题
+  * fix(taskbar): fix crash when close window by group
+
+ -- Mouse Zhang <mousezhang@openkylin.top>  Thu, 24 Aug 2023 10:30:04 +0800
+
 ukui-panel (4.0.0.0-ok0.12) yangtze; urgency=medium
 
   * fix(日历按钮):解决日历右键托盘位置异常并且有标题栏问题(issue#I7DBUM) 
