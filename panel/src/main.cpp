@@ -6,6 +6,7 @@
 #include <QDebug>
 
 #include "shell.h"
+#include "log-utils.h"
 
 void loadTranslation() {
     const QString dir = ":/i18n/";
@@ -26,6 +27,8 @@ void loadTranslation() {
 
 int main(int argc, char *argv[])
 {
+    LogUtils::initLogFile("ukui-panel");
+    qInstallMessageHandler(LogUtils::messageOutput);
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
 #endif

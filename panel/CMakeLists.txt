@@ -24,6 +24,7 @@ set(PROJECT_SOURCES
         src/main.cpp
         src/shell.cpp
         src/view/panel.cpp
+        src/log-utils.cpp
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
