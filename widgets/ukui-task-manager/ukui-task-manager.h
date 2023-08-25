@@ -1,0 +1,114 @@
+/*
+ *
+ *  * Copyright (C) 2023, KylinSoft Co., Ltd.
+ *  *
+ *  * This program is free software: you can redistribute it and/or modify
+ *  * it under the terms of the GNU General Public License as published by
+ *  * the Free Software Foundation, either version 3 of the License, or
+ *  * (at your option) any later version.
+ *  *
+ *  * This program is distributed in the hope that it will be useful,
+ *  * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  * GNU General Public License for more details.
+ *  *
+ *  * You should have received a copy of the GNU General Public License
+ *  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *  *
+ *  * Authors: iaom <zhangpengfei@kylinos.cn>
+ *
+ */
+
+#ifndef UKUITASKMANAGER_H
+#define UKUITASKMANAGER_H
+
+#include <QObject>
+#include <QAbstractListModel>
+#include <memory>
+#include "actions.h"
+namespace TaskManager {
+
+class UkuiTaskManager : public QAbstractListModel
+{
+    Q_OBJECT
+public:
+    enum AdditionalRoles {
+        Id = Qt::UserRole + 1, //desktop文件全路径
+        Name,                  //名称
+        GenericName,           //应用GenericName
+        Icon,                  //图标
+        WinIDList,               //winID列表
+        CurrentDesktopWinIDList, //当前工作区的窗口
+        IsDemandingAttention,  //是否为请求关注状态
+        QuickLauncherIndex,    //快速启动按钮位置（从0开始），-1表示无快速启动按钮
+        Actions,               //可执行的action，目前只包含desktop action
+        UnreadMessagesNum,     //未读消息数量
+        ApplicationMenuServiceName,
+        ApplicationMenuObjectPath
+
+    };
+    Q_ENUM(AdditionalRoles)
+    static UkuiTaskManager &self();
+    ~UkuiTaskManager() override;
+
+    QHash<int, QByteArray> roleNames() const override;
+    QVariant data(const QModelIndex &index, int role) const override;
+    QModelIndex index(int row, int column, const QModelIndex &parent) const override;
+    int rowCount(const QModelIndex &parent) const override;
+
+    /**
+     * 快速启动按钮 增加/删除/交换位置
+     * @param desktopFile 目标desktop文件
+     * @param order <0 删除快速启动按钮 >=0 增加或交换位置
+     */
+    void AddQuickLauncher(const QString &desktopFile, int order);
+    /**
+     * 执行action
+     * @param index
+     * @param int
+     */
+    void actionActivate(const QModelIndex &index, Action::Type type, const QVariant &param = {});
+    static void activateWindowView(const QStringList &winIds);
+    /**
+     * 激活窗口
+     * @param winId
+     */
+    Q_INVOKABLE void activateWindow(const QString &winId);
+    /**
+     * 窗口标题
+     * @param winId
+     * @return
+     */
+    Q_INVOKABLE QString windowTitle(const QString &winId);
+    /**
+     * 窗口图标
+     * @param winId
+     * @return
+     */
+    Q_INVOKABLE QIcon windowIcon(const QString &winId);
+    /**
+     * 窗口action
+     * @param winId
+     * @return
+     */
+    static TaskManager::Actions windowActions(const QString &winId);
+    /**
+     * 执行窗口action
+     * @param action
+     * @param wid
+     */
+    static void actionActivate(const Action &action, const QString &wid);
+
+Q_SIGNALS:
+    void unReadMessagesNumberUpdate(const QString &desktopFile, uint num);
+
+public Q_SLOTS:
+    bool addToTaskbar(const QString &desktopFile);
+
+private:
+    explicit UkuiTaskManager(QObject *parent = nullptr);
+    class Private;
+    Private *d = nullptr;
+};
+}
+#endif // UKUITASKMANAGER_H

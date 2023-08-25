@@ -1,0 +1,568 @@
+/*
+ *
+ *  * Copyright (C) 2023, KylinSoft Co., Ltd.
+ *  *
+ *  * This program is free software: you can redistribute it and/or modify
+ *  * it under the terms of the GNU General Public License as published by
+ *  * the Free Software Foundation, either version 3 of the License, or
+ *  * (at your option) any later version.
+ *  *
+ *  * This program is distributed in the hope that it will be useful,
+ *  * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  * GNU General Public License for more details.
+ *  *
+ *  * You should have received a copy of the GNU General Public License
+ *  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *  *
+ *  * Authors: iaom <zhangpengfei@kylinos.cn>
+ *
+ */
+
+#include "ukui-task-manager.h"
+#include <QVector>
+#include <QSettings>
+#include <QHash>
+#include <QVariant>
+#include <QDir>
+#include <QFile>
+#include <QDBusMessage>
+#include <QDBusConnection>
+#include <QTranslator>
+#include <windowmanager/windowmanager.h>
+#include <KWindowSystem>
+#include <qglobal.h>
+#include "task-manager-item.h"
+#include "taskmanageradaptor.h"
+#include "utils.h"
+
+static const QString SETTINGS_FILE(QDir::homePath() + "/.config/org.ukui/ukui-task-manager/ukui-task-manager.conf");
+static const QString QUICK_LAUNCHER("quickLauncher");
+
+static const QString HIGHLIGHT_WINDOW_SERVICE = QStringLiteral("org.kde.KWin.HighlightWindow");
+static const QString HIGHLIGHT_WINDOW_PATH = QStringLiteral("/org/kde/KWin/HighlightWindow");
+static const QString &HIGHLIGHT_WINDOW_INTERFACE = HIGHLIGHT_WINDOW_SERVICE;
+static const QString NOTIFICATION_SERVICE = QStringLiteral("org.freedesktop.Notifications");
+static const QString NOTIFICATION_PATH = QStringLiteral("/org/freedesktop/Notifications");
+static const QString NOTIFICATION_INTERFACE = QStringLiteral("org.ukui.NotificationServer");
+namespace TaskManager
+{
+
+class Q_DECL_HIDDEN UkuiTaskManager::Private
+{
+public:
+    explicit Private(UkuiTaskManager *q = nullptr);
+    ~Private();
+
+    void onWindowAdded(const QVariant &windowId);
+    void onWindowRemoved(const QVariant &windowId);
+    void onWindowChanged(const QVariant& windowId);
+    void loadSettings();
+    void save() const;
+    void loadWindows();
+    void newItem(const QString &wid);
+    void onNotificationServiceChanged(const QString &service, const QString &oldOwner, const QString &newOwner);
+    void connectToNotificationServer();
+
+    QVector<TaskManagerItem *> m_items;
+
+    QSettings *m_settings = nullptr;
+    QHash<QString, int> m_quickLauncherItemsIndex;
+
+    uint m_groupID = 0; //当窗口的group为空时使用
+    QTranslator *m_translator = nullptr;
+    QDBusServiceWatcher *m_watcher = nullptr;
+    bool m_connectedToNotificationServer = false;
+
+private:
+    UkuiTaskManager *q = nullptr;
+};
+
+UkuiTaskManager::Private::Private(UkuiTaskManager *q) : q(q)
+{
+}
+
+UkuiTaskManager::Private::~Private()
+{
+    qDeleteAll(m_items);
+    if (m_settings) {
+        delete m_settings;
+        m_settings = nullptr;
+    }
+}
+
+void UkuiTaskManager::Private::loadSettings()
+{
+    //TODO：兼容老版本配置文件
+    if (!m_settings) {
+        m_settings = new QSettings(SETTINGS_FILE, QSettings::IniFormat);
+    }
+    m_settings->beginGroup(QUICK_LAUNCHER);
+    for (const QString &index: m_settings->allKeys()) {
+        QString desktopFile = m_settings->value(index).toString();
+        if (QFile::exists(desktopFile)) {
+            auto item = new TaskManagerItem(desktopFile);
+            connect(item, &TaskManagerItem::dataUpdated, q, [&, item](const QVector<int> &roles){
+                QModelIndex changeIndex = q->index(m_items.indexOf(item), 0, QModelIndex());
+                q->dataChanged(changeIndex, changeIndex, roles);
+            });
+            connect(q, &UkuiTaskManager::unReadMessagesNumberUpdate, item, &TaskManagerItem::updateUnreadMessagesNum);
+            item->setQuickLauncherIndex(index.toInt());
+            item->init();
+            q->beginInsertRows(QModelIndex(), m_items.size(), m_items.size());
+            m_items.append(item);
+            m_quickLauncherItemsIndex.insert(desktopFile, m_items.size() - 1);
+            q->endInsertRows();
+        } else {
+            m_settings->remove(index);
+        }
+    }
+    m_settings->endGroup();
+}
+
+void UkuiTaskManager::Private::onWindowAdded(const QVariant &windowId)
+{
+    //过滤不需要显示的窗口
+    if(kdk::WindowManager::skipTaskBar(windowId)) {
+        return;
+    }
+    QString wid = windowId.toString();
+    QString windowGroup = kdk::WindowManager::getWindowGroup(windowId);
+    if (windowGroup.isEmpty()) {
+        windowGroup = QString::number(++m_groupID);
+    }
+    for (auto item : m_items) {
+        //避免重复添加
+        if(item->winIDs().contains(wid)) {
+            return;
+        }
+        //组已经存在，增加一个窗口
+        if (item->group() == windowGroup) {
+            item->addWinID(windowId.toString());
+            return;
+        }
+    }
+    newItem(wid);
+}
+
+void UkuiTaskManager::Private::onWindowRemoved(const QVariant &windowId)
+{
+    QString wid = windowId.toString();
+    for (int index = 0; index < m_items.size(); ++index) {
+        auto item = m_items.at(index);
+        if (item->winIDs().contains(wid)) {
+            item->removeWinID(wid);
+            if (item->winIDs().isEmpty() && !item->hasLauncher()) {
+                q->beginRemoveRows(QModelIndex(), index, index);
+                delete m_items.takeAt(index);
+                q->endRemoveRows();
+            }
+            break;
+        }
+    }
+}
+
+void UkuiTaskManager::Private::onWindowChanged(const QVariant &windowId)
+{
+    QString wid = windowId.toString();
+    bool skipTaskBar = kdk::WindowManager::skipTaskBar(windowId);
+    QString windowGroup = kdk::WindowManager::getWindowGroup(windowId);
+    bool handled = false;
+    for (int index = 0; index < m_items.size(); ++index) {
+        auto item = m_items.at(index);
+        if (item->winIDs().contains(wid)) {
+            if(skipTaskBar) {
+                item->removeWinID(wid);
+                if (item->winIDs().isEmpty() && !item->hasLauncher()) {
+                    q->beginRemoveRows(QModelIndex(), index, index);
+                    delete m_items.takeAt(index);
+                    q->endRemoveRows();
+                }
+            } else {
+                item->windowChanged(wid);
+            }
+            handled = true;
+            break;
+        } else if(item->group() == windowGroup && !windowGroup.isEmpty() && !skipTaskBar) {
+            item->addWinID(wid);
+            handled = true;
+            break;
+        }
+    }
+    if(!handled) {
+        if(!skipTaskBar) {
+            newItem(wid);
+        }
+    }
+}
+
+void UkuiTaskManager::Private::loadWindows()
+{
+    for (const QVariant &winID: kdk::WindowManager::windows()) {
+        onWindowAdded(winID);
+    }
+}
+
+void UkuiTaskManager::Private::newItem(const QString &wid)
+{
+    //获取desktop文件全路径
+    QString desktopFile = Utils::desktopFileFromWid(wid);
+    //查看是否存在快速启动按钮
+    int quickLauncherItemIndex = m_quickLauncherItemsIndex.value(desktopFile, -1);
+    if (quickLauncherItemIndex >= 0) {
+        m_items.at(quickLauncherItemIndex)->addWinID(wid);
+        return;
+    }
+
+    //新增一个item
+    auto newItem = new TaskManagerItem(QStringList{wid});
+    newItem->setID(desktopFile);
+    newItem->init();
+    connect(q, &UkuiTaskManager::unReadMessagesNumberUpdate, newItem, &TaskManagerItem::updateUnreadMessagesNum);
+
+    QObject::connect(newItem, &TaskManagerItem::dataUpdated, q, [&, newItem](const QVector<int> &roles){
+        QModelIndex changeIndex = q->index(m_items.indexOf(newItem), 0, QModelIndex());
+        q->dataChanged(changeIndex, changeIndex, roles);
+    });
+    q->beginInsertRows(QModelIndex(), m_items.size(), m_items.size());
+    m_items.append(newItem);
+    q->endInsertRows();
+}
+
+void UkuiTaskManager::Private::save() const
+{
+    m_settings->beginGroup(QUICK_LAUNCHER);
+    m_settings->remove("");
+    for(const QString & desktopFile : m_quickLauncherItemsIndex.keys()) {
+        m_settings->setValue(QString::number(m_items.at(m_quickLauncherItemsIndex.value(desktopFile))->quickLauncherIndex()), desktopFile);
+    }
+    m_settings->endGroup();
+    m_settings->sync();
+}
+
+void UkuiTaskManager::Private::onNotificationServiceChanged(const QString &service, const QString &oldOwner,
+                                                            const QString &newOwner)
+{
+    if(!oldOwner.isEmpty()) {
+        QDBusConnection::sessionBus().disconnect(NOTIFICATION_SERVICE,
+                                                 NOTIFICATION_PATH,
+                                                 NOTIFICATION_INTERFACE,
+                                                 QStringLiteral("UnreadMessagesNumberUpdated"),
+                                                 q,
+                                                 SLOT(unReadMessagesNumberUpdate));
+        m_connectedToNotificationServer = false;
+        if(!newOwner.isEmpty()) {
+            connectToNotificationServer();
+        }
+    } else if(!newOwner.isEmpty()) {
+        if(!m_connectedToNotificationServer) {
+            return;
+        }
+        connectToNotificationServer();
+    }
+}
+
+void UkuiTaskManager::Private::connectToNotificationServer()
+{
+    m_connectedToNotificationServer = QDBusConnection::sessionBus().connect(NOTIFICATION_SERVICE,
+                                                                            NOTIFICATION_PATH,
+                                                                            NOTIFICATION_INTERFACE,
+                                                                            QStringLiteral("UnreadMessagesNumberUpdated"),
+                                                                            q,
+                                                                            SLOT(unReadMessagesNumberUpdate));
+}
+
+UkuiTaskManager::UkuiTaskManager(QObject *parent) : QAbstractListModel(parent), d(new Private(this))
+{
+    d->m_translator = new QTranslator(this);
+    try {
+        if (!d->m_translator->load(QString(TRANSLATION_FILE_DIR) + "/libukui-task-manager_" + QLocale::system().name() + ".qm")) {
+            throw -1;
+        }
+        qApp->installTranslator(d->m_translator);
+    } catch (...) {
+        qWarning() << "Load translations file" << QLocale::system().name() << "failed!";
+    }
+    qRegisterMetaType<TaskManager::Actions>("Actions");
+    new TaskManagerAdaptor(this);
+    //加载配置文件，初始化快速启动按钮
+    d->loadSettings();
+    //加载当前打开的窗口
+    d->loadWindows();
+    connect(kdk::WindowManager::self(), &kdk::WindowManager::windowAdded, this, [&](const QVariant &winId) {
+        d->onWindowAdded(winId);
+    });
+    connect(kdk::WindowManager::self(), &kdk::WindowManager::windowRemoved, this, [&](const QVariant &winId) {
+        d->onWindowRemoved(winId);
+    });
+    connect(kdk::WindowManager::self(), &kdk::WindowManager::windowChanged, this, [&](const QVariant &winId) {
+        d->onWindowChanged(winId);
+    });
+    auto conn = QDBusConnection::sessionBus();
+    d->m_watcher = new QDBusServiceWatcher(QStringLiteral("org.freedesktop.Notifications"),
+                                           conn,
+                                           QDBusServiceWatcher::WatchForOwnerChange,
+                                           this);
+    connect(d->m_watcher, &QDBusServiceWatcher::serviceOwnerChanged,this,[&](const QString &service, const QString &oldOwner, const QString &newOwner){
+        d->onNotificationServiceChanged(service, oldOwner, newOwner);
+            });
+    d->connectToNotificationServer();
+}
+
+UkuiTaskManager::~UkuiTaskManager()
+{
+    if (d) {
+        delete d;
+        d = nullptr;
+    }
+}
+
+QHash<int, QByteArray> UkuiTaskManager::roleNames() const
+{
+    QHash<int, QByteArray> roles = QAbstractItemModel::roleNames();
+    QMetaEnum e = metaObject()->enumerator(metaObject()->indexOfEnumerator("AdditionalRoles"));
+
+    for (int i = 0; i < e.keyCount(); ++i) {
+        roles.insert(e.value(i), e.key(i));
+    }
+    return roles;
+}
+
+QVariant UkuiTaskManager::data(const QModelIndex &index, int role) const
+{
+    if (!index.isValid() || index.row() >= d->m_items.count()) {
+        return {};
+    }
+    TaskManagerItem *item = d->m_items.at(index.row());
+
+    if (!item) {
+        return {};
+    }
+    switch (role) {
+        case Qt::DisplayRole:
+            return item->name();
+        case Icon:
+            return item->icon();
+        case Id:
+            return item->ID();
+        case Name:
+            return item->name();
+        case GenericName:
+            return item->genericName();
+        case WinIDList:
+            return item->winIDs();
+        case CurrentDesktopWinIDList:
+            return item->currentDesktopWinIDs();
+        case IsDemandingAttention:
+            return item->demandingAttention();
+        case ApplicationMenuServiceName:
+        case ApplicationMenuObjectPath:
+            return QString();
+        case QuickLauncherIndex:
+            return item->quickLauncherIndex();
+        case Actions:
+            return QVariant::fromValue(item->actions());
+        case UnreadMessagesNum:
+            return item->unReadMessagesNum();
+        default:
+            return {};
+    }
+    Q_UNREACHABLE();
+}
+
+QModelIndex UkuiTaskManager::index(int row, int column, const QModelIndex &parent) const
+{
+    if (row < 0 || column != 0) {
+        return {};
+    }
+    return createIndex(row, column, nullptr);
+}
+
+int UkuiTaskManager::rowCount(const QModelIndex &parent) const
+{
+    return parent.isValid() ? 0 : d->m_items.count();
+}
+
+bool UkuiTaskManager::addToTaskbar(const QString &desktopFile)
+{
+    if (!QFile::exists(desktopFile) || d->m_quickLauncherItemsIndex.contains(desktopFile)) {
+        return false;
+    }
+    AddQuickLauncher(desktopFile, d->m_quickLauncherItemsIndex.size());
+    return true;
+}
+
+void UkuiTaskManager::AddQuickLauncher(const QString &desktopFile, int order)
+{
+    //改位置或取消固定
+    if(d->m_quickLauncherItemsIndex.keys().contains(desktopFile)) {
+        int modelIndex = d->m_quickLauncherItemsIndex.value(desktopFile);
+        auto targetItem = d->m_items.at(modelIndex);
+        int oldOrder = targetItem->quickLauncherIndex();
+        if (oldOrder == order) {
+            return;
+        }
+        if (order < 0) {
+            targetItem->setQuickLauncherIndex(-1);
+            d->m_quickLauncherItemsIndex.remove(desktopFile);
+            if (targetItem->winIDs().isEmpty()) {
+                beginRemoveRows(QModelIndex(), modelIndex, modelIndex);
+                delete d->m_items.takeAt(modelIndex);
+                endRemoveRows();
+            }
+        } else if (oldOrder >= 0) {
+            if (order > oldOrder) {
+                if (order > d->m_quickLauncherItemsIndex.size() - 1) {
+                    order = d->m_quickLauncherItemsIndex.size() - 1;
+                }
+                targetItem->setQuickLauncherIndex(order);
+                QHashIterator<QString, int> iter(d->m_quickLauncherItemsIndex);
+                while (iter.hasNext()) {
+                    iter.next();
+                    auto item = d->m_items.at(iter.value());
+                    if (iter.key() != desktopFile && item->quickLauncherIndex() > oldOrder &&
+                        item->quickLauncherIndex() <= order) {
+                        item->setQuickLauncherIndex(item->quickLauncherIndex() - 1);
+                    }
+                }
+            } else {
+                targetItem->setQuickLauncherIndex(order);
+                QHashIterator<QString, int> iter(d->m_quickLauncherItemsIndex);
+                while (iter.hasNext()) {
+                    iter.next();
+                    auto item = d->m_items.at(iter.value());
+                    if (iter.key() != desktopFile && item->quickLauncherIndex() < oldOrder &&
+                        item->quickLauncherIndex() >= order) {
+                        item->setQuickLauncherIndex(item->quickLauncherIndex() + 1);
+                    }
+                }
+            }
+        }
+        d->save();
+    } else if(order >= 0) {        //添加新的按钮
+        if (!QFile::exists(desktopFile)) {
+            return;
+        }
+        int launcherCount = 0;
+        int i = 0;
+        for (; i < d->m_items.size(); ++i) {
+            if(d->m_items.at(i)->ID() == desktopFile) {
+                d->m_items.at(i)->setQuickLauncherIndex(launcherCount);
+                d->m_quickLauncherItemsIndex.insert(desktopFile, i);
+                break;
+            } else if(d->m_items.at(i)->hasLauncher()) {
+                ++launcherCount;
+            }
+        }
+        auto moveLauncher = [&](int index){
+            for(auto item : d->m_items) {
+                if(item->quickLauncherIndex() >= index && item->ID() != desktopFile) {
+                    item->setQuickLauncherIndex(item->quickLauncherIndex() + 1);
+                }
+            }
+        };
+        //已经显示的图标被固定到任务栏
+        if(i < d->m_items.size()) {
+            moveLauncher(launcherCount);
+        } else {              //新增固定按钮
+            auto item = new TaskManagerItem(desktopFile);
+            order = qMin(order, d->m_quickLauncherItemsIndex.size() - 1);
+            item->setQuickLauncherIndex(order);
+            d->m_items.append(item);
+            d->m_quickLauncherItemsIndex.insert(desktopFile, d->m_items.size() - 1);
+            moveLauncher(order);
+        }
+        d->save();
+    }
+}
+
+void UkuiTaskManager::actionActivate(const QModelIndex &index, Action::Type type, const QVariant &param)
+{
+    d->m_items.at(index.row())->actionActivate(type, param);
+}
+
+void UkuiTaskManager::activateWindowView(const QStringList &winIds)
+{
+    auto message = QDBusMessage::createMethodCall(HIGHLIGHT_WINDOW_SERVICE, HIGHLIGHT_WINDOW_PATH, HIGHLIGHT_WINDOW_INTERFACE, QStringLiteral("activate"));
+    message << winIds;
+    QDBusConnection::sessionBus().asyncCall(message);
+}
+
+void UkuiTaskManager::activateWindow(const QString &winId)
+{
+    kdk::WindowManager::activateWindow(winId);
+}
+
+QString UkuiTaskManager::windowTitle(const QString &winId)
+{
+    return kdk::WindowManager::getWindowTitle(winId);;
+}
+
+QIcon UkuiTaskManager::windowIcon(const QString &winId)
+{
+    return kdk::WindowManager::getWindowIcon(winId);
+}
+
+UkuiTaskManager &UkuiTaskManager::self()
+{
+    static UkuiTaskManager s_self;
+    return s_self;
+}
+
+TaskManager::Actions UkuiTaskManager::windowActions(const QString &winId)
+{
+    kdk::WindowInfo info = kdk::WindowManager::getwindowInfo(winId);
+
+    TaskManager::Actions actions;
+    actions.append(Action("Close", tr("Close"), QIcon::fromTheme("window-close-symbolic"), Action::Type::Close));
+    actions.append(Action("Restore", tr("Restore"), QIcon::fromTheme("window-restore-symbolic"), Action::Type::Restore));
+    if(!info.isMaximized() && !info.isMinimized()) {
+        actions.last().setEnable(false);
+    }
+    actions.append(Action("Maximize", tr("Maximize"), QIcon::fromTheme("window-maximize-symbolic"), Action::Type::Maximize));
+    if(info.isMaximized() && !info.isMinimized()) {
+        actions.last().setEnable(false);
+    }
+    actions.append(Action("Minimize", tr("Minimize"), QIcon::fromTheme("window-minimize-symbolic"), Action::Type::Minimize));
+    if(info.isMinimized()) {
+        actions.last().setEnable(false);
+    }
+    actions.append(Action("Keep above", tr("Keep above"), QIcon::fromTheme("ukui-fixed-symbolic"), Action::Type::KeepAbove));
+    if(info.isKeepAbove()) {
+        actions.last().setEnable(false);
+    }
+    actions.append(Action("Unset keep above", tr("Unset keep above"), QIcon::fromTheme("ukui-unfixed-symbolic"), Action::Type::UnsetKeepAbove));
+    if(!info.isKeepAbove()) {
+        actions.last().setEnable(false);
+    }
+    return actions;
+}
+
+void UkuiTaskManager::actionActivate(const Action &action, const QString &wid)
+{
+    switch (action.type()) {
+        case Action::Close:
+            kdk::WindowManager::closeWindow(wid);
+            break;
+        case Action::Minimize:
+            kdk::WindowManager::minimizeWindow(wid);
+            break;
+        case Action::Maximize:
+//            kdk::WindowManager::maximizeWindow(wid);
+            KWindowSystem::setState(wid.toUInt(), NET::Max);
+            kdk::WindowManager::activateWindow(wid);
+            break;
+        case Action::Restore:
+            KWindowSystem::clearState(wid.toUInt(), NET::Max);
+            kdk::WindowManager::activateWindow(wid);
+            break;
+        case Action::KeepAbove:
+        case Action::UnsetKeepAbove:
+            kdk::WindowManager::keepWindowAbove(wid);
+            break;
+        default:
+            break;
+    }
+}
+}
+#include "moc_ukui-task-manager.cpp"

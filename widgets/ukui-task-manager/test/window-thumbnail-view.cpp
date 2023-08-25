@@ -1,0 +1,167 @@
+//
+// Created by qiqi on 23-7-19.
+//
+
+#include <QQmlEngine>
+#include <QQmlContext>
+
+#include "window-thumbnail-view.h"
+#include "ukui-task-manager.h"
+#include "window-thumbnail.h"
+#include "theme-icon.h"
+#include "actions.h"
+
+#include <windowmanager/windowmanager.h>
+class MousePressHandler : public QObject
+{
+    Q_OBJECT
+public:
+    explicit MousePressHandler(WindowThumbnailView *parent = nullptr);
+    ~MousePressHandler() = default;
+
+private:
+    QRect m_windowGeometry;
+    WindowThumbnailView *m_windowThumbnailView;
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
+};
+
+MousePressHandler::MousePressHandler(WindowThumbnailView *parent) : QObject(parent)
+{
+    m_windowThumbnailView = parent;
+    m_windowGeometry = m_windowThumbnailView->geometry();
+}
+
+bool MousePressHandler::eventFilter(QObject *watched, QEvent *event)
+{
+    if (event->type() == QEvent::MouseButtonPress) {
+        QMouseEvent *mouseEvent = static_cast<QMouseEvent *>(event);
+        QPoint pos = mouseEvent->globalPos();
+        if (!m_windowGeometry.contains(pos)) {
+            m_windowThumbnailView->setMenuShow(false);
+            m_windowThumbnailView->setViewShow(false);
+        }
+    }
+    return QObject::eventFilter(watched, event);
+}
+
+WindowThumbnailView::WindowThumbnailView(QWindow *parent)
+{
+    setResizeMode(QQuickView::SizeViewToRootObject);
+    setFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | Qt::WindowDoesNotAcceptFocus);
+    setColor("transparent");
+
+    qmlRegisterType<WindowThumbnail>("org.ukui.taskManager.core", 1, 0, "WindowThumbnail");
+    qmlRegisterType<TaskManager::ThemeIcon>("org.ukui.taskManager.core", 1, 0, "ThemeIcon");
+    engine()->rootContext()->setContextProperty("thumbnailView", this);
+    engine()->rootContext()->setContextProperty("taskModel", &TaskManager::UkuiTaskManager::self());
+    setSource(QUrl("qrc:/ThumbnailView.qml"));
+}
+
+QStringList WindowThumbnailView::viewModel() const
+{
+    return m_viewModel;
+}
+
+void WindowThumbnailView::setViewModel(const QStringList &model)
+{
+    m_viewModel.clear();
+
+    if (model.isEmpty()) {
+        return;
+    }
+    m_viewModel = model;
+
+    Q_EMIT viewModelChanged(m_viewModel);
+}
+
+QPoint WindowThumbnailView::viewPoint() const
+{
+    return m_viewPoint;
+}
+
+void WindowThumbnailView::setViewPoint(const QPoint &point)
+{
+    m_viewPoint = QPoint(point.x(), point.y() - height());
+}
+
+bool WindowThumbnailView::event(QEvent *event)
+{
+    switch (event->type()) {
+    case QEvent::Expose: {
+        if (isExposed()) {
+            kdk::WindowManager::setSkipTaskBar(this, true);
+            kdk::WindowManager::setSkipSwitcher(this, true);
+            kdk::WindowManager::setGeometry(this, QRect(m_viewPoint, QSize(width(), height())));
+        }
+        break;
+    }
+    default:
+        break;
+    }
+    return QQuickWindow::event(event);
+}
+
+void WindowThumbnailView::setViewShow(const bool &viewShow)
+{
+    m_viewShow = viewShow;
+    if (!m_menuShow && !m_viewShow) {
+        hide();
+    }
+}
+
+bool WindowThumbnailView::viewShow() const
+{
+    return m_viewShow;
+}
+
+void WindowThumbnailView::openMenu(const QString &winId)
+{
+    TaskManager::Actions menuActions = TaskManager::UkuiTaskManager::self().windowActions(winId);
+
+    setMenuShow(true);
+    if (m_contextMenu) {
+        m_contextMenu->close();
+    }
+
+    QMenu *menu = new QMenu;
+    MousePressHandler *mousePressHandle = new MousePressHandler(this);
+    menu->installEventFilter(mousePressHandle);
+    menu->setAttribute(Qt::WA_DeleteOnClose);
+
+    for (TaskManager::Action menuAction : menuActions) {
+        QAction *myActions = new QAction(menuAction.icon(), menuAction.displayName(), this);
+        if (!menuAction.enable()) {
+            myActions->setEnabled(false);
+        }
+        connect(myActions, &QAction::triggered, this, [winId, menuAction, this] {
+            TaskManager::UkuiTaskManager::self().actionActivate(menuAction, winId);
+            setMenuShow(false);
+        });
+        menu->addAction(myActions);
+    }
+
+    if (menu->actions().isEmpty()) {
+        delete menu;
+        return;
+    }
+
+    connect(menu, &QMenu::aboutToHide, this, [this] {
+        setMenuShow(false);
+    });
+    m_contextMenu = menu;
+    menu->popup(QCursor::pos());
+}
+
+bool WindowThumbnailView::menuShow() const
+{
+    return m_menuShow;
+}
+
+void WindowThumbnailView::setMenuShow(const bool &menuShow)
+{
+    m_menuShow =  menuShow;
+}
+
+#include "window-thumbnail-view.moc"
