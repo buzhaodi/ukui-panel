@@ -3,7 +3,11 @@ project(framework-ui VERSION 4.1 LANGUAGES CXX)
 include_directories(../widget)
 
 set(PROJECT_SOURCES
-
+        widget-item.cpp widget-item.h
+        widget-item-engine.cpp
+        widget-item-engine.h
+        widget-item-context.cpp
+        widget-item-context.h
 )
 
 add_library(${PROJECT_NAME} ${PROJECT_SOURCES})

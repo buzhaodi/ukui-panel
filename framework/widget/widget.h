@@ -10,6 +10,11 @@ namespace UkuiPanel {
 
 class WidgetPrivate;
 
+/**
+ * 一个"Widget"。
+ * widget包含元数据和内容(Content)数据，存放插件的基础数据属性。
+ * widget通过元数据进行初始化，被加载到某个容器后，容器赋予其更多新属性。
+ */
 class Widget : public QObject
 {
     Q_OBJECT
@@ -48,11 +53,19 @@ public:
     const WidgetMetadata &metadata() const;
     const WidgetContent &content() const;
 
+    // 初始化UI组件时，如果出现错误，会存放数据该属性
+    void setUiError(const QString &error);
+    QString uiError() const;
+    bool hasUiError() const;
+
 Q_SIGNALS:
     void iconChanged();
     void nameChanged();
     void tooltipChanged();
     void versionChanged();
+
+    // widget生命周期信号
+    void widgetDeleted(Widget *widget);
 
 private:
     WidgetPrivate *d {nullptr};

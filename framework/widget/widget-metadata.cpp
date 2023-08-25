@@ -1,6 +1,4 @@
-//
-// Created by hxf on 23-8-23.
-//
+
 
 #include "widget-metadata.h"
 

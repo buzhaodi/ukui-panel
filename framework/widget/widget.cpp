@@ -1,6 +1,4 @@
-//
-// Created by hxf on 23-8-23.
-//
+
 
 #include "widget.h"
 
@@ -21,6 +19,8 @@ public:
     QString name;
     QString tooltip;
     QString version;
+
+    QString uiError;
 
     WidgetContent content;
     WidgetMetadata metaData;
@@ -139,4 +139,19 @@ const WidgetMetadata &Widget::metadata() const
 const WidgetContent &Widget::content() const
 {
     return d->content;
+}
+
+void Widget::setUiError(const QString &error)
+{
+    d->uiError = error;
+}
+
+bool Widget::hasUiError() const
+{
+    return !d->uiError.isEmpty();
+}
+
+QString Widget::uiError() const
+{
+    return d->uiError;
 }

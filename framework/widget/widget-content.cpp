@@ -60,10 +60,20 @@ QString WidgetContent::data() const
 
 QString WidgetContent::filePath(const QString &name) const
 {
-    return "";
+    if (!d->contents.contains(name)) {
+        return {};
+    }
+
+    QString value = d->contents.value(name).toString();
+    return d->contentsRoot.absoluteFilePath(value);
 }
 
 QUrl WidgetContent::fileUrl(const QString &name) const
 {
-    return {};
+    if (!d->contents.contains(name)) {
+        return {};
+    }
+
+    QString value = d->contents.value(name).toString();
+    return QUrl::fromLocalFile(d->contentsRoot.absoluteFilePath(value));
 }

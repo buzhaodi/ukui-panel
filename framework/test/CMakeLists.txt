@@ -3,8 +3,10 @@ project(framework-test VERSION 4.1 LANGUAGES CXX)
 include_directories(../ui)
 include_directories(../widget)
 
+set(QRC_FILES qml.qrc)
 set(PROJECT_SOURCES
         main.cpp
+        ${QRC_FILES}
 )
 
 add_executable(${PROJECT_NAME} ${PROJECT_SOURCES})
