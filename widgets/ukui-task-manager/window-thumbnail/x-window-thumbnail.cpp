@@ -4,7 +4,7 @@
     SPDX-License-Identifier: LGPL-2.0-or-later
 */
 
-#include "window-thumbnail.h"
+#include "x-window-thumbnail.h"
 #include <KWindowSystem>
 #include <QX11Info>
 #include <QQuickWindow>
@@ -321,7 +321,7 @@ void DiscardEglPixmapRunnable::run()
     }
 }
 
-WindowThumbnail::WindowThumbnail(QQuickItem *parent)
+XWindowThumbnail::XWindowThumbnail(QQuickItem *parent)
         : QQuickItem(parent)
         , QAbstractNativeEventFilter()
         , m_glxPixmap(XCB_PIXMAP_NONE)
@@ -351,12 +351,12 @@ WindowThumbnail::WindowThumbnail(QQuickItem *parent)
     }
 }
 
-WindowThumbnail::~WindowThumbnail()
+XWindowThumbnail::~XWindowThumbnail()
 {
 
 }
 
-bool WindowThumbnail::nativeEventFilter(const QByteArray &eventType, void *message, long *result)
+bool XWindowThumbnail::nativeEventFilter(const QByteArray &eventType, void *message, long *result)
 {
     Q_UNUSED(result)
     if (!m_xcb || !m_composite || eventType != QByteArrayLiteral("xcb_generic_event_t")) {
@@ -384,12 +384,12 @@ bool WindowThumbnail::nativeEventFilter(const QByteArray &eventType, void *messa
     }return false;
 }
 
-uint32_t WindowThumbnail::winId() const
+uint32_t XWindowThumbnail::winId() const
 {
     return m_winId;
 }
 
-void WindowThumbnail::setWinId(uint32_t winId)
+void XWindowThumbnail::setWinId(uint32_t winId)
 {
     if (m_winId == winId) {
         return;
@@ -411,7 +411,7 @@ void WindowThumbnail::setWinId(uint32_t winId)
     Q_EMIT winIdChanged();
 }
 
-void WindowThumbnail::stopRedirecting()
+void XWindowThumbnail::stopRedirecting()
 {
     if (!m_xcb || !m_composite) {
         return;
@@ -435,7 +435,7 @@ void WindowThumbnail::stopRedirecting()
     m_damage = XCB_NONE;
 }
 
-bool WindowThumbnail::startRedirecting()
+bool XWindowThumbnail::startRedirecting()
 {
     if (!m_xcb || !m_composite || !window() || !window()->isVisible() || window()->winId() == m_winId || !isEnabled() || !isVisible()) {
         return false;
@@ -468,22 +468,22 @@ bool WindowThumbnail::startRedirecting()
     return true;
 }
 
-qreal WindowThumbnail::paintedWidth() const
+qreal XWindowThumbnail::paintedWidth() const
 {
     return m_paintedSize.width();
 }
 
-qreal WindowThumbnail::paintedHeight() const
+qreal XWindowThumbnail::paintedHeight() const
 {
     return m_paintedSize.height();
 }
 
-bool WindowThumbnail::thumbnailAvailable() const
+bool XWindowThumbnail::thumbnailAvailable() const
 {
     return m_thumbnailAvailable;
 }
 
-QSGNode *WindowThumbnail::updatePaintNode(QSGNode *oldNode, QQuickItem::UpdatePaintNodeData *updatePaintNodeData)
+QSGNode *XWindowThumbnail::updatePaintNode(QSGNode *oldNode, QQuickItem::UpdatePaintNodeData *updatePaintNodeData)
 {
     Q_UNUSED(updatePaintNodeData)
 
@@ -516,7 +516,7 @@ QSGNode *WindowThumbnail::updatePaintNode(QSGNode *oldNode, QQuickItem::UpdatePa
     return node;
 }
 
-void WindowThumbnail::iconToTexture(WindowTextureProvider *textureProvider)
+void XWindowThumbnail::iconToTexture(WindowTextureProvider *textureProvider)
 {
     QIcon icon;
     if (KWindowSystem::hasWId(m_winId)) {
@@ -530,7 +530,7 @@ void WindowThumbnail::iconToTexture(WindowTextureProvider *textureProvider)
     textureProvider->setTexture(window()->createTextureFromImage(image, QQuickWindow::TextureCanUseAtlas));
 }
 
-void WindowThumbnail::windowToTexture(WindowTextureProvider *textureProvider)
+void XWindowThumbnail::windowToTexture(WindowTextureProvider *textureProvider)
 {
     if (!m_damaged && textureProvider->texture()) {
         return;
@@ -557,7 +557,7 @@ void WindowThumbnail::windowToTexture(WindowTextureProvider *textureProvider)
     setThumbnailAvailable(!fallbackToIcon);
 }
 
-bool WindowThumbnail::windowToTextureGLX(WindowTextureProvider *textureProvider)
+bool XWindowThumbnail::windowToTextureGLX(WindowTextureProvider *textureProvider)
 {
     const auto openglContext = static_cast<QOpenGLContext *>(window()->rendererInterface()->getResource(window(), QSGRendererInterface::OpenGLContextResource));
     if (openglContext) {
@@ -597,7 +597,7 @@ bool WindowThumbnail::windowToTextureGLX(WindowTextureProvider *textureProvider)
     return false;
 }
 
-void WindowThumbnail::resolveGLXFunctions()
+void XWindowThumbnail::resolveGLXFunctions()
 {
     auto *context = static_cast<QOpenGLContext *>(window()->rendererInterface()->getResource(window(), QSGRendererInterface::OpenGLContextResource));
     QList<QByteArray> extensions = QByteArray(glXQueryExtensionsString(QX11Info::display(), QX11Info::appScreen())).split(' ');
@@ -610,7 +610,7 @@ void WindowThumbnail::resolveGLXFunctions()
     m_openGLFunctionsResolved = true;
 }
 
-xcb_pixmap_t WindowThumbnail::pixmapForWindow()
+xcb_pixmap_t XWindowThumbnail::pixmapForWindow()
 {
     if (!m_composite) {
         return XCB_PIXMAP_NONE;
@@ -626,7 +626,7 @@ xcb_pixmap_t WindowThumbnail::pixmapForWindow()
     return pix;
 }
 
-void WindowThumbnail::setThumbnailAvailable(bool thumbnailAvailable)
+void XWindowThumbnail::setThumbnailAvailable(bool thumbnailAvailable)
 {
     if (m_thumbnailAvailable != thumbnailAvailable) {
         m_thumbnailAvailable = thumbnailAvailable;
@@ -634,7 +634,7 @@ void WindowThumbnail::setThumbnailAvailable(bool thumbnailAvailable)
     }
 }
 
-bool WindowThumbnail::loadGLXTexture()
+bool XWindowThumbnail::loadGLXTexture()
 {
     GLXContext glxContext = glXGetCurrentContext();
     if (!glxContext) {
@@ -675,7 +675,7 @@ bool WindowThumbnail::loadGLXTexture()
     return true;
 }
 
-void WindowThumbnail::bindGLXTexture()
+void XWindowThumbnail::bindGLXTexture()
 {
     Display *d = QX11Info::display();
     ((glXReleaseTexImageEXT_func)(m_releaseTexImage))(d, m_glxPixmap, GLX_FRONT_LEFT_EXT);
@@ -683,7 +683,7 @@ void WindowThumbnail::bindGLXTexture()
     resetDamaged();
 }
 
-void WindowThumbnail::resetDamaged()
+void XWindowThumbnail::resetDamaged()
 {
     m_damaged = false;
     if (m_damage == XCB_NONE) {
@@ -692,7 +692,7 @@ void WindowThumbnail::resetDamaged()
     xcb_damage_subtract(QX11Info::connection(), m_damage, XCB_NONE, XCB_NONE);
 }
 
-bool WindowThumbnail::xcbWindowToTextureEGL(WindowTextureProvider *textureProvider)
+bool XWindowThumbnail::xcbWindowToTextureEGL(WindowTextureProvider *textureProvider)
 {
     EGLContext context = eglGetCurrentContext();
 
@@ -736,7 +736,7 @@ bool WindowThumbnail::xcbWindowToTextureEGL(WindowTextureProvider *textureProvid
     return false;
 }
 
-void WindowThumbnail::resolveEGLFunctions()
+void XWindowThumbnail::resolveEGLFunctions()
 {
     EGLDisplay display = eglGetCurrentDisplay();
     if (display == EGL_NO_DISPLAY) {
@@ -757,22 +757,22 @@ void WindowThumbnail::resolveEGLFunctions()
     m_eglFunctionsResolved = true;
 }
 
-void WindowThumbnail::bindEGLTexture()
+void XWindowThumbnail::bindEGLTexture()
 {
     ((glEGLImageTargetTexture2DOES_func)(m_glEGLImageTargetTexture2DOES))(GL_TEXTURE_2D, (GLeglImageOES)m_image);
     resetDamaged();
 }
 
-void WindowThumbnail::itemChange(QQuickItem::ItemChange change, const QQuickItem::ItemChangeData &data)
+void XWindowThumbnail::itemChange(QQuickItem::ItemChange change, const QQuickItem::ItemChangeData &data)
 {
     switch (change) {
         case ItemSceneChange:
             if (m_scene) {
-                disconnect(m_scene.data(), &QWindow::visibleChanged, this, &WindowThumbnail::sceneVisibilityChanged);
+                disconnect(m_scene.data(), &QWindow::visibleChanged, this, &XWindowThumbnail::sceneVisibilityChanged);
             }
             m_scene = data.window;
             if (m_scene) {
-                connect(m_scene.data(), &QWindow::visibleChanged, this, &WindowThumbnail::sceneVisibilityChanged);
+                connect(m_scene.data(), &QWindow::visibleChanged, this, &XWindowThumbnail::sceneVisibilityChanged);
                 // restart the redirection, it might not have been active yet
                 stopRedirecting();
                 if (startRedirecting()) {
@@ -799,7 +799,7 @@ void WindowThumbnail::itemChange(QQuickItem::ItemChange change, const QQuickItem
     }
 }
 
-void WindowThumbnail::sceneVisibilityChanged(bool visible)
+void XWindowThumbnail::sceneVisibilityChanged(bool visible)
 {
     if (visible) {
         if (startRedirecting()) {
@@ -811,7 +811,7 @@ void WindowThumbnail::sceneVisibilityChanged(bool visible)
     }
 }
 
-void WindowThumbnail::releaseResources()
+void XWindowThumbnail::releaseResources()
 {
     QQuickWindow::RenderStage m_renderStage = QQuickWindow::NoStage;
     if (m_textureProvider) {
@@ -825,7 +825,7 @@ void WindowThumbnail::releaseResources()
 
     // data is deleted in the render thread (with relevant GLX calls)
     // note runnable may be called *after* this is deleted
-    // but the pointer is held by the WindowThumbnail which is in the main thread
+    // but the pointer is held by the XWindowThumbnail which is in the main thread
     if (m_glxPixmap != XCB_PIXMAP_NONE) {
         window()->scheduleRenderJob(new DiscardGlxPixmapRunnable(m_texture, m_releaseTexImage, m_glxPixmap), m_renderStage);
 

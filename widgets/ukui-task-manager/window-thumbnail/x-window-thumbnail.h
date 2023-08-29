@@ -21,7 +21,7 @@
 #include <EGL/eglext.h>
 
 class WindowTextureProvider;
-class WindowThumbnail : public QQuickItem, public QAbstractNativeEventFilter
+class XWindowThumbnail : public QQuickItem, public QAbstractNativeEventFilter
 {
     Q_OBJECT
     Q_PROPERTY(uint winId READ winId WRITE setWinId NOTIFY winIdChanged)
@@ -30,8 +30,8 @@ class WindowThumbnail : public QQuickItem, public QAbstractNativeEventFilter
     Q_PROPERTY(bool thumbnailAvailable READ thumbnailAvailable NOTIFY thumbnailAvailableChanged)
 
 public:
-    explicit WindowThumbnail(QQuickItem *parent = nullptr);
-    ~WindowThumbnail() override;
+    explicit XWindowThumbnail(QQuickItem *parent = nullptr);
+    ~XWindowThumbnail() override;
     bool nativeEventFilter(const QByteArray &eventType, void *message, long *result) override;
     QSGNode *updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *updatePaintNodeData) override;
 

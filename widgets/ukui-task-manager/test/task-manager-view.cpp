@@ -10,7 +10,7 @@
 #include "theme-icon.h"
 #include "task-manager-view.h"
 #include "ukui-task-manager.h"
-#include "window-thumbnail.h"
+#include "window-thumbnail/x-window-thumbnail.h"
 
 TaskManagerView::TaskManagerView(QWindow *parent)
 {

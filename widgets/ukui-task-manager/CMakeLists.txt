@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.14)
 
-project(ukui-task-manager LANGUAGES CXX)
+#project(ukui-task-manager LANGUAGES CXX)
 set(VERSION_MAJOR 1)
 set(VERSION_MINOR 0)
 set(VERSION_MICRO 0)
@@ -12,6 +12,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_subdirectory(window-thumbnail)
 
 find_package(QT NAMES Qt6 Qt5 COMPONENTS Core LinguistTools DBus Widgets Quick X11Extras Qml REQUIRED)
 find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core LinguistTools DBus Widgets Quick X11Extras Qml REQUIRED)
@@ -19,14 +20,13 @@ find_package(PkgConfig REQUIRED)
 find_package(KF5WindowSystem)
 find_package(Qt5Xdg REQUIRED)
 
-
-set(UKUI_TASK_MANAGER_PC_PKGS kysdk-waylandhelper ukui-search x11 xcb xcb-damage xcb-composite egl xcb-render)
+set(UKUI_TASK_MANAGER_PC_PKGS kysdk-waylandhelper ukui-search)
 foreach(external_lib IN ITEMS ${UKUI_TASK_MANAGER_PC_PKGS})
-    pkg_check_modules(${external_lib} REQUIRED ${external_lib})
+    pkg_check_modules(${external_lib} REQUIRED IMPORTED_TARGET ${external_lib})
     if(${${external_lib}_FOUND})
         include_directories(${${external_lib}_INCLUDE_DIRS})
         link_directories(${${external_lib}_LIBRARY_DIRS})
-        list(APPEND UKUI_TASK_MANAGER_EXTERNAL_LIBS ${${external_lib}_LIBRARIES})
+        list(APPEND UKUI_TASK_MANAGER_EXTERNAL_LIBS PkgConfig::${external_lib})
     endif()
 endforeach()
 
@@ -45,8 +45,6 @@ set(ukuiTaskManager_SRC
         utils.h
         actions.cpp
         actions.h
-        window-thumbnail.cpp
-        window-thumbnail.h
         task-manager-model.cpp
         task-manager-model.h
         task-manager-model.cpp)
@@ -57,13 +55,14 @@ else()
 endif()
 
 if(COMMAND qt_create_translation)
-    qt_create_translation(QM_FILES ${CMAKE_SOURCE_DIR} ${TS_FILES})
+    qt_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR} ${TS_FILES})
 else()
-    qt5_create_translation(QM_FILES ${CMAKE_SOURCE_DIR} ${TS_FILES})
+    qt5_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR} ${TS_FILES})
 endif()
 
 add_library(ukui-task-manager SHARED
         ${ukuiTaskManager_SRC}
+        ${QM_FILES}
         )
 
 target_link_libraries(ukui-task-manager PRIVATE
