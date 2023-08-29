@@ -421,7 +421,7 @@ void UkuiTaskManager::AddQuickLauncher(const QString &desktopFile, int order)
                     iter.next();
                     auto item = d->m_items.at(iter.value());
                     if (iter.key() != desktopFile && item->quickLauncherIndex() > oldOrder &&
-                        item->quickLauncherIndex() <= order) {
+                        item->quickLauncherIndex() <= order && item->hasLauncher()) {
                         item->setQuickLauncherIndex(item->quickLauncherIndex() - 1);
                     }
                 }
@@ -432,7 +432,7 @@ void UkuiTaskManager::AddQuickLauncher(const QString &desktopFile, int order)
                     iter.next();
                     auto item = d->m_items.at(iter.value());
                     if (iter.key() != desktopFile && item->quickLauncherIndex() < oldOrder &&
-                        item->quickLauncherIndex() >= order) {
+                        item->quickLauncherIndex() >= order && item->hasLauncher()) {
                         item->setQuickLauncherIndex(item->quickLauncherIndex() + 1);
                     }
                 }

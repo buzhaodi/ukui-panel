@@ -126,9 +126,10 @@ void TaskManagerModel::setOrder(const QModelIndex &index, int order)
         int launcherCount = 0;
         iter.toFront();
         beginResetModel();
+        m_order.insert(sourceIndex, order);
         while(iter.hasNext()) {
             iter.next();
-            if(iter.value() > oldOrder && iter.value() <= order) {
+            if(iter.value() > oldOrder && iter.value() <= order && iter.key() != sourceIndex) {
                 m_order.insert(iter.key(), iter.value() - 1);
                 if(sourceModel()->data(iter.key(), UkuiTaskManager::QuickLauncherIndex).toInt() >= 0) {
                     launcherCount++;
@@ -137,16 +138,17 @@ void TaskManagerModel::setOrder(const QModelIndex &index, int order)
         }
         endResetModel();
         if(oldQuickLauncher >= 0 && launcherCount > 0) {
-            m_sourceModel->AddQuickLauncher(sourceModel()->data(iter.key(), UkuiTaskManager::Id).toString(),
+            m_sourceModel->AddQuickLauncher(sourceModel()->data(sourceIndex, UkuiTaskManager::Id).toString(),
                                             oldQuickLauncher + launcherCount);
         }
     } else {
         int launcherCount = 0;
         iter.toFront();
         beginResetModel();
+        m_order.insert(sourceIndex, order);
         while(iter.hasNext()) {
             iter.next();
-            if(iter.value() >= order && iter.value() < order) {
+            if(iter.value() >= order && iter.value() < oldOrder && iter.key() != sourceIndex) {
                 m_order.insert(iter.key(), iter.value() + 1);
                 if(sourceModel()->data(iter.key(), UkuiTaskManager::QuickLauncherIndex).toInt() >= 0) {
                     launcherCount++;
@@ -155,11 +157,11 @@ void TaskManagerModel::setOrder(const QModelIndex &index, int order)
         }
         endResetModel();
         if(oldQuickLauncher >= 0 && launcherCount > 0) {
-            m_sourceModel->AddQuickLauncher(sourceModel()->data(iter.key(), UkuiTaskManager::Id).toString(),
+            m_sourceModel->AddQuickLauncher(sourceModel()->data(sourceIndex, UkuiTaskManager::Id).toString(),
                                             oldQuickLauncher - launcherCount);
         }
     }
-
+    invalidate();
 }
 
 void TaskManagerModel::addQuickLauncher(const QString &desktopFile, int order)
