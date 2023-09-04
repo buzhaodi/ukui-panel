@@ -19,7 +19,6 @@ public:
     void setSource(const QUrl &url);
 
 public:
-    Widget *widget {nullptr};
     WidgetItemEngine *q {nullptr};
 
     QUrl source;
@@ -76,8 +75,7 @@ void WidgetItemEnginePrivate::setSource(const QUrl &url)
 WidgetItemEngine::WidgetItemEngine(Widget *widget, QObject *parent) : QObject(parent),
     d(new WidgetItemEnginePrivate(this))
 {
-    d->widget = widget;
-    d->rootContext = new WidgetItemContext(WidgetItemEnginePrivate::sharedItemEngine().get(), this);
+    d->rootContext = new WidgetItemContext(WidgetItemEnginePrivate::sharedItemEngine().get(), widget, this);
 }
 
 WidgetItemEngine::~WidgetItemEngine()
@@ -130,7 +128,7 @@ const QQmlComponent *WidgetItemEngine::component() const
 
 const Widget *WidgetItemEngine::widget() const
 {
-    return d->widget;
+    return d->rootContext->widget();
 }
 
 const QQmlEngine *WidgetItemEngine::engine() const
@@ -146,8 +144,8 @@ WidgetItemContext *WidgetItemEngine::rootContext() const
 void WidgetItemEngine::initContextProperty()
 {
     if (d->rootContext) {
-        d->rootContext->registerProperty(d->widget);
-//        d->rootContext->loadContextData(d->widget);
+        d->rootContext->registerProperty();
+//        d->rootContext->loadContextData();
     }
 }
 

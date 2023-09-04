@@ -15,11 +15,16 @@ class WidgetItemContext : public QQmlContext
     Q_OBJECT
     friend class WidgetItemEngine;
 public:
-    explicit WidgetItemContext(QQmlEngine *engine, WidgetItemEngine *parent);
+    explicit WidgetItemContext(QQmlEngine *engine, Widget *widget, WidgetItemEngine *parent);
+
+    Widget *widget() const;
 
 private:
-    void registerProperty(Widget *widget);
-    void loadContextData(Widget *widget);
+    void registerProperty();
+    void loadContextData();
+
+private:
+    Widget *m_widget {nullptr};
 };
 
 } // UkuiPanel

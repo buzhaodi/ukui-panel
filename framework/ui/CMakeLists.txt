@@ -8,6 +8,8 @@ set(PROJECT_SOURCES
         widget-item-engine.h
         widget-item-context.cpp
         widget-item-context.h
+        widget-item-attached.cpp
+        widget-item-attached.h
 )
 
 add_library(${PROJECT_NAME} ${PROJECT_SOURCES})

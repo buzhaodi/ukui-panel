@@ -2,6 +2,9 @@
 #include "widget-item.h"
 #include "widget-item-engine.h"
 #include "widget-item-context.h"
+#include "widget-item-attached.h"
+
+#include "widget.h"
 
 #include <QHash>
 #include <qqml.h>
@@ -17,6 +20,7 @@ namespace UkuiPanel {
 class WidgetItemPrivate
 {
 public:
+    Widget *widget {nullptr};
     static QHash<Widget*, WidgetItem*> s_widgetItems;
 };
 
@@ -29,6 +33,8 @@ void WidgetItem::registerTypes()
 {
     const char *uri = "org.ukui.panel.widgets";
     qmlRegisterType<WidgetItem>(uri, 1, 0, "WidgetItem");
+    // Attached Prop.
+    qmlRegisterUncreatableType<WidgetItemAttached>(uri, 1, 0, "Widget", "For widgetItem attached prop.");
 }
 
 WidgetItem *WidgetItem::itemForWidget(Widget *widget)
@@ -82,7 +88,31 @@ WidgetItem *WidgetItem::itemForWidget(Widget *widget)
     return widgetItem;
 }
 
-WidgetItem::WidgetItem(QQuickItem *parent) : QQuickItem(parent)
+WidgetItem::WidgetItem(QQuickItem *parent) : QQuickItem(parent), d(new WidgetItemPrivate)
 {
+    //
+}
 
+WidgetItem::~WidgetItem()
+{
+    if (d) {
+        delete d;
+        d = nullptr;
+    }
+}
+
+void WidgetItem::classBegin()
+{
+    QQuickItem::classBegin();
+
+    // context
+    auto context = qobject_cast<WidgetItemContext *>(QQmlEngine::contextForObject(this)->parentContext());
+    if (context) {
+        d->widget = context->widget();
+    }
+}
+
+Widget *WidgetItem::widget() const
+{
+    return d->widget;
 }

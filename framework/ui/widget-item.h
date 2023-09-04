@@ -6,10 +6,9 @@
 #include <QObject>
 #include <QQuickItem>
 
-#include "widget.h"
-
 namespace UkuiPanel {
 
+class Widget;
 class WidgetItemPrivate;
 
 /**
@@ -25,10 +24,17 @@ public:
     static WidgetItem *itemForWidget(Widget *widget);
     static void registerTypes();
 
+    ~WidgetItem() override;
+    Widget *widget() const;
+
+protected:
+    void classBegin() override;
+
+public:
     explicit WidgetItem(QQuickItem *parent = nullptr);
 
 private:
-
+    WidgetItemPrivate *d {nullptr};
 };
 
 } // UkuiPanel

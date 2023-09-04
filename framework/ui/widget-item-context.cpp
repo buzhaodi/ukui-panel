@@ -5,19 +5,26 @@
 
 namespace UkuiPanel {
 
-WidgetItemContext::WidgetItemContext(QQmlEngine *engine, WidgetItemEngine *parent) : QQmlContext(engine, parent)
+WidgetItemContext::WidgetItemContext(QQmlEngine *engine, Widget *widget, WidgetItemEngine *parent)
+  : QQmlContext(engine, parent), m_widget(widget)
 {
-
+    // init context property
+    setContextProperty("widget", m_widget);
 }
 
-void WidgetItemContext::loadContextData(Widget *widget)
+void WidgetItemContext::loadContextData()
 {
     // TODO: data接口
 }
 
-void WidgetItemContext::registerProperty(Widget *widget)
+void WidgetItemContext::registerProperty()
 {
-    setContextProperty("widget", widget);
+    //
+}
+
+Widget *WidgetItemContext::widget() const
+{
+    return m_widget;
 }
 
 } // UkuiPanel
