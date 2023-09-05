@@ -1,0 +1,23 @@
+{
+  "Authors": [
+    {
+      "Name": "zpf",
+      "Email": "zpf@kylinos.cn"
+    }
+  ],
+  "Id": "org.ukui.menu.starter",
+  "Icon": "ukui-menu",
+  "Name": "ukui-menu-starter",
+  "Name[zh_CN]": "开始菜单起动器",
+  "Tooltip": "start ukui-menu",
+  "Tooltip[zh_CN]": "启动开始菜单",
+  "Description": "start ukui-menu",
+  "Description[zh_CN]": "启动开始菜单",
+  "Version": "1.0",
+  "Website": "https://ukui.org",
+  "BugReport": "https://gitee.com/openkylin/ukui-panel/issues",
+
+  "Contents": {
+    "Main": "ui/main.qml"
+  }
+}
