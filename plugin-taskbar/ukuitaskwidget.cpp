@@ -331,7 +331,7 @@ void UKUITaskWidget::rightButtonMenu()
     QAction *restore = menu->addAction(QIcon::fromTheme("window-restore-symbolic"), tr("restore"));
 
     QAction *maxim = menu->addAction(QIcon::fromTheme("window-maximize-symbolic"), tr("maximaze"));
-    maxim->setEnabled(!info.isMaximized());
+    maxim->setEnabled(info.isMaximizable() ? !info.isMaximized() : false);
 
     QAction *minim = menu->addAction(QIcon::fromTheme("window-minimize-symbolic"), tr("minimize"));
     QAction *above = menu->addAction(QIcon::fromTheme("ukui-fixed-symbolic"), tr("above"));
