@@ -112,7 +112,7 @@ public:
 
     ///quicklaunch func
     int countOfButtons() const;
-    //virtual QLayoutItem *takeAt(int index) = 0;
+    int visibleButtonCounts() const;
     void saveSdkSettings();
     void refreshQuickLaunch();
     bool getIfWaylandEnv();
