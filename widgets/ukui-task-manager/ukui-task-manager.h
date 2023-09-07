@@ -45,7 +45,6 @@ public:
         UnreadMessagesNum,     //未读消息数量
         ApplicationMenuServiceName,
         ApplicationMenuObjectPath
-
     };
     Q_ENUM(AdditionalRoles)
     static UkuiTaskManager &self();
