@@ -96,8 +96,6 @@ target_link_libraries(${PROJECT_NAME}
         KF5::WaylandClient
         KF5::WindowSystem
     )
-message("===" ${UKUI_TASK_MANAGER_EXTERNAL_LIBS})
-
 
 set(PLUGIN_INSTALL_PATH "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt5/qml/org/ukui/windowThumbnail")
 install(DIRECTORY "qml" DESTINATION "${PLUGIN_INSTALL_PATH}")

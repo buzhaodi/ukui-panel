@@ -12,12 +12,13 @@ int main(int argc, char *argv[])
     QGuiApplication app(argc, argv);
 
     QStringList widgets;
-    widgets << "org.ukui.panel.taskmanager";
-    widgets << "org.ukui.panel.test";
+//    widgets << "org.ukui.panel.taskmanager";
+//    widgets << "org.ukui.panel.test";
 
     auto view = new QQuickView;
     view->setResizeMode(QQuickView::SizeRootObjectToView);
     view->resize(600, 600);
+    view->setColor(QColor(Qt::transparent));
     view->setSource(QUrl("qrc:///main.qml"));
 
     UkuiPanel::WidgetLoader loader;

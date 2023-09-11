@@ -12,7 +12,7 @@ set(CMAKE_AUTORCC ON)
 
 find_package(QT NAMES Qt6 Qt5 COMPONENTS Core Quick REQUIRED)
 find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Quick REQUIRED)
-
+add_subdirectory(public-items)
 add_subdirectory(widget)
 add_subdirectory(ui)
 add_subdirectory(test)
