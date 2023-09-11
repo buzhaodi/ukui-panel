@@ -295,7 +295,19 @@ UkuiTaskManager::UkuiTaskManager(QObject *parent) : QAbstractListModel(parent), 
     connect(kdk::WindowManager::self(), &kdk::WindowManager::windowRemoved, this, [&](const QVariant &winId) {
         d->onWindowRemoved(winId);
     });
-    connect(kdk::WindowManager::self(), &kdk::WindowManager::windowChanged, this, [&](const QVariant &winId) {
+    connect(kdk::WindowManager::self(), &kdk::WindowManager::titleChanged, this, [&](const QVariant &winId) {
+        d->onWindowChanged(winId);
+    });
+    connect(kdk::WindowManager::self(), &kdk::WindowManager::iconChanged, this, [&](const QVariant &winId) {
+        d->onWindowChanged(winId);
+    });
+    connect(kdk::WindowManager::self(), &kdk::WindowManager::onAllDesktopsChanged, this, [&](const QVariant &winId) {
+        d->onWindowChanged(winId);
+    });
+    connect(kdk::WindowManager::self(), &kdk::WindowManager::demandsAttentionChanged, this, [&](const QVariant &winId) {
+        d->onWindowChanged(winId);
+    });
+    connect(kdk::WindowManager::self(), &kdk::WindowManager::skipTaskbarChanged, this, [&](const QVariant &winId) {
         d->onWindowChanged(winId);
     });
     auto conn = QDBusConnection::sessionBus();
@@ -353,8 +365,8 @@ QVariant UkuiTaskManager::data(const QModelIndex &index, int role) const
             return item->winIDs();
         case CurrentDesktopWinIDList:
             return item->currentDesktopWinIDs();
-        case IsDemandingAttention:
-            return item->demandingAttention();
+        case DemandsAttentionWinIDList:
+            return item->demandsAttentionWinIDs();
         case ApplicationMenuServiceName:
         case ApplicationMenuObjectPath:
             return QString();

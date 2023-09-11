@@ -54,7 +54,7 @@ public:
     void setQuickLauncherIndex(int index);
     Actions actions() const;
     void actionActivate(Action::Type type,  const QVariant &param = {});
-    bool demandingAttention() const;
+    QStringList demandsAttentionWinIDs() const;
     const QString &display() const;
     uint unReadMessagesNum();
     void init();

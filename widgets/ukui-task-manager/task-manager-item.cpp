@@ -43,6 +43,7 @@ public:
     Actions m_actions;
     XdgDesktopFile m_xdf;
     uint m_unreadMessagesNum = 0;
+    QStringList m_demandsAttentionWinIDs;
 };
 
 TaskManagerItem::TaskManagerItem(QObject *parent) : QObject(parent), d(new TaskManagerItemPrivate)
@@ -276,9 +277,9 @@ Actions TaskManagerItem::actions() const
     return d->m_actions;
 }
 
-bool TaskManagerItem::demandingAttention() const
+QStringList TaskManagerItem::demandsAttentionWinIDs() const
 {
-    return false;
+    return d->m_demandsAttentionWinIDs;
 }
 
 void TaskManagerItem::windowChanged(const QString &winID)
@@ -308,7 +309,18 @@ void TaskManagerItem::windowChanged(const QString &winID)
             Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::CurrentDesktopWinIDList});
         }
     }
-    //TODO: 判断是否demandAttention
+    bool demandsAttention = KWindowInfo(winID.toUInt(), NET::WMState).hasState(NET::DemandsAttention);
+    if(demandsAttention) {
+        if(!d->m_demandsAttentionWinIDs.contains(winID)) {
+            Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::DemandsAttentionWinIDList});
+            d->m_demandsAttentionWinIDs.append(winID);
+        }
+    } else {
+        if(d->m_demandsAttentionWinIDs.contains(winID)) {
+            d->m_demandsAttentionWinIDs.removeAll(winID);
+            Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::DemandsAttentionWinIDList});
+        }
+    }
 }
 
 void TaskManagerItem::refreshWinIdsOnCurrentDesktop()

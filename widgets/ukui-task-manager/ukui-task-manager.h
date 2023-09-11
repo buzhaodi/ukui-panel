@@ -39,7 +39,7 @@ public:
         Icon,                  //图标
         WinIDList,               //winID列表
         CurrentDesktopWinIDList, //当前工作区的窗口
-        IsDemandingAttention,  //是否为请求关注状态
+        DemandsAttentionWinIDList,  //处于demandsAttention状态的窗口列表
         QuickLauncherIndex,    //快速启动按钮位置（从0开始），-1表示无快速启动按钮
         Actions,               //可执行的action，目前只包含desktop action
         UnreadMessagesNum,     //未读消息数量
