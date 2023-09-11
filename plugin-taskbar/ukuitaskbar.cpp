@@ -804,7 +804,7 @@ void UKUITaskBar::realignSdk()
         this->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
         this->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         this->setMinimumHeight(panel->panelSize());
-        m_allFrame->setMinimumSize(QSize((m_layout->count())*panel->panelSize(),panel->panelSize()));
+        m_allFrame->setFixedSize(QSize(visibleButtonCounts() * panel->panelSize(), panel->panelSize()));
         if (m_allFrame->width() < this->width()) {
             m_allFrame->setFixedWidth(this->width());
         }
@@ -825,7 +825,7 @@ void UKUITaskBar::realignSdk()
         this->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         this->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
         this->setMinimumWidth(panel->panelSize());
-        m_allFrame->setMinimumSize(QSize(panel->panelSize(),(m_layout->count())*panel->panelSize()));
+        m_allFrame->setFixedSize(QSize(panel->panelSize(), visibleButtonCounts() * panel->panelSize()));
         if (m_allFrame->height() < this->height()) {
             m_allFrame->setFixedHeight(this->height());
         }
@@ -1000,6 +1000,7 @@ void UKUITaskBar::addSdkButton(QuickLaunchAction* action)
     if (isNeedAddNewWidget) {
         m_layout->addWidget(btn);
         btn->setIconSize(QSize(m_plugin->panel()->iconSize(),m_plugin->panel()->iconSize()));
+        btn->setHidden(false);
         m_vBtn.push_back(btn);
         m_layout->moveItem(m_layout->indexOf(btn), countOfButtons() - 1);
     }
@@ -1231,6 +1232,7 @@ void UKUITaskBar::buttonSdkDeleted()
     m_layout->removeWidget(btn);
     btn->deleteLater();
     saveSdkSettings();
+    realignSdk();
 }
 
 void UKUITaskBar::saveSdkSettingsSlot()
@@ -1276,4 +1278,24 @@ void UKUITaskBar::saveSdkSettings()
 int UKUITaskBar::countOfButtons() const
 {
     return m_layout->count();
+}
+
+int UKUITaskBar::visibleButtonCounts() const
+{
+    //固定且打开的按钮在layout中计数为两个，但实际只占用了一个位置，此函数用于计算去重后的按钮数量
+    int buttonCounts = 0;
+    QSet<QString> set;
+    for (auto it = m_knownSdkWindows.begin(); it != m_knownSdkWindows.end();it++) {
+        UKUITaskGroup *group = it.value();
+        set.insert(group->groupName());
+    }
+    buttonCounts = set.size();
+
+    for (int i = 0; i < m_vBtn.size(); i++) {
+        UKUITaskGroup * quicklaunch = m_vBtn.value(i);
+        if (quicklaunch->isVisible()) {
+            buttonCounts++;
+        }
+    }
+    return buttonCounts;
 }
