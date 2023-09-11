@@ -233,8 +233,10 @@ void PlayerItemPrivate::updateMediaPlayer2PlayerPropsFromMap(const QVariantMap &
         m_mp2PlayerProps.m_shuffle = map.value(QStringLiteral("Shuffle")).toBool();
         updateProperties << MprisProperties::Shuffle;
     }
-    if(map.find(QStringLiteral("MetaData")) != map.constEnd()) {
-        m_mp2PlayerProps.m_metaData = map.value(QStringLiteral("MetaData")).toMap();
+    if(map.find(QStringLiteral("Metadata")) != map.constEnd()) {
+        QDBusArgument arg = map.value(QStringLiteral("Metadata")).value<QDBusArgument>();
+        m_mp2PlayerProps.m_metaData.clear();
+        arg >> m_mp2PlayerProps.m_metaData;
         updateProperties << MprisProperties::MetaData;
     }
     if(map.find(QStringLiteral("Volume")) != map.constEnd()) {
