@@ -38,7 +38,8 @@ void WindowThumbnailPlugin::registerTypes(const char *uri)
 
     qmlRegisterUncreatableType<Screencasting>(uri, 1, 0, "Screencasting", "Only enumeration variables are required");
     qmlRegisterUncreatableType<MprisProperties>(uri, 1, 0, "MprisProperties", "Only enumeration variables are required");
-
+    qRegisterMetaType<MprisProperties::Operations>("MprisProperties::Operations");
+    qRegisterMetaType<MprisProperties::Properties>("MprisProperties::Properties");
 }
 
 void WindowThumbnailPlugin::initializeEngine(QQmlEngine *engine, const char *uri)

@@ -507,7 +507,7 @@ void UkuiTaskManager::activateWindow(const QString &winId)
 
 QString UkuiTaskManager::windowTitle(const QString &winId)
 {
-    return kdk::WindowManager::getWindowTitle(winId);;
+    return kdk::WindowManager::getWindowTitle(winId);
 }
 
 QIcon UkuiTaskManager::windowIcon(const QString &winId)

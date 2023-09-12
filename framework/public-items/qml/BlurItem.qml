@@ -20,12 +20,22 @@
 import QtQuick 2.15
 import QtGraphicalEffects 1.15
 
-Item {
+Rectangle {
     id: root
     property variant source
     property int samples: 9
-    property real radius: Math.floor(samples / 2)
+    property real blurRadius: Math.floor(samples / 2)
     property bool hideSource: false
+    color: "transparent"
+
+    layer.enabled: true
+    layer.effect: OpacityMask {
+        maskSource: Rectangle {
+            width: root.width
+            height: root.height
+            radius: root.radius
+        }
+    }
 
     ShaderEffectSource {
         id: effectSource
@@ -39,7 +49,7 @@ Item {
     GaussianBlur {
         anchors.fill: parent
         source: effectSource
-        radius: root.radius
+        radius: root.blurRadius
         samples: root.samples
     }
     //TODO:

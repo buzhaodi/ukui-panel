@@ -39,7 +39,7 @@ public:
         SupportedUriSchemes,
         SupportedMimeTypes,
         //media player2 player properties
-        PlayBackStatus,
+        PlaybackStatus,
         LoopStatus,
         Rate,
         Shuffle,

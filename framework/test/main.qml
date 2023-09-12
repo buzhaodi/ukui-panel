@@ -15,7 +15,7 @@ Rectangle {
         y: 100
         width: 500
         height: 500
-        radius: 40
+        blurRadius: 40
         samples: 81
         source: image
         Drag.active: dragArea.drag.active

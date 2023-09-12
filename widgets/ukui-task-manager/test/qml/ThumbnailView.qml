@@ -18,7 +18,7 @@ MouseArea {
 
     ListView {
         width: childrenRect.width
-        height: 300
+        height: 200
         orientation: ListView.Horizontal
         spacing: 20
 
@@ -28,8 +28,8 @@ MouseArea {
 
         model: thumbnailView.viewModel
         delegate: MouseArea {
-            width: 250
-            height: 300
+            width: 300
+            height: 200
             acceptedButtons: Qt.LeftButton | Qt.RightButton
 
             onClicked: {
@@ -46,6 +46,8 @@ MouseArea {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 32
                     Layout.maximumHeight: 32
+                    visible: windowThumbnail.thumbnailMprisModel.count <= 0
+
                     ThemeIcon {
                         Layout.preferredHeight: 32
                         Layout.preferredWidth: 32
@@ -60,6 +62,7 @@ MouseArea {
                     }
                 }
                 WindowThumbnail {
+                    id: windowThumbnail
                     Layout.fillWidth: true
                     Layout.fillHeight: true
 

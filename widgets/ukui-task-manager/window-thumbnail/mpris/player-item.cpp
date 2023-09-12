@@ -217,9 +217,9 @@ void PlayerItemPrivate::updateMediaPlayer2PlayerProps(QDBusPendingCallWatcher *w
 void PlayerItemPrivate::updateMediaPlayer2PlayerPropsFromMap(const QVariantMap &map)
 {
     QVector<int> updateProperties;
-    if(map.find(QStringLiteral("PlayBackStatus")) != map.constEnd()) {
-        m_mp2PlayerProps.m_playbackStatus = map.value(QStringLiteral("PlayBackStatus")).toString();
-        updateProperties << MprisProperties::PlayBackStatus;
+    if(map.find(QStringLiteral("PlaybackStatus")) != map.constEnd()) {
+        m_mp2PlayerProps.m_playbackStatus = map.value(QStringLiteral("PlaybackStatus")).toString();
+        updateProperties << MprisProperties::PlaybackStatus;
     }
     if(map.find(QStringLiteral("LoopStatus")) != map.constEnd()) {
         m_mp2PlayerProps.m_loopStatus = map.value(QStringLiteral("LoopStatus")).toString();

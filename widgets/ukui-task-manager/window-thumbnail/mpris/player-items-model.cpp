@@ -86,7 +86,7 @@ QVariant PlayerItemsModel::data(const QModelIndex &index, int role) const
             return item->supportedUriSchemes();
         case MprisProperties::SupportedMimeTypes:
             return item->supportedMimeTypes();
-        case MprisProperties::PlayBackStatus:
+        case MprisProperties::PlaybackStatus:
             return item->playbackStatus();
         case MprisProperties::LoopStatus:
             return item->loopStatus();
