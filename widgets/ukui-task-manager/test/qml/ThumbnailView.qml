@@ -19,6 +19,7 @@ MouseArea {
     ListView {
         width: childrenRect.width
         height: 200
+        interactive: false
         orientation: ListView.Horizontal
         spacing: 20
 

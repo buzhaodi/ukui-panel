@@ -1,184 +1,180 @@
-import QtQuick 2.12
+import QtQuick 2.15
 import QtQml.Models 2.12
 import QtQuick.Layouts 1.12
 import QtQuick.Controls 2.12
 import org.ukui.taskManager.core 1.0
 
-ListView {
-    id: baseView
+Item {
+    id: root
+    width: childrenRect.width
+    height: childrenRect.height
 
-    property int dragStartIndex: 0
-    property bool isBusy: false
-    height: 500
-    width: 1000
-    interactive: false
-    orientation: ListView.Horizontal
-    spacing: 5
+    ListView {
+        id: baseView
+        property int dragStartIndex: 0
+        property bool isBusy: false
+        property bool dragIsContain: true
 
-    model: DelegateModel {
-        id: visualModel
+        width: childrenRect.width
+        height: 100
 
-        model: proxyModel
+        interactive: false
+        orientation: ListView.Horizontal
 
-        delegate: DropArea {
-            id: dropArea
-
-            property int order: DelegateModel.itemsIndex
-
-            width: 100
-            height: 100
-            onEntered: {
-                visualModel.items.move(drag.source.draggableOrder, dropArea.order);
-            }
-
-            Rectangle {
-                id: rect
-
+        model: DelegateModel {
+            id: visualModel
+            model: proxyModel
+            delegate: DropArea {
+                id: dropArea
+                property int order: DelegateModel.itemsIndex
                 width: 100
                 height: 100
-                ToolTip.text: model.Name
-                ToolTip.visible: mouseArea.containsMouse
-                ToolTip.delay: 300
-                color: "pink"
+                onEntered: {
+                    if (drag.y > 95 || drag.y < 5) {
+                        visualModel.items.move(baseView.count - 1, dropArea.order);
+                    } else {
+                        visualModel.items.move(drag.source.draggableOrder, dropArea.order);
+                    }
+                }
+                onExited: {
+                    if (drag.y > 95 || drag.y < 5) {
+                        visualModel.items.move(drag.source.draggableOrder, baseView.count - 1);
+                    }
+                }
 
-                Item {
-                    id: draggableItem
-                    property int draggableOrder: dropArea.order
+                Rectangle {
+                    id: rect
                     width: 100
                     height: 100
-                    Drag.active: mouseArea.drag.active
-                    Drag.hotSpot.x: icon.width / 2
-                    Drag.hotSpot.y: icon.height / 2
-                    Drag.onActiveChanged: {
-                        if (Drag.active) {
-                            draggableItem.parent = baseView;
-                        }
-                        else {
-                            iconResetAnimation.start();
-                        }
-                    }
+                    ToolTip.text: model.Name
+                    ToolTip.visible: mouseArea.containsMouse
+                    ToolTip.delay: 300
+                    color: "transparent"
 
-                    ThemeIcon {
-                        id: icon
+                    Item {
+                        id: draggableItem
+                        property int draggableOrder: dropArea.order
+                        width: 100
+                        height: 100
 
-                        width: 96
-                        height: 96
-                        icon: model.Icon
-                        anchors.centerIn: parent
-                    }
-
-                    MouseArea {
-                        id: mouseArea
-                        property point mousePressPoint: Qt.point(0, 0)
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton
-
-                        drag.threshold: 50
-                        drag.target: baseView.isBusy ? draggableItem : null
-
-                        onPressed: {
-                            baseView.isBusy = true;
-                            baseView.dragStartIndex = draggableItem.draggableOrder;
-                        }
-
-                        onReleased: {
-                            baseView.isBusy = false;
-                            iconResetAnimation.start();
-                        }
-
-                        onClicked: {
-                            if (mouse.button === Qt.RightButton) {
-                                taskView.openMenu(model.Actions, index);
-                            } else {
-                                if (CurrentDesktopWinIDList.length === 1) {
-                                    taskModel.activateWindow(CurrentDesktopWinIDList[0]);
-                                }
+                        Drag.supportedActions: Qt.CopyAction
+                        Drag.dragType: Drag.Automatic
+                        Drag.active: mouseArea.drag.active
+                        Drag.hotSpot.x: icon.width / 2
+                        Drag.hotSpot.y: icon.height / 2
+                        Drag.onActiveChanged: {
+                            if (Drag.active) {
+                                draggableItem.parent = baseView;
+                                draggableItem.opacity = 0;
                             }
                         }
-                        onEntered: {
-                            viewShowTimer.start();
-                            viewHideTimer.stop();
+
+                        function dragFinished() {
+                            draggableItem.opacity = 1;
+                            draggableItem.parent = rect;
+                            draggableItem.x = 0;
+                            draggableItem.y = 0;
+                            proxyModel.setOrder(visualModel.model.index(baseView.dragStartIndex, 0), dropArea.order);
                         }
-                        onExited: {
-                            viewHideTimer.start();
-                            viewShowTimer.stop();
+
+                        function grabImage() {
+                            draggableItem.grabToImage(function(result) {
+                                draggableItem.Drag.imageSource = result.url
+                                return result;
+                            })
+                        }
+
+                        ThemeIcon {
+                            id: icon
+                            width: 96
+                            height: 96
+                            icon: model.Icon
+                            anchors.centerIn: parent
+                        }
+
+                        MouseArea {
+                            id: mouseArea
+                            property point mousePressPoint: Qt.point(0, 0)
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+
+                            drag.target: baseView.isBusy ? draggableItem : null
+
+                            onPressed: {
+                                draggableItem.grabImage();
+                                baseView.isBusy = true;
+                                baseView.dragStartIndex = draggableItem.draggableOrder;
+                            }
+
+                            onReleased: {
+                                baseView.isBusy = false;
+                                draggableItem.dragFinished();
+                            }
+
+                            onClicked: {
+                                if (mouse.button === Qt.RightButton) {
+                                    taskView.openMenu(model.Actions, index);
+                                } else {
+                                    if (CurrentDesktopWinIDList.length === 1) {
+                                        taskModel.activateWindow(CurrentDesktopWinIDList[0]);
+                                    }
+                                }
+                            }
+
+                            onEntered: {
+                                viewShowTimer.start();
+                                viewHideTimer.stop();
+                            }
+                            onExited: {
+                                viewHideTimer.start();
+                                viewShowTimer.stop();
+                            }
+                        }
+                    }
+                    // *********Animation*********
+                    PauseAnimation {
+                        id: viewShowTimer
+                        duration: 500
+                        onFinished: {
+                            if (CurrentDesktopWinIDList.length === 0) {
+                                return;
+                            }
+                            if (baseView.isBusy) {
+                                return;
+                            }
+
+                            var thumbnailPoint = mapToGlobal(width / 2, -8);
+                            thumbnailView.viewPoint = thumbnailPoint;
+                            thumbnailView.viewModel = CurrentDesktopWinIDList;
+                            thumbnailView.show();
                         }
                     }
 
-                }
-                // *********Animation*********
-
-                ParallelAnimation {
-                    id: iconResetAnimation
-
-                    onFinished: {
-                        draggableItem.parent = rect;
-                        draggableItem.x = 0;
-                        draggableItem.y = 0;
-                        proxyModel.setOrder(visualModel.model.index(baseView.dragStartIndex, 0), dropArea.order);
-                    }
-
-                    NumberAnimation {
-                        target: draggableItem
-                        property: "x"
-                        to: dropArea.x
-                        easing.type: Easing.OutQuad
+                    PauseAnimation {
+                        id: viewHideTimer
                         duration: 300
-                    }
-
-                    NumberAnimation {
-                        target: draggableItem
-                        property: "y"
-                        to: dropArea.y
-                        easing.type: Easing.OutQuad
-                        duration: 300
-                    }
-
-                }
-
-                PauseAnimation {
-                    id: viewShowTimer
-
-                    duration: 500
-                    onFinished: {
-                        if (CurrentDesktopWinIDList.length === 0) {
-                            return;
-                        }
-
-                        if (baseView.isBusy) {
-                            return;
-                        }
-
-                        var thumbnailPoint = mapToGlobal(width / 2, -8);
-                        thumbnailView.viewPoint = thumbnailPoint;
-                        thumbnailView.viewModel = CurrentDesktopWinIDList;
-                        thumbnailView.show();
-                    }
-                }
-
-                PauseAnimation {
-                    id: viewHideTimer
-
-                    duration: 300
-                    onFinished: {
-                        if (!thumbnailView.viewShow) {
-                            thumbnailView.hide();
+                        onFinished: {
+                            if (!thumbnailView.viewShow) {
+                                thumbnailView.hide();
+                            }
                         }
                     }
                 }
-
             }
-
         }
 
-    }
+        displaced: Transition {
+            NumberAnimation {
+                properties: "x,y"
+                easing.type: Easing.OutQuad
+                duration: 200
+            }
+        }
 
-    displaced: Transition {
-        NumberAnimation {
-            properties: "x,y"
-            easing.type: Easing.OutQuad
-            duration: 200
+        add: Transition {
+            NumberAnimation { property: "opacity"; from: 0; to: 1.0; duration: 400 }
+            NumberAnimation { property: "scale"; from: 0; to: 1.0; duration: 400 }
         }
     }
 }

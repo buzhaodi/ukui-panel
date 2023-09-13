@@ -54,7 +54,7 @@ void TaskManagerView::openMenu(const QVariant &modelActions, const int &index)
 
 void TaskManagerView::initWindow()
 {
-    setResizeMode(QQuickView::SizeRootObjectToView);
+    setResizeMode(QQuickView::SizeViewToRootObject);
     m_windowThumbnailView = new WindowThumbnailView();
 
     m_model = new TaskManager::TaskManagerModel();
