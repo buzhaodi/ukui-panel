@@ -2,6 +2,7 @@
 
 #include <QGuiApplication>
 #include <QQuickView>
+#include <QList>
 
 #include "widget.h"
 #include "widget-loader.h"
@@ -14,6 +15,8 @@ int main(int argc, char *argv[])
     QStringList widgets;
 //    widgets << "org.ukui.panel.taskmanager";
 //    widgets << "org.ukui.panel.test";
+    widgets << "org.ukui.menu.starter";
+    widgets << "org.ukui.panel.widget.test";
 
     auto view = new QQuickView;
     view->setResizeMode(QQuickView::SizeRootObjectToView);
@@ -21,22 +24,26 @@ int main(int argc, char *argv[])
     view->setColor(QColor(Qt::transparent));
     view->setSource(QUrl("qrc:///main.qml"));
 
+    QList<UkuiPanel::Widget *> widgetList;
     UkuiPanel::WidgetLoader loader;
     for (const auto &id : widgets) {
         UkuiPanel::Widget *widget = loader.loadWidget(id);
         if (!widget) {
-            return 0;
+            continue;
         }
+        widgetList << widget;
 
         UkuiPanel::WidgetItem *widgetItem = UkuiPanel::WidgetItem::itemForWidget(widget);
         if (!widgetItem) {
-            return 0;
+            continue;
         }
 
         widgetItem->setParentItem(view->rootObject());
+    }
 
-        qDebug() << "Main Url:" << widget->content().fileUrl("Main");
-        qDebug() << "WidgetItem:" << widgetItem->property("widget") << widgetItem->parent();
+    for (const auto &widget : widgetList) {
+        qDebug() << "Widget main url:" << widget->content().fileUrl("Main");
+        qDebug() << "Widget id:" << widget->id() << "; Has error:" << widget->hasUiError() << widget->uiError() << "\n";
     }
 
     view->show();
