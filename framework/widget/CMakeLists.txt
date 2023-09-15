@@ -1,4 +1,4 @@
-project(framework-widget VERSION 4.1 LANGUAGES CXX)
+project(framework-widget)
 
 set(PROJECT_SOURCES
         widget.cpp widget.h
@@ -7,7 +7,7 @@ set(PROJECT_SOURCES
         widget-content.cpp widget-content.h
 )
 
-add_library(${PROJECT_NAME} ${PROJECT_SOURCES})
+add_library(${PROJECT_NAME} SHARED ${PROJECT_SOURCES})
 #set_target_properties(${PROJECT_NAME}
 #        VERSION 4
 #        EXPORT_NAME LIB${PROJECT_NAME}

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(framework VERSION 4.1 LANGUAGES CXX)
+project(framework)
 
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -15,4 +15,5 @@ find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Quick REQUIRED)
 add_subdirectory(public-items)
 add_subdirectory(widget)
 add_subdirectory(ui)
+add_subdirectory(view)
 add_subdirectory(test)
