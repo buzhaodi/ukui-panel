@@ -1,4 +1,4 @@
-project(framework-ui VERSION 4.1 LANGUAGES CXX)
+project(framework-widget-ui VERSION 4.1 LANGUAGES CXX)
 
 include_directories(../widget)
 
