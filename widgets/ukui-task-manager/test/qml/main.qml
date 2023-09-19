@@ -2,7 +2,7 @@ import QtQuick 2.15
 import QtQml.Models 2.12
 import QtQuick.Layouts 1.12
 import QtQuick.Controls 2.12
-import org.ukui.taskManager.core 1.0
+import org.ukui.panel.publicItems 1.0
 
 Item {
     id: root
@@ -88,7 +88,7 @@ Item {
                             id: icon
                             width: 96
                             height: 96
-                            icon: model.Icon
+                            source: model.Icon
                             anchors.centerIn: parent
                         }
 

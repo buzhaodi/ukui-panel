@@ -2,7 +2,6 @@ import QtQuick 2.12
 import QtQuick.Layouts 1.12
 import QtQuick.Controls 2.12
 import org.ukui.panel.publicItems 1.0
-import org.ukui.sidebar.items 1.0
 import org.ukui.windowThumbnail 1.0
 
 ListView {
@@ -33,7 +32,7 @@ ListView {
             RowLayout {
                 height: parent.height
                 width: height * 3
-                Image {
+                ThemeIcon {
                     id: artUrlImage
                     Layout.fillHeight: true
                     Layout.preferredWidth: artUrlImage.height
@@ -131,7 +130,7 @@ ListView {
                         mprisModel.operation(mprisView.model.index(index, 0), MprisProperties.Previous, [])
                     }
 
-                    Image {
+                    ThemeIcon {
                         height: 16
                         width: 16
                         anchors.centerIn: parent
@@ -145,7 +144,7 @@ ListView {
                     onClicked: {
                         mprisModel.operation(mprisView.model.index(index, 0), MprisProperties.PlayPause, [])
                     }
-                    Image {
+                    ThemeIcon {
                         height: 16
                         width: 16
                         anchors.centerIn: parent
@@ -169,7 +168,7 @@ ListView {
                     onClicked: {
                         mprisModel.operation(mprisView.model.index(index, 0), MprisProperties.Next, [])
                     }
-                    Image {
+                    ThemeIcon {
                         height: 16
                         width: 16
                         anchors.centerIn: parent

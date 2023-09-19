@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2023, KylinSoft Co., Ltd.
+ * Copyright (C) 2022, KylinSoft Co., Ltd.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -18,24 +18,38 @@
  *
  */
 
-#ifndef UKUI_MENU_THEME_ICON_H
-#define UKUI_MENU_THEME_ICON_H
+#ifndef UKUI_PANEL_THEME_ICON_H
+#define UKUI_PANEL_THEME_ICON_H
 
 #include <QQuickPaintedItem>
 #include <QIcon>
 
-namespace TaskManager {
-
 class ThemeIcon : public QQuickPaintedItem
 {
     Q_OBJECT
+    Q_PROPERTY(QVariant source READ getSource WRITE setSource)
+    Q_PROPERTY(QString fallback READ getFallBack WRITE setFallBack)
     Q_PROPERTY(bool disable READ disable WRITE setDisable)
-    Q_PROPERTY(int  radius READ radius WRITE setRadius)
-    Q_PROPERTY(QIcon icon READ getIcon WRITE setIcon)
+    Q_PROPERTY(int radius READ radius WRITE setRadius)
+    Q_PROPERTY(bool highLight READ isHighLight WRITE setHighLight)
+    Q_PROPERTY(bool forceHighlight READ isForceHighlight WRITE setForceHighLight)
+
 public:
     explicit ThemeIcon(QQuickItem *parent = nullptr);
 
     void paint(QPainter *painter) override;
+
+    QVariant getSource();
+    void setSource(const QVariant& source);
+
+    QString getFallBack();
+    void setFallBack(const QString &fallback);
+
+    bool isHighLight() const;
+    void setHighLight(bool highLight);
+
+    bool isForceHighlight() const;
+    void setForceHighLight(bool force);
 
     bool disable() const;
     void setDisable(bool disable);
@@ -43,18 +57,22 @@ public:
     int radius();
     void setRadius(int radius);
 
-    QIcon getIcon();
-    void setIcon(const QIcon &icon);
+private:
+    void readImage(const QString &path);
+    bool isPixmapPureColor(const QPixmap &pixmap);
+    void updateRawIcon(const QVariant &icon);
+    QIcon findIcon(const QString &source);
 
 private:
     bool m_disabled = false;
     int  m_radius = 0;
-    QIcon m_icon;
+    bool m_highLight = false;
+    bool m_forceHighlight = false;
+    QIcon m_rawIcon;
+    QVariant m_source;
+    QString m_fallback;
 
     static QColor symbolicColor;
-
 };
 
-}
-
-#endif // UKUI_MENU_THEME_ICON_H
+#endif //UKUI_PANEL_THEME_ICON_H

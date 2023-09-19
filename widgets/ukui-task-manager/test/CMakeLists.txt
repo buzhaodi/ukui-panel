@@ -4,8 +4,6 @@ set(ukuiTaskManagerTest_SRCS
         window-thumbnail-view.cpp
         task-manager-view.h
         task-manager-view.cpp
-        theme-icon.h
-        theme-icon.cpp
         )
 include_directories(../)
 

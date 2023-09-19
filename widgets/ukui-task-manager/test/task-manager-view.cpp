@@ -7,7 +7,6 @@
 #include <KWindowSystem>
 
 #include "actions.h"
-#include "theme-icon.h"
 #include "task-manager-view.h"
 #include "ukui-task-manager.h"
 #include "window-thumbnail/x-window-thumbnail.h"
@@ -64,8 +63,6 @@ void TaskManagerView::initWindow()
     engine()->rootContext()->setContextProperty("taskModel", &TaskManager::UkuiTaskManager::self());
     engine()->rootContext()->setContextProperty("proxyModel", m_model);
     engine()->rootContext()->setContextProperty("thumbnailView", m_windowThumbnailView);
-
-    qmlRegisterType<TaskManager::ThemeIcon>("org.ukui.taskManager.core", 1, 0, "ThemeIcon");
 
     setSource(QUrl("qrc:/main.qml"));
 

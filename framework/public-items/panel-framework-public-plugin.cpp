@@ -18,6 +18,8 @@
  *
  */
 #include "panel-framework-public-plugin.h"
+#include "items/theme-icon.h"
+
 #include <QQmlContext>
 #include <QQmlEngine>
 
@@ -25,4 +27,6 @@ void PanelFrameworkPublicPlugin::registerTypes(const char *uri)
 {
     Q_ASSERT(QLatin1String(uri) == QLatin1String(PLUGIN_IMPORT_URI));
     qmlRegisterModule(uri, 1, 0);
+
+    qmlRegisterType<ThemeIcon>(uri, 1, 0, "ThemeIcon");
 }

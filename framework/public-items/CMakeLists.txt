@@ -15,8 +15,8 @@ find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Qml Quick REQUIRED)
 set (PLUGIN_SRCS
         panel-framework-public-plugin.cpp
         panel-framework-public-plugin.h
-        ../config/ini-config.cpp
-        ../config/ini-config.h
+        items/theme-icon.cpp
+        items/theme-icon.h
 )
 add_library(${PROJECT_NAME} SHARED ${PLUGIN_SRCS})
 set(PLUGIN_IMPORT_URI "org.ukui.panel.publicItems")

@@ -8,7 +8,6 @@
 #include "window-thumbnail-view.h"
 #include "ukui-task-manager.h"
 #include "window-thumbnail/x-window-thumbnail.h"
-#include "theme-icon.h"
 #include "actions.h"
 
 #include <windowmanager/windowmanager.h>
@@ -53,7 +52,6 @@ WindowThumbnailView::WindowThumbnailView(QWindow *parent)
     setColor("transparent");
 
 //    qmlRegisterType<XWindowThumbnail>("org.ukui.taskManager.core", 1, 0, "XWindowThumbnail");
-    qmlRegisterType<TaskManager::ThemeIcon>("org.ukui.taskManager.core", 1, 0, "ThemeIcon");
     engine()->rootContext()->setContextProperty("thumbnailView", this);
     engine()->rootContext()->setContextProperty("taskModel", &TaskManager::UkuiTaskManager::self());
     setSource(QUrl("qrc:/ThumbnailView.qml"));

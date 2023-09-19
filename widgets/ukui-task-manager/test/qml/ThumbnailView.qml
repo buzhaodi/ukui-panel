@@ -1,7 +1,7 @@
 import QtQuick 2.12
 import QtQuick.Layouts 1.12
 import org.ukui.windowThumbnail 1.0
-import org.ukui.taskManager.core 1.0
+import org.ukui.panel.publicItems 1.0
 
 MouseArea {
     width: childrenRect.width
@@ -52,7 +52,7 @@ MouseArea {
                     ThemeIcon {
                         Layout.preferredHeight: 32
                         Layout.preferredWidth: 32
-                        icon: taskModel.windowIcon(modelData)
+                        source: taskModel.windowIcon(modelData)
                     }
                     Text {
                         Layout.fillHeight: true
