@@ -2,6 +2,5 @@ cmake_minimum_required(VERSION 3.16)
 
 project(widgets VERSION 4.1)
 add_subdirectory(ukui-task-manager)
-add_subdirectory(ukui-system-tray)
 add_subdirectory(ukui-menu-starter)
 add_subdirectory(ukui-panel-widget-test)

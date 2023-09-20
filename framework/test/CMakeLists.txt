@@ -15,6 +15,5 @@ target_link_libraries(${PROJECT_NAME}
         PRIVATE
         Qt${QT_VERSION_MAJOR}::Core
         Qt${QT_VERSION_MAJOR}::Quick
-        framework-widget-ui
-        framework-widget
+        ukui-panel-framework
 )
