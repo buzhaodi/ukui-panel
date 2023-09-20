@@ -19,6 +19,7 @@
  */
 #include "panel-framework-public-plugin.h"
 #include "items/theme-icon.h"
+#include "theme-palette.h"
 
 #include <QQmlContext>
 #include <QQmlEngine>
@@ -29,4 +30,15 @@ void PanelFrameworkPublicPlugin::registerTypes(const char *uri)
     qmlRegisterModule(uri, 1, 0);
 
     qmlRegisterType<ThemeIcon>(uri, 1, 0, "ThemeIcon");
+    qmlRegisterUncreatableType<PaletteRole>(uri, 1, 0, "PaletteRole", "Only enumeration variables are required");
+
+    qRegisterMetaType<PaletteRole::ColorGroup>("PaletteRole::ColorGroup");
+    qRegisterMetaType<PaletteRole::ColorRole>("PaletteRole::ColorRole");
+}
+
+void PanelFrameworkPublicPlugin::initializeEngine(QQmlEngine *engine, const char *uri)
+{
+    Q_ASSERT(QLatin1String(uri) == QLatin1String(PLUGIN_IMPORT_URI));
+
+    engine->rootContext()->setContextProperty("themePalette", ThemePalette::getInstance());
 }
