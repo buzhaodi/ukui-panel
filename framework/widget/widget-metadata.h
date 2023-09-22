@@ -30,6 +30,7 @@ public:
     QString description() const;
     QVariantList authors() const;
     QVariantMap contents() const;
+    QVariantMap config() const;
 
 private:
     void init();

@@ -186,3 +186,13 @@ QVariantMap WidgetMetadata::contents() const
 
     return value.toObject().toVariantMap();
 }
+
+QVariantMap WidgetMetadata::config() const
+{
+    QJsonValue value = m_object.value(QLatin1String("Config"));
+    if (value.type() == QJsonValue::Undefined || value.type() != QJsonValue::Object) {
+        return {};
+    }
+
+    return value.toObject().toVariantMap();
+}

@@ -5,6 +5,7 @@ set(PROJECT_SOURCES
         widget-loader.cpp widget-loader.h
         widget-metadata.cpp widget-metadata.h
         widget-content.cpp widget-content.h
+        widget-container.cpp widget-container.h
 )
 
 add_library(${PROJECT_NAME} SHARED ${PROJECT_SOURCES})

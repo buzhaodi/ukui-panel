@@ -20,13 +20,13 @@ public:
     };
 
     explicit Config(const QString &filename, QObject *parent = nullptr);
-    QString filename() const;
-    virtual Config::Type type() const = 0;
+    Q_INVOKABLE QString filename() const;
+    Q_INVOKABLE virtual Config::Type type() const = 0;
 
-    virtual QVariant getValue(const QString &key) const = 0;
-    virtual void setValue(const QString &key, QVariant &value) = 0;
+    Q_INVOKABLE virtual QVariant getValue(const QString &key) const = 0;
+    Q_INVOKABLE virtual void setValue(const QString &key, const QVariant &value) = 0;
 
-    virtual void forceSync() const = 0;
+    Q_INVOKABLE virtual void forceSync() const = 0;
 
 Q_SIGNALS:
     void configChanged(const QString &key);

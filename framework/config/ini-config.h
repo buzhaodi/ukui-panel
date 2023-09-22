@@ -19,7 +19,7 @@ public:
 
     Type type() const override;
     QVariant getValue(const QString &key) const override;
-    void setValue(const QString &key, QVariant &value) override;
+    void setValue(const QString &key, const QVariant &value) override;
 
     void forceSync() const override;
 

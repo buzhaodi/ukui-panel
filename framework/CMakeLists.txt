@@ -22,17 +22,17 @@ set(PROJECT_SOURCES
         widget/widget-loader.cpp widget/widget-loader.h
         widget/widget-metadata.cpp widget/widget-metadata.h
         widget/widget-content.cpp widget/widget-content.h
+        widget/widget-container.cpp widget/widget-container.h
         widget-ui/widget-item.cpp widget-ui/widget-item.h
-        widget-ui/widget-item-engine.cpp
-        widget-ui/widget-item-engine.h
-        widget-ui/widget-item-context.cpp
-        widget-ui/widget-item-context.h
-        widget-ui/widget-item-attached.cpp
-        widget-ui/widget-item-attached.h
+        widget-ui/widget-item-engine.cpp widget-ui/widget-item-engine.h
+        widget-ui/widget-item-context.cpp widget-ui/widget-item-context.h
+        widget-ui/widget-item-attached.cpp widget-ui/widget-item-attached.h
         view/shared-engine-view.h view/shared-engine-view.cpp
         config/config.h config/config.cpp
         config/ini-config.h config/ini-config.cpp
         config/json-config.h config/json-config.cpp
+        config/widget-config.cpp config/widget-config.h
+        config/widget-config-loader.cpp config/widget-config-loader.h
 )
 set(HEADERS widget/widget.h widget/widget-interface.h)
 
@@ -49,7 +49,7 @@ set(PC_INSTALL_DIR "/usr/lib/pkgconfig")
 target_include_directories(${PROJECT_NAME} PUBLIC $<INSTALL_INTERFACE:${HEADERS_INSTALL_DIR}>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/widget>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/view>
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}config>)
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/config>)
 
 configure_package_config_file(
         "${CMAKE_CURRENT_SOURCE_DIR}/ukui-panel-framework-config.cmake.in"

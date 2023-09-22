@@ -8,7 +8,9 @@
 
 namespace UkuiPanel {
 
+class WidgetConfig;
 class WidgetPrivate;
+class WidgetContainer;
 
 /**
  * 一个"Widget"。
@@ -27,6 +29,7 @@ class Widget : public QObject
     Q_PROPERTY(QString bugReport READ bugReport CONSTANT FINAL)
     Q_PROPERTY(QString description READ description CONSTANT FINAL)
     Q_PROPERTY(QVariantList authors READ authors CONSTANT FINAL)
+    Q_PROPERTY(WidgetConfig *config READ config CONSTANT FINAL)
 public:
     explicit Widget(const WidgetMetadata& metaData, QObject *parent=nullptr);
     ~Widget() override;
@@ -58,6 +61,11 @@ public:
     QString uiError() const;
     bool hasUiError() const;
 
+    WidgetConfig *config() const;
+
+private:
+    void setContainer(WidgetContainer *container);
+
 Q_SIGNALS:
     void iconChanged();
     void nameChanged();
@@ -66,9 +74,11 @@ Q_SIGNALS:
 
     // widget生命周期信号
     void widgetDeleted(Widget *widget);
+    void containerChanged(const QString &oldId, const QString &newId);
 
 private:
     WidgetPrivate *d {nullptr};
+    friend class WidgetContainer;
 };
 
 } // UkuiPanel

@@ -32,13 +32,13 @@ Config::Type IniConfig::type() const
 QVariant IniConfig::getValue(const QString &key) const
 {
     if (d->settings) {
-        return {};
+        return d->settings->value(key);
     }
 
-    return d->settings->value(key);
+    return {};
 }
 
-void IniConfig::setValue(const QString &key, QVariant &value)
+void IniConfig::setValue(const QString &key, const QVariant &value)
 {
     if (d->settings) {
         d->settings->setValue(key, value);

@@ -7,6 +7,8 @@
 #include "widget.h"
 #include "widget-loader.h"
 #include "widget-item.h"
+#include "widget-config-loader.h"
+#include "widget-container.h"
 
 int main(int argc, char *argv[])
 {
@@ -16,7 +18,7 @@ int main(int argc, char *argv[])
 //    widgets << "org.ukui.panel.taskmanager";
 //    widgets << "org.ukui.panel.test";
     widgets << "org.ukui.menu.starter";
-    widgets << "org.ukui.panel.widget.test";
+//    widgets << "org.ukui.panel.widget.test";
 
     auto view = new QQuickView;
     view->setResizeMode(QQuickView::SizeRootObjectToView);
@@ -24,6 +26,7 @@ int main(int argc, char *argv[])
     view->setColor(QColor(Qt::transparent));
     view->setSource(QUrl("qrc:///main.qml"));
 
+    UkuiPanel::WidgetContainer container("ukui-panel", "panel-0");
     QList<UkuiPanel::Widget *> widgetList;
     UkuiPanel::WidgetLoader loader;
     for (const auto &id : widgets) {
@@ -31,6 +34,7 @@ int main(int argc, char *argv[])
         if (!widget) {
             continue;
         }
+        container.addWidget(widget);
         widgetList << widget;
 
         UkuiPanel::WidgetItem *widgetItem = UkuiPanel::WidgetItem::itemForWidget(widget);

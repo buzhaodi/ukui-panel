@@ -1,10 +1,10 @@
 
 
 #include "widget.h"
-
+#include "widget-container.h"
+#include "widget-config-loader.h"
 
 #include <QDebug>
-#include <utility>
 
 using namespace UkuiPanel;
 
@@ -24,6 +24,8 @@ public:
 
     WidgetContent content;
     WidgetMetadata metaData;
+
+    WidgetContainer *container {nullptr};
 };
 
 WidgetPrivate::WidgetPrivate(const WidgetMetadata &m)
@@ -48,11 +50,11 @@ WidgetPrivate::WidgetPrivate(const WidgetMetadata &m)
  */
 Widget::Widget(const WidgetMetadata& metaData, QObject *parent) : QObject(parent), d(new WidgetPrivate(metaData))
 {
-    qDebug() << "id:" << metaData.id();
-    qDebug() << "name:" << metaData.name();
-    qDebug() << "authors:" << metaData.authors();
-    qDebug() << "description:" << metaData.description();
+//    qDebug() << "load widget, id:" << metaData.id() << "name:" << metaData.name()
+//             << "authors:" << metaData.authors() << "description:" << metaData.description();
+    qRegisterMetaType<WidgetConfig *>("WidgetConfig*");
 }
+
 
 Widget::~Widget()
 {
@@ -154,4 +156,31 @@ bool Widget::hasUiError() const
 QString Widget::uiError() const
 {
     return d->uiError;
+}
+
+// TODO: init config
+WidgetConfig *Widget::config() const
+{
+    if (!d->container) {
+        return nullptr;
+    }
+
+    QVariantMap m = d->metaData.config();
+    if (m.isEmpty()) {
+        return nullptr;
+    }
+
+    if (m.value("IsGlobal").toBool()) {
+        return WidgetConfigLoader::loadConfig(d->metaData.id());
+    }
+
+    return WidgetConfigLoader::loadConfig(d->metaData.id(), d->container->containerId(), d->container->appid());
+}
+
+void Widget::setContainer(WidgetContainer *container)
+{
+    WidgetContainer *old = d->container;
+    d->container = container;
+
+    Q_EMIT containerChanged(old ? old->containerId() : "", d->container ? d->container->containerId() : "");
 }

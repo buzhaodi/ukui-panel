@@ -1,7 +1,5 @@
 project(framework-widget-ui VERSION 4.1 LANGUAGES CXX)
 
-include_directories(../widget)
-
 set(PROJECT_SOURCES
         widget-item.cpp widget-item.h
         widget-item-engine.cpp

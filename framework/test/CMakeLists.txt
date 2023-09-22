@@ -2,6 +2,7 @@ project(framework-test VERSION 4.1 LANGUAGES CXX)
 
 include_directories(../widget-ui)
 include_directories(../widget)
+include_directories(../config)
 
 set(QRC_FILES qml.qrc)
 set(PROJECT_SOURCES
