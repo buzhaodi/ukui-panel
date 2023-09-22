@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(panel VERSION 4.1 LANGUAGES CXX)
+project(ukui-panel)
 
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 
@@ -14,6 +14,12 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(QT NAMES Qt6 Qt5 COMPONENTS Core Quick Widgets LinguistTools REQUIRED)
 find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Quick Widgets LinguistTools REQUIRED)
 
+find_package(KF5WindowSystem REQUIRED)
+
+add_subdirectory(3rd-parties/qtsingleapplication)
+include_directories(3rd-parties/qtsingleapplication/src)
+
+include_directories(../framework/view)
 include_directories(src)
 include_directories(src/view)
 
@@ -46,15 +52,17 @@ else()
 
 endif()
 
-target_compile_definitions(${PROJECT_NAME}
-        PRIVATE $<$<OR:$<CONFIG:Debug>,$<CONFIG:RelWithDebInfo>>:QT_QML_DEBUG>
-)
+target_compile_definitions(${PROJECT_NAME} PRIVATE $<$<CONFIG:Debug>:PANEL_DISABLE_LOG_FILE>)
+target_compile_definitions(${PROJECT_NAME} PRIVATE $<$<CONFIG:Debug>:QT_QML_DEBUG>)
 
 target_link_libraries(${PROJECT_NAME}
         PRIVATE
         Qt${QT_VERSION_MAJOR}::Core
         Qt${QT_VERSION_MAJOR}::Quick
         Qt${QT_VERSION_MAJOR}::Widgets
+        KF5::WindowSystem
+        qtsingleapplication
+        ukui-panel-framework
 )
 
 #if(QT_VERSION_MAJOR EQUAL 6)
