@@ -10,10 +10,10 @@
 
 namespace UkuiPanel {
 
-class WidgetConfigLoaderPrivate
+class ConfigLoaderPrivate
 {
 public:
-    WidgetConfigLoaderPrivate() = default;
+    ConfigLoaderPrivate() = default;
 
     QString appid;
     QString containerId;
@@ -31,52 +31,52 @@ public:
     static QString configPath();
 };
 
-QMap<QString, QMap<QString, WidgetConfig*>* > WidgetConfigLoaderPrivate::globalCache = QMap<QString, QMap<QString, WidgetConfig*>* >();
+QMap<QString, QMap<QString, WidgetConfig*>* > ConfigLoaderPrivate::globalCache = QMap<QString, QMap<QString, WidgetConfig*>* >();
 
-bool WidgetConfigLoaderPrivate::hasContainer(const QString &container)
+bool ConfigLoaderPrivate::hasContainer(const QString &container)
 {
     return globalCache.contains(container);
 }
 
-QString WidgetConfigLoaderPrivate::constructFileName(const QString &widgetId)
+QString ConfigLoaderPrivate::constructFileName(const QString &widgetId)
 {
     return widgetId + QStringLiteral(".conf");
 }
 
-QString WidgetConfigLoaderPrivate::rootConfigPath()
+QString ConfigLoaderPrivate::rootConfigPath()
 {
     return constructFilePath(globalAppid(), globalContainerId());
 }
 
-QString WidgetConfigLoaderPrivate::globalAppid()
+QString ConfigLoaderPrivate::globalAppid()
 {
     return QStringLiteral("org.ukui");
 }
 
-QString WidgetConfigLoaderPrivate::globalContainerId()
+QString ConfigLoaderPrivate::globalContainerId()
 {
     return QStringLiteral("widget-config-global");
 }
 
-QString WidgetConfigLoaderPrivate::constructFilePath(const QString &appid, const QString &containerId)
+QString ConfigLoaderPrivate::constructFilePath(const QString &appid, const QString &containerId)
 {
     return QString(QDir::homePath() + QStringLiteral("/.config/%1/%2/")).arg(appid, containerId);
 }
 
-// ====== WidgetConfigLoader ====== //
-WidgetConfigLoader::WidgetConfigLoader(const QString &appid, const QString &containerId) : d(new WidgetConfigLoaderPrivate)
+// ====== ConfigLoader ====== //
+ConfigLoader::ConfigLoader(const QString &appid, const QString &containerId) : d(new ConfigLoaderPrivate)
 {
     d->appid = appid;
     d->containerId = containerId;
 }
 
-WidgetConfig *WidgetConfigLoader::getConfig(const QString &widgetId)
+WidgetConfig *ConfigLoader::getConfig(const QString &widgetId)
 {
-    return WidgetConfigLoader::loadConfig(widgetId, d->containerId, d->appid);
+    return ConfigLoader::loadWidgetConfig(widgetId, d->containerId, d->appid);
 }
 
 WidgetConfig *
-WidgetConfigLoader::loadConfig(const QString &widgetId, const QString &containerId, const QString &appid)
+ConfigLoader::loadWidgetConfig(const QString &widgetId, const QString &containerId, const QString &appid)
 {
     if (widgetId.isEmpty()) {
         return nullptr;
@@ -85,25 +85,25 @@ WidgetConfigLoader::loadConfig(const QString &widgetId, const QString &container
     QString app = appid;
     QString container =  containerId;
     if (appid.isEmpty() || containerId.isEmpty()) {
-        app = WidgetConfigLoaderPrivate::globalAppid();
-        container = WidgetConfigLoaderPrivate::globalContainerId();
+        app = ConfigLoaderPrivate::globalAppid();
+        container = ConfigLoaderPrivate::globalContainerId();
     }
 
     QString cacheKey = app + "-" + container;
-    if (WidgetConfigLoaderPrivate::hasContainer(cacheKey)) {
-        const QMap<QString, WidgetConfig*> *map = WidgetConfigLoaderPrivate::globalCache.value(cacheKey);
+    if (ConfigLoaderPrivate::hasContainer(cacheKey)) {
+        const QMap<QString, WidgetConfig*> *map = ConfigLoaderPrivate::globalCache.value(cacheKey);
         if (map->contains(widgetId)) {
             return map->value(widgetId);
         }
     }
 
-    QString configPath = WidgetConfigLoaderPrivate::constructFilePath(app, container);
+    QString configPath = ConfigLoaderPrivate::constructFilePath(app, container);
     if (!QFile::exists(configPath)) {
         QDir().mkpath(configPath);
     }
 
     // not create.
-    QString filename = configPath + WidgetConfigLoaderPrivate::constructFileName(widgetId);
+    QString filename = configPath + ConfigLoaderPrivate::constructFileName(widgetId);
 //    QFile f(filename);
 //    if (!f.exists()) {
 //        f.open(QFile::WriteOnly);
@@ -111,25 +111,30 @@ WidgetConfigLoader::loadConfig(const QString &widgetId, const QString &container
 //    }
 
     auto widgetConfig = new WidgetConfig(filename);
-    if (WidgetConfigLoaderPrivate::hasContainer(cacheKey)) {
-        WidgetConfigLoaderPrivate::globalCache.value(cacheKey)->insert(widgetId, widgetConfig);
+    if (ConfigLoaderPrivate::hasContainer(cacheKey)) {
+        ConfigLoaderPrivate::globalCache.value(cacheKey)->insert(widgetId, widgetConfig);
     } else {
         auto map = new QMap<QString, WidgetConfig*>;
         map->insert(widgetId, widgetConfig);
-        WidgetConfigLoaderPrivate::globalCache.insert(cacheKey, map);
+        ConfigLoaderPrivate::globalCache.insert(cacheKey, map);
     }
 
     return widgetConfig;
 }
 
-QString WidgetConfigLoader::configFileName(const QString &widgetId)
+QString ConfigLoader::configFileName(const QString &widgetId)
 {
-    return WidgetConfigLoaderPrivate::constructFileName(widgetId);
+    return ConfigLoaderPrivate::constructFileName(widgetId);
 }
 
-QString WidgetConfigLoader::getConfigFileName(const QString &widgetId)
+QString ConfigLoader::getConfigFileName(const QString &widgetId)
 {
-    return WidgetConfigLoaderPrivate::constructFilePath(d->appid, d->containerId) + WidgetConfigLoader::configFileName(widgetId);
+    return ConfigLoaderPrivate::constructFilePath(d->appid, d->containerId) + ConfigLoader::configFileName(widgetId);
+}
+
+IniConfig *ConfigLoader::loadConfig(const QString &containerId, const QString &appid)
+{
+    return loadWidgetConfig(containerId, containerId, appid);
 }
 
 } // UkuiPanel

@@ -236,4 +236,9 @@ void SharedEngineView::resizeEvent(QResizeEvent *event)
     QQuickWindow::resizeEvent(event);
 }
 
+QQuickItem *SharedEngineView::rootObject() const
+{
+    return d->rootItem;
+}
+
 } // UkuiPanel

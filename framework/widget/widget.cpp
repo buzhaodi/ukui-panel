@@ -171,10 +171,10 @@ WidgetConfig *Widget::config() const
     }
 
     if (m.value("IsGlobal").toBool()) {
-        return WidgetConfigLoader::loadConfig(d->metaData.id());
+        return ConfigLoader::loadWidgetConfig(d->metaData.id());
     }
 
-    return WidgetConfigLoader::loadConfig(d->metaData.id(), d->container->containerId(), d->container->appid());
+    return ConfigLoader::loadWidgetConfig(d->metaData.id(), d->container->containerId(), d->container->appid());
 }
 
 void Widget::setContainer(WidgetContainer *container)

@@ -22,6 +22,7 @@ public:
     explicit SharedEngineView(QWindow *parent = nullptr);
     QQmlEngine *engine() const;
     QQmlContext *rootContext() const;
+    QQuickItem *rootObject() const;
     void setResizeMode(SharedEngineView::ResizeMode resizeMode);
 
 public Q_SLOTS:

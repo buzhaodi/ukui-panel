@@ -1,11 +1,11 @@
 prefix=/usr
 exec_prefix=${prefix}
 libdir=${prefix}/lib/@CMAKE_LIBRARY_ARCHITECTURE@
-includedir=${prefix}/include/ukui-notification
+includedir=${prefix}/include/ukui-panel-framework
 
 Name: ukui-notification
-Description: ukui-notification header files
+Description: ukui-panel-framework header files
 URL: https://www.ukui.org/
 Version: @VERSION@
 Cflags: -I${includedir}
-Libs: -L${libdir} -lukui-notification
+Libs: -L${libdir} -lukui-panel-framework

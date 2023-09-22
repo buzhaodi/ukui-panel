@@ -13,6 +13,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(QT NAMES Qt6 Qt5 COMPONENTS Core Quick Widgets LinguistTools REQUIRED)
 find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Quick Widgets LinguistTools REQUIRED)
+find_package(PkgConfig REQUIRED)
+find_package(KF5WindowSystem)
 
 find_package(KF5WindowSystem REQUIRED)
 
@@ -22,9 +24,24 @@ include_directories(3rd-parties/qtsingleapplication/src)
 include_directories(../framework/view)
 include_directories(src)
 include_directories(src/view)
+include_directories(../framework/widget)
+include_directories(../framework/widget-ui)
+include_directories(../framework/view)
 
 set(TS_FILES translations/panel_zh_CN.ts)
 set(QRC_FILES qml/qml.qrc)
+
+set(UKUI_PANEL_EXTERNAL_LIBS "")
+set(UKUI_PANEL_PC_PKGS  kysdk-waylandhelper)
+
+foreach(PC_LIB IN ITEMS ${UKUI_PANEL_PC_PKGS})
+    pkg_check_modules(${PC_LIB} REQUIRED IMPORTED_TARGET ${PC_LIB})
+    if(${${PC_LIB}_FOUND})
+        include_directories(${${PC_LIB}_INCLUDE_DIRS})
+        link_directories(${${PC_LIB}_LIBRARY_DIRS})
+        list(APPEND UKUI_PANEL_EXTERNAL_LIBS PkgConfig::${PC_LIB})
+    endif()
+endforeach()
 
 set(PROJECT_SOURCES
         src/main.cpp
@@ -62,6 +79,7 @@ target_link_libraries(${PROJECT_NAME}
         Qt${QT_VERSION_MAJOR}::Widgets
         KF5::WindowSystem
         qtsingleapplication
+        ${UKUI_PANEL_EXTERNAL_LIBS}
         ukui-panel-framework
 )
 

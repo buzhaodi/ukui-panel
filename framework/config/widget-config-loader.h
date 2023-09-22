@@ -8,20 +8,22 @@
 
 namespace UkuiPanel {
 
-class WidgetConfigLoaderPrivate;
+class ConfigLoaderPrivate;
 
-class WidgetConfigLoader
+class ConfigLoader
 {
 public:
     static QString configFileName(const QString &widgetId);
-    static WidgetConfig *loadConfig(const QString &widgetId, const QString &containerId = QString(), const QString &appid = QString());
+    static WidgetConfig *loadWidgetConfig(const QString &widgetId, const QString &containerId = QString(), const QString &appid = QString());
+    static IniConfig *loadConfig(const QString &containerId = QString(), const QString &appid = QString());
 
-    explicit WidgetConfigLoader(const QString &appid, const QString &containerId);
+
+    explicit ConfigLoader(const QString &appid, const QString &containerId);
     WidgetConfig *getConfig(const QString &widgetId);
     QString getConfigFileName(const QString &widgetId);
 
 private:
-    WidgetConfigLoaderPrivate *d {nullptr};
+    ConfigLoaderPrivate *d {nullptr};
 };
 
 } // UkuiPanel

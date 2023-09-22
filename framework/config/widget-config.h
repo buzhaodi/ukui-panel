@@ -6,12 +6,12 @@
 
 namespace UkuiPanel {
 
-class WidgetConfigLoader;
+class ConfigLoader;
 
 class WidgetConfig : public IniConfig
 {
     Q_OBJECT
-    friend class WidgetConfigLoader;
+    friend class ConfigLoader;
 public:
     WidgetConfig() = delete;
 
