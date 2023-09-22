@@ -4,6 +4,9 @@ include_directories(../widget-ui)
 include_directories(../widget)
 include_directories(../config)
 
+find_package(QT NAMES Qt6 Qt5 COMPONENTS Widgets REQUIRED)
+find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Widgets REQUIRED)
+
 set(QRC_FILES qml.qrc)
 set(PROJECT_SOURCES
         main.cpp
@@ -16,5 +19,6 @@ target_link_libraries(${PROJECT_NAME}
         PRIVATE
         Qt${QT_VERSION_MAJOR}::Core
         Qt${QT_VERSION_MAJOR}::Quick
+        Qt${QT_VERSION_MAJOR}::Widgets
         ukui-panel-framework
 )

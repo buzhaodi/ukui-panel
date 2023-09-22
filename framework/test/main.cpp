@@ -1,6 +1,5 @@
-
-
 #include <QGuiApplication>
+#include <QApplication>
 #include <QQuickView>
 #include <QList>
 
@@ -12,14 +11,14 @@
 
 int main(int argc, char *argv[])
 {
-    QGuiApplication app(argc, argv);
+    QApplication app(argc, argv);
 
     QStringList widgets;
 //    widgets << "org.ukui.panel.taskmanager";
 //    widgets << "org.ukui.panel.test";
     widgets << "org.ukui.menu.starter";
 //    widgets << "org.ukui.panel.widget.test";
-
+    widgets << "org.ukui.panel.taskManager";
     auto view = new QQuickView;
     view->setResizeMode(QQuickView::SizeRootObjectToView);
     view->resize(600, 600);

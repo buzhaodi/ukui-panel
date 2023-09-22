@@ -47,7 +47,12 @@ set(ukuiTaskManager_SRC
         actions.h
         task-manager-model.cpp
         task-manager-model.h
-        task-manager-model.cpp)
+        task-manager-model.cpp
+        task-manager-plugin.cpp
+        task-manager-plugin.h
+        window-thumbnail-view.cpp
+        window-thumbnail-view.h
+        )
 if(COMMAND qt_add_dbus_adaptor)
     qt_add_dbus_adaptor(ukuiTaskManager_SRC dbus/org.ukui.TaskManager.xml ukui-task-manager.h TaskManager::UkuiTaskManager)
 else()
@@ -60,8 +65,11 @@ else()
     qt5_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR} ${TS_FILES})
 endif()
 
+set(QRC_FILES qml/qml.qrc)
+
 add_library(ukui-task-manager SHARED
         ${ukuiTaskManager_SRC}
+        ${QRC_FILES}
         ${QM_FILES}
         )
 
@@ -83,6 +91,10 @@ set_target_properties(ukui-task-manager PROPERTIES
         )
 
 install(FILES ${QM_FILES} DESTINATION "${TRANSLATION_FILE_DIR}")
+
+install(DIRECTORY "plugin/" DESTINATION "/usr/share/ukui-panel/widgets/org.ukui.panel.taskManager")
+install(FILES "qmldir" DESTINATION "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt5/qml/org/ukui/panel/taskManager")
+install(TARGETS "ukui-task-manager" LIBRARY DESTINATION  "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt5/qml/org/ukui/panel/taskManager")
 
 if (BUILD_TEST)
     add_subdirectory(test)
