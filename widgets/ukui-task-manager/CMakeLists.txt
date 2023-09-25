@@ -72,6 +72,9 @@ add_library(ukui-task-manager SHARED
         ${QRC_FILES}
         ${QM_FILES}
         )
+target_include_directories(ukui-task-manager PUBLIC
+        $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/framework/config>
+)
 
 target_link_libraries(ukui-task-manager PRIVATE
         Qt${QT_VERSION_MAJOR}::Core
@@ -82,7 +85,9 @@ target_link_libraries(ukui-task-manager PRIVATE
         Qt${QT_VERSION_MAJOR}::Qml
         ${UKUI_TASK_MANAGER_EXTERNAL_LIBS}
         KF5::WindowSystem
-        Qt5Xdg)
+        Qt5Xdg
+        ukui-panel-framework
+ )
 
 set_target_properties(ukui-task-manager PROPERTIES
         VERSION ${UKUI_TASK_MANAGER_VERSION}
