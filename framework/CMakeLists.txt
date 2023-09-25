@@ -27,6 +27,8 @@ set(PROJECT_SOURCES
         widget-ui/widget-item-engine.cpp widget-ui/widget-item-engine.h
         widget-ui/widget-item-context.cpp widget-ui/widget-item-context.h
         widget-ui/widget-item-attached.cpp widget-ui/widget-item-attached.h
+        widget-ui/widget-container-item.cpp widget-ui/widget-container-item.h
+        widget-ui/shared-engine-component.cpp widget-ui/shared-engine-component.h
         view/shared-engine-view.h view/shared-engine-view.cpp
         config/config.h config/config.cpp
         config/ini-config.h config/ini-config.cpp

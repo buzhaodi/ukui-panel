@@ -33,13 +33,6 @@ public:
     const QQmlComponent *component() const;
     void initContextProperty();
 
-Q_SIGNALS:
-    void componentStatusChanged(QQmlComponent::Status status);
-    void completed();
-
-public Q_SLOTS:
-    void completeInit();
-
 private:
     WidgetItemEnginePrivate *d {nullptr};
 };

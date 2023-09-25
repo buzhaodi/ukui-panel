@@ -54,7 +54,6 @@ WidgetItem *WidgetItem::itemForWidget(Widget *widget)
     auto itemEngine = new WidgetItemEngine(widget);
     itemEngine->setSource(widget->content().fileUrl("Main"));
 
-    // TODO: 父子组件
     // qDebug() << "itemForWidget:" << widgetItem->metaObject() << &WidgetItem::staticMetaObject << widgetItem->metaObject()->className();
     auto widgetItem = qobject_cast<WidgetItem *>(itemEngine->rootObject());
     if (!widgetItem && itemEngine->component() && !itemEngine->component()->isError()) {
@@ -66,8 +65,7 @@ WidgetItem *WidgetItem::itemForWidget(Widget *widget)
     }
 
     if (!widgetItem || !itemEngine->component() || itemEngine->component()->isError()) {
-        // TODO: 完整错误信息
-        widget->setUiError("Error: Component error.");
+        widget->setUiError(itemEngine->component()->errorString());
 
         delete itemEngine;
         return nullptr;

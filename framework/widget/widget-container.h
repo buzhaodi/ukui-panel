@@ -1,7 +1,3 @@
-//
-// Created by hxf on 23-9-18.
-//
-
 #ifndef UKUI_PANEL_WIDGET_CONTAINER_H
 #define UKUI_PANEL_WIDGET_CONTAINER_H
 
@@ -57,8 +53,8 @@ public:
     void removeWidget(Widget *widget);
 
 Q_SIGNALS:
-    void widgetAdded(const QString &id);
-    void widgetRemoved(const QString &id);
+    void widgetAdded(Widget *widget);
+    void widgetRemoved(Widget *widget);
     void visibleChanged();
     void geometryChanged();
     void marginsChanged();

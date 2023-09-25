@@ -1,7 +1,3 @@
-//
-// Created by hxf on 23-9-18.
-//
-
 #include "widget-container.h"
 #include "widget.h"
 #include <QMap>
@@ -61,7 +57,7 @@ void WidgetContainer::addWidget(int index, Widget *widget)
 
     d->widgets.insert(idx, widget);
     widget->setContainer(this);
-    Q_EMIT widgetAdded(widget->id());
+    Q_EMIT widgetAdded(widget);
 }
 
 void WidgetContainer::addWidget(Widget *widget)
@@ -96,7 +92,7 @@ void WidgetContainer::removeWidget(int index)
 
     Widget *widget = d->widgets.takeAt(index);
     widget->setContainer(nullptr);
-    Q_EMIT widgetRemoved(widget->id());
+    Q_EMIT widgetRemoved(widget);
 }
 
 WidgetContainer::Orientation WidgetContainer::orientation() const
