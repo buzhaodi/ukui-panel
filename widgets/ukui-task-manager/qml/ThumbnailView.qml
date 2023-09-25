@@ -52,7 +52,16 @@ MouseArea {
         delegate: MouseArea {
             width: 300
             height: 200
+            hoverEnabled: true
             acceptedButtons: Qt.LeftButton | Qt.RightButton
+
+            onEntered: {
+                taskModel.activateWindowView([modelData, String(thumbnailView.winId)]);
+            }
+
+            onExited: {
+                taskModel.activateWindowView("");
+            }
 
             onClicked: {
                 if (mouse.button === Qt.RightButton) {

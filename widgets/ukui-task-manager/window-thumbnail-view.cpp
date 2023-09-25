@@ -102,3 +102,8 @@ bool ThumbnailView::viewShow() const
 {
     return m_viewShow;
 }
+
+QString ThumbnailView::getWinId() const
+{
+    return QString::number(QWindow::winId());
+}

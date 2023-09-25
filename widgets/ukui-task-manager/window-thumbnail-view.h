@@ -31,6 +31,7 @@ class ThumbnailView : public QQuickView
     Q_PROPERTY(bool viewShow READ viewShow WRITE setViewShow NOTIFY viewShowChanged)
     Q_PROPERTY(QPoint viewPoint READ viewPoint WRITE setViewPoint NOTIFY viewPointChanged)
     Q_PROPERTY(QStringList viewModel READ viewModel WRITE setViewModel NOTIFY viewModelChanged)
+    Q_PROPERTY(QString winId READ getWinId)
 public:
     static ThumbnailView &self();
     ~ThumbnailView() = default;
@@ -43,6 +44,8 @@ public:
 
     QPoint viewPoint() const;
     void setViewPoint(const QPoint &point);
+
+    QString getWinId() const;
 
 protected:
     bool event(QEvent *event);

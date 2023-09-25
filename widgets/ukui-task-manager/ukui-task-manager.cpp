@@ -492,7 +492,7 @@ void UkuiTaskManager::actionActivate(const QModelIndex &index, Action::Type type
 
 void UkuiTaskManager::activateWindowView(const QStringList &winIds)
 {
-    auto message = QDBusMessage::createMethodCall(HIGHLIGHT_WINDOW_SERVICE, HIGHLIGHT_WINDOW_PATH, HIGHLIGHT_WINDOW_INTERFACE, QStringLiteral("activate"));
+    auto message = QDBusMessage::createMethodCall(HIGHLIGHT_WINDOW_SERVICE, HIGHLIGHT_WINDOW_PATH, HIGHLIGHT_WINDOW_INTERFACE, QStringLiteral("highlightWindows"));
     message << winIds;
     QDBusConnection::sessionBus().asyncCall(message);
 }

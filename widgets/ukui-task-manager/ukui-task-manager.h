@@ -67,7 +67,7 @@ public:
      * @param int
      */
     void actionActivate(const QModelIndex &index, Action::Type type, const QVariant &param = {});
-    static void activateWindowView(const QStringList &winIds);
+    Q_INVOKABLE static void activateWindowView(const QStringList &winIds);
     /**
      * 激活窗口
      * @param winId
