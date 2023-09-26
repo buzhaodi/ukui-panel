@@ -97,6 +97,18 @@ public:
      * @param wid
      */
     static void actionActivate(const Action &action, const QString &wid);
+    /**
+     * 窗口是否被激活
+     * @param winId
+     * @return bool
+     */
+    Q_INVOKABLE static bool windowIsActivated(const QString &winId);
+    /**
+    * 窗口执行指定动作
+    * @param Action::Type
+    * @param winId
+    */
+    Q_INVOKABLE static void execSpecifiedAction(const TaskManager::Action::Type &type, const QString &wid);
 
 Q_SIGNALS:
     void unReadMessagesNumberUpdate(const QString &desktopFile, uint num);

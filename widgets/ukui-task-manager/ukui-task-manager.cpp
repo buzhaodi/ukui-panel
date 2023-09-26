@@ -549,7 +549,17 @@ TaskManager::Actions UkuiTaskManager::windowActions(const QString &winId)
 
 void UkuiTaskManager::actionActivate(const Action &action, const QString &wid)
 {
-    switch (action.type()) {
+    execSpecifiedAction(action.type(), wid);
+}
+
+bool UkuiTaskManager::windowIsActivated(const QString &winId)
+{
+    return winId == kdk::WindowManager::currentActiveWindow().toString();
+}
+
+void UkuiTaskManager::execSpecifiedAction(const TaskManager::Action::Type &type, const QString &wid)
+{
+    switch (type) {
         case Action::Close:
             kdk::WindowManager::closeWindow(wid);
             break;

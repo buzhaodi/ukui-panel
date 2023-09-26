@@ -33,6 +33,9 @@ void TaskManagerPlugin::registerTypes(const char *uri)
     Q_ASSERT(QLatin1String(uri) == QLatin1String("org.ukui.panel.taskManager"));
 
     qmlRegisterType<TaskManager::TaskManagerModel>(uri, 1, 0, "TaskManagerModel");
+    qmlRegisterUncreatableType<TaskManager::Action>(uri, 1, 0, "Action", "Only enumeration variables are required");
+
+    qRegisterMetaType<TaskManager::Action::Type>("TaskManager::Action::Type");
 }
 
 void TaskManagerPlugin::initializeEngine(QQmlEngine *engine, const char *uri)

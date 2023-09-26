@@ -22,11 +22,10 @@
 import QtQuick 2.12
 import QtQml.Models 2.12
 import QtQuick.Layouts 1.12
-import QtQuick.Controls 2.12
 
 import org.ukui.panel.widgets 1.0
 import org.ukui.panel.publicItems 1.0
-import org.ukui.panel.taskManager 1.0
+import org.ukui.panel.taskManager 1.0 as TaskManager
 
 ListView {
     id: baseView
@@ -40,7 +39,7 @@ ListView {
     interactive: false
     orientation: ListView.Horizontal
 
-    TaskManagerModel {
+    TaskManager.TaskManagerModel {
         id: proxyModel
         sourceModel: taskModel
     }
@@ -70,9 +69,9 @@ ListView {
                 id: rect
                 width: baseView.itemSize
                 height: baseView.itemSize
-                ToolTip.text: model.Name
-                ToolTip.visible: mouseArea.containsMouse
-                ToolTip.delay: 300
+                // ToolTip.text: model.Name
+                // ToolTip.visible: mouseArea.containsMouse
+                // ToolTip.delay: 300
 
                 Item {
                     id: draggableItem
@@ -140,7 +139,12 @@ ListView {
                                 console.log("openMenu");
                             } else {
                                 if (CurrentDesktopWinIDList.length === 1) {
-                                    taskModel.activateWindow(CurrentDesktopWinIDList[0]);
+                                    var currentWinId = CurrentDesktopWinIDList[0];
+                                    if (taskModel.windowIsActivated(currentWinId)) {
+                                        taskModel.execSpecifiedAction(TaskManager.Action.Minimize, currentWinId);
+                                    } else {
+                                        taskModel.activateWindow(currentWinId);
+                                    }
                                 }
                             }
                         }

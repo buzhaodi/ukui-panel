@@ -31,6 +31,7 @@ class ActionsPrivate;
 
 class Action
 {
+    Q_GADGET
 public:
     enum Type {
         Invalid,
@@ -50,6 +51,8 @@ public:
         KeepAbove,            //置顶
         UnsetKeepAbove        //取消置顶
     };
+    Q_ENUM(Type)
+
     Action(const QString &name, const QString &displayName, const QIcon &icon, Type type);
     Action(const Action &other);
     Action &operator=(const Action &other);
