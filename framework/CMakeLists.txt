@@ -23,6 +23,7 @@ set(PROJECT_SOURCES
         widget/widget-metadata.cpp widget/widget-metadata.h
         widget/widget-content.cpp widget/widget-content.h
         widget/widget-container.cpp widget/widget-container.h
+        widget/widget-property.h
         widget-ui/widget-item.cpp widget-ui/widget-item.h
         widget-ui/widget-item-engine.cpp widget-ui/widget-item-engine.h
         widget-ui/widget-item-context.cpp widget-ui/widget-item-context.h

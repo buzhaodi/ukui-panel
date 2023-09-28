@@ -5,6 +5,7 @@
 #include <QObject>
 #include "widget-metadata.h"
 #include "widget-content.h"
+#include "widget-property.h"
 
 namespace UkuiPanel {
 
@@ -30,6 +31,7 @@ class Widget : public QObject
     Q_PROPERTY(QString description READ description CONSTANT FINAL)
     Q_PROPERTY(QVariantList authors READ authors CONSTANT FINAL)
     Q_PROPERTY(WidgetConfig *config READ config CONSTANT FINAL)
+    Q_PROPERTY(ContainerProperty::Orientation orientation READ orientation NOTIFY orientationChanged FINAL)
 public:
     explicit Widget(const WidgetMetadata& metaData, QObject *parent=nullptr);
     ~Widget() override;
@@ -47,6 +49,8 @@ public:
 
     QString version() const;
     void setVersion(const QString &version);
+
+    ContainerProperty::Orientation orientation() const;
 
     QString website() const;
     QString bugReport() const;
@@ -71,6 +75,7 @@ Q_SIGNALS:
     void nameChanged();
     void tooltipChanged();
     void versionChanged();
+    void orientationChanged();
 
     // widget生命周期信号
     void widgetDeleted(Widget *widget);

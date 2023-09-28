@@ -20,6 +20,7 @@ public:
 // ====== WidgetContainerItem ====== //
 void WidgetContainerItem::registerTypes()
 {
+    WidgetItem::registerTypes();
     const char *uri = "org.ukui.panel.container";
     qmlRegisterType<WidgetContainerItem>(uri, 1, 0, "WidgetContainerItem");
     qmlRegisterUncreatableType<WidgetContainerItemAttached>(uri, 1, 0, "WidgetContainer", "For WidgetContainer attached prop.");

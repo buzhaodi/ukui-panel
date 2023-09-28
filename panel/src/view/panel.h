@@ -27,10 +27,13 @@ public:
 
 private Q_SLOTS:
     void onScreenGeometryChanged(const QRect &geometry);
+    void setPosition(Panel::Position position);
+
 private:
     QRect refreshRect();
+    void initContainer();
     void initWidgets();
-    void initGeomtry();
+    void updateGeometry();
 
     QScreen *m_screen = nullptr;
     Position m_position = Bottom;

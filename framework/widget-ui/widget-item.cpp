@@ -35,6 +35,8 @@ void WidgetItem::registerTypes()
     qmlRegisterType<WidgetItem>(uri, 1, 0, "WidgetItem");
     // Attached Prop.
     qmlRegisterUncreatableType<WidgetItemAttached>(uri, 1, 0, "Widget", "For widgetItem attached prop.");
+    // enum
+    qmlRegisterUncreatableType<ContainerProperty>(uri, 1, 0, "ContainerProperty", "For ContainerProperty.");
 }
 
 WidgetItem *WidgetItem::itemForWidget(Widget *widget)

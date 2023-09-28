@@ -29,11 +29,11 @@ WidgetItem {
 
     Layout.objectName: "layout"
     Layout.fillHeight: true
-    Layout.minimumHeight: height
-    Layout.preferredHeight: height
-    Layout.preferredWidth: width
+    Layout.fillWidth: true
 
     TaskManagerView {
-        width: childrenRect.width
+        orientation: (Widget.orientation == ContainerProperty.Horizontal) ? ListView.Horizontal : ListView.Vertical
+        height: (Widget.orientation == ContainerProperty.Horizontal) ? parent.height : childrenRect.height
+        width: (Widget.orientation == ContainerProperty.Horizontal) ? childrenRect.width : parent.width
     }
 }

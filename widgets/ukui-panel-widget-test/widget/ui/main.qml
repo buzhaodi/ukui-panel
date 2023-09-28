@@ -5,16 +5,23 @@ import org.ukui.panel.widgets 1.0
 import org.ukui.menu.starter 1.0
 
 WidgetItem {
-    width: 600
-    height: 600
-
     Layout.objectName: "layout"
     Layout.fillHeight: true
-    Layout.minimumHeight: height
-    Layout.preferredHeight: height
-    Layout.preferredWidth: width
+    Layout.preferredWidth: 200
 
-    BlurImageTest {
+    // BlurImageTest {
+    //     anchors.fill: parent
+    // }
+
+    Rectangle {
         anchors.fill: parent
+        color: "#407D52BF"
+
+        DropArea {
+            anchors.fill: parent
+            onDropped: (drop) => {
+                console.log("drop:", drop.urls, drop.text);
+            }
+        }
     }
 }

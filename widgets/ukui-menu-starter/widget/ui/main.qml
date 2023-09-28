@@ -5,19 +5,19 @@ import org.ukui.panel.widgets 1.0
 import org.ukui.menu.starter 1.0
 
 WidgetItem {
-    width: 50
-    height: 50
+    id: root
 
-    Layout.objectName: "layout"
     Layout.fillHeight: true
-    Layout.minimumHeight: height
     Layout.preferredHeight: height
-    Layout.preferredWidth: width
+    Layout.preferredWidth: height
 
-    Rectangle {
-        anchors.fill: parent
-        radius: height / 2
-        color: "lightblue"
+    Image {
+        anchors.centerIn: parent
+        width: parent.height - 8
+        height: parent.height - 8
+
+        smooth: true
+        source: "file:///usr/share/icons/ukui-icon-theme-default/scalable/apps/kylin-startmenu.svg"
     }
 
     MouseArea {

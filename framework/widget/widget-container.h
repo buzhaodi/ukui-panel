@@ -6,6 +6,8 @@
 #include <QRect>
 #include <QMargins>
 
+#include "widget-property.h"
+
 namespace UkuiPanel {
 
 class Widget;
@@ -19,14 +21,8 @@ class WidgetContainer : public QObject
     Q_PROPERTY(bool visible READ visible NOTIFY visibleChanged FINAL)
     Q_PROPERTY(QRect geometry READ geometry NOTIFY geometryChanged FINAL)
     Q_PROPERTY(QMargins margins READ margins NOTIFY marginsChanged FINAL)
-    Q_PROPERTY(WidgetContainer::Orientation orientation READ orientation NOTIFY orientationChanged FINAL)
+    Q_PROPERTY(ContainerProperty::Orientation orientation READ orientation NOTIFY orientationChanged FINAL)
 public:
-    enum Orientation {
-        LeftToRight,
-        TopToBottom
-    };
-    Q_ENUM(Orientation)
-
     explicit WidgetContainer(const QString &appid, const QString &containerId, QObject *parent = nullptr);
 
     // prop
@@ -42,8 +38,8 @@ public:
     QMargins margins() const;
     void setMargins(QMargins margins);
 
-    WidgetContainer::Orientation orientation() const;
-    void setOrientation(WidgetContainer::Orientation o);
+    ContainerProperty::Orientation orientation() const;
+    void setOrientation(ContainerProperty::Orientation o);
 
     // widgets
     void addWidget(Widget *widget);
@@ -53,8 +49,8 @@ public:
     void removeWidget(Widget *widget);
 
 Q_SIGNALS:
-    void widgetAdded(Widget *widget);
-    void widgetRemoved(Widget *widget);
+    void widgetAdded(UkuiPanel::Widget *widget);
+    void widgetRemoved(UkuiPanel::Widget *widget);
     void visibleChanged();
     void geometryChanged();
     void marginsChanged();
@@ -65,7 +61,5 @@ private:
 };
 
 } // UkuiPanel
-
-Q_DECLARE_METATYPE(UkuiPanel::WidgetContainer::Orientation)
 
 #endif //UKUI_PANEL_WIDGET_CONTAINER_H

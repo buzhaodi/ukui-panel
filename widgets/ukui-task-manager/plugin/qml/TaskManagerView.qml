@@ -32,8 +32,7 @@ ListView {
     property int dragStartIndex: 0
     property bool isBusy: false
     property bool dragIsContain: true
-    property int itemSize: 32
-    height: itemSize
+    property int itemSize: (orientation == ListView.Horizontal) ? height : width
     spacing: 16
 
     interactive: false
@@ -108,10 +107,10 @@ ListView {
 
                     ThemeIcon {
                         id: icon
-                        width: baseView.itemSize
-                        height: baseView.itemSize
-                        source: model.Icon
+                        width: baseView.itemSize - 8
+                        height: baseView.itemSize - 8
                         anchors.centerIn: parent
+                        source: model.Icon
                     }
 
                     MouseArea {

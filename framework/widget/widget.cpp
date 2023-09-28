@@ -52,6 +52,7 @@ Widget::Widget(const WidgetMetadata& metaData, QObject *parent) : QObject(parent
 {
 //    qDebug() << "load widget, id:" << metaData.id() << "name:" << metaData.name()
 //             << "authors:" << metaData.authors() << "description:" << metaData.description();
+    qRegisterMetaType<Widget *>("Widget*");
     qRegisterMetaType<WidgetConfig *>("WidgetConfig*");
 }
 
@@ -182,5 +183,23 @@ void Widget::setContainer(WidgetContainer *container)
     WidgetContainer *old = d->container;
     d->container = container;
 
+    if (old) {
+        old->disconnect(this, nullptr);
+    }
+
+    if (d->container) {
+        connect(d->container, &WidgetContainer::orientationChanged, this, &Widget::orientationChanged);
+        Q_EMIT orientationChanged();
+    }
+
     Q_EMIT containerChanged(old ? old->containerId() : "", d->container ? d->container->containerId() : "");
+}
+
+ContainerProperty::Orientation Widget::orientation() const
+{
+    if (d->container) {
+        return d->container->orientation();
+    }
+
+    return ContainerProperty::Horizontal;
 }

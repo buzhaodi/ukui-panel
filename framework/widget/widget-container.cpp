@@ -16,7 +16,7 @@ public:
     QRect geometry;
     QMargins margins {0, 0, 0, 0};
 
-    WidgetContainer::Orientation orientation {WidgetContainer::LeftToRight};
+    ContainerProperty::Orientation orientation {ContainerProperty::Horizontal};
 
     // widgets
     QVector<Widget *> widgets;
@@ -26,7 +26,7 @@ WidgetContainer::WidgetContainer(const QString &appid, const QString &containerI
 {
     d->appid = appid;
     d->containerId = containerId;
-    qRegisterMetaType<WidgetContainer::Orientation>();
+    qRegisterMetaType<ContainerProperty::Orientation>("ContainerProperty::Orientation");
     qRegisterMetaType<WidgetContainer*>("WidgetContainer*");
 }
 
@@ -95,12 +95,12 @@ void WidgetContainer::removeWidget(int index)
     Q_EMIT widgetRemoved(widget);
 }
 
-WidgetContainer::Orientation WidgetContainer::orientation() const
+ContainerProperty::Orientation WidgetContainer::orientation() const
 {
     return d->orientation;
 }
 
-void WidgetContainer::setOrientation(WidgetContainer::Orientation o)
+void WidgetContainer::setOrientation(ContainerProperty::Orientation o)
 {
     if (d->orientation == o) {
         return;
