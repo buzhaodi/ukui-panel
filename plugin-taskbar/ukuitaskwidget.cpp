@@ -257,7 +257,7 @@ QMimeData * UKUITaskWidget::mimeData()
     QMimeData *mimedata = new QMimeData;
     QByteArray ba;
     QDataStream stream(&ba,QIODevice::WriteOnly);
-    stream << (qlonglong)(m_window);
+    stream << (qlonglong)(m_sdkWindow.toULongLong());
     mimedata->setData(mimeDataFormat(), ba);
     return mimedata;
 }
@@ -353,7 +353,7 @@ void UKUITaskWidget::rightButtonMenu()
 
 bool UKUITaskWidget::isApplicationActive() const
 {
-    return KWindowSystem::activeWindow() == m_window;
+    return KWindowSystem::activeWindow() == m_sdkWindow.toULongLong();
 }
 
 void UKUITaskWidget::activateSdkWithDraggable()
@@ -392,7 +392,7 @@ void UKUITaskWidget::maximizeApplication()
 
 void UKUITaskWidget::deMaximizeApplication()
 {
-    KWindowSystem::clearState(m_window, NET::Max);
+    KWindowSystem::clearState(m_sdkWindow.toULongLong(), NET::Max);
 
     if (!isApplicationActive()) {
         raiseSdkApplication();
