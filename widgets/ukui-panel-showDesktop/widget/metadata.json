@@ -5,7 +5,7 @@
       "Email": "hewenfei@kylinos.cn"
     }
   ],
-  "Id": "org.ukui.panel.showdesktop",
+  "Id": "org.ukui.panel.showDesktop",
   "Icon": "ukui-panel",
   "Name": "show desktop",
   "Name[zh_CN]": "显示桌面",
