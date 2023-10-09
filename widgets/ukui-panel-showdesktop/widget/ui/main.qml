@@ -6,17 +6,18 @@ import org.ukui.panel.showdesktop 1.0
 
 WidgetItem {
     id: root
-    property int orientation: Widget.orientation
+    property bool isHorizontal: Widget.orientation == ContainerProperty.Horizontal
 
-    Layout.fillHeight: true
-    Layout.preferredHeight: height
-    Layout.preferredWidth: 15
+    Layout.fillWidth: !isHorizontal
+    Layout.fillHeight: isHorizontal
+    Layout.preferredHeight: isHorizontal ? height : 15
+    Layout.preferredWidth: isHorizontal ? 15 : width
 
     Rectangle {
         anchors.left: parent.left
         anchors.top: parent.top
-        width: root.orientation === ContainerProperty.Vertical ? parent.width : 1
-        height: root.orientation === ContainerProperty.Vertical ? 1 : parent.height
+        width: isHorizontal ? 1 : parent.width
+        height: isHorizontal ? parent.height : 1
         color: "#a7a7a7"
     }
 

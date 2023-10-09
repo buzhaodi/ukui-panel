@@ -5,9 +5,10 @@ import org.ukui.panel.widgets 1.0
 import org.ukui.menu.starter 1.0
 
 WidgetItem {
-    Layout.objectName: "layout"
-    Layout.fillHeight: true
-    Layout.preferredWidth: 200
+    property bool isHorizontal: Widget.orientation == ContainerProperty.Horizontal
+
+    Layout.preferredWidth: isHorizontal ? 200 : 50
+    Layout.preferredHeight: !isHorizontal ? 200 : 50
 
     // BlurImageTest {
     //     anchors.fill: parent

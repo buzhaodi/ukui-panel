@@ -71,7 +71,7 @@ QRect Panel::refreshRect()
                     /* Top    */  0, 0, 0,
                     /* Bottom */  panelRect.height(), panelRect.left(), panelRect.right()
             );
-            return panelRect;
+            break;
         case Left:
             panelRect = screenGeometry.adjusted(0, 0, panelSize - screenGeometry.width(), 0);
             KWindowSystem::setExtendedStrut(winId(),
@@ -80,7 +80,7 @@ QRect Panel::refreshRect()
                     /* Top    */  0, 0, 0,
                     /* Bottom */  0, 0, 0
             );
-            return panelRect;
+            break;
         case Top:
             panelRect = screenGeometry.adjusted(0, 0, 0, panelSize - screenGeometry.height());
             KWindowSystem::setExtendedStrut(winId(),
@@ -89,7 +89,7 @@ QRect Panel::refreshRect()
                     /* Top    */  panelRect.height(), panelRect.left(), panelRect.right(),
                     /* Bottom */  0, 0, 0
             );
-            return panelRect;
+            break;
         case Right:
             panelRect =  screenGeometry.adjusted(screenGeometry.width() - panelSize, 0, 0, 0);
             KWindowSystem::setExtendedStrut(winId(),
@@ -98,8 +98,10 @@ QRect Panel::refreshRect()
                     /* Top    */  0, 0, 0,
                     /* Bottom */  0, 0, 0
             );
-            return panelRect;
+            break;
     }
+
+    return panelRect;
 }
 
 void Panel::onScreenGeometryChanged(const QRect &geometry)

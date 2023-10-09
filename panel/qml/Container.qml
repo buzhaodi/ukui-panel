@@ -8,6 +8,7 @@ import org.ukui.panel.container 1.0
 WidgetContainerItem {
     id: containerItem
     property int orientation: WidgetContainer.orientation
+    property bool isHorizontal: orientation === ContainerProperty.Horizontal
 
     onParentChanged: {
         anchors.fill = parent
@@ -15,7 +16,7 @@ WidgetContainerItem {
 
     WidgetContainer.onWidgetAdded: (widget) => {
         let widgetItem = containerItem.widgetItemForWidget(widget);
-        if (widgetItem == null) {
+        if (!widgetItem) {
             return;
         }
 
@@ -32,8 +33,8 @@ WidgetContainerItem {
     GridLayout {
         id: mainLayout
         anchors.fill: parent
-        rows: (containerItem.orientation === ContainerProperty.Horizontal) ? 1 : widgetModel.count
-        columns: (containerItem.orientation === ContainerProperty.Horizontal) ? widgetModel.count : 1
+        rows: containerItem.isHorizontal ? 1 : widgetModel.count
+        columns: containerItem.isHorizontal ? widgetModel.count : 1
         rowSpacing: 0
         columnSpacing: 0
 
@@ -54,21 +55,25 @@ WidgetContainerItem {
             property int index: model.index
             property Item widgetItem: model.widgetItem
 
-            Layout.fillWidth: widgetItem && ((containerItem.orientation === ContainerProperty.Horizontal) ? widgetItem.Layout.fillWidth : widgetItem.Layout.fillHeight)
-            Layout.fillHeight: widgetItem && ((containerItem.orientation === ContainerProperty.Horizontal) ? widgetItem.Layout.fillHeight : widgetItem.Layout.fillWidth)
+            function computeFillWidth(w) {
+                return w < 0 ? mainLayout.width : Math.min(w, mainLayout.width);
+            }
 
-            Layout.minimumWidth: widgetItem ? ((containerItem.orientation === ContainerProperty.Horizontal) ? widgetItem.Layout.minimumWidth : widgetItem.Layout.minimumHeight) : -1
-            Layout.minimumHeight: widgetItem ? ((containerItem.orientation === ContainerProperty.Horizontal) ? widgetItem.Layout.minimumHeight : widgetItem.Layout.minimumWidth) : -1
+            function computeFillHeight(h) {
+                return h < 0 ? mainLayout.height : Math.min(h, mainLayout.height);
+            }
 
-            Layout.maximumWidth: widgetItem ? ((containerItem.orientation === ContainerProperty.Horizontal) ? widgetItem.Layout.maximumWidth : widgetItem.Layout.maximumHeight) : -1
-            Layout.maximumHeight: widgetItem ? ((containerItem.orientation === ContainerProperty.Horizontal) ? widgetItem.Layout.maximumHeight : widgetItem.Layout.maximumWidth) : -1
+            Layout.fillWidth: widgetItem && widgetItem.Layout.fillWidth
+            Layout.fillHeight: widgetItem && widgetItem.Layout.fillHeight
 
-            Layout.preferredWidth: widgetItem ?
-                ((containerItem.orientation === ContainerProperty.Horizontal) ? widgetItem.Layout.preferredWidth : widgetItem.Layout.preferredHeight) :
-                (containerItem.orientation === ContainerProperty.Horizontal) ? mainLayout.height : mainLayout.width
-            Layout.preferredHeight: widgetItem ?
-                ((containerItem.orientation === ContainerProperty.Horizontal) ? widgetItem.Layout.preferredHeight : widgetItem.Layout.preferredWidth) :
-                (containerItem.orientation === ContainerProperty.Horizontal) ? mainLayout.height : mainLayout.width
+            Layout.minimumWidth: widgetItem ? computeFillWidth(widgetItem.Layout.minimumWidth) : mainLayout.width
+            Layout.minimumHeight: widgetItem ? computeFillHeight(widgetItem.Layout.minimumHeight) : mainLayout.height
+
+            Layout.maximumWidth: widgetItem ? computeFillWidth(widgetItem.Layout.maximumWidth) : mainLayout.width
+            Layout.maximumHeight: widgetItem ? computeFillHeight(widgetItem.Layout.maximumHeight) : mainLayout.height
+
+            Layout.preferredWidth: widgetItem ? computeFillWidth(widgetItem.Layout.preferredWidth) : mainLayout.width
+            Layout.preferredHeight: widgetItem ? computeFillHeight(widgetItem.Layout.preferredHeight) : mainLayout.height
 
             onWidgetItemChanged: {
                 if (widgetItem) {

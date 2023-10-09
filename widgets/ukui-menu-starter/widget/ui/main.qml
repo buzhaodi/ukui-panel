@@ -6,10 +6,12 @@ import org.ukui.menu.starter 1.0
 
 WidgetItem {
     id: root
+    property bool isHorizontal: Widget.orientation == ContainerProperty.Horizontal
 
-    Layout.fillHeight: true
-    Layout.preferredHeight: height
-    Layout.preferredWidth: height
+    Layout.fillWidth: !isHorizontal
+    Layout.fillHeight: isHorizontal
+    Layout.preferredWidth: isHorizontal ? height : width
+    Layout.preferredHeight: isHorizontal ? height : width
 
     Image {
         anchors.centerIn: parent
