@@ -381,7 +381,8 @@ bool XWindowThumbnail::nativeEventFilter(const QByteArray &eventType, void *mess
             m_damaged = true;
             update();
         }
-    }return false;
+    }
+    return false;
 }
 
 uint32_t XWindowThumbnail::winId() const

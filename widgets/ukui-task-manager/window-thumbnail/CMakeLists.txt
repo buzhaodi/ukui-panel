@@ -54,6 +54,8 @@ set (PLUGIN_SRCS
         mpris/window-thumbnail-mpris-model.cpp
         mpris/window-thumbnail-mpris-model.h
         mpris/properties.h
+        wayland-utils.h
+        wayland-utils.cpp
 )
 #generate wayland protocol files
 ecm_add_qtwayland_client_protocol(PLUGIN_SRCS

@@ -5,7 +5,7 @@ Item {
     id: thumbnailSourceItem
     clip: true
 
-    property var winId
+    property string winId
     property string desktopEntry: ""
     property alias thumbnailMprisModel: mprisModel
 
@@ -38,7 +38,7 @@ Item {
         }
         Component {
             id: piperWireThumbnailComponent
-            PipeWireThumbnail { }
+            PipeWireThumbnail {}
         }
         Component {
             id: mprisPlayerComponent

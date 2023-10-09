@@ -27,6 +27,7 @@
 #include "x-window-thumbnail.h"
 #include "window-thumbnail-config.h"
 #include "window-thumbnail-mpris-model.h"
+#include "wayland-utils.h"
 
 void WindowThumbnailPlugin::registerTypes(const char *uri)
 {
@@ -46,4 +47,5 @@ void WindowThumbnailPlugin::initializeEngine(QQmlEngine *engine, const char *uri
 {
     Q_ASSERT(QLatin1String(uri) == QLatin1String(PLUGIN_IMPORT_URI));
     engine->rootContext()->setContextProperty("windowThumbnailConfig", new WindowThumbnailConfig);
+    engine->rootContext()->setContextProperty("waylandUtils", new WaylandUtils);
 }

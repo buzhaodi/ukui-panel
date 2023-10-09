@@ -5,17 +5,19 @@
     SPDX-License-Identifier: LGPL-2.0-or-later
 */
 
-import QtQuick.Window 2.14
+import QtQuick 2.14
 import org.ukui.windowThumbnail 1.0
+Item {
+    PipeWireSourceItem {
+        visible: waylandItem.nodeId > 0
+        nodeId: waylandItem.nodeId
 
-PipeWireSourceItem {
-    visible: waylandItem.nodeId > 0
-    nodeId: waylandItem.nodeId
-
-    anchors.fill: parent
+        anchors.fill: parent
+    }
 
     ScreenCastingRequest {
         id: waylandItem
-        uuid: toolTipDelegate.Window.visibility === Window.Hidden ? "" : thumbnailSourceItem.winId
+        uuid: {waylandUtils.uuidFromWindowId(thumbnailSourceItem.winId)}
     }
 }
+
