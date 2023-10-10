@@ -30,11 +30,11 @@ MouseArea {
     hoverEnabled: true
 
     onEntered: {
-        thumbnailView.viewShow = true;
+        thumbnailView.viewVisible = true;
     }
 
     onExited: {
-        thumbnailView.viewShow = false;
+        thumbnailView.viewVisible = false;
     }
 
     ListView {
@@ -55,17 +55,19 @@ MouseArea {
             hoverEnabled: true
             acceptedButtons: Qt.LeftButton | Qt.RightButton
 
-            onEntered: {
-                taskModel.activateWindowView([modelData, String(thumbnailView.winId)]);
+            function activateWindowView() {
+                var winIds = [modelData, String(thumbnailView.winId)];
+                if (thumbnailView.menuVisible || containsMouse) {
+                    taskModel.activateWindowView(winIds);
+                } else {
+                    taskModel.activateWindowView("");
+                }
             }
-
-            onExited: {
-                taskModel.activateWindowView("");
-            }
+            onContainsMouseChanged: activateWindowView()
 
             onClicked: {
                 if (mouse.button === Qt.RightButton) {
-                    console.log("openMenu");
+                    thumbnailView.openMenu(modelData);
                 } else {
                     taskModel.activateWindow(modelData);
                 }
@@ -97,7 +99,7 @@ MouseArea {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
 
-                    winId: Number.parseInt(modelData)
+                    winId: thumbnailView.visible ? Number.parseInt(modelData) : ""
                 }
             }
         }

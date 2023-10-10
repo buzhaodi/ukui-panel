@@ -23,21 +23,24 @@
 #define UKUI_TASK_MANAGER_TASKVIEW_H
 
 #include <QQuickView>
+#include <QPointer>
+#include <QMenu>
 #include "task-manager-model.h"
 
 class ThumbnailView : public QQuickView
 {
     Q_OBJECT
-    Q_PROPERTY(bool viewShow READ viewShow WRITE setViewShow NOTIFY viewShowChanged)
+    Q_PROPERTY(bool viewVisible READ viewVisible WRITE setViewVisible NOTIFY viewVisibleChanged)
     Q_PROPERTY(QPoint viewPoint READ viewPoint WRITE setViewPoint NOTIFY viewPointChanged)
     Q_PROPERTY(QStringList viewModel READ viewModel WRITE setViewModel NOTIFY viewModelChanged)
+    Q_PROPERTY(bool menuVisible READ menuVisible WRITE setMenuVisible NOTIFY menuVisibleChanged)
     Q_PROPERTY(QString winId READ getWinId)
 public:
     static ThumbnailView &self();
     ~ThumbnailView() = default;
 
-    bool viewShow() const;
-    void setViewShow(const bool &viewShow);
+    bool viewVisible() const;
+    void setViewVisible(const bool &viewVisible);
 
     QStringList viewModel() const;
     void setViewModel(const QStringList &model);
@@ -47,6 +50,10 @@ public:
 
     QString getWinId() const;
 
+    bool menuVisible() const;
+    void setMenuVisible(const bool &menuVisible);
+
+    Q_INVOKABLE void openMenu(const QString &winId);
 protected:
     bool event(QEvent *event);
 
@@ -55,13 +62,16 @@ private:
 
     QStringList m_viewModel;
     QPoint m_viewPoint;
-    bool m_viewShow = false;
+    bool m_viewVisible = false;
+    bool m_menuVisible = false;
+    QPointer<QMenu> m_contextMenu;
+    QMenu *m_menu;
 
 Q_SIGNALS:
     void viewModelChanged(QStringList m_viewModel);
     void viewPointChanged(QPoint m_viewPoint);
-    void viewShowChanged(bool m_viewShow);
+    void viewVisibleChanged(bool m_viewVisible);
+    void menuVisibleChanged(bool m_menuVisible);
 };
-
 
 #endif //UKUI_TASK_MANAGER_TASKVIEW_H

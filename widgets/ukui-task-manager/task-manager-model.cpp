@@ -22,6 +22,7 @@
 #include "task-manager-model.h"
 #include <QAbstractItemModel>
 #include <QDebug>
+#include <QMenu>
 #include "ukui-task-manager.h"
 
 namespace TaskManager {
@@ -207,5 +208,38 @@ int TaskManagerModel::quickLauncherCountBeforeIndex(int index)
 int TaskManagerModel::rowCount(const QModelIndex &parent) const
 {
     return sourceModel()->rowCount();
+}
+
+void TaskManagerModel::openMenu(const QVariant &modelActions, const QModelIndex &index)
+{
+    TaskManager::Actions actions;
+    if (modelActions.canConvert<TaskManager::Actions>()) {
+        actions = modelActions.value<TaskManager::Actions>();
+    } else {
+        qWarning() << "actions is not available!";
+        return;
+    }
+
+    if (m_contextMenu) {
+        m_contextMenu->close();
+    }
+
+    QMenu *menu = new QMenu;
+    menu->setAttribute(Qt::WA_DeleteOnClose);
+
+    for(auto action : actions) {
+        QAction *myActions = new QAction(action.icon(), action.displayName(), menu);
+        connect(myActions, &QAction::triggered, this, [index, action, this] {
+            actionActivate(index, action.type());
+        });
+        menu->addAction(myActions);
+    }
+
+    if (menu->actions().isEmpty()) {
+        delete menu;
+        return;
+    }
+    m_contextMenu = menu;
+    menu->popup(QCursor::pos());
 }
 } // UkuiTaskManager

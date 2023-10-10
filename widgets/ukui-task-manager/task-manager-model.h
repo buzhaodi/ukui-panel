@@ -25,6 +25,8 @@
 #include <QPersistentModelIndex>
 #include <QHash>
 #include <QObject>
+#include <QMenu>
+#include <QPointer>
 #include "ukui-task-manager.h"
 
 namespace TaskManager {
@@ -58,6 +60,12 @@ public:
      * @param int
      */
     Q_INVOKABLE void actionActivate(const QModelIndex &index, Action::Type type, QVariant param = QVariant());
+    /**
+     * 图标右键菜单
+     * @param modelActions
+     * @param index
+     */
+    Q_INVOKABLE void openMenu(const QVariant &modelActions, const QModelIndex &index);
 
 protected:
     bool lessThan(const QModelIndex &source_left, const QModelIndex &source_right) const override;
@@ -74,6 +82,7 @@ private:
     QHash<QPersistentModelIndex, int> m_order;
     UkuiTaskManager *m_sourceModel = nullptr;
     QMap<QString, int> m_quickLauncherCache;
+    QPointer<QMenu> m_contextMenu;
 };
 
 } // UkuiTaskManager

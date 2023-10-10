@@ -73,6 +73,14 @@ bool ThumbnailView::event(QEvent *event)
         }
         break;
     }
+
+    case QEvent::MouseButtonPress: {
+        if (m_menuVisible) {
+            m_menu->hide();
+            return true;
+        }
+        break;
+    }
     default:
         break;
     }
@@ -90,20 +98,72 @@ ThumbnailView::ThumbnailView(QWindow *parent)
     setSource(QUrl("qrc:/org.ukui.panel.taskManager/qml/ThumbnailView.qml"));
 }
 
-void ThumbnailView::setViewShow(const bool &viewShow)
+void ThumbnailView::setViewVisible(const bool &viewVisible)
 {
-    m_viewShow = viewShow;
-    if (!m_viewShow) {
+    m_viewVisible = viewVisible;
+    if (!m_menuVisible && !m_viewVisible) {
+        TaskManager::UkuiTaskManager::self().activateWindowView({});
         hide();
     }
 }
 
-bool ThumbnailView::viewShow() const
+bool ThumbnailView::viewVisible() const
 {
-    return m_viewShow;
+    return m_viewVisible;
 }
 
 QString ThumbnailView::getWinId() const
 {
     return QString::number(QWindow::winId());
+}
+
+void ThumbnailView::openMenu(const QString &winId)
+{
+    TaskManager::Actions menuActions = TaskManager::UkuiTaskManager::self().windowActions(winId);
+
+    setMenuVisible(true);
+    if (m_contextMenu) {
+        m_contextMenu->close();
+    }
+
+    m_menu = new QMenu;
+    m_menu->setAttribute(Qt::WA_DeleteOnClose);
+
+    for (TaskManager::Action menuAction : menuActions) {
+        QAction *myActions = new QAction(menuAction.icon(), menuAction.displayName(), this);
+        if (!menuAction.enable()) {
+            myActions->setEnabled(false);
+        }
+        connect(myActions, &QAction::triggered, this, [winId, menuAction, this] {
+            TaskManager::UkuiTaskManager::self().actionActivate(menuAction, winId);
+        });
+        m_menu->addAction(myActions);
+    }
+
+    if (m_menu->actions().isEmpty()) {
+        delete m_menu;
+        return;
+    }
+
+    connect(m_menu, &QMenu::aboutToHide, this, [this] {
+        setMenuVisible(false);
+        if (!geometry().contains(QCursor::pos())) {
+            setViewVisible(false);
+        }
+    });
+    connect(m_menu, &QMenu::triggered, this, [this] {
+        setViewVisible(false);
+    });
+    m_contextMenu = m_menu;
+    m_menu->popup(QCursor::pos());
+}
+
+bool ThumbnailView::menuVisible() const
+{
+    return m_menuVisible;
+}
+
+void ThumbnailView::setMenuVisible(const bool &menuVisible)
+{
+    m_menuVisible =  menuVisible;
 }

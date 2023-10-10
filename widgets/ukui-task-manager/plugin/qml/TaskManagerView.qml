@@ -123,6 +123,7 @@ ListView {
                         drag.target: baseView.isBusy ? draggableItem : null
 
                         onPressed: {
+                            thumbnailView.hide();
                             draggableItem.grabImage();
                             baseView.isBusy = true;
                             baseView.dragStartIndex = draggableItem.draggableOrder;
@@ -135,7 +136,7 @@ ListView {
 
                         onClicked: {
                             if (mouse.button === Qt.RightButton) {
-                                console.log("openMenu");
+                                proxyModel.openMenu(model.Actions, visualModel.model.index(index, 0));
                             } else {
                                 if (CurrentDesktopWinIDList.length === 1) {
                                     var currentWinId = CurrentDesktopWinIDList[0];
@@ -181,7 +182,7 @@ ListView {
                     id: viewHideTimer
                     duration: 300
                     onFinished: {
-                        if (!thumbnailView.viewShow) {
+                        if (!thumbnailView.viewVisible) {
                             thumbnailView.hide();
                         }
                     }
