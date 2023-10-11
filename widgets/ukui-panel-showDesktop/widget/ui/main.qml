@@ -2,7 +2,8 @@ import QtQuick 2.12
 import QtQuick.Layouts 1.12
 
 import org.ukui.panel.widgets 1.0
-import org.ukui.panel.showdesktop 1.0
+import org.ukui.panel.showDesktop 1.0
+import org.ukui.publicItems 1.0
 
 WidgetItem {
     id: root
@@ -12,6 +13,8 @@ WidgetItem {
     Layout.fillHeight: isHorizontal
     Layout.preferredHeight: isHorizontal ? height : 15
     Layout.preferredWidth: isHorizontal ? 15 : width
+
+    ToolTip.text: Widget.tooltip
 
     Rectangle {
         anchors.left: parent.left
@@ -23,6 +26,7 @@ WidgetItem {
 
     MouseArea {
         anchors.fill: parent
+        hoverEnabled: true
 
         ShowDesktop {
             id: showDesktop
@@ -30,6 +34,14 @@ WidgetItem {
 
         onClicked: {
             showDesktop.showDesktop();
+        }
+
+        onEntered: {
+            root.ToolTip.show(root.mapToGlobal(root.x, root.y));
+        }
+
+        onExited: {
+            root.ToolTip.hide();
         }
     }
 }

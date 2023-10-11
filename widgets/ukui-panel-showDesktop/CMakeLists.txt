@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(ukui-panel-showdesktop VERSION 4.1)
+project(ukui-panel-showDesktop VERSION 4.1)
 
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 

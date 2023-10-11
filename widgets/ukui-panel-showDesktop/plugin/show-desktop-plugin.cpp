@@ -7,6 +7,6 @@
 
 void ShowDesktopPlugin::registerTypes(const char *uri)
 {
-    Q_ASSERT(QLatin1String(uri) == QLatin1String("org.ukui.panel.showdesktop"));
+    Q_ASSERT(QLatin1String(uri) == QLatin1String("org.ukui.panel.showDesktop"));
     qmlRegisterType<UkuiPanel::ShowDesktop>(uri, 1, 0, "ShowDesktop");
 }
