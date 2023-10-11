@@ -32,7 +32,7 @@ Panel::Panel(QScreen *screen, const QString &id, QWindow *parent)
     m_container(new WidgetContainer(QStringLiteral("ukui-panel"), id, this))
 {
     setColor(Qt::transparent);
-    setResizeMode(SharedEngineView::SizeRootObjectToView);
+    setResizeMode(UkuiQuick::SharedEngineView::SizeRootObjectToView);
     setFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
 
     KWindowSystem::setType(this->winId(), NET::Dock);

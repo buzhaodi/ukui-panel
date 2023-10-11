@@ -73,6 +73,8 @@ endif()
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE $<$<CONFIG:Debug>:PANEL_DISABLE_LOG_FILE>)
 target_compile_definitions(${PROJECT_NAME} PRIVATE $<$<CONFIG:Debug>:QT_QML_DEBUG>)
+set(PANEL_TRANSLATION_DIR "/usr/share/ukui-panel/translations/")
+add_compile_definitions(PANEL_TRANSLATION_DIR="${PANEL_TRANSLATION_DIR}")
 
 target_link_libraries(${PROJECT_NAME}
         PRIVATE
@@ -87,7 +89,5 @@ target_link_libraries(${PROJECT_NAME}
         ukui-quick
 )
 add_subdirectory(src/ukcc-plugin)
-#if(QT_VERSION_MAJOR EQUAL 6)
-#    qt_import_qml_plugins(${PROJECT_NAME})
-#    qt_finalize_executable(${PROJECT_NAME})
-#endif()
+install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION "/usr/bin")
+install(FILES ${QM_FILES} DESTINATION "${PANEL_TRANSLATION_DIR}")

@@ -10,7 +10,7 @@
 #include "log-utils.h"
 
 void loadTranslation() {
-    const QString dir = ":/i18n/";
+    const QString dir = PANEL_TRANSLATION_DIR;
     const QString prefix = "panel_";
     const QString locale = QLocale::system().name();
     const QString fileName = dir + prefix + locale;
