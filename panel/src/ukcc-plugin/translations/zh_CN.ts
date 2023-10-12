@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="zh_CN">
+<context>
+    <name>PanelUkccPlugin</name>
+    <message>
+        <source>Panel</source>
+        <translation>任务栏</translation>
+    </message>
+    <message>
+        <source>Merge icons on the taskbar</source>
+        <translation>合并任务栏上的图标</translation>
+    </message>
+    <message>
+        <source>Always</source>
+        <translation>始终</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>从不</translation>
+    </message>
+    <message>
+        <source>Panel location</source>
+        <translation>任务栏在屏幕上的位置</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>底部</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>左侧</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>顶部</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>右侧</translation>
+    </message>
+    <message>
+        <source>Panel size</source>
+        <translation>任务栏大小</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <translation>小</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>中</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <translation>大</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>自定义</translation>
+    </message>
+    <message>
+        <source>Panel auto hide</source>
+        <translation>自动隐藏任务栏</translation>
+    </message>
+    <message>
+        <source>Panel lock</source>
+        <translation>锁定任务栏</translation>
+    </message>
+    <message>
+        <source>Widgets always showed on panel</source>
+        <translation>始终显示在任务栏上的图标</translation>
+    </message>
+    <message>
+        <source>Task view</source>
+        <translation>多任务视图</translation>
+    </message>
+</context>
+</TS>

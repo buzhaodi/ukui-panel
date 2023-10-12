@@ -92,7 +92,7 @@ void UkuiTaskManager::Private::loadSettings()
 {
     //TODO：兼容老版本配置文件
     if (!m_settings) {
-        m_settings = UkuiPanel::ConfigLoader::loadWidgetConfig("ukui-task-manager")->settings();
+        m_settings = UkuiPanel::ConfigLoader::loadWidgetConfig("org.ukui.panel.taskManager")->settings();
     }
     m_settings->beginGroup(QUICK_LAUNCHER);
     for (const QString &index: m_settings->allKeys()) {

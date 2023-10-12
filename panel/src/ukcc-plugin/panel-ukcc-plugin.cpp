@@ -1,0 +1,310 @@
+/*
+ *
+ *  * Copyright (C) 2023, KylinSoft Co., Ltd.
+ *  *
+ *  * This program is free software: you can redistribute it and/or modify
+ *  * it under the terms of the GNU General Public License as published by
+ *  * the Free Software Foundation, either version 3 of the License, or
+ *  * (at your option) any later version.
+ *  *
+ *  * This program is distributed in the hope that it will be useful,
+ *  * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  * GNU General Public License for more details.
+ *  *
+ *  * You should have received a copy of the GNU General Public License
+ *  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *  *
+ *  * Authors: iaom <zhangpengfei@kylinos.cn>
+ *
+ */
+
+#include "panel-ukcc-plugin.h"
+#include <QTranslator>
+#include <QApplication>
+#include "general-config-define.h"
+
+PanelUkccPlugin::PanelUkccPlugin(QObject *parent): QObject(parent)
+{
+    auto translator = new QTranslator(this);
+    if(!translator->load(TRANSLATIONS_INSTALL_PATH + QLocale::system().name())) {
+        qWarning() << TRANSLATIONS_INSTALL_PATH + QLocale::system().name() << "load failed";
+    }
+    QApplication::installTranslator(translator);
+    initUI();
+    connectToSource();
+}
+
+QString PanelUkccPlugin::plugini18nName()
+{
+    return tr("Panel");
+}
+
+int PanelUkccPlugin::pluginTypes()
+{
+    return PERSONALIZED;
+}
+
+QWidget *PanelUkccPlugin::pluginUi()
+{
+    return m_widget;
+}
+
+const QString PanelUkccPlugin::name() const
+{
+    return tr("Panel");
+}
+
+QString PanelUkccPlugin::translationPath() const
+{
+    return TRANSLATIONS_INSTALL_PATH;
+}
+
+bool PanelUkccPlugin::isShowOnHomePage() const
+{
+    return false;
+}
+
+QIcon PanelUkccPlugin::icon() const
+{
+    return QIcon::fromTheme("ukui-panel-symbolic");
+}
+
+bool PanelUkccPlugin::isEnable() const
+{
+    return true;
+}
+
+void PanelUkccPlugin::connectToSource()
+{
+    qDebug() << "panel ukcc plugin connect to source:" << m_qroNode.connectToNode(QUrl(QStringLiteral("local:ukui-panel-config")));
+    m_configReplica = m_qroNode.acquire<RemoteConfigReplica>();
+    connect(m_configReplica, &QRemoteObjectReplica::initialized, this, &PanelUkccPlugin::initData);
+    connect(m_configReplica, &QRemoteObjectReplica::stateChanged, this, &PanelUkccPlugin::sourceStateChanged);
+}
+
+void PanelUkccPlugin::initUI()
+{
+    m_widget = new QWidget;
+    // main page
+    m_mainLayout = new QVBoxLayout(m_widget);
+    m_mainLayout->setSpacing(8);
+    m_mainLayout->setContentsMargins(0, 0, 0, 0);
+
+    // panel
+    m_titleLabel1 = new TitleLabel(m_widget);
+    m_titleLabel1->setText(tr("Panel"));
+    m_mainLayout->addWidget(m_titleLabel1);
+
+    m_frame1 = new QFrame(m_widget);
+    m_frame1->setFrameShape(QFrame::Shape::Box);
+    m_vLayout1 = new QVBoxLayout(m_frame1);
+    m_vLayout1->setContentsMargins(0, 0, 0, 0);
+    m_vLayout1->setSpacing(0);
+
+    //merge icons
+    m_mergeIconsFrame = new QFrame(m_frame1);
+    m_mergeIconsFrame->setFixedHeight(56);
+    m_mergeIconsLayout = new QHBoxLayout(m_mergeIconsFrame);
+    m_mergeIconsLayout->setContentsMargins(16, 0, 16, 0);
+
+    m_mergeIconsLabel = new QLabel(m_mergeIconsFrame);
+    m_mergeIconsLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    m_mergeIconsLabel->setText(tr("Merge icons on the taskbar"));
+    m_mergeIcons = new QComboBox(m_mergeIconsFrame);
+    m_mergeIcons->setEnabled(false);
+    m_mergeIcons->setMinimumWidth(320);
+    m_mergeIcons->addItem(tr("Always"), GeneralConfigDefine::MergeIcons::Always);
+    m_mergeIcons->addItem(tr("Never"), GeneralConfigDefine::MergeIcons::Never);
+    m_mergeIconsLayout->addWidget(m_mergeIconsLabel);
+    m_mergeIconsLayout->addWidget(m_mergeIcons);
+    m_vLayout1->addWidget(m_mergeIconsFrame);
+    m_vLayout1->addWidget(setLine(m_frame1));
+
+    //panel location
+    m_panelLocationFrame = new QFrame(m_frame1);
+    m_panelLocationFrame->setFixedHeight(56);
+    m_panelLocationLayout = new QHBoxLayout(m_panelLocationFrame);
+    m_panelLocationLayout->setContentsMargins(16, 0, 16, 0);
+
+    m_panelLocationLabel = new QLabel(m_panelLocationFrame);
+    m_panelLocationLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    m_panelLocationLabel->setText(tr("Panel location"));
+    m_panelLocation = new QComboBox(m_panelLocationFrame);
+    m_panelLocation->setEnabled(false);
+    m_panelLocation->setMinimumWidth(320);
+    m_panelLocation->addItem(tr("Bottom"), GeneralConfigDefine::PanelLocation::Bottom);
+    m_panelLocation->addItem(tr("Left"), GeneralConfigDefine::PanelLocation::Left);
+    m_panelLocation->addItem(tr("Top"), GeneralConfigDefine::PanelLocation::Top);
+    m_panelLocation->addItem(tr("Right"), GeneralConfigDefine::PanelLocation::Right);
+    m_panelLocationLayout->addWidget(m_panelLocationLabel);
+    m_panelLocationLayout->addWidget(m_panelLocation);
+    m_vLayout1->addWidget(m_panelLocationFrame);
+    m_vLayout1->addWidget(setLine(m_frame1));
+
+    //panel size
+    m_panelSizePolicyFrame = new QFrame(m_frame1);
+    m_panelSizePolicyFrame->setFixedHeight(56);
+    m_panelSizePolicyLayout = new QHBoxLayout(m_panelSizePolicyFrame);
+    m_panelSizePolicyLayout->setContentsMargins(16, 0, 16, 0);
+
+    m_panelSizePolicyLabel = new QLabel(m_panelSizePolicyFrame);
+    m_panelSizePolicyLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    m_panelSizePolicyLabel->setText(tr("Panel size"));
+    m_panelSizePolicy = new QComboBox(m_panelSizePolicyFrame);
+    m_panelSizePolicy->setEnabled(false);
+    m_panelSizePolicy->setMinimumWidth(320);
+    m_panelSizePolicy->addItem(tr("Small"), GeneralConfigDefine::PanelSizePolicy::Small);
+    m_panelSizePolicy->addItem(tr("Medium"), GeneralConfigDefine::PanelSizePolicy::Medium);
+    m_panelSizePolicy->addItem(tr("Large"), GeneralConfigDefine::PanelSizePolicy::Large);
+    m_panelSizePolicy->addItem(tr("Custom"), GeneralConfigDefine::PanelSizePolicy::Custom);
+    m_panelSizePolicyLayout->addWidget(m_panelSizePolicyLabel);
+    m_panelSizePolicyLayout->addWidget(m_panelSizePolicy);
+    m_vLayout1->addWidget(m_panelSizePolicyFrame);
+    m_vLayout1->addWidget(setLine(m_frame1));
+
+    //panel auto hide
+    m_panelAutoHideFrame = new QFrame(m_frame1);
+    m_panelAutoHideFrame->setFixedHeight(56);
+    m_panelAutoHideLayout = new QHBoxLayout(m_panelAutoHideFrame);
+    m_panelAutoHideLayout->setContentsMargins(16, 0, 16, 0);
+    m_panelAutoHideLabel = new QLabel(m_panelAutoHideFrame);
+    m_panelAutoHideLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    m_panelAutoHideLabel->setText(tr("Panel auto hide"));
+    m_panelAutoHide = new kdk::KSwitchButton(m_panelAutoHideFrame);
+    m_panelAutoHide->setFixedSize(48,24);
+//    m_panelAutoHide->setCheckable(false);
+    m_panelAutoHide->setEnabled(false);
+    m_panelAutoHideLayout->addWidget(m_panelAutoHideLabel);
+    m_panelAutoHideLayout->addWidget(m_panelAutoHide);
+    m_vLayout1->addWidget(m_panelAutoHideFrame);
+    m_vLayout1->addWidget(setLine(m_frame1));
+
+    //panel lock
+    m_panelLockFrame = new QFrame(m_frame1);
+    m_panelLockFrame->setFixedHeight(56);
+    m_panelLockLayout = new QHBoxLayout(m_panelLockFrame);
+    m_panelLockLayout->setContentsMargins(16, 0, 16, 0);
+    m_panelLockLabel = new QLabel(m_panelLockFrame);
+    m_panelLockLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    m_panelLockLabel->setText(tr("Panel lock"));
+    m_panelLock = new kdk::KSwitchButton(m_panelLockFrame);
+    m_panelLock->setFixedSize(48,24);
+//    m_panelLock->setCheckable(false);
+    m_panelLock->setEnabled(false);
+    m_panelLockLayout->addWidget(m_panelLockLabel);
+    m_panelLockLayout->addWidget(m_panelLock);
+    m_vLayout1->addWidget(m_panelLockFrame);
+
+    m_mainLayout->addWidget(m_frame1);
+    m_mainLayout->addSpacerItem(new QSpacerItem(40, 40, QSizePolicy::Fixed));
+
+    //widgets showed on panel
+    m_titleLabel2 = new TitleLabel(m_widget);
+    m_titleLabel2->setText(tr("Widgets always showed on panel"));
+    m_mainLayout->addWidget(m_titleLabel2);
+
+    m_frame2 = new QFrame(m_widget);
+    m_frame2->setFixedHeight(56);
+    m_frame2->setFrameShape(QFrame::Box);
+    m_vLayout2 = new QVBoxLayout(m_frame2);
+    m_vLayout2->setContentsMargins(0, 0, 0, 0);
+    m_vLayout2->setSpacing(0);
+
+    //task view
+    m_showTaskViewFrame = new QFrame(m_frame2);
+    m_showTaskViewFrame->setFixedHeight(56);
+    m_showTaskViewLayout = new QHBoxLayout(m_showTaskViewFrame);
+    m_showTaskViewLayout->setContentsMargins(16, 0, 16, 0);
+    m_showTaskViewLabel = new QLabel(m_showTaskViewFrame);
+    m_showTaskViewLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    m_showTaskViewLabel->setText(tr("Task view"));
+    m_showTaskView = new kdk::KSwitchButton(m_showTaskViewFrame);
+    m_showTaskView->setFixedSize(48,24);
+//    m_showTaskView->setCheckable(false);
+    m_showTaskView->setEnabled(false);
+    m_showTaskViewLayout->addWidget(m_showTaskViewLabel);
+    m_showTaskViewLayout->addWidget(m_showTaskView);
+    m_vLayout2->addWidget(m_showTaskViewFrame);
+
+    m_mainLayout->addWidget(m_frame2);
+    m_mainLayout->addStretch();
+}
+
+QFrame *PanelUkccPlugin::setLine(QFrame *parent)
+{
+    auto line = new QFrame(parent);
+    line->setFixedHeight(1);
+    line->setLineWidth(0);
+    line->setFrameShape(QFrame::HLine);
+    line->setFrameShadow(QFrame::Sunken);
+    return line;
+}
+
+void PanelUkccPlugin::initData()
+{
+    m_mergeIcons->setCurrentIndex(m_configReplica->mergeIcons());
+    connect(m_mergeIcons, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [&](int index){
+        m_configReplica->setMergeIcons(static_cast<GeneralConfigDefine::MergeIcons>(index));
+    });
+    connect(m_configReplica, &RemoteConfigReplica::mergeIconsChanged, m_mergeIcons, &QComboBox::setCurrentIndex, Qt::UniqueConnection);
+    m_mergeIcons->setEnabled(true);
+
+    m_panelLocation->setCurrentIndex(m_configReplica->panelLocation());
+    connect(m_panelLocation, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [&](int index){
+        m_configReplica->setPanelLocation(static_cast<GeneralConfigDefine::PanelLocation>(index));
+    });
+    connect(m_configReplica, &RemoteConfigReplica::panelLocationChanged, m_panelLocation, &QComboBox::setCurrentIndex, Qt::UniqueConnection);
+    m_panelLocation->setEnabled(true);
+
+    m_panelSizePolicy->setCurrentIndex(m_configReplica->panelSizePolicy());
+    connect(m_panelSizePolicy, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [&](int index){
+        m_configReplica->setPanelSizePolicy(static_cast<GeneralConfigDefine::PanelSizePolicy>(index));
+    });
+    connect(m_configReplica, &RemoteConfigReplica::panelSizePolicyChanged, m_panelSizePolicy, &QComboBox::setCurrentIndex, Qt::UniqueConnection);
+    m_panelSizePolicy->setEnabled(true);
+
+    m_panelAutoHide->setChecked(m_configReplica->panelAutoHide());
+    connect(m_panelAutoHide, &kdk::KSwitchButton::stateChanged, m_configReplica, &RemoteConfigReplica::setPanelAutoHide);
+    connect(m_configReplica, &RemoteConfigReplica::panelAutoHideChanged, m_panelAutoHide, &kdk::KSwitchButton::setChecked, Qt::UniqueConnection);
+    m_panelAutoHide->setEnabled(true);
+
+    m_panelLock->setChecked(m_configReplica->panelAutoHide());
+    connect(m_panelLock, &kdk::KSwitchButton::stateChanged, m_configReplica, &RemoteConfigReplica::setPanelLock);
+    connect(m_configReplica, &RemoteConfigReplica::panelLocationChanged, m_panelLock, &kdk::KSwitchButton::setChecked, Qt::UniqueConnection);
+    m_panelLock->setEnabled(true);
+
+    m_showTaskView->setChecked(m_configReplica->panelWidgets().contains(QStringLiteral("org.ukui.panel.taskView")));
+    connect(m_showTaskView, &kdk::KSwitchButton::stateChanged, this, [&](bool show){
+        QStringList widgets = m_configReplica->panelWidgets();
+        if(show && !widgets.contains(QStringLiteral("org.ukui.panel.taskView"))) {
+            m_configReplica->setPanelWidgets(widgets << QStringLiteral("org.ukui.panel.taskView"));
+        } else if (!show && widgets.contains(QStringLiteral("org.ukui.panel.taskView"))) {
+            widgets.removeAll(QStringLiteral("org.ukui.panel.taskView"));
+            m_configReplica->setPanelWidgets(widgets);
+        }
+    });
+    m_showTaskView->setEnabled(true);
+}
+
+void PanelUkccPlugin::sourceStateChanged(QRemoteObjectReplica::State state, QRemoteObjectReplica::State oldState)
+{
+    qDebug() << "PanelUkccPlugin sourceStateChanged" << state;
+
+    if(state == QRemoteObjectReplica::State::Suspect && oldState == QRemoteObjectReplica::State::Valid) {
+        qWarning() << "Error  occurs after remote object initialized";
+        m_mergeIcons->setEnabled(false);
+//        m_mergeIcons->disconnect(); //fk ky-sdk
+        m_mergeIcons->disconnect(this);
+        m_panelLocation->setEnabled(false);
+        m_panelLocation->disconnect();
+        m_panelSizePolicy->setEnabled(false);
+        m_panelSizePolicy->disconnect(this);
+        m_panelAutoHide->setEnabled(false);
+        m_panelAutoHide->disconnect(this);
+        m_panelLock->setEnabled(false);
+        m_panelLock->disconnect(this);
+        m_showTaskView->setEnabled(false);
+        m_showTaskView->disconnect(this);
+    }
+}

@@ -1,0 +1,11 @@
+#include "general-config-define.h"
+#include <QStringList>
+class RemoteConfig
+{
+    PROP(GeneralConfigDefine::MergeIcons mergeIcons READWRITE);
+    PROP(GeneralConfigDefine::PanelLocation panelLocation READWRITE);
+    PROP(GeneralConfigDefine::PanelSizePolicy panelSizePolicy READWRITE);
+    PROP(bool panelAutoHide READWRITE);
+    PROP(bool panelLock READWRITE);
+    PROP(QStringList panelWidgets READWRITE);
+};

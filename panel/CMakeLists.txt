@@ -11,8 +11,8 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(QT NAMES Qt6 Qt5 COMPONENTS Core Quick Widgets LinguistTools REQUIRED)
-find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Quick Widgets LinguistTools REQUIRED)
+find_package(QT NAMES Qt6 Qt5 COMPONENTS Core Quick Widgets LinguistTools RemoteObjects REQUIRED)
+find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Quick Widgets LinguistTools RemoteObjects REQUIRED)
 find_package(PkgConfig REQUIRED)
 find_package(KF5WindowSystem)
 
@@ -48,8 +48,11 @@ set(PROJECT_SOURCES
         src/shell.cpp
         src/view/panel.cpp
         src/log-utils.cpp
+        src/remote-config.cpp
+        src/remote-config.h
+        src/general-config-define.h
 )
-
+qt5_generate_repc(PROJECT_SOURCES src/remote-config.rep SOURCE)
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     qt_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR} ${TS_FILES})
     qt_add_executable(${PROJECT_NAME}
@@ -77,12 +80,13 @@ target_link_libraries(${PROJECT_NAME}
         Qt${QT_VERSION_MAJOR}::Core
         Qt${QT_VERSION_MAJOR}::Quick
         Qt${QT_VERSION_MAJOR}::Widgets
+        Qt${QT_VERSION_MAJOR}::RemoteObjects
         KF5::WindowSystem
         qtsingleapplication
         ${UKUI_PANEL_EXTERNAL_LIBS}
         ukui-panel-framework
 )
-
+add_subdirectory(src/ukcc-plugin)
 #if(QT_VERSION_MAJOR EQUAL 6)
 #    qt_import_qml_plugins(${PROJECT_NAME})
 #    qt_finalize_executable(${PROJECT_NAME})
