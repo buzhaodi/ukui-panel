@@ -31,6 +31,7 @@ class Widget : public QObject
     Q_PROPERTY(QString description READ description CONSTANT FINAL)
     Q_PROPERTY(QVariantList authors READ authors CONSTANT FINAL)
     Q_PROPERTY(WidgetConfig *config READ config CONSTANT FINAL)
+    Q_PROPERTY(WidgetConfig *globalConfig READ globalConfig CONSTANT FINAL)
     Q_PROPERTY(ContainerProperty::Orientation orientation READ orientation NOTIFY orientationChanged FINAL)
 public:
     explicit Widget(const WidgetMetadata& metaData, QObject *parent=nullptr);
@@ -66,6 +67,7 @@ public:
     bool hasUiError() const;
 
     WidgetConfig *config() const;
+    WidgetConfig *globalConfig() const;
 
 private:
     void setContainer(WidgetContainer *container);
