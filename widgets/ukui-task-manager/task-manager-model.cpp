@@ -172,14 +172,6 @@ void TaskManagerModel::addQuickLauncher(const QString &desktopFile, int order)
     m_sourceModel->AddQuickLauncher(desktopFile, quickLauncherCountBeforeIndex(order));
 }
 
-void TaskManagerModel::actionActivate(const QModelIndex &index, Action::Type type, QVariant param)
-{
-    if(type == Action::Type::AddQuickLauncher) {
-        param = QVariant::fromValue(quickLauncherCountBeforeIndex(index.row()));
-    }
-    m_sourceModel->actionActivate(mapToSource(index), type, param);
-}
-
 QModelIndex TaskManagerModel::mapToSource(const QModelIndex &proxyIndex) const
 {
     return m_order.key(proxyIndex.row());
@@ -210,16 +202,8 @@ int TaskManagerModel::rowCount(const QModelIndex &parent) const
     return sourceModel()->rowCount();
 }
 
-void TaskManagerModel::openMenu(const QVariant &modelActions, const QModelIndex &index)
+void TaskManagerModel::openMenu(const TaskManager::Actions &modelActions, const QModelIndex &index)
 {
-    TaskManager::Actions actions;
-    if (modelActions.canConvert<TaskManager::Actions>()) {
-        actions = modelActions.value<TaskManager::Actions>();
-    } else {
-        qWarning() << "actions is not available!";
-        return;
-    }
-
     if (m_contextMenu) {
         m_contextMenu->close();
     }
@@ -227,13 +211,10 @@ void TaskManagerModel::openMenu(const QVariant &modelActions, const QModelIndex 
     QMenu *menu = new QMenu;
     menu->setAttribute(Qt::WA_DeleteOnClose);
 
-    for(auto action : actions) {
-        QAction *myActions = new QAction(action.icon(), action.displayName(), menu);
-        connect(myActions, &QAction::triggered, this, [index, action, this] {
-            actionActivate(index, action.type());
-        });
-        menu->addAction(myActions);
+    for(const TaskManager::Action* action : modelActions) {
+        menu->addAction(action->internalAction());
     }
+
 
     if (menu->actions().isEmpty()) {
         delete menu;

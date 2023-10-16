@@ -24,14 +24,15 @@
 #include <QString>
 #include <QIcon>
 #include <QMetaType>
+#include <QAction>
 namespace TaskManager {
 class ActionPrivate;
 
 class ActionsPrivate;
 
-class Action
+class Action : public QObject
 {
-    Q_GADGET
+    Q_OBJECT
 public:
     enum Type {
         Invalid,
@@ -53,29 +54,43 @@ public:
     };
     Q_ENUM(Type)
 
-    Action(const QString &name, const QString &displayName, const QIcon &icon, Type type);
+    explicit Action(QObject *parent = nullptr);
+    Action(const QString &name, const QString &displayName, const QIcon &icon, Type type, const QVariant &param = {}, QObject *parent = nullptr);
     Action(const Action &other);
-    Action &operator=(const Action &other);
-    Action &operator=(Action &&other) Q_DECL_NOEXCEPT;
+    Action &operator=(const Action &other) = delete;
+    Action &operator=(Action &&other) = delete;
     bool operator==(const Action &other) const;
     ~Action();
 
     QString name() const;
     void setName(const QString &name);
-    QString displayName() const;
-    void setDisplayName(const QString &displayName);
+
+    QString text() const;
+    void setText(const QString &name);
+
     QIcon icon() const;
     void setIcon(const QIcon &icon);
+
     Type type() const;
     void setType(const Type &type);
-    bool enable();
-    void setEnable(bool enable);
+
+    QVariant param();
+    void setParam(const QVariant &param);
+
+    bool enabled() const;
+    void setEnabled(bool enabled);
+
+    QAction* internalAction() const;
+
+Q_SIGNALS:
+    void actionTriggered(const QVariant& param);
 
 private:
-    ActionPrivate *d = nullptr;
+    void initConnection();
+    QSharedPointer<ActionPrivate> d;
 };
 
-typedef QVector<Action> Actions;
+typedef QVector<Action *> Actions;
 }
 Q_DECLARE_METATYPE(TaskManager::Actions);
 #endif //UKUI_TASK_MANAGER_ACTIONS_H

@@ -55,17 +55,11 @@ public:
      */
     Q_INVOKABLE void addQuickLauncher(const QString &desktopFile, int order);
     /**
-     * 执行action
-     * @param index
-     * @param int
-     */
-    Q_INVOKABLE void actionActivate(const QModelIndex &index, Action::Type type, QVariant param = QVariant());
-    /**
      * 图标右键菜单
      * @param modelActions
      * @param index
      */
-    Q_INVOKABLE void openMenu(const QVariant &modelActions, const QModelIndex &index);
+    Q_INVOKABLE void openMenu(const TaskManager::Actions &modelActions, const QModelIndex &index);
 
 protected:
     bool lessThan(const QModelIndex &source_left, const QModelIndex &source_right) const override;

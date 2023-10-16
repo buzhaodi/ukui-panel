@@ -6,36 +6,36 @@
     <message>
         <location filename="window-thumbnail/pipewire-core.cpp" line="67"/>
         <source>Failed to create PipeWire context</source>
-        <translation type="unfinished"></translation>
+        <translation>创建PipeWire上下文失败</translation>
     </message>
     <message>
         <location filename="window-thumbnail/pipewire-core.cpp" line="74"/>
         <source>Failed to connect PipeWire context</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="window-thumbnail/pipewire-core.cpp" line="80"/>
         <source>Failed to start main PipeWire loop</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
 </context>
 <context>
     <name>TaskManager::TaskManagerItem</name>
     <message>
-        <location filename="task-manager-item.cpp" line="93"/>
-        <location filename="task-manager-item.cpp" line="225"/>
+        <location filename="task-manager-item.cpp" line="94"/>
+        <location filename="task-manager-item.cpp" line="253"/>
         <source>Add launcher to panel</source>
         <translation>固定到任务栏</translation>
     </message>
     <message>
-        <location filename="task-manager-item.cpp" line="103"/>
-        <location filename="task-manager-item.cpp" line="223"/>
+        <location filename="task-manager-item.cpp" line="109"/>
+        <location filename="task-manager-item.cpp" line="247"/>
         <source>Remove launcher from panel</source>
         <translation>从任务栏取消固定</translation>
     </message>
     <message>
-        <location filename="task-manager-item.cpp" line="153"/>
-        <location filename="task-manager-item.cpp" line="228"/>
+        <location filename="task-manager-item.cpp" line="161"/>
+        <location filename="task-manager-item.cpp" line="263"/>
         <source>Exit</source>
         <translation>退出</translation>
     </message>
@@ -43,34 +43,34 @@
 <context>
     <name>TaskManager::UkuiTaskManager</name>
     <message>
-        <location filename="ukui-task-manager.cpp" line="526"/>
+        <location filename="ukui-task-manager.cpp" line="517"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭</translation>
     </message>
     <message>
-        <location filename="ukui-task-manager.cpp" line="527"/>
+        <location filename="ukui-task-manager.cpp" line="521"/>
         <source>Restore</source>
-        <translation type="unfinished"></translation>
+        <translation>还原</translation>
     </message>
     <message>
-        <location filename="ukui-task-manager.cpp" line="531"/>
+        <location filename="ukui-task-manager.cpp" line="528"/>
         <source>Maximize</source>
-        <translation type="unfinished"></translation>
+        <translation>最大化</translation>
     </message>
     <message>
         <location filename="ukui-task-manager.cpp" line="535"/>
         <source>Minimize</source>
-        <translation type="unfinished"></translation>
+        <translation>最小化</translation>
     </message>
     <message>
-        <location filename="ukui-task-manager.cpp" line="539"/>
+        <location filename="ukui-task-manager.cpp" line="542"/>
         <source>Keep above</source>
-        <translation type="unfinished"></translation>
+        <translation>置顶</translation>
     </message>
     <message>
-        <location filename="ukui-task-manager.cpp" line="543"/>
+        <location filename="ukui-task-manager.cpp" line="548"/>
         <source>Unset keep above</source>
-        <translation type="unfinished"></translation>
+        <translation>取消置顶</translation>
     </message>
 </context>
 </TS>

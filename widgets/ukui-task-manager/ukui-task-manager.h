@@ -61,12 +61,6 @@ public:
      * @param order <0 删除快速启动按钮 >=0 增加或交换位置
      */
     void AddQuickLauncher(const QString &desktopFile, int order);
-    /**
-     * 执行action
-     * @param index
-     * @param int
-     */
-    void actionActivate(const QModelIndex &index, Action::Type type, const QVariant &param = {});
     Q_INVOKABLE static void activateWindowView(const QStringList &winIds);
     /**
      * 激活窗口
@@ -90,13 +84,7 @@ public:
      * @param winId
      * @return
      */
-    static TaskManager::Actions windowActions(const QString &winId);
-    /**
-     * 执行窗口action
-     * @param action
-     * @param wid
-     */
-    static void actionActivate(const Action &action, const QString &wid);
+    TaskManager::Actions windowActions(const QString &winId);
     /**
      * 窗口是否被激活
      * @param winId
@@ -115,6 +103,12 @@ Q_SIGNALS:
 
 public Q_SLOTS:
     bool addToTaskbar(const QString &desktopFile);
+    void closeWindow(const QVariant& wid);
+    void minimizeWindow(const QVariant& wid);
+    void maximizeWindow(const QVariant& wid);
+    void restoreWindow(const QVariant& wid);
+    void keepAbove(const QVariant& wid);
+    void unsetKeepAbove(const QVariant& wid);
 
 private:
     explicit UkuiTaskManager(QObject *parent = nullptr);

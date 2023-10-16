@@ -33,14 +33,8 @@ void TaskManagerView::openMenu(const QVariant &modelActions, const int &index)
     QMenu *menu = new QMenu;
     menu->setAttribute(Qt::WA_DeleteOnClose);
 
-    for(auto action : actions) {
-        QAction *myActions = new QAction(action.icon(), action.displayName(), menu);
-        connect(myActions, &QAction::triggered, this, [index, action, this] {
-            QModelIndex modelIndex = m_model->index(index, 0, QModelIndex());
-            m_model->actionActivate(modelIndex, action.type());
-            qDebug() << "action---TaskManagerView" << action.type();
-        });
-        menu->addAction(myActions);
+    for(const TaskManager::Action* action : actions) {
+        menu->addAction(action->internalAction());
     }
 
     if (menu->actions().isEmpty()) {

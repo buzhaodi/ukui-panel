@@ -53,7 +53,6 @@ public:
     int quickLauncherIndex() const;
     void setQuickLauncherIndex(int index);
     Actions actions() const;
-    void actionActivate(Action::Type type,  const QVariant &param = {});
     QStringList demandsAttentionWinIDs() const;
     const QString &display() const;
     uint unReadMessagesNum();
@@ -64,6 +63,12 @@ public Q_SLOTS:
 
 private Q_SLOTS:
     void refreshWinIdsOnCurrentDesktop();
+    void newInstanceActionActive();
+    void desktopActionActive(const QString &name);
+    void removeQuickLauncherActionActive();
+    void addQuickLauncherActionActive(int index);
+    void exitActionActive();
+
 Q_SIGNALS:
     void dataUpdated(QVector<int> roles);
 private:

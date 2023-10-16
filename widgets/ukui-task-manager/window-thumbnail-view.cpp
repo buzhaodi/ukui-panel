@@ -129,15 +129,9 @@ void ThumbnailView::openMenu(const QString &winId)
     m_menu = new QMenu;
     m_menu->setAttribute(Qt::WA_DeleteOnClose);
 
-    for (TaskManager::Action menuAction : menuActions) {
-        QAction *myActions = new QAction(menuAction.icon(), menuAction.displayName(), this);
-        if (!menuAction.enable()) {
-            myActions->setEnabled(false);
-        }
-        connect(myActions, &QAction::triggered, this, [winId, menuAction, this] {
-            TaskManager::UkuiTaskManager::self().actionActivate(menuAction, winId);
-        });
-        m_menu->addAction(myActions);
+    for (const TaskManager::Action* menuAction : menuActions) {
+        m_menu->addAction(menuAction->internalAction());
+        menuAction->internalAction()->setParent(m_menu);
     }
 
     if (m_menu->actions().isEmpty()) {

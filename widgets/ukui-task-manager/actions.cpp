@@ -7,59 +7,53 @@ namespace TaskManager {
 class ActionPrivate
 {
 public:
+    ActionPrivate();
+    ~ActionPrivate();
     QString m_name;
-    QString m_displayName;
-    QIcon m_icon;
     Action::Type m_type =  Action::Type::Invalid;
-    bool m_enable = true;
+    QVariant m_param;
+    QAction *m_action = nullptr;
 };
 
-Action::Action(const QString &name, const QString &displayName, const QIcon &icon, Type type): d(new ActionPrivate)
+ActionPrivate::ActionPrivate()
 {
-    d->m_name = name;
-    d->m_displayName = displayName;
-    d->m_icon = icon;
-    d->m_type = type;
+    m_action = new QAction;
 }
 
-Action::Action(const Action &other): d(new ActionPrivate(*other.d))
+ActionPrivate::~ActionPrivate()
 {
-}
-
-Action::~Action()
-{
-    if(d) {
-        delete d;
-        d = nullptr;
+    if(m_action) {
+        delete m_action;
+        m_action = nullptr;
     }
 }
 
-Action &Action::operator=(const Action &other)
+Action::Action(QObject *parent) : QObject(parent), d(new ActionPrivate())
 {
-    *d = *other.d;
-    return *this;
+    initConnection();
+}
+Action::Action(const QString &name, const QString &displayName, const QIcon &icon, Type type,  const QVariant &param, QObject *parent)
+        : QObject(parent), d(new ActionPrivate())
+{
+    d->m_name = name;
+    d->m_type = type;
+    d->m_param = param;
+    d->m_action->setText(displayName);
+    d->m_action->setIcon(icon);
+    initConnection();
 }
 
-Action &Action::operator=(Action &&other) Q_DECL_NOEXCEPT
+Action::Action(const Action &other)
 {
     d = other.d;
-    other.d = nullptr;
-    return *this;
+    initConnection();
 }
+
+Action::~Action() = default;
 
 QString Action::name() const
 {
     return d->m_name;
-}
-
-QString Action::displayName() const
-{
-    return d->m_displayName;
-}
-
-QIcon Action::icon() const
-{
-    return d->m_icon;
 }
 
 Action::Type Action::type() const
@@ -72,14 +66,24 @@ void Action::setName(const QString &name)
     d->m_name = name;
 }
 
-void Action::setDisplayName(const QString &displayName)
+QString Action::text() const
 {
-   d->m_displayName = displayName;
+    return d->m_action->text();
+}
+
+void Action::setText(const QString &name)
+{
+    d->m_action->setText(name);
+}
+
+QIcon Action::icon() const
+{
+    return d->m_action->icon();
 }
 
 void Action::setIcon(const QIcon &icon)
 {
-    d->m_icon = icon;
+    d->m_action->setIcon(icon);
 }
 
 void Action::setType(const Action::Type &type)
@@ -93,13 +97,35 @@ bool Action::operator==(const Action &other) const
     && d->m_type == other.type());
 }
 
-bool Action::enable()
+QVariant Action::param()
 {
-    return d->m_enable;
+    return d->m_param;
 }
 
-void Action::setEnable(bool enable)
+void Action::setParam(const QVariant &param)
 {
-    d->m_enable = enable;
+    d->m_param = param;
+}
+
+void Action::initConnection()
+{
+    connect(d->m_action, &QAction::triggered, this, [&](){
+        Q_EMIT actionTriggered(d->m_param);
+    });
+}
+
+QAction *Action::internalAction() const
+{
+    return d->m_action;
+}
+
+bool Action::enabled() const
+{
+    return d->m_action->isEnabled();
+}
+
+void Action::setEnabled(bool enabled)
+{
+    d->m_action->setEnabled(enabled);
 }
 }

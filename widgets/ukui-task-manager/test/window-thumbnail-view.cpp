@@ -128,19 +128,12 @@ void WindowThumbnailView::openMenu(const QString &winId)
     menu->installEventFilter(mousePressHandle);
     menu->setAttribute(Qt::WA_DeleteOnClose);
 
-    for (TaskManager::Action menuAction : menuActions) {
-        QAction *myActions = new QAction(menuAction.icon(), menuAction.displayName(), this);
-        if (!menuAction.enable()) {
-            myActions->setEnabled(false);
-        }
-        connect(myActions, &QAction::triggered, this, [winId, menuAction, this] {
-            TaskManager::UkuiTaskManager::self().actionActivate(menuAction, winId);
-            setMenuShow(false);
-        });
-        menu->addAction(myActions);
+    for (const TaskManager::Action* menuAction : menuActions) {
+        menu->addAction(menuAction->internalAction());
+        menuAction->internalAction()->setParent(menu);
     }
 
-    if (menu->actions().isEmpty()) {
+    if (menu->actions().isEmpty()) {    
         delete menu;
         return;
     }

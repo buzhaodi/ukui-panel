@@ -36,6 +36,8 @@ void TaskManagerPlugin::registerTypes(const char *uri)
     qmlRegisterUncreatableType<TaskManager::Action>(uri, 1, 0, "Action", "Only enumeration variables are required");
 
     qRegisterMetaType<TaskManager::Action::Type>("TaskManager::Action::Type");
+    qRegisterMetaType<TaskManager::Actions>("TaskManager::Actions");
+
 }
 
 void TaskManagerPlugin::initializeEngine(QQmlEngine *engine, const char *uri)
