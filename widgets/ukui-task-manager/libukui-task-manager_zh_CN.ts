@@ -43,32 +43,32 @@
 <context>
     <name>TaskManager::UkuiTaskManager</name>
     <message>
-        <location filename="ukui-task-manager.cpp" line="517"/>
+        <location filename="ukui-task-manager.cpp" line="515"/>
         <source>Close</source>
         <translation>关闭</translation>
     </message>
     <message>
-        <location filename="ukui-task-manager.cpp" line="521"/>
+        <location filename="ukui-task-manager.cpp" line="519"/>
         <source>Restore</source>
         <translation>还原</translation>
     </message>
     <message>
-        <location filename="ukui-task-manager.cpp" line="528"/>
+        <location filename="ukui-task-manager.cpp" line="526"/>
         <source>Maximize</source>
         <translation>最大化</translation>
     </message>
     <message>
-        <location filename="ukui-task-manager.cpp" line="535"/>
+        <location filename="ukui-task-manager.cpp" line="533"/>
         <source>Minimize</source>
         <translation>最小化</translation>
     </message>
     <message>
-        <location filename="ukui-task-manager.cpp" line="542"/>
+        <location filename="ukui-task-manager.cpp" line="540"/>
         <source>Keep above</source>
         <translation>置顶</translation>
     </message>
     <message>
-        <location filename="ukui-task-manager.cpp" line="548"/>
+        <location filename="ukui-task-manager.cpp" line="546"/>
         <source>Unset keep above</source>
         <translation>取消置顶</translation>
     </message>

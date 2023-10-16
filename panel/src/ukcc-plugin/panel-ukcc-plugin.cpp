@@ -269,9 +269,9 @@ void PanelUkccPlugin::initData()
     connect(m_configReplica, &RemoteConfigReplica::panelAutoHideChanged, m_panelAutoHide, &kdk::KSwitchButton::setChecked, Qt::UniqueConnection);
     m_panelAutoHide->setEnabled(true);
 
-    m_panelLock->setChecked(m_configReplica->panelAutoHide());
+    m_panelLock->setChecked(m_configReplica->panelLock());
     connect(m_panelLock, &kdk::KSwitchButton::stateChanged, m_configReplica, &RemoteConfigReplica::setPanelLock);
-    connect(m_configReplica, &RemoteConfigReplica::panelLocationChanged, m_panelLock, &kdk::KSwitchButton::setChecked, Qt::UniqueConnection);
+    connect(m_configReplica, &RemoteConfigReplica::panelLockChanged, m_panelLock, &kdk::KSwitchButton::setChecked, Qt::UniqueConnection);
     m_panelLock->setEnabled(true);
 
     m_showTaskView->setChecked(m_configReplica->panelWidgets().contains(QStringLiteral("org.ukui.panel.taskView")));
