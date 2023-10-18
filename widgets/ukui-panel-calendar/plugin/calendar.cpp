@@ -1,0 +1,131 @@
+/*
+ * Copyright (C) 2023, KylinSoft Co., Ltd.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * Authors: hxf <hewenfei@kylinos.cn>
+ *
+ */
+
+#include "calendar.h"
+
+#include <QDebug>
+#include <QVariant>
+#include <QDateTime>
+#include <QGSettings>
+#include <QStringLiteral>
+#include <QDBusConnection>
+
+#define HOUR_SYSTEM_CONTROL "org.ukui.control-center.panel.plugins"
+#define DATE_FORMAT         "date"          // 日期格式：yyyy/MM/dd、yyyy-MM-dd
+#define TIME_FORMAT         "hoursystem"    // 时间格式：12小时制、24小时制
+
+#define KYSDK_TIMER_SERVER    "com.kylin.kysdk.TimeServer"
+#define KYSDK_TIMER_PATH      "/com/kylin/kysdk/Timer"
+#define KYSDK_TIMER_INTERFACE "com.kylin.kysdk.TimeInterface"
+
+Calendar::Calendar(QObject *parent) : QObject(parent)
+{
+    initGSetting();
+
+    //使用系统提供的sdk刷新时间显示
+    QDBusConnection::systemBus().connect(KYSDK_TIMER_SERVER, KYSDK_TIMER_PATH, KYSDK_TIMER_INTERFACE,
+                                         "TimeSignal",this, SLOT(timeSignalSlot()));
+}
+
+void Calendar::initGSetting()
+{
+    const QByteArray id(HOUR_SYSTEM_CONTROL);
+    if (QGSettings::isSchemaInstalled(id)) {
+        auto gSettings = new QGSettings(id, QByteArray(), this);
+
+        QStringList keys = gSettings->keys();
+        // "cn" ...
+        if(keys.contains(DATE_FORMAT)) {
+            m_dateFormat = gSettings->get(DATE_FORMAT).toString();
+        }
+
+        // 12, 24
+        if(keys.contains(TIME_FORMAT)) {
+            m_hourSystem = gSettings->get(TIME_FORMAT).toString();
+        }
+
+        connect(gSettings, &QGSettings::changed, this, [gSettings, this] (const QString &key) {
+            if (key == DATE_FORMAT) {
+                m_dateFormat = gSettings->get(DATE_FORMAT).toString();
+                Q_EMIT timeUpdated();
+
+            } else if(key == TIME_FORMAT) {
+                m_hourSystem = gSettings->get(TIME_FORMAT).toString();
+                Q_EMIT timeUpdated();
+            }
+        });
+    }
+}
+
+QString Calendar::time() const
+{
+    if (m_hourSystem == QStringLiteral("24")) {
+        return QDateTime::currentDateTime().toString(QStringLiteral("HH:mm"));
+    }
+
+    return QDateTime::currentDateTime().toString(QStringLiteral("hh:mm ap")).split(" ").first();
+}
+
+QString Calendar::ap() const
+{
+    if (m_hourSystem == QStringLiteral("24")) {
+        return {};
+    }
+
+    return QDateTime::currentDateTime().toString("ap");
+}
+
+QString Calendar::week() const
+{
+    return QDateTime::currentDateTime().toString("ddd");
+}
+
+QString Calendar::year() const
+{
+    return QDateTime::currentDateTime().toString("yyyy");
+}
+
+QString Calendar::month() const
+{
+    QString fmt = "MM" + separator() + "dd";
+    return QDateTime::currentDateTime().toString(fmt);
+}
+
+QString Calendar::separator() const
+{
+    return m_dateFormat == QStringLiteral("cn") ? QStringLiteral("/") : QStringLiteral("-");
+}
+
+QStringList Calendar::allData() const
+{
+    QStringList list;
+    list << time();
+    list << ap();
+    list << week();
+    list << year();
+    list << month();
+
+    return list;
+}
+
+void Calendar::timeSignalSlot()
+{
+    Q_EMIT timeUpdated();
+}

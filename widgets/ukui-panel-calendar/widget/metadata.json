@@ -1,0 +1,23 @@
+{
+  "Authors": [
+    {
+      "Name": "hxf",
+      "Email": "hewenfei@kylinos.cn"
+    }
+  ],
+  "Id": "org.ukui.panel.calendar",
+  "Icon": "ukui-calendar",
+  "Name": "Calendar",
+  "Name[zh_CN]": "日历",
+  "Tooltip": "Calendar",
+  "Tooltip[zh_CN]": "显示时间及日期",
+  "Description": "Calendar",
+  "Description[zh_CN]": "显示时间及日期",
+  "Version": "1.0",
+  "Website": "https://ukui.org",
+  "BugReport": "https://gitee.com/openkylin/ukui-panel/issues",
+
+  "Contents": {
+    "Main": "ui/main.qml"
+  }
+}
