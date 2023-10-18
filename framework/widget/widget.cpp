@@ -2,7 +2,7 @@
 
 #include "widget.h"
 #include "widget-container.h"
-#include "widget-config-loader.h"
+#include "config-loader.h"
 
 #include <QDebug>
 
@@ -175,12 +175,12 @@ WidgetConfig *Widget::config() const
         return globalConfig();
     }
 
-    return ConfigLoader::loadWidgetConfig(d->metaData.id(), d->container->containerId(), d->container->appid());
+    return ConfigLoader::getWidgetConfig(d->metaData.id(), d->container->containerId(), d->container->appid());
 }
 
 WidgetConfig *Widget::globalConfig() const
 {
-    return ConfigLoader::loadWidgetConfig(d->metaData.id());
+    return ConfigLoader::getGlobalWidgetConfig(d->metaData.id());
 }
 
 void Widget::setContainer(WidgetContainer *container)

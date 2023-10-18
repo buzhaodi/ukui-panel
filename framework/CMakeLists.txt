@@ -35,7 +35,7 @@ set(PROJECT_SOURCES
         config/ini-config.h config/ini-config.cpp
         config/json-config.h config/json-config.cpp
         config/widget-config.cpp config/widget-config.h
-        config/widget-config-loader.cpp config/widget-config-loader.h
+        config/config-loader.cpp config/config-loader.h
 )
 set(HEADERS widget/widget.h widget/widget-interface.h)
 

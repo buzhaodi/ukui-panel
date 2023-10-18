@@ -6,7 +6,7 @@
 #include "widget.h"
 #include "widget-loader.h"
 #include "widget-item.h"
-#include "widget-config-loader.h"
+#include "config-loader.h"
 #include "widget-container.h"
 
 int main(int argc, char *argv[])

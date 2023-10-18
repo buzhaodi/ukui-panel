@@ -21,7 +21,7 @@
 
 #include "remote-config.h"
 #include <QVariant>
-#include "widget-config-loader.h"
+#include "config-loader.h"
 
 RemoteConfig::RemoteConfig(QObject *parent) : RemoteConfigSource(parent)
         , m_mergeIcons(GeneralConfigDefine::MergeIcons::Never)
@@ -33,8 +33,8 @@ RemoteConfig::RemoteConfig(QObject *parent) : RemoteConfigSource(parent)
     qRegisterMetaType<GeneralConfigDefine::MergeIcons>("GeneralConfigDefine::MergeIcons");
     qRegisterMetaType<GeneralConfigDefine::PanelLocation>("GeneralConfigDefine::PanelLocation");
     qRegisterMetaType<GeneralConfigDefine::PanelSizePolicy>("GeneralConfigDefine::PanelSizePolicy");
-    m_panel0Config = UkuiPanel::ConfigLoader::loadConfig("panel0", "ukui-panel");
-    m_taskManagerConfig = UkuiPanel::ConfigLoader::loadWidgetConfig("org.ukui.panel.taskManager");
+    m_panel0Config = UkuiPanel::ConfigLoader::getConfig("panel0", "panel0", "ukui-panel");
+    m_taskManagerConfig = UkuiPanel::ConfigLoader::getGlobalWidgetConfig("org.ukui.panel.taskManager");
     m_mergeIcons = m_taskManagerConfig->getValue(QStringLiteral("mergeIcons")).value<GeneralConfigDefine::MergeIcons>();
     m_panelLocation = m_panel0Config->getValue(QStringLiteral("panelLocation")).value<GeneralConfigDefine::PanelLocation>();
     m_panelSizePolicy = m_panel0Config->getValue(QStringLiteral("panelSizePolicy")).value<GeneralConfigDefine::PanelSizePolicy>();

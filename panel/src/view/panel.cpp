@@ -9,7 +9,7 @@
 #include "widget.h"
 #include "widget-loader.h"
 #include "widget-item.h"
-#include "widget-config-loader.h"
+#include "config-loader.h"
 #include "widget-container-item.h"
 
 #define DEFAULT_PANEL_SIZE 48
@@ -22,7 +22,7 @@ namespace UkuiPanel {
 Panel::Panel(QScreen *screen, const QString &id, QWindow *parent) : SharedEngineView(parent), m_screen(screen)
 {
     m_id = id;
-    m_config = ConfigLoader::loadConfig(m_id, "ukui-panel");
+    m_config = ConfigLoader::getConfig(m_id, m_id, "ukui-panel");
     connect(m_screen, &QScreen::geometryChanged, this, &Panel::onScreenGeometryChanged);
 
     setColor(Qt::transparent);
