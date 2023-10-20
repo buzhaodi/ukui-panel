@@ -1,5 +1,0 @@
-module org.ukui.panel.publicItems
-plugin ukui-panel-public-items
-BlurItem 1.0 qml/BlurItem.qml
-StyleBackground 1.0 qml/StyleBackground.qml
-StyleText 1.0 qml/StyleText.qml

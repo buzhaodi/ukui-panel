@@ -89,5 +89,4 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/ukui-panel-framework-config.cmake
         ${CMAKE_CURRENT_BINARY_DIR}/ukui-panel-framework-config-version.cmake
         DESTINATION ${CMAKE_CONFIG_INSTALL_DIR})
 
-add_subdirectory(public-items)
 add_subdirectory(test)
