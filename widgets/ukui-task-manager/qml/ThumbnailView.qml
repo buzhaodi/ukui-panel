@@ -98,9 +98,9 @@ MouseArea {
                     id: windowThumbnail
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-
-                    winId: thumbnailView.visible ? Number.parseInt(modelData) : ""
+                    winId: thumbnailView.visible ? modelData : ""
                 }
+
             }
         }
     }

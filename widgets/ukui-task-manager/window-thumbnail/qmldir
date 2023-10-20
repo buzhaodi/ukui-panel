@@ -1,3 +1,0 @@
-module org.ukui.windowThumbnail
-plugin ukui-window-thumbnail
-WindowThumbnail 1.0 qml/WindowThumbnail.qml

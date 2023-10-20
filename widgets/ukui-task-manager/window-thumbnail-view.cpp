@@ -24,7 +24,6 @@
 
 #include "window-thumbnail-view.h"
 #include "ukui-task-manager.h"
-#include "window-thumbnail/x-window-thumbnail.h"
 #include "actions.h"
 
 #include <windowmanager/windowmanager.h>
@@ -69,7 +68,8 @@ bool ThumbnailView::event(QEvent *event)
         if (isExposed()) {
             kdk::WindowManager::setSkipTaskBar(this, true);
             kdk::WindowManager::setSkipSwitcher(this, true);
-            kdk::WindowManager::setGeometry(this, QRect(m_viewPoint, QSize(width(), height())));
+//            kdk::WindowManager::setGeometry(this, QRect(m_viewPoint, QSize(width(), height())));
+            kdk::WindowManager::setGeometry(this, QRect(QPoint(100, 100), QSize(200, 200)));
         }
         break;
     }

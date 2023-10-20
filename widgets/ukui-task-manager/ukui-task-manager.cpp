@@ -29,13 +29,14 @@
 #include <QDBusMessage>
 #include <QDBusConnection>
 #include <QTranslator>
-#include <windowmanager/windowmanager.h>
+
 #include <KWindowSystem>
 #include <qglobal.h>
 #include "task-manager-item.h"
 #include "taskmanageradaptor.h"
 #include "utils.h"
 #include "config-loader.h"
+#include "window-manager.h"
 
 static const QString SETTINGS_FILE(QDir::homePath() + "/.config/org.ukui/ukui-task-manager/ukui-task-manager.conf");
 static const QString QUICK_LAUNCHER("quickLauncher");
@@ -55,9 +56,9 @@ public:
     explicit Private(UkuiTaskManager *q = nullptr);
     ~Private();
 
-    void onWindowAdded(const QVariant &windowId);
-    void onWindowRemoved(const QVariant &windowId);
-    void onWindowChanged(const QVariant& windowId);
+    void onWindowAdded(const QString &windowId);
+    void onWindowRemoved(const QString &windowId);
+    void onWindowChanged(const QString& windowId);
     void loadSettings();
     void save() const;
     void loadWindows();
@@ -117,38 +118,36 @@ void UkuiTaskManager::Private::loadSettings()
     m_settings->endGroup();
 }
 
-void UkuiTaskManager::Private::onWindowAdded(const QVariant &windowId)
+void UkuiTaskManager::Private::onWindowAdded(const QString &windowId)
 {
     //过滤不需要显示的窗口
-    if(kdk::WindowManager::skipTaskBar(windowId)) {
+    if(WindowManager::skipTaskBar(windowId)) {
         return;
     }
-    QString wid = windowId.toString();
-    QString windowGroup = kdk::WindowManager::getWindowGroup(windowId);
+    QString windowGroup = WindowManager::windowGroup(windowId);
     if (windowGroup.isEmpty()) {
         windowGroup = QString::number(++m_groupID);
     }
     for (auto item : m_items) {
         //避免重复添加
-        if(item->winIDs().contains(wid)) {
+        if(item->winIDs().contains(windowId)) {
             return;
         }
         //组已经存在，增加一个窗口
         if (item->group() == windowGroup) {
-            item->addWinID(windowId.toString());
+            item->addWinID(windowId);
             return;
         }
     }
-    newItem(wid);
+    newItem(windowId);
 }
 
-void UkuiTaskManager::Private::onWindowRemoved(const QVariant &windowId)
+void UkuiTaskManager::Private::onWindowRemoved(const QString &windowId)
 {
-    QString wid = windowId.toString();
     for (int index = 0; index < m_items.size(); ++index) {
         auto item = m_items.at(index);
-        if (item->winIDs().contains(wid)) {
-            item->removeWinID(wid);
+        if (item->winIDs().contains(windowId)) {
+            item->removeWinID(windowId);
             if (item->winIDs().isEmpty() && !item->hasLauncher()) {
                 q->beginRemoveRows(QModelIndex(), index, index);
                 delete m_items.takeAt(index);
@@ -159,43 +158,42 @@ void UkuiTaskManager::Private::onWindowRemoved(const QVariant &windowId)
     }
 }
 
-void UkuiTaskManager::Private::onWindowChanged(const QVariant &windowId)
+void UkuiTaskManager::Private::onWindowChanged(const QString &windowId)
 {
-    QString wid = windowId.toString();
-    bool skipTaskBar = kdk::WindowManager::skipTaskBar(windowId);
-    QString windowGroup = kdk::WindowManager::getWindowGroup(windowId);
+    bool skipTaskBar = WindowManager::skipTaskBar(windowId);
+    QString windowGroup = WindowManager::windowGroup(windowId);
     bool handled = false;
     for (int index = 0; index < m_items.size(); ++index) {
         auto item = m_items.at(index);
-        if (item->winIDs().contains(wid)) {
+        if (item->winIDs().contains(windowId)) {
             if(skipTaskBar) {
-                item->removeWinID(wid);
+                item->removeWinID(windowId);
                 if (item->winIDs().isEmpty() && !item->hasLauncher()) {
                     q->beginRemoveRows(QModelIndex(), index, index);
                     delete m_items.takeAt(index);
                     q->endRemoveRows();
                 }
             } else {
-                item->windowChanged(wid);
+                item->windowChanged(windowId);
             }
             handled = true;
             break;
         } else if(item->group() == windowGroup && !windowGroup.isEmpty() && !skipTaskBar) {
-            item->addWinID(wid);
+            item->addWinID(windowId);
             handled = true;
             break;
         }
     }
     if(!handled) {
         if(!skipTaskBar) {
-            newItem(wid);
+            newItem(windowId);
         }
     }
 }
 
 void UkuiTaskManager::Private::loadWindows()
 {
-    for (const QVariant &winID: kdk::WindowManager::windows()) {
+    for (const QString &winID: WindowManager::windows()) {
         onWindowAdded(winID);
     }
 }
@@ -281,25 +279,25 @@ UkuiTaskManager::UkuiTaskManager(QObject *parent) : QAbstractListModel(parent), 
     d->loadSettings();
     //加载当前打开的窗口
     d->loadWindows();
-    connect(kdk::WindowManager::self(), &kdk::WindowManager::windowAdded, this, [&](const QVariant &winId) {
+    connect(WindowManager::self(), &WindowManager::windowAdded, this, [&](const QString &winId) {
         d->onWindowAdded(winId);
     });
-    connect(kdk::WindowManager::self(), &kdk::WindowManager::windowRemoved, this, [&](const QVariant &winId) {
+    connect(WindowManager::self(), &WindowManager::windowRemoved, this, [&](const QString &winId) {
         d->onWindowRemoved(winId);
     });
-    connect(kdk::WindowManager::self(), &kdk::WindowManager::titleChanged, this, [&](const QVariant &winId) {
+    connect(WindowManager::self(), &WindowManager::titleChanged, this, [&](const QString &winId) {
         d->onWindowChanged(winId);
     });
-    connect(kdk::WindowManager::self(), &kdk::WindowManager::iconChanged, this, [&](const QVariant &winId) {
+    connect(WindowManager::self(), &WindowManager::iconChanged, this, [&](const QString &winId) {
         d->onWindowChanged(winId);
     });
-    connect(kdk::WindowManager::self(), &kdk::WindowManager::onAllDesktopsChanged, this, [&](const QVariant &winId) {
+    connect(WindowManager::self(), &WindowManager::onAllDesktopsChanged, this, [&](const QString &winId) {
         d->onWindowChanged(winId);
     });
-    connect(kdk::WindowManager::self(), &kdk::WindowManager::demandsAttentionChanged, this, [&](const QVariant &winId) {
+    connect(WindowManager::self(), &WindowManager::demandsAttentionChanged, this, [&](const QString &winId) {
         d->onWindowChanged(winId);
     });
-    connect(kdk::WindowManager::self(), &kdk::WindowManager::skipTaskbarChanged, this, [&](const QVariant &winId) {
+    connect(WindowManager::self(), &WindowManager::skipTaskbarChanged, this, [&](const QString &winId) {
         d->onWindowChanged(winId);
     });
     auto conn = QDBusConnection::sessionBus();
@@ -488,17 +486,17 @@ void UkuiTaskManager::activateWindowView(const QStringList &winIds)
 
 void UkuiTaskManager::activateWindow(const QString &winId)
 {
-    kdk::WindowManager::activateWindow(winId);
+    WindowManager::activateWindow(winId);
 }
 
 QString UkuiTaskManager::windowTitle(const QString &winId)
 {
-    return kdk::WindowManager::getWindowTitle(winId);
+    return WindowManager::windowTitle(winId);
 }
 
 QIcon UkuiTaskManager::windowIcon(const QString &winId)
 {
-    return kdk::WindowManager::getWindowIcon(winId);
+    return WindowManager::windowIcon(winId);
 }
 
 UkuiTaskManager &UkuiTaskManager::self()
@@ -509,8 +507,6 @@ UkuiTaskManager &UkuiTaskManager::self()
 
 TaskManager::Actions UkuiTaskManager::windowActions(const QString &winId)
 {
-    kdk::WindowInfo info = kdk::WindowManager::getwindowInfo(winId);
-
     TaskManager::Actions actions;
     auto action = new Action("Close", tr("Close"), QIcon::fromTheme("window-close-symbolic"), Action::Type::Close, winId);
     actions.append(action);
@@ -519,34 +515,34 @@ TaskManager::Actions UkuiTaskManager::windowActions(const QString &winId)
     action = new Action("Restore", tr("Restore"), QIcon::fromTheme("window-restore-symbolic"), Action::Type::Restore, winId);
     actions.append(action);
     connect(action, &Action::actionTriggered, this, &UkuiTaskManager::restoreWindow);
-    if(!info.isMaximized() && !info.isMinimized()) {
+    if(!WindowManager::isMaximized(winId) && !WindowManager::isMinimized(winId)) {
         action->setEnabled(false);
     }
 
     action = new Action("Maximize", tr("Maximize"), QIcon::fromTheme("window-maximize-symbolic"), Action::Type::Maximize, winId);
     actions.append(action);
     connect(actions.last(), &Action::actionTriggered, this, &UkuiTaskManager::maximizeWindow);
-    if(info.isMaximized() && !info.isMinimized()) {
+    if(WindowManager::isMaximized(winId) && !WindowManager::isMinimized(winId)) {
         action->setEnabled(false);
     }
 
     action = new Action("Minimize", tr("Minimize"), QIcon::fromTheme("window-minimize-symbolic"), Action::Type::Minimize, winId);
     actions.append(action);
     connect(action, &Action::actionTriggered, this, &UkuiTaskManager::minimizeWindow);
-    if(info.isMinimized()) {
+    if(WindowManager::isMinimized(winId)) {
         action->setEnabled(false);
     }
 
     action = new Action("Keep above", tr("Keep above"), QIcon::fromTheme("ukui-fixed-symbolic"), Action::Type::KeepAbove, winId);
     actions.append(action);
     connect(action, &Action::actionTriggered, this, &UkuiTaskManager::keepAbove);
-    if(info.isKeepAbove()) {
+    if(WindowManager::isKeepAbove(winId)) {
         action->setEnabled(false);
     }
     action = new Action("Unset keep above", tr("Unset keep above"), QIcon::fromTheme("ukui-unfixed-symbolic"), Action::Type::UnsetKeepAbove, winId);
     actions.append(action);
     connect(action, &Action::actionTriggered, this, &UkuiTaskManager::unsetKeepAbove);
-    if(!info.isKeepAbove()) {
+    if(!WindowManager::isKeepAbove(winId)) {
         action->setEnabled(false);
     }
     return actions;
@@ -554,30 +550,27 @@ TaskManager::Actions UkuiTaskManager::windowActions(const QString &winId)
 
 bool UkuiTaskManager::windowIsActivated(const QString &winId)
 {
-    return winId == kdk::WindowManager::currentActiveWindow().toString();
+    return winId == WindowManager::currentActiveWindow();
 }
 
 void UkuiTaskManager::execSpecifiedAction(const TaskManager::Action::Type &type, const QString &wid)
 {
     switch (type) {
         case Action::Close:
-            kdk::WindowManager::closeWindow(wid);
+            WindowManager::closeWindow(wid);
             break;
         case Action::Minimize:
-            kdk::WindowManager::minimizeWindow(wid);
+            WindowManager::minimizeWindow(wid);
             break;
         case Action::Maximize:
-//            kdk::WindowManager::maximizeWindow(wid);
-            KWindowSystem::setState(wid.toUInt(), NET::Max);
-            kdk::WindowManager::activateWindow(wid);
+            WindowManager::maximizeWindow(wid);
             break;
         case Action::Restore:
-            KWindowSystem::clearState(wid.toUInt(), NET::Max);
-            kdk::WindowManager::activateWindow(wid);
+            WindowManager::restoreWindow(wid);
             break;
         case Action::KeepAbove:
         case Action::UnsetKeepAbove:
-            kdk::WindowManager::keepWindowAbove(wid);
+            WindowManager::keepAboveWindow(wid);
             break;
         default:
             break;
@@ -586,35 +579,32 @@ void UkuiTaskManager::execSpecifiedAction(const TaskManager::Action::Type &type,
 
 void UkuiTaskManager::closeWindow(const QVariant &wid)
 {
-    kdk::WindowManager::closeWindow(wid);
+    WindowManager::closeWindow(wid.toString());
 }
 
 void UkuiTaskManager::minimizeWindow(const QVariant &wid)
 {
-    kdk::WindowManager::minimizeWindow(wid);
+    WindowManager::minimizeWindow(wid.toString());
 }
 
 void UkuiTaskManager::maximizeWindow(const QVariant &wid)
 {
-//            kdk::WindowManager::maximizeWindow(wid);
-    KWindowSystem::setState(wid.toUInt(), NET::Max);
-    kdk::WindowManager::activateWindow(wid);
+    WindowManager::maximizeWindow(wid.toString());
 }
 
 void UkuiTaskManager::restoreWindow(const QVariant &wid)
 {
-    KWindowSystem::clearState(wid.toUInt(), NET::Max);
-    kdk::WindowManager::activateWindow(wid);
+    WindowManager::restoreWindow(wid.toString());
 }
 
 void UkuiTaskManager::keepAbove(const QVariant &wid)
 {
-    kdk::WindowManager::keepWindowAbove(wid);
+    WindowManager::keepAboveWindow(wid.toString());
 }
 
 void UkuiTaskManager::unsetKeepAbove(const QVariant &wid)
 {
-    kdk::WindowManager::keepWindowAbove(wid);
+    WindowManager::keepAboveWindow(wid.toString());
 }
 }
 #include "moc_ukui-task-manager.cpp"

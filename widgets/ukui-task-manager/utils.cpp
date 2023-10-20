@@ -26,6 +26,7 @@
 #include "utils.h"
 #include <mutex>
 #include <application-info.h>
+#include "window-manager.h"
 static UkuiSearch::ApplicationInfo *applicationInfo = nullptr;
 static std::once_flag flag;
 UkuiSearch::ApplicationInfo *getApplicationInfo()
@@ -46,6 +47,12 @@ QString Utils::desktopFileFromWid(const QString &wid)
 {
     QString desktopFile;
     getApplicationInfo()->tranWinIdToDesktopFilePath(wid, desktopFile);
+    if(desktopFile.isEmpty()) {
+        getApplicationInfo()->desktopFilePathFromName(WindowManager::appId(wid), desktopFile);
+    }
+    if(desktopFile.isEmpty()) {
+        getApplicationInfo()->tranPidToDesktopFp(WindowManager::pid(wid),desktopFile);
+    }
     return desktopFile;
 }
 

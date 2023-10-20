@@ -1,0 +1,214 @@
+/*
+ *  * Copyright (C) 2023, KylinSoft Co., Ltd.
+ *  *
+ *  * This program is free software: you can redistribute it and/or modify
+ *  * it under the terms of the GNU General Public License as published by
+ *  * the Free Software Foundation, either version 3 of the License, or
+ *  * (at your option) any later version.
+ *  *
+ *  * This program is distributed in the hope that it will be useful,
+ *  * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  * GNU General Public License for more details.
+ *  *
+ *  * You should have received a copy of the GNU General Public License
+ *  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *  *
+ *  * Authors: iaom <zhangpengfei@kylinos.cn>
+ *
+ */
+
+#include "wayland-window-manager.h"
+#include <QDebug>
+#include <KWindowSystem>
+
+WaylandWindowManager::WaylandWindowManager(QObject *parent) : AbstractWindowManager(parent)
+{
+    m_connection = KWayland::Client::ConnectionThread::fromApplication(this);
+
+    if (!m_connection) {
+        return;
+    }
+
+    m_registry = new KWayland::Client::Registry(this);
+    m_registry->create(m_connection);
+    QObject::connect(m_registry, &KWayland::Client::Registry::plasmaWindowManagementAnnounced, [&](quint32 name, quint32 version){
+        m_windowManagement = m_registry->createPlasmaWindowManagement(name, version, this);
+        connect(m_windowManagement, &KWayland::Client::PlasmaWindowManagement::windowCreated, this, &WaylandWindowManager::addWindow);
+    });
+    connect(m_registry, &KWayland::Client::Registry::plasmaVirtualDesktopManagementAnnounced, [&](quint32 name, quint32 version){
+        m_virtualDesktopManagement = m_registry->createPlasmaVirtualDesktopManagement(name, version, this);
+        if(m_virtualDesktopManagement) {
+            connect(m_virtualDesktopManagement, &KWayland::Client::PlasmaVirtualDesktopManagement::desktopCreated, this, &WaylandWindowManager::desktopCreated);
+            connect(m_virtualDesktopManagement, &KWayland::Client::PlasmaVirtualDesktopManagement::desktopRemoved, this, &WaylandWindowManager::desktopRemoved);
+        }
+    });
+    m_registry->setup();
+    m_connection->roundtrip();
+}
+
+WaylandWindowManager::~WaylandWindowManager()
+= default;
+
+void WaylandWindowManager::addWindow(KWayland::Client::PlasmaWindow *window)
+{
+    if (m_windows.indexOf(window) != -1) {
+        return;
+    }
+    m_windows.append(window);
+    m_uuidToWindow.insert(window->uuid(), window);
+
+    auto removeWindow = [&, window] {
+        m_windows.removeAll(window);
+        m_uuidToWindow.remove(window->uuid());
+        Q_EMIT windowRemoved(window->uuid());
+    };
+
+    connect(window, &KWayland::Client::PlasmaWindow::unmapped, this, removeWindow);
+    connect(window, &KWayland::Client::PlasmaWindow::destroyed, this, removeWindow);
+    connect(window, &KWayland::Client::PlasmaWindow::titleChanged, this, [&, window](){Q_EMIT titleChanged(window->uuid());});
+    connect(window, &KWayland::Client::PlasmaWindow::iconChanged, this, [&, window](){Q_EMIT iconChanged(window->uuid());});
+    connect(window, &KWayland::Client::PlasmaWindow::skipTaskbarChanged, this, [&, window](){Q_EMIT skipTaskbarChanged(window->uuid());});
+    connect(window, &KWayland::Client::PlasmaWindow::onAllDesktopsChanged, this, [&, window](){Q_EMIT onAllDesktopsChanged(window->uuid());});
+    connect(window, &KWayland::Client::PlasmaWindow::plasmaVirtualDesktopEntered, this, [&, window](){Q_EMIT windowDesktopChanged(window->uuid());});
+    connect(window, &KWayland::Client::PlasmaWindow::plasmaVirtualDesktopLeft, this, [&, window](){Q_EMIT windowDesktopChanged(window->uuid());});
+    connect(window, &KWayland::Client::PlasmaWindow::demandsAttentionChanged, this, [&, window](){Q_EMIT demandsAttentionChanged(window->uuid());});
+    Q_EMIT windowAdded(window->uuid());
+}
+
+QStringList WaylandWindowManager::windows()
+{
+    return m_uuidToWindow.keys();
+}
+
+QIcon WaylandWindowManager::windowIcon(const QString &wid)
+{
+    return m_uuidToWindow.value(wid.toUtf8())->icon();
+}
+
+QString WaylandWindowManager::windowTitle(const QString &wid)
+{
+    return m_uuidToWindow.value(wid.toUtf8())->title();;
+}
+
+bool WaylandWindowManager::skipTaskBar(const QString &wid)
+{
+    return m_uuidToWindow.value(wid.toUtf8())->skipTaskbar();;
+}
+
+QString WaylandWindowManager::windowGroup(const QString &wid)
+{
+    return m_uuidToWindow.value(wid.toUtf8())->appId();;
+}
+
+bool WaylandWindowManager::isMaximized(const QString &wid)
+{
+    return m_uuidToWindow.value(wid.toUtf8())->isMaximized();
+}
+
+void WaylandWindowManager::maximizeWindow(const QString &wid)
+{
+    m_uuidToWindow.value(wid.toUtf8())->requestToggleMaximized();
+}
+
+bool WaylandWindowManager::isMinimized(const QString &wid)
+{
+    return m_uuidToWindow.value(wid.toUtf8())->isMinimized();
+}
+
+void WaylandWindowManager::minimizeWindow(const QString &wid)
+{
+    m_uuidToWindow.value(wid.toUtf8())->requestToggleMinimized();
+}
+
+bool WaylandWindowManager::isKeepAbove(const QString &wid)
+{
+    return m_uuidToWindow.value(wid.toUtf8())->isKeepAbove();;
+}
+
+void WaylandWindowManager::keepAboveWindow(const QString &wid)
+{
+    m_uuidToWindow.value(wid.toUtf8())->requestToggleKeepAbove();
+}
+
+bool WaylandWindowManager::isOnAllDesktops(const QString &wid)
+{
+    return m_uuidToWindow.value(wid.toUtf8())->isOnAllDesktops();
+}
+
+bool WaylandWindowManager::isOnCurrentDesktop(const QString &wid)
+{
+    return m_uuidToWindow.value(wid.toUtf8())->plasmaVirtualDesktops().contains(m_currentDesktop);
+}
+
+void WaylandWindowManager::activateWindow(const QString &wid)
+{
+    m_uuidToWindow.value(wid.toUtf8())->requestActivate();
+}
+
+QString WaylandWindowManager::currentActiveWindow()
+{
+    if(!m_windowManagement) {
+        return {};
+    }
+    return m_windowManagement->activeWindow()->uuid();
+}
+
+void WaylandWindowManager::closeWindow(const QString &wid)
+{
+    m_uuidToWindow.value(wid.toUtf8())->requestClose();
+}
+
+void WaylandWindowManager::restoreWindow(const QString &wid)
+{
+    m_uuidToWindow.value(wid.toUtf8())->requestToggleKeepAbove();
+    m_uuidToWindow.value(wid.toUtf8())->requestActivate();
+}
+
+bool WaylandWindowManager::isDemandsAttention(const QString &wid)
+{
+    return m_uuidToWindow.value(wid.toUtf8())->isDemandingAttention();
+}
+
+void WaylandWindowManager::desktopCreated(const QString &id, quint32 position)
+{
+    if(m_desktops.contains(id)) {
+        return;
+    }
+    m_desktops.append(id);
+    const auto *desktop = m_virtualDesktopManagement->getVirtualDesktop(id);
+    if(desktop->isActive()) {
+        setCurrentDesktop(desktop->id());
+    }
+    connect(desktop, &KWayland::Client::PlasmaVirtualDesktop::activated, this, [&, desktop](){
+        setCurrentDesktop(desktop->id());
+    });
+
+}
+
+void WaylandWindowManager::setCurrentDesktop(const QString &id)
+{
+    if(id != m_currentDesktop) {
+        m_currentDesktop = id;
+        Q_EMIT currentDesktopChanged();
+    }
+}
+
+void WaylandWindowManager::desktopRemoved(const QString &id)
+{
+    m_desktops.removeAll(id);
+    if (m_currentDesktop == id) {
+        setCurrentDesktop(QString());
+    }
+}
+
+quint32 WaylandWindowManager::pid(const QString &wid)
+{
+    return m_uuidToWindow.value(wid.toUtf8())->pid();
+}
+
+QString WaylandWindowManager::appId(const QString &wid)
+{
+    return m_uuidToWindow.value(wid.toUtf8())->appId();
+}
+

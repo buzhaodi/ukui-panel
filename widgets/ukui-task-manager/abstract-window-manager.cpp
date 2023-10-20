@@ -18,19 +18,4 @@
  *
  */
 
-#include "window-thumbnail-config.h"
-#include <QApplication>
-
-WindowThumbnailConfig::WindowThumbnailConfig(QObject *parent) : QObject(parent)
-{
-}
-
-bool WindowThumbnailConfig::realTimeThumbnailEnable()
-{
-    return true;
-}
-
-bool WindowThumbnailConfig::pipewireThumbnailEnable()
-{
-    return qApp->platformName() == "wayland";;
-}
+#include "abstract-window-manager.h"

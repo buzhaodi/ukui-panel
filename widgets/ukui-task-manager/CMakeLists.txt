@@ -12,12 +12,14 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-add_subdirectory(window-thumbnail)
 
 find_package(QT NAMES Qt6 Qt5 COMPONENTS Core LinguistTools DBus Widgets Quick X11Extras Qml REQUIRED)
 find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core LinguistTools DBus Widgets Quick X11Extras Qml REQUIRED)
 find_package(PkgConfig REQUIRED)
 find_package(KF5WindowSystem)
+find_package(KF5Wayland)
+find_package(Qt5WaylandClient)
+find_package(ukui-quick)
 find_package(Qt5Xdg REQUIRED)
 
 set(UKUI_TASK_MANAGER_PC_PKGS kysdk-waylandhelper ukui-search)
@@ -37,22 +39,18 @@ add_compile_definitions(TRANSLATION_FILE_DIR="${TRANSLATION_FILE_DIR}"
         UKUI_TASK_MANAGER_VERSION="${UKUI_TASK_MANAGER_VERSION}")
 
 set(ukuiTaskManager_SRC
-        ukui-task-manager.cpp
-        ukui-task-manager.h
-        task-manager-item.cpp
-        task-manager-item.h
-        utils.cpp
-        utils.h
-        actions.cpp
-        actions.h
-        task-manager-model.cpp
-        task-manager-model.h
-        task-manager-model.cpp
-        task-manager-plugin.cpp
-        task-manager-plugin.h
-        window-thumbnail-view.cpp
-        window-thumbnail-view.h
-        )
+        ukui-task-manager.cpp ukui-task-manager.h
+        task-manager-item.cpp task-manager-item.h
+        utils.cpp utils.h
+        actions.cpp actions.h
+        task-manager-model.cpp task-manager-model.h
+        task-manager-plugin.cpp task-manager-plugin.h
+        window-thumbnail-view.cpp window-thumbnail-view.h
+        abstract-window-manager.cpp abstract-window-manager.h
+        xcb-window-manager.cpp xcb-window-manager.h
+        window-manager.cpp window-manager.h
+        wayland-window-manager.cpp wayland-window-manager.h
+)
 if(COMMAND qt_add_dbus_adaptor)
     qt_add_dbus_adaptor(ukuiTaskManager_SRC dbus/org.ukui.TaskManager.xml ukui-task-manager.h TaskManager::UkuiTaskManager)
 else()
@@ -85,8 +83,10 @@ target_link_libraries(ukui-task-manager PRIVATE
         Qt${QT_VERSION_MAJOR}::Qml
         ${UKUI_TASK_MANAGER_EXTERNAL_LIBS}
         KF5::WindowSystem
+        KF5::WaylandClient
         Qt5Xdg
         ukui-panel-framework
+        ukui-quick
  )
 
 set_target_properties(ukui-task-manager PROPERTIES

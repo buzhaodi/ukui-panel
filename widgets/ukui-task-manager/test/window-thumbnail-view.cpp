@@ -7,7 +7,6 @@
 
 #include "window-thumbnail-view.h"
 #include "ukui-task-manager.h"
-#include "window-thumbnail/x-window-thumbnail.h"
 #include "actions.h"
 
 #include <windowmanager/windowmanager.h>

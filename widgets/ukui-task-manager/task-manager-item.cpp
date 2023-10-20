@@ -20,8 +20,7 @@
  */
 
 #include "task-manager-item.h"
-#include <windowmanager/windowmanager.h>
-#include <KWindowSystem>
+#include "window-manager.h"
 #include <XdgDesktopFile>
 #include <QDebug>
 #include "ukui-task-manager.h"
@@ -156,7 +155,7 @@ void TaskManagerItem::addWinID(const QString &winID)
     }
     d->m_winIDs.append(winID);
     Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WinIDList});
-    if(kdk::WindowManager::isOnCurrentDesktop(winID) || kdk::WindowManager::isOnAllDesktops(winID)) {
+    if(WindowManager::isOnCurrentDesktop(winID) || WindowManager::isOnAllDesktops(winID)) {
         if(d->m_winIDsOnCurrentDesktop.isEmpty()) {
             d->m_actions.append(new Action("Exit", tr("Exit"), QIcon::fromTheme("application-exit-symbolic"), Action::Type::Exit));
             connect(d->m_actions.last(), &Action::actionTriggered, this, &TaskManagerItem::exitActionActive);
@@ -203,28 +202,28 @@ void TaskManagerItem::setGroup(const QString &group)
 
 void TaskManagerItem::init()
 {
-    connect(kdk::WindowManager::self(), &kdk::WindowManager::currentDesktopChanged, this,
+    connect(WindowManager::self(), &WindowManager::currentDesktopChanged, this,
             &TaskManagerItem::refreshWinIdsOnCurrentDesktop);
     d->m_name = d->m_xdf.localizedValue("Name").toString();
     d->m_icon = d->m_xdf.icon();
     if(!winIDs().isEmpty()) {
         d->m_winIDsOnCurrentDesktop.clear();
         for(const QString &wid : d->m_winIDs) {
-            if(kdk::WindowManager::isOnCurrentDesktop(wid) || kdk::WindowManager::isOnAllDesktops(wid)) {
+            if(WindowManager::isOnCurrentDesktop(wid) || WindowManager::isOnAllDesktops(wid)) {
                 d->m_winIDsOnCurrentDesktop.append(wid);
             }
         }
         //TODO： 获取groupLeader窗口的图标？
         if(d->m_icon.isNull()) {
-            d->m_icon = kdk::WindowManager::getWindowIcon(winIDs().at(0));
+            d->m_icon = WindowManager::windowIcon(winIDs().at(0));
         }
         if(d->m_name.isEmpty()) {
-            d->m_name = kdk::WindowManager::getWindowTitle(winIDs().at(0));
+            d->m_name = WindowManager::windowTitle(winIDs().at(0));
         }
     }
 
     if(!winIDs().isEmpty()) {
-        d->m_group =  kdk::WindowManager::getWindowGroup(winIDs().at(0));
+        d->m_group =  WindowManager::windowGroup(winIDs().at(0));
     }
 
     //添加Action
@@ -284,31 +283,30 @@ void TaskManagerItem::windowChanged(const QString &winID)
 {
     if(!hasLauncher()) {
         //TODO： 获取groupLeader窗口的图标，获取不到的话试图获取其对应的desktop文件的图标，再获取不到的话显示默认图标
-        d->m_icon = kdk::WindowManager::getWindowIcon(winIDs().at(0));
+        d->m_icon = WindowManager::windowIcon(winIDs().at(0));
         if(d->m_icon.isNull()) {
             d->m_icon = d->m_xdf.icon();
         }
         if(d->m_name.isEmpty()) {
-            d->m_name = kdk::WindowManager::getWindowTitle(winIDs().at(0));
+            d->m_name = WindowManager::windowTitle(winIDs().at(0));
         }
         Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::Icon, UkuiTaskManager::Name});
     }
-//    qDebug() << "windowChanged" << winID << kdk::WindowManager::isOnCurrentDesktop(winID)
-//             << kdk::WindowManager::getWindowTitle(winID)
-//             << kdk::WindowManager::skipTaskBar(winID);
+//    qDebug() << "windowChanged" << winID << WindowManager::isOnCurrentDesktop(winID)
+//             << WindowManager::windowTitle(winID)
+//             << kWindowManager::skipTaskBar(winID);
     if(currentDesktopWinIDs().contains(winID)) {
-        if(!kdk::WindowManager::isOnAllDesktops(winID) && !kdk::WindowManager::isOnCurrentDesktop(winID)) {
+        if(!WindowManager::isOnAllDesktops(winID) && !WindowManager::isOnCurrentDesktop(winID)) {
             d->m_winIDsOnCurrentDesktop.removeAll(winID);
             Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::CurrentDesktopWinIDList});
         }
     } else {
-        if(kdk::WindowManager::isOnAllDesktops(winID) || kdk::WindowManager::isOnCurrentDesktop(winID)) {
+        if(WindowManager::isOnAllDesktops(winID) || WindowManager::isOnCurrentDesktop(winID)) {
             d->m_winIDsOnCurrentDesktop.append(winID);
             Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::CurrentDesktopWinIDList});
         }
     }
-    bool demandsAttention = KWindowInfo(winID.toUInt(), NET::WMState).hasState(NET::DemandsAttention);
-    if(demandsAttention) {
+    if(WindowManager::isDemandsAttention(winID)) {
         if(!d->m_demandsAttentionWinIDs.contains(winID)) {
             Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::DemandsAttentionWinIDList});
             d->m_demandsAttentionWinIDs.append(winID);
@@ -325,7 +323,7 @@ void TaskManagerItem::refreshWinIdsOnCurrentDesktop()
 {
     d->m_winIDsOnCurrentDesktop.clear();
     for(const QString &wid : d->m_winIDs) {
-        if(kdk::WindowManager::isOnCurrentDesktop(wid) || kdk::WindowManager::isOnAllDesktops(wid)) {
+        if(WindowManager::isOnCurrentDesktop(wid) || WindowManager::isOnAllDesktops(wid)) {
             d->m_winIDsOnCurrentDesktop.append(wid);
         }
     }
@@ -353,7 +351,6 @@ uint TaskManagerItem::unReadMessagesNum()
 
 void TaskManagerItem::newInstanceActionActive()
 {
-    qDebug() << "newInstanceActionActive" << d->m_name;
     d->m_xdf.startDetached();
 }
 
@@ -375,7 +372,7 @@ void TaskManagerItem::addQuickLauncherActionActive(int index)
 void TaskManagerItem::exitActionActive()
 {
     for(const QString &wid : d->m_winIDsOnCurrentDesktop) {
-        kdk::WindowManager::closeWindow(wid);
+        WindowManager::closeWindow(wid);
     }
 }
 
