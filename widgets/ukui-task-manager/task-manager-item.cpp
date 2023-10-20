@@ -319,6 +319,59 @@ void TaskManagerItem::windowChanged(const QString &winID)
     }
 }
 
+void TaskManagerItem::iconChanged(const QString &windowId)
+{
+    Q_UNUSED(windowId)
+    if(!hasLauncher()) {
+        d->m_icon = WindowManager::windowIcon(winIDs().at(0));
+        if(d->m_icon.isNull()) {
+            d->m_icon = d->m_xdf.icon();
+        }
+        Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::Icon});
+    }
+}
+
+void TaskManagerItem::titleChanged(const QString &windowId)
+{
+    Q_UNUSED(windowId)
+    if(!hasLauncher()) {
+        if (d->m_name.isEmpty()) {
+            d->m_name = WindowManager::windowTitle(winIDs().at(0));
+        }
+        Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::Name});
+    }
+}
+
+void TaskManagerItem::desktopChanged(const QString &windowId)
+{
+    if(currentDesktopWinIDs().contains(windowId)) {
+        if(!WindowManager::isOnAllDesktops(windowId) && !WindowManager::isOnCurrentDesktop(windowId)) {
+            d->m_winIDsOnCurrentDesktop.removeAll(windowId);
+            Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::CurrentDesktopWinIDList});
+        }
+    } else {
+        if(WindowManager::isOnAllDesktops(windowId) || WindowManager::isOnCurrentDesktop(windowId)) {
+            d->m_winIDsOnCurrentDesktop.append(windowId);
+            Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::CurrentDesktopWinIDList});
+        }
+    }
+}
+
+void TaskManagerItem::demandsAttentionChanged(const QString &windowId)
+{
+    if(WindowManager::isDemandsAttention(windowId)) {
+        if(!d->m_demandsAttentionWinIDs.contains(windowId)) {
+            d->m_demandsAttentionWinIDs.append(windowId);
+            Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::DemandsAttentionWinIDList});
+        }
+    } else {
+        if(d->m_demandsAttentionWinIDs.contains(windowId)) {
+            d->m_demandsAttentionWinIDs.removeAll(windowId);
+            Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::DemandsAttentionWinIDList});
+        }
+    }
+}
+
 void TaskManagerItem::refreshWinIdsOnCurrentDesktop()
 {
     d->m_winIDsOnCurrentDesktop.clear();

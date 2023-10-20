@@ -47,6 +47,11 @@ public:
     void addWinID(const QString &winID);
     void removeWinID(const QString &winID);
     void windowChanged(const QString &winID);
+    void iconChanged(const QString& windowId);
+    void titleChanged(const QString& windowId);
+    void desktopChanged(const QString& windowId);
+    void demandsAttentionChanged(const QString& windowId);
+
     const QString &group() const;
     void setGroup(const QString &group);
     bool hasLauncher() const;

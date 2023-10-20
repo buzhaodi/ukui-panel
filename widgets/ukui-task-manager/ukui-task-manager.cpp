@@ -56,9 +56,13 @@ public:
     explicit Private(UkuiTaskManager *q = nullptr);
     ~Private();
 
-    void onWindowAdded(const QString &windowId);
-    void onWindowRemoved(const QString &windowId);
-    void onWindowChanged(const QString& windowId);
+    void windowAdded(const QString &windowId);
+    void windowRemoved(const QString &windowId);
+    void iconChanged(const QString& windowId);
+    void titleChanged(const QString& windowId);
+    void desktopChanged(const QString& windowId);
+    void demandsAttentionChanged(const QString& windowId);
+    void skipTaskbarChanged(const QString& windowId);
     void loadSettings();
     void save() const;
     void loadWindows();
@@ -118,7 +122,7 @@ void UkuiTaskManager::Private::loadSettings()
     m_settings->endGroup();
 }
 
-void UkuiTaskManager::Private::onWindowAdded(const QString &windowId)
+void UkuiTaskManager::Private::windowAdded(const QString &windowId)
 {
     //过滤不需要显示的窗口
     if(WindowManager::skipTaskBar(windowId)) {
@@ -142,7 +146,7 @@ void UkuiTaskManager::Private::onWindowAdded(const QString &windowId)
     newItem(windowId);
 }
 
-void UkuiTaskManager::Private::onWindowRemoved(const QString &windowId)
+void UkuiTaskManager::Private::windowRemoved(const QString &windowId)
 {
     for (int index = 0; index < m_items.size(); ++index) {
         auto item = m_items.at(index);
@@ -158,7 +162,43 @@ void UkuiTaskManager::Private::onWindowRemoved(const QString &windowId)
     }
 }
 
-void UkuiTaskManager::Private::onWindowChanged(const QString &windowId)
+void UkuiTaskManager::Private::iconChanged(const QString &windowId)
+{
+    for(const auto item : m_items) {
+        if(item->winIDs().contains(windowId)) {
+            item->iconChanged(windowId);
+        }
+    }
+}
+
+void UkuiTaskManager::Private::titleChanged(const QString &windowId)
+{
+    for(const auto item : m_items) {
+        if(item->winIDs().contains(windowId)) {
+            item->titleChanged(windowId);
+        }
+    }
+}
+
+void UkuiTaskManager::Private::desktopChanged(const QString &windowId)
+{
+    for(const auto item : m_items) {
+        if(item->winIDs().contains(windowId)) {
+            item->desktopChanged(windowId);
+        }
+    }
+}
+
+void UkuiTaskManager::Private::demandsAttentionChanged(const QString &windowId)
+{
+    for(const auto item : m_items) {
+        if(item->winIDs().contains(windowId)) {
+            item->demandsAttentionChanged(windowId);
+        }
+    }
+}
+
+void UkuiTaskManager::Private::skipTaskbarChanged(const QString &windowId)
 {
     bool skipTaskBar = WindowManager::skipTaskBar(windowId);
     QString windowGroup = WindowManager::windowGroup(windowId);
@@ -173,8 +213,6 @@ void UkuiTaskManager::Private::onWindowChanged(const QString &windowId)
                     delete m_items.takeAt(index);
                     q->endRemoveRows();
                 }
-            } else {
-                item->windowChanged(windowId);
             }
             handled = true;
             break;
@@ -194,7 +232,7 @@ void UkuiTaskManager::Private::onWindowChanged(const QString &windowId)
 void UkuiTaskManager::Private::loadWindows()
 {
     for (const QString &winID: WindowManager::windows()) {
-        onWindowAdded(winID);
+        windowAdded(winID);
     }
 }
 
@@ -280,25 +318,28 @@ UkuiTaskManager::UkuiTaskManager(QObject *parent) : QAbstractListModel(parent), 
     //加载当前打开的窗口
     d->loadWindows();
     connect(WindowManager::self(), &WindowManager::windowAdded, this, [&](const QString &winId) {
-        d->onWindowAdded(winId);
+        d->windowAdded(winId);
     });
     connect(WindowManager::self(), &WindowManager::windowRemoved, this, [&](const QString &winId) {
-        d->onWindowRemoved(winId);
+        d->windowRemoved(winId);
     });
     connect(WindowManager::self(), &WindowManager::titleChanged, this, [&](const QString &winId) {
-        d->onWindowChanged(winId);
+        d->titleChanged(winId);
     });
     connect(WindowManager::self(), &WindowManager::iconChanged, this, [&](const QString &winId) {
-        d->onWindowChanged(winId);
+        d->iconChanged(winId);
     });
     connect(WindowManager::self(), &WindowManager::onAllDesktopsChanged, this, [&](const QString &winId) {
-        d->onWindowChanged(winId);
+        d->desktopChanged(winId);
+    });
+    connect(WindowManager::self(), &WindowManager::windowDesktopChanged, this, [&](const QString &winId) {
+        d->desktopChanged(winId);
     });
     connect(WindowManager::self(), &WindowManager::demandsAttentionChanged, this, [&](const QString &winId) {
-        d->onWindowChanged(winId);
+        d->demandsAttentionChanged(winId);
     });
     connect(WindowManager::self(), &WindowManager::skipTaskbarChanged, this, [&](const QString &winId) {
-        d->onWindowChanged(winId);
+        d->skipTaskbarChanged(winId);
     });
     auto conn = QDBusConnection::sessionBus();
     d->m_watcher = new QDBusServiceWatcher(QStringLiteral("org.freedesktop.Notifications"),

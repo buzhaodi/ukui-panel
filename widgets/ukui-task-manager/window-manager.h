@@ -64,6 +64,7 @@ Q_SIGNALS:
     void iconChanged(QString wid);
     void skipTaskbarChanged(QString wid);
     void onAllDesktopsChanged(QString wid);
+    void windowDesktopChanged(QString wid);
     void demandsAttentionChanged(QString wid);
 private:
     WindowManager(QObject *parent = nullptr);
