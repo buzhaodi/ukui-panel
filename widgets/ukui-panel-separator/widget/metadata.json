@@ -1,0 +1,23 @@
+{
+  "Authors": [
+    {
+      "Name": "hxf",
+      "Email": "hewenfei@kylinos.cn"
+    }
+  ],
+  "Id": "org.ukui.panel.separator",
+  "Icon": "ukui-panel",
+  "Name": "Separator",
+  "Name[zh_CN]": "分隔线",
+  "Tooltip": "",
+  "Tooltip[zh_CN]": "",
+  "Description": "Separator",
+  "Description[zh_CN]": "分隔线",
+  "Version": "1.0",
+  "Website": "https://ukui.org",
+  "BugReport": "https://gitee.com/openkylin/ukui-panel/issues",
+
+  "Contents": {
+    "Main": "ui/main.qml"
+  }
+}
