@@ -26,18 +26,18 @@ import QtQuick.Layouts 1.12
 import org.ukui.panel.widgets 1.0
 import org.ukui.panel.publicItems 1.0
 import org.ukui.panel.taskManager 1.0 as TaskManager
+import org.ukui.publicItems 1.0 as PublicItems
 
 ListView {
     id: baseView
+    property bool isMergeApp: false
     property int dragStartIndex: 0
     property bool isBusy: false
-    property bool dragIsContain: true
     property int itemSize: (orientation == ListView.Horizontal) ? height : width
     property alias screen: proxyModel.screen
-    spacing: 16
+    spacing: 8
 
     interactive: false
-    orientation: ListView.Horizontal
 
     TaskManager.TaskManagerFilterModel {
         id: proxyModel
@@ -49,8 +49,16 @@ ListView {
         delegate: DropArea {
             id: dropArea
             property int order: DelegateModel.itemsIndex
-            width: baseView.itemSize
-            height: baseView.itemSize
+
+            width: orientation == ListView.Horizontal ? content.width : baseView.itemSize
+            height: orientation == ListView.Horizontal ? baseView.itemSize : content.height
+
+            onWidthChanged: {
+                if(baseView.isBusy) {
+                    baseView.forceLayout();
+                }
+            }
+
             onEntered: {
                 if (drag.y >= baseView.itemSize || drag.y <= 0) {
                     visualModel.items.move(baseView.count - 1, dropArea.order);
@@ -65,137 +73,177 @@ ListView {
             }
 
             Item {
-                id: rect
-                width: baseView.itemSize
-                height: baseView.itemSize
-                // ToolTip.text: model.Name
-                // ToolTip.visible: mouseArea.containsMouse
-                // ToolTip.delay: 300
+                id: draggableItem
+                property int draggableOrder: dropArea.order
+                anchors.fill: parent
 
-                Item {
-                    id: draggableItem
-                    property int draggableOrder: dropArea.order
-                    width: baseView.itemSize
+                Drag.supportedActions: Qt.CopyAction
+                Drag.dragType: Drag.Automatic
+                Drag.active: mouseArea.drag.active
+
+                function grabImage() {
+                    var icon = mouseGrabImage.createObject(draggableItem, { width: baseView.itemSize, height: baseView.itemSize, source: model.Icon})
+                    icon.grabToImage(function(result) {
+                        draggableItem.Drag.imageSource = result.url
+                        return result;
+                    });
+                    icon.opacity = 0;
+                }
+            }
+            MouseArea {
+                id: mouseArea
+                width: orientation == ListView.Horizontal ? content.width : baseView.itemSize
+                height: orientation == ListView.Horizontal ? baseView.itemSize : content.height
+
+                hoverEnabled: true
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+
+                // *********drag*********
+                drag.target: draggableItem
+                drag.onActiveChanged: {
+                    if (drag.active) {
+                        baseView.isBusy = true;
+                        if (baseView.isMergeApp) {
+                            contentHide();
+                        } else {
+                            content.item.toDraggingFinished.connect(contentHide);
+                        }
+
+                    } else {
+                        baseView.isBusy = false;
+                        content.opacity = 1;
+                        if (baseView.isMergeApp) {
+                            dragFinished();
+                        } else {
+                            content.item.toNormalFinished.connect(dragFinished);
+                        }
+                    }
+                }
+
+                function contentHide() {
+                    content.opacity = 0;
+                }
+
+                function dragFinished() {
+                    proxyModel.setOrder(visualModel.model.index(baseView.dragStartIndex, 0), dropArea.order);
+                }
+
+                // *********mouseEvent*********
+                onPressed: {
+                    thumbnailView.hide();
+                    draggableItem.grabImage();
+                    baseView.dragStartIndex = draggableItem.draggableOrder;
+                }
+
+                onClicked: {
+                    if (mouse.button === Qt.RightButton) {
+                        proxyModel.openMenu(model.Actions, visualModel.model.index(index, 0));
+                    } else {
+                        var index = -1;
+                        if (CurrentWinIdList.length === 1) {
+                            index = 0;
+                        } else if (!isMergeApp) {
+                            index = content.item.indexAt(mouseX, mouseY);
+                        }
+
+                        if (index === -1) {
+                            return;
+                        }
+
+                        var currentWinId = CurrentWinIdList[index];
+                        if (taskManager.windowIsActivated(currentWinId)) {
+                            taskManager.execSpecifiedAction(TaskManager.Action.Minimize, currentWinId);
+                        } else {
+                            taskManager.activateWindow(currentWinId);
+                        }
+                    }
+                }
+
+                onEntered: {
+                    viewShowTimer.start();
+                    viewHideTimer.stop();
+                }
+                onExited: {
+                    viewHideTimer.start();
+                    viewShowTimer.stop();
+                }
+
+                Loader {
+                    id: content
+                    property var currentWinIdList: model.CurrentWinIdList
+                    property var modelIcon: model.Icon
+                    sourceComponent: isMergeApp ? appIconComponent : applistComponent
+                }
+            }
+            Component {
+                id: applistComponent
+                TaskManager.AppList {
+                    height: childrenRect.height
+                    width: childrenRect.width
+
+                    itemSize: baseView.itemSize
+                    isDragged: draggableItem.Drag.active
+                    orientation: baseView.orientation
+                    isQuickLauncher: currentWinIdList.length === 0
+                    icon: modelIcon
+                    model: isQuickLauncher ? 1 : CurrentWinIdList
+                }
+            }
+
+            Component {
+                id: appIconComponent
+                TaskManager.AppIcon {
                     height: baseView.itemSize
+                    width: baseView.itemSize
 
-                    Drag.supportedActions: Qt.CopyAction
-                    Drag.dragType: Drag.Automatic
-                    Drag.active: mouseArea.drag.active
-                    Drag.hotSpot.x: icon.width / 2
-                    Drag.hotSpot.y: icon.height / 2
-                    Drag.onActiveChanged: {
-                        if (Drag.active) {
-                            draggableItem.parent = baseView;
-                            draggableItem.opacity = 0;
-                        }
-                    }
-
-                    function dragFinished() {
-                        draggableItem.opacity = 1;
-                        draggableItem.parent = rect;
-                        draggableItem.x = 0;
-                        draggableItem.y = 0;
-                        proxyModel.setOrder(visualModel.model.index(baseView.dragStartIndex, 0), dropArea.order);
-                    }
-
-                    function grabImage() {
-                        draggableItem.grabToImage(function(result) {
-                            draggableItem.Drag.imageSource = result.url
-                            return result;
-                        })
-                    }
-
-                    ThemeIcon {
-                        id: icon
-                        width: baseView.itemSize - 8
-                        height: baseView.itemSize - 8
-                        anchors.centerIn: parent
-                        source: model.Icon
-                    }
-
-                    MouseArea {
-                        id: mouseArea
-                        property point mousePressPoint: Qt.point(0, 0)
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton
-
-                        drag.target: baseView.isBusy ? draggableItem : null
-
-                        onPressed: {
-                            thumbnailView.hide();
-                            draggableItem.grabImage();
-                            baseView.isBusy = true;
-                            baseView.dragStartIndex = draggableItem.draggableOrder;
-                        }
-
-                        onReleased: {
-                            baseView.isBusy = false;
-                            draggableItem.dragFinished();
-                        }
-
-                        onClicked: {
-                            if (mouse.button === Qt.RightButton) {
-                                proxyModel.openMenu(model.Actions, visualModel.model.index(index, 0));
-                            } else {
-                                if (CurrentWinIdList.length === 1) {
-                                    var currentWinId = CurrentWinIdList[0];
-                                    if (taskManager.windowIsActivated(currentWinId)) {
-                                        taskManager.execSpecifiedAction(TaskManager.Action.Minimize, currentWinId);
-                                    } else {
-                                        taskManager.activateWindow(currentWinId);
-                                    }
-                                }
-                            }
-                        }
-
-                        onEntered: {
-                            viewShowTimer.start();
-                            viewHideTimer.stop();
-                        }
-                        onExited: {
-                            viewHideTimer.start();
-                            viewShowTimer.stop();
-                        }
-                    }
+                    appBackgroud.alpha: mouseArea.containsPress ? 0.10 : mouseArea.containsMouse ? 0.05 : 0
+                    appIcon.source: modelIcon
+                    appIcon.scale: mouseArea.containsPress ? 0.9 : 1.0
+                    appStateTip.width: Math.min(currentWinIdList.length * 8, 16)
                 }
-                // *********Animation*********
-                PauseAnimation {
-                    id: viewShowTimer
-                    duration: 500
-                    onFinished: {
-                        if (CurrentWinIdList.length === 0) {
-                            return;
-                        }
-                        if (baseView.isBusy) {
-                            return;
-                        }
+            }
 
-                        var thumbnailPoint = mapToGlobal(width / 2, -8);
-                        thumbnailView.viewPoint = thumbnailPoint;
-                        thumbnailView.viewModel = CurrentWinIdList;
-                        thumbnailView.show();
+            // *********Animation*********
+            PauseAnimation {
+                id: viewShowTimer
+                duration: 500
+                onFinished: {
+                    if (CurrentWinIdList.length === 0) {
+                        return;
                     }
-                }
+                    if (baseView.isBusy) {
+                        return;
+                    }
 
-                PauseAnimation {
-                    id: viewHideTimer
-                    duration: 300
-                    onFinished: {
-                        if (!thumbnailView.viewVisible) {
-                            thumbnailView.hide();
-                        }
+                    var thumbnailPoint = mapToGlobal(mouseArea.width / 2, -8);
+                    thumbnailView.viewPoint = thumbnailPoint;
+                    thumbnailView.viewModel = CurrentWinIdList;
+                    thumbnailView.show();
+                }
+            }
+
+            PauseAnimation {
+                id: viewHideTimer
+                duration: 300
+                onFinished: {
+                    if (!thumbnailView.viewVisible) {
+                        thumbnailView.hide();
                     }
                 }
             }
         }
     }
 
+    Component {
+        id: mouseGrabImage
+        PublicItems.ThemeIcon { }
+    }
+
     displaced: Transition {
         NumberAnimation {
             properties: "x,y"
             easing.type: Easing.OutQuad
-            duration: 200
+            duration: 250
         }
     }
 

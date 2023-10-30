@@ -1,2 +1,4 @@
 module org.ukui.panel.taskManager
 plugin ukui-task-manager
+AppIcon 1.0 AppIcon.qml
+AppList 1.0 AppList.qml

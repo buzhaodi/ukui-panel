@@ -32,9 +32,33 @@ WidgetItem {
     Layout.fillWidth: true
 
     TaskManagerView {
+        id: taskManagerView
         orientation: (Widget.orientation == ContainerProperty.Horizontal) ? ListView.Horizontal : ListView.Vertical
         height: (Widget.orientation == ContainerProperty.Horizontal) ? parent.height : childrenRect.height
         width: (Widget.orientation == ContainerProperty.Horizontal) ? childrenRect.width : parent.width
         screen: Widget.container.screen
+    }
+
+    function dataChangedMonitor(key) {
+        if (key === "mergeIcons") {
+            // mergeIcons value: 1(no merge)
+            if (parseInt(Widget.globalConfig.getValue("mergeIcons"))=== 0) {
+                taskManagerView.isMergeApp = true;
+            } else {
+                taskManagerView.isMergeApp = false;
+            }
+        }
+    }
+
+    //~/.config/org.ukui/widget-config-global/org.ukui.panel.taskManager.conf
+    // Widget.globalConfig.getValue("mergeIcons")
+    // Widget.globalConfig.getValue("quickLauncher/0")
+    Component.onCompleted: {
+        Widget.globalConfig.configChanged.connect(dataChangedMonitor);
+        if (parseInt(Widget.globalConfig.getValue("mergeIcons"))=== 0) {
+            taskManagerView.isMergeApp = true;
+        } else {
+            taskManagerView.isMergeApp = false;
+        }
     }
 }
