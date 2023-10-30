@@ -5,6 +5,7 @@
 
 #include <QScreen>
 #include <QGuiApplication>
+#include "config-loader.h"
 
 using namespace UkuiPanel;
 
@@ -18,8 +19,26 @@ Shell::Shell(QObject *parent) : QObject(parent)
 void Shell::start()
 {
     QScreen *primary = QGuiApplication::primaryScreen();
-    m_panels.insert(primary, new Panel(primary, "panel0"));
-
-    auto view = m_panels.value(primary);
-    view->show();
+    auto panel = new Panel(primary, "panel0");
+    m_panels.insert(primary, panel);
+    panel->show();
+    for(QScreen * screen : qApp->screens()) {
+        if(screen != primary) {
+            panel = new Panel(screen, QString("panel%1").arg(m_panels.size()));
+            m_panels.insert(screen, panel);
+            panel->show();
+        }
+    }
+    connect(qApp, &QGuiApplication::screenAdded, this, [&](QScreen *screen){
+        if(!m_panels.contains(screen)) {
+            panel = new Panel(screen, QString("panel%1").arg(m_panels.size()));
+            m_panels.insert(screen, panel);
+            panel->show();
+        }
+    });
+    connect(qApp, &QGuiApplication::screenRemoved, this, [&](QScreen *screen){
+        if(m_panels.contains(screen)) {
+            delete m_panels.take(screen);
+        }
+    });
 }

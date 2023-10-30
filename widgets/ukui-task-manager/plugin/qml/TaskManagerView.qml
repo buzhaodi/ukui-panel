@@ -33,16 +33,16 @@ ListView {
     property bool isBusy: false
     property bool dragIsContain: true
     property int itemSize: (orientation == ListView.Horizontal) ? height : width
+    property alias screen: proxyModel.screen
     spacing: 16
 
     interactive: false
     orientation: ListView.Horizontal
 
-    TaskManager.TaskManagerModel {
+    TaskManager.TaskManagerFilterModel {
         id: proxyModel
         sourceModel: taskModel
     }
-
     model: DelegateModel {
         id: visualModel
         model: proxyModel
@@ -138,12 +138,12 @@ ListView {
                             if (mouse.button === Qt.RightButton) {
                                 proxyModel.openMenu(model.Actions, visualModel.model.index(index, 0));
                             } else {
-                                if (CurrentDesktopWinIDList.length === 1) {
-                                    var currentWinId = CurrentDesktopWinIDList[0];
-                                    if (taskModel.windowIsActivated(currentWinId)) {
-                                        taskModel.execSpecifiedAction(TaskManager.Action.Minimize, currentWinId);
+                                if (CurrentWinIdList.length === 1) {
+                                    var currentWinId = CurrentWinIdList[0];
+                                    if (taskManager.windowIsActivated(currentWinId)) {
+                                        taskManager.execSpecifiedAction(TaskManager.Action.Minimize, currentWinId);
                                     } else {
-                                        taskModel.activateWindow(currentWinId);
+                                        taskManager.activateWindow(currentWinId);
                                     }
                                 }
                             }
@@ -164,7 +164,7 @@ ListView {
                     id: viewShowTimer
                     duration: 500
                     onFinished: {
-                        if (CurrentDesktopWinIDList.length === 0) {
+                        if (CurrentWinIdList.length === 0) {
                             return;
                         }
                         if (baseView.isBusy) {
@@ -173,7 +173,7 @@ ListView {
 
                         var thumbnailPoint = mapToGlobal(width / 2, -8);
                         thumbnailView.viewPoint = thumbnailPoint;
-                        thumbnailView.viewModel = CurrentDesktopWinIDList;
+                        thumbnailView.viewModel = CurrentWinIdList;
                         thumbnailView.show();
                     }
                 }

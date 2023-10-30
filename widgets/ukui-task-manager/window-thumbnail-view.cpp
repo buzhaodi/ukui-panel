@@ -68,8 +68,8 @@ bool ThumbnailView::event(QEvent *event)
         if (isExposed()) {
             kdk::WindowManager::setSkipTaskBar(this, true);
             kdk::WindowManager::setSkipSwitcher(this, true);
-//            kdk::WindowManager::setGeometry(this, QRect(m_viewPoint, QSize(width(), height())));
-            kdk::WindowManager::setGeometry(this, QRect(QPoint(100, 100), QSize(200, 200)));
+            kdk::WindowManager::setGeometry(this, QRect(m_viewPoint, QSize(width(), height())));
+//            kdk::WindowManager::setGeometry(this, QRect(QPoint(100, 100), QSize(200, 200)));
         }
         break;
     }

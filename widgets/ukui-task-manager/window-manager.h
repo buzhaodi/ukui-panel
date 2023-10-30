@@ -55,6 +55,7 @@ public:
     static bool isDemandsAttention(const QString& wid);
     static quint32 pid(const QString& wid);
     static QString appId(const QString& wid);
+    static QRect geometry(const QString& wid);
 
 Q_SIGNALS:
     void currentDesktopChanged();
@@ -66,6 +67,8 @@ Q_SIGNALS:
     void onAllDesktopsChanged(QString wid);
     void windowDesktopChanged(QString wid);
     void demandsAttentionChanged(QString wid);
+    void geometryChanged(QString wid);
+
 private:
     WindowManager(QObject *parent = nullptr);
 };

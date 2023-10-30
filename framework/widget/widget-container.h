@@ -5,6 +5,7 @@
 #include <QString>
 #include <QRect>
 #include <QMargins>
+#include <QScreen>
 
 #include "widget-property.h"
 
@@ -22,6 +23,7 @@ class WidgetContainer : public QObject
     Q_PROPERTY(QRect geometry READ geometry NOTIFY geometryChanged FINAL)
     Q_PROPERTY(QMargins margins READ margins NOTIFY marginsChanged FINAL)
     Q_PROPERTY(ContainerProperty::Orientation orientation READ orientation NOTIFY orientationChanged FINAL)
+    Q_PROPERTY(QScreen* screen READ screen NOTIFY screenChanged FINAL)
 public:
     explicit WidgetContainer(const QString &appid, const QString &containerId, QObject *parent = nullptr);
 
@@ -48,6 +50,9 @@ public:
     void removeWidget(int index);
     void removeWidget(Widget *widget);
 
+    QScreen* screen() const;
+    void setScreen(QScreen *screen);
+
 Q_SIGNALS:
     void widgetAdded(UkuiPanel::Widget *widget);
     void widgetRemoved(UkuiPanel::Widget *widget);
@@ -55,6 +60,7 @@ Q_SIGNALS:
     void geometryChanged();
     void marginsChanged();
     void orientationChanged();
+    void screenChanged();
 
 private:
     WidgetContainerPrivate *d {nullptr};

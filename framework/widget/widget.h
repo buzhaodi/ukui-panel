@@ -33,6 +33,7 @@ class Widget : public QObject
     Q_PROPERTY(WidgetConfig *config READ config CONSTANT FINAL)
     Q_PROPERTY(WidgetConfig *globalConfig READ globalConfig CONSTANT FINAL)
     Q_PROPERTY(ContainerProperty::Orientation orientation READ orientation NOTIFY orientationChanged FINAL)
+    Q_PROPERTY(WidgetContainer * container READ container NOTIFY containerChanged)
 public:
     explicit Widget(const WidgetMetadata& metaData, QObject *parent=nullptr);
     ~Widget() override;
@@ -68,6 +69,8 @@ public:
 
     WidgetConfig *config() const;
     WidgetConfig *globalConfig() const;
+
+    WidgetContainer *container() const;
 
 private:
     void setContainer(WidgetContainer *container);

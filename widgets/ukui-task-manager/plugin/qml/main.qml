@@ -35,5 +35,6 @@ WidgetItem {
         orientation: (Widget.orientation == ContainerProperty.Horizontal) ? ListView.Horizontal : ListView.Vertical
         height: (Widget.orientation == ContainerProperty.Horizontal) ? parent.height : childrenRect.height
         width: (Widget.orientation == ContainerProperty.Horizontal) ? childrenRect.width : parent.width
+        screen: Widget.container.screen
     }
 }

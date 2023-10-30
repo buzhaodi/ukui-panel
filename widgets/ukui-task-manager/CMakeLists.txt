@@ -50,6 +50,8 @@ set(ukuiTaskManager_SRC
         xcb-window-manager.cpp xcb-window-manager.h
         window-manager.cpp window-manager.h
         wayland-window-manager.cpp wayland-window-manager.h
+        task-manager-filter-model.cpp
+        task-manager-filter-model.h
 )
 if(COMMAND qt_add_dbus_adaptor)
     qt_add_dbus_adaptor(ukuiTaskManager_SRC dbus/org.ukui.TaskManager.xml ukui-task-manager.h TaskManager::UkuiTaskManager)

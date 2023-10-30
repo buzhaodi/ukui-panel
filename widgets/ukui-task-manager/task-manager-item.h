@@ -44,13 +44,14 @@ public:
     const QIcon &icon() const;
     const QStringList &winIDs() const;
     const QStringList &currentDesktopWinIDs();
-    void addWinID(const QString &winID);
+    const QMap<QString, QScreen *> & winIdOnScreens() const;
+    void addWinID(const QString &winId);
     void removeWinID(const QString &winID);
-    void windowChanged(const QString &winID);
     void iconChanged(const QString& windowId);
     void titleChanged(const QString& windowId);
     void desktopChanged(const QString& windowId);
     void demandsAttentionChanged(const QString& windowId);
+    void geometryChanged(const QString& windowId);
 
     const QString &group() const;
     void setGroup(const QString &group);
@@ -68,6 +69,7 @@ public Q_SLOTS:
 
 private Q_SLOTS:
     void refreshWinIdsOnCurrentDesktop();
+    void refreshWinIdsOnScreens();
     void newInstanceActionActive();
     void desktopActionActive(const QString &name);
     void removeQuickLauncherActionActive();

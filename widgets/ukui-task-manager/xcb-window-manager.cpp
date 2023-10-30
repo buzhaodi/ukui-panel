@@ -200,6 +200,9 @@ void XcbWindowManager::windowChangedProxy(WId wid, NET::Properties prop1, NET::P
         Q_EMIT windowDesktopChanged(QString::number(wid));
         Q_EMIT onAllDesktopsChanged(QString::number(wid));
     }
+    if(prop1.testFlag(NET::WMGeometry)) {
+        Q_EMIT geometryChanged(QString::number(wid));
+    }
 }
 
 bool XcbWindowManager::isDemandsAttention(const QString &wid)
@@ -225,6 +228,15 @@ QString XcbWindowManager::appId(const QString &wid)
     const KWindowInfo winfo(wid.toUInt(), {}, NET::WM2DesktopFileName);
     if(winfo.valid()) {
         return winfo.desktopFileName();
+    }
+    return {};
+}
+
+QRect XcbWindowManager::geometry(const QString &wid)
+{
+    const KWindowInfo winfo(wid.toUInt(), NET::WMGeometry);
+    if(winfo.valid()) {
+        return winfo.geometry();
     }
     return {};
 }

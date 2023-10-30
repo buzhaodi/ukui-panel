@@ -62,6 +62,8 @@ public:
     quint32 pid(const QString& wid) override;
     QString appId(const QString& wid) override;
 
+    QRect geometry(const QString& wid) override;
+
 private:
     void addWindow(KWayland::Client::PlasmaWindow *window);
     void desktopCreated(const QString &id, quint32 position);

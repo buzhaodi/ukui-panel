@@ -66,6 +66,7 @@ WindowManager::WindowManager(QObject *parent) : QObject(parent)
     connect(WindowManagerPrivate::interface(), &AbstractWindowManager::onAllDesktopsChanged, this, &WindowManager::onAllDesktopsChanged);
     connect(WindowManagerPrivate::interface(), &AbstractWindowManager::windowDesktopChanged, this, &WindowManager::windowDesktopChanged);
     connect(WindowManagerPrivate::interface(), &AbstractWindowManager::demandsAttentionChanged, this, &WindowManager::demandsAttentionChanged);
+    connect(WindowManagerPrivate::interface(), &AbstractWindowManager::geometryChanged, this, &WindowManager::geometryChanged);
 }
 
 QStringList WindowManager::windows()
@@ -166,4 +167,9 @@ quint32 WindowManager::pid(const QString &wid)
 QString WindowManager::appId(const QString &wid)
 {
     return WindowManagerPrivate::interface()->appId(wid);
+}
+
+QRect WindowManager::geometry(const QString &wid)
+{
+    return WindowManagerPrivate::interface()->geometry(wid);
 }

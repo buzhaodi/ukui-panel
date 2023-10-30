@@ -15,14 +15,14 @@
 #define DEFAULT_PANEL_SIZE 48
 static const QString PANEL_SIZE_KEY = QStringLiteral("panelSize");
 static const QString WIDGETS_KEY = QStringLiteral("widgets");
-static const QStringList DEFAULT_LOADING_WIDGETS = {"org.ukui.menu.starter", "org.ukui.panel.taskManager", "org.ukui.systemTray"};
+static const QStringList DEFAULT_LOADING_WIDGETS = {"org.ukui.menu.starter", "org.ukui.panel.taskManager", "org.ukui.systemTray", "org.ukui.panel.calendar"};
 
 namespace UkuiPanel {
 
 Panel::Panel(QScreen *screen, const QString &id, QWindow *parent) : SharedEngineView(parent), m_screen(screen)
 {
     m_id = id;
-    m_config = ConfigLoader::getConfig(m_id, m_id, "ukui-panel");
+    m_config = ConfigLoader::getGlobalConfig("panel", "ukui-panel");
     connect(m_screen, &QScreen::geometryChanged, this, &Panel::onScreenGeometryChanged);
 
     setColor(Qt::transparent);
@@ -138,6 +138,7 @@ void Panel::changeScreen(QScreen *screen)
     disconnect(m_screen, &QScreen::geometryChanged, this, &Panel::onScreenGeometryChanged);
     m_screen = screen;
     connect(m_screen, &QScreen::geometryChanged, this, &Panel::onScreenGeometryChanged);
+    m_container->setScreen(m_screen);
     updateGeometry();
 }
 
@@ -152,6 +153,7 @@ void Panel::initContainer()
 {
     m_container = new WidgetContainer("ukui-panel", m_id, this);
     m_container->setOrientation(ContainerProperty::Horizontal);
+    m_container->setScreen(m_screen);
 
     auto item = UkuiPanel::WidgetContainerItem::loadContainerItem(QUrl("qrc:///Container.qml"), m_container);
     item->setParent(rootObject());

@@ -29,6 +29,7 @@
 #include <QDBusMessage>
 #include <QDBusConnection>
 #include <QTranslator>
+#include <QScreen>
 
 #include <KWindowSystem>
 #include <qglobal.h>
@@ -58,10 +59,6 @@ public:
 
     void windowAdded(const QString &windowId);
     void windowRemoved(const QString &windowId);
-    void iconChanged(const QString& windowId);
-    void titleChanged(const QString& windowId);
-    void desktopChanged(const QString& windowId);
-    void demandsAttentionChanged(const QString& windowId);
     void skipTaskbarChanged(const QString& windowId);
     void loadSettings();
     void save() const;
@@ -158,42 +155,6 @@ void UkuiTaskManager::Private::windowRemoved(const QString &windowId)
                 q->endRemoveRows();
             }
             break;
-        }
-    }
-}
-
-void UkuiTaskManager::Private::iconChanged(const QString &windowId)
-{
-    for(const auto item : m_items) {
-        if(item->winIDs().contains(windowId)) {
-            item->iconChanged(windowId);
-        }
-    }
-}
-
-void UkuiTaskManager::Private::titleChanged(const QString &windowId)
-{
-    for(const auto item : m_items) {
-        if(item->winIDs().contains(windowId)) {
-            item->titleChanged(windowId);
-        }
-    }
-}
-
-void UkuiTaskManager::Private::desktopChanged(const QString &windowId)
-{
-    for(const auto item : m_items) {
-        if(item->winIDs().contains(windowId)) {
-            item->desktopChanged(windowId);
-        }
-    }
-}
-
-void UkuiTaskManager::Private::demandsAttentionChanged(const QString &windowId)
-{
-    for(const auto item : m_items) {
-        if(item->winIDs().contains(windowId)) {
-            item->demandsAttentionChanged(windowId);
         }
     }
 }
@@ -323,21 +284,6 @@ UkuiTaskManager::UkuiTaskManager(QObject *parent) : QAbstractListModel(parent), 
     connect(WindowManager::self(), &WindowManager::windowRemoved, this, [&](const QString &winId) {
         d->windowRemoved(winId);
     });
-    connect(WindowManager::self(), &WindowManager::titleChanged, this, [&](const QString &winId) {
-        d->titleChanged(winId);
-    });
-    connect(WindowManager::self(), &WindowManager::iconChanged, this, [&](const QString &winId) {
-        d->iconChanged(winId);
-    });
-    connect(WindowManager::self(), &WindowManager::onAllDesktopsChanged, this, [&](const QString &winId) {
-        d->desktopChanged(winId);
-    });
-    connect(WindowManager::self(), &WindowManager::windowDesktopChanged, this, [&](const QString &winId) {
-        d->desktopChanged(winId);
-    });
-    connect(WindowManager::self(), &WindowManager::demandsAttentionChanged, this, [&](const QString &winId) {
-        d->demandsAttentionChanged(winId);
-    });
     connect(WindowManager::self(), &WindowManager::skipTaskbarChanged, this, [&](const QString &winId) {
         d->skipTaskbarChanged(winId);
     });
@@ -392,11 +338,13 @@ QVariant UkuiTaskManager::data(const QModelIndex &index, int role) const
             return item->name();
         case GenericName:
             return item->genericName();
-        case WinIDList:
+        case WinIdList:
             return item->winIDs();
-        case CurrentDesktopWinIDList:
+        case CurrentDesktopWinIdList:
             return item->currentDesktopWinIDs();
-        case DemandsAttentionWinIDList:
+        case WinIdsOnScreens:
+            return QVariant::fromValue(item->winIdOnScreens());
+        case DemandsAttentionWinIdList:
             return item->demandsAttentionWinIDs();
         case ApplicationMenuServiceName:
         case ApplicationMenuObjectPath:
@@ -511,8 +459,17 @@ void UkuiTaskManager::AddQuickLauncher(const QString &desktopFile, int order)
             auto item = new TaskManagerItem(desktopFile);
             order = qMin(order, d->m_quickLauncherItemsIndex.size() - 1);
             item->setQuickLauncherIndex(order);
+
+            connect(this, &UkuiTaskManager::unReadMessagesNumberUpdate, item, &TaskManagerItem::updateUnreadMessagesNum);
+            QObject::connect(item, &TaskManagerItem::dataUpdated, this, [&, item](const QVector<int> &roles){
+                QModelIndex changeIndex = index(d->m_items.indexOf(item), 0, QModelIndex());
+                Q_EMIT dataChanged(changeIndex, changeIndex, roles);
+            });
+            item->init();
+            beginInsertRows(QModelIndex(), d->m_items.size(), d->m_items.size());
             d->m_items.append(item);
             d->m_quickLauncherItemsIndex.insert(desktopFile, d->m_items.size() - 1);
+            endInsertRows();
             moveLauncher(order);
         }
         d->save();

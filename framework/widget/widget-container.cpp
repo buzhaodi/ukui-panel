@@ -20,6 +20,7 @@ public:
 
     // widgets
     QVector<Widget *> widgets;
+    QScreen *screen;
 };
 
 WidgetContainer::WidgetContainer(const QString &appid, const QString &containerId, QObject *parent) : QObject(parent), d(new WidgetContainerPrivate)
@@ -152,6 +153,20 @@ void WidgetContainer::setMargins(QMargins margins)
 
     d->margins = margins;
     Q_EMIT marginsChanged();
+}
+
+QScreen *WidgetContainer::screen() const
+{
+    return d->screen;
+}
+
+void WidgetContainer::setScreen(QScreen *screen)
+{
+    if(d->screen == screen) {
+        return;
+    }
+    d->screen = screen;
+    Q_EMIT screenChanged();
 }
 
 } // UkuiPanel

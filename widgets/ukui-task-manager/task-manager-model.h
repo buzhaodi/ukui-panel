@@ -31,52 +31,42 @@
 
 namespace TaskManager {
 
-class TaskManagerModel : public QSortFilterProxyModel
+class TaskManagerModel : public QAbstractListModel
 {
     Q_OBJECT
+
 public:
-    explicit TaskManagerModel(QObject *parent = nullptr);
-    Q_INVOKABLE void setSourceModel(QAbstractItemModel *sourceModel) override;
+    explicit TaskManagerModel(UkuiTaskManager *parent = nullptr);
+    QHash<int, QByteArray> roleNames() const override;
     QModelIndex index(int row, int column, const QModelIndex &parent) const override;
-    QVariant data(const QModelIndex &index, int role) const override;
-    QModelIndex mapToSource(const QModelIndex &proxyIndex) const override;
-    QModelIndex mapFromSource(const QModelIndex &sourceIndex) const override;
     int rowCount(const QModelIndex &parent) const override;
+    QVariant data(const QModelIndex &index, int role) const override;
     /**
      * 交换位置
      * @param index
      * @param order
      */
-    Q_INVOKABLE void setOrder(const QModelIndex &index, int order);
+    void setOrder(const QModelIndex &oldIndex, const QModelIndex &newIndex);
     /**
      * 增加新的快速启动按钮(拖入)
      * @param desktopFile
      * @param order
      */
-    Q_INVOKABLE void addQuickLauncher(const QString &desktopFile, int order);
-    /**
-     * 图标右键菜单
-     * @param modelActions
-     * @param index
-     */
-    Q_INVOKABLE void openMenu(const TaskManager::Actions &modelActions, const QModelIndex &index);
-
-protected:
-    bool lessThan(const QModelIndex &source_left, const QModelIndex &source_right) const override;
+    void addQuickLauncher(const QString &desktopFile, const QModelIndex &newIndex);
+    void  removeQuickLauncher(const QString &desktopFile);
 
 private Q_SLOTS:
+    void onRowInserted(const QModelIndex &parent, int first, int last);
     void onRowRemoved(const QModelIndex &parent, int first, int last);
-    void onRowInsert(const QModelIndex &parent, int first, int last);
 
 private:
-    void initOrderData();
-    int quickLauncherCountBeforeIndex(int index);
+    int quickLauncherCountBeforeRow(int row) const;
 
 private:
-    QHash<QPersistentModelIndex, int> m_order;
     UkuiTaskManager *m_sourceModel = nullptr;
     QMap<QString, int> m_quickLauncherCache;
     QPointer<QMenu> m_contextMenu;
+    QVector<QPersistentModelIndex> m_data;
 };
 
 } // UkuiTaskManager

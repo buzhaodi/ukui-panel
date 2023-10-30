@@ -56,6 +56,9 @@ public:
     virtual quint32 pid(const QString& wid) = 0;
     virtual QString appId(const QString& wid) = 0;
 
+    virtual QRect geometry(const QString& wid) = 0;
+
+
 Q_SIGNALS:
     void currentDesktopChanged();
     void windowDesktopChanged(QString wid);
@@ -66,6 +69,7 @@ Q_SIGNALS:
     void skipTaskbarChanged(QString wid);
     void onAllDesktopsChanged(QString wid);
     void demandsAttentionChanged(QString wid);
+    void geometryChanged(QString wid);
 };
 
 

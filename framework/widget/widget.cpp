@@ -208,3 +208,8 @@ ContainerProperty::Orientation Widget::orientation() const
 
     return ContainerProperty::Horizontal;
 }
+
+WidgetContainer *Widget::container() const
+{
+    return d->container;
+}

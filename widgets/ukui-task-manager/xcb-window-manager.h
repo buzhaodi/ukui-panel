@@ -56,6 +56,7 @@ public:
     bool isDemandsAttention(const QString& wid) override;
     quint32 pid(const QString& wid) override;
     QString appId(const QString& wid) override;
+    QRect geometry(const QString& wid) override;
 
 private:
     void windowChangedProxy(WId wid, NET::Properties prop1, NET::Properties2 prop2);
