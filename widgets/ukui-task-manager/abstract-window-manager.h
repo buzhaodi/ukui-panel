@@ -70,6 +70,9 @@ Q_SIGNALS:
     void onAllDesktopsChanged(QString wid);
     void demandsAttentionChanged(QString wid);
     void geometryChanged(QString wid);
+
+    //xcb only
+    void windowStateChanged(QString wid);
 };
 
 

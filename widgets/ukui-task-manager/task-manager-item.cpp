@@ -217,6 +217,7 @@ void TaskManagerItem::init()
     connect(WindowManager::self(), &WindowManager::titleChanged, this, &TaskManagerItem::titleChanged);
     connect(WindowManager::self(), &WindowManager::iconChanged, this, &TaskManagerItem::iconChanged);
     connect(WindowManager::self(), &WindowManager::demandsAttentionChanged, this, &TaskManagerItem::demandsAttentionChanged);
+    connect(WindowManager::self(), &WindowManager::windowStateChanged, this, &TaskManagerItem::demandsAttentionChanged);
     connect(WindowManager::self(), &WindowManager::geometryChanged, this, &TaskManagerItem::geometryChanged);
     connect(qApp, &QGuiApplication::screenAdded, this, &TaskManagerItem::refreshWinIdsOnScreens);
     connect(qApp, &QGuiApplication::screenRemoved, this, &TaskManagerItem::refreshWinIdsOnScreens);

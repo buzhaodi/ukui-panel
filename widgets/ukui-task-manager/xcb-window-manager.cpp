@@ -178,15 +178,8 @@ void XcbWindowManager::windowChangedProxy(WId wid, NET::Properties prop1, NET::P
         return;
     }
 
-    KWindowInfo info(wid,prop1,prop2);
-    if(prop1.testFlag(NET::WMState))
-    {
-        if(info.hasState(NET::State::SkipTaskbar)) {
-            Q_EMIT skipTaskbarChanged(QString::number(wid));
-        }
-        if(info.hasState(NET::State::DemandsAttention)) {
-            Q_EMIT demandsAttentionChanged(QString::number(wid));
-        }
+    if(prop1.testFlag(NET::WMState)) {
+        Q_EMIT windowStateChanged(QString::number(wid));
     }
 
     if(prop1.testFlag(NET::WMIcon)) {

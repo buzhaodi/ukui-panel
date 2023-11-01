@@ -287,6 +287,9 @@ UkuiTaskManager::UkuiTaskManager(QObject *parent) : QAbstractListModel(parent), 
     connect(WindowManager::self(), &WindowManager::skipTaskbarChanged, this, [&](const QString &winId) {
         d->skipTaskbarChanged(winId);
     });
+    connect(WindowManager::self(), &WindowManager::windowStateChanged, this, [&](const QString &winId) {
+        d->skipTaskbarChanged(winId);
+    });
     auto conn = QDBusConnection::sessionBus();
     d->m_watcher = new QDBusServiceWatcher(QStringLiteral("org.freedesktop.Notifications"),
                                            conn,

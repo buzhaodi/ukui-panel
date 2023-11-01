@@ -68,6 +68,8 @@ Q_SIGNALS:
     void windowDesktopChanged(QString wid);
     void demandsAttentionChanged(QString wid);
     void geometryChanged(QString wid);
+    //xcb only
+    void windowStateChanged(QString wid);
 
 private:
     WindowManager(QObject *parent = nullptr);
