@@ -1,7 +1,7 @@
 import QtQuick 2.12
 import QtQml.Models 2.15
 import QtQuick.Layouts 1.12
-import org.ukui.publicItems 1.0 as PublicItems
+import org.ukui.quick.items 1.0 as Items
 
 Item {
     id: root
@@ -42,16 +42,16 @@ Item {
                acceptedButtons: Qt.NoButton
                 hoverEnabled: true
             }
-            PublicItems.StyleBackground {
+            Items.StyleBackground {
                 id: visualDelegate
                 width: viewLayout.width
                 height: root.itemSize
 
                 useStyleTransparency: false
-                paletteRole: normalLayout.containsMouse ? PublicItems.Theme.BrightText : PublicItems.Theme.Base
+                paletteRole: normalLayout.containsMouse ? Items.Theme.BrightText : Items.Theme.Base
                 alpha: isQuickLauncher ? 0 : (normalLayout.containsMouse ? 0.05 : 0.65)
                 border.width: isQuickLauncher ? 0 : 1
-                borderColor: PublicItems.Theme.BrightText
+                borderColor: Items.Theme.BrightText
                 borderAlpha: 0.15
                 radius: 8
                 state: root.isDragged ? "dragging" : "normal"
@@ -126,7 +126,7 @@ Item {
                     onChildrenRectChanged: width = childrenRect.width
                     z: 1
 
-                    PublicItems.ThemeIcon {
+                    Items.ThemeIcon {
                         id: themeicon
                         Layout.margins: 4
                         Layout.preferredWidth: height
@@ -139,7 +139,7 @@ Item {
                         }
                     }
 
-                    PublicItems.StyleText {
+                    Items.StyleText {
                         id: text
                         Layout.preferredWidth: implicitWidth
                         Layout.maximumWidth: 192
@@ -176,4 +176,3 @@ Item {
         }
     }
 }
-

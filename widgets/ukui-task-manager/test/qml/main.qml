@@ -2,7 +2,7 @@ import QtQuick 2.15
 import QtQml.Models 2.12
 import QtQuick.Layouts 1.12
 import QtQuick.Controls 2.12
-import org.ukui.panel.publicItems 1.0
+import org.ukui.quick.items 1.0
 
 Item {
     id: root
