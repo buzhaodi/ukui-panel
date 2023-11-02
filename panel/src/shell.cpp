@@ -12,7 +12,9 @@ using namespace UkuiPanel;
 Shell::Shell(QObject *parent) : QObject(parent)
 {
     m_remoteConfig = new RemoteConfig(this);
-    m_qroHost.setHostUrl(QUrl(QStringLiteral("local:ukui-panel-config")));
+    QString display = QCoreApplication::instance()->property("display").toString();
+    QUrl address(QStringLiteral("local:ukui-panel-config-")  + QString(qgetenv("USER")) + display);
+    m_qroHost.setHostUrl(address);
     qDebug() << "Init remote status object:" << m_qroHost.enableRemoting<RemoteConfigSourceAPI>(m_remoteConfig);
 }
 

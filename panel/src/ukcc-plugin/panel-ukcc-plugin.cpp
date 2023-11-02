@@ -77,7 +77,11 @@ bool PanelUkccPlugin::isEnable() const
 
 void PanelUkccPlugin::connectToSource()
 {
-    qDebug() << "panel ukcc plugin connect to source:" << m_qroNode.connectToNode(QUrl(QStringLiteral("local:ukui-panel-config")));
+    QString displayEnv = (qgetenv("XDG_SESSION_TYPE") == "wayland") ? QLatin1String("WAYLAND_DISPLAY") : QLatin1String("DISPLAY");
+    QString display(qgetenv(displayEnv.toUtf8().data()));
+    QUrl address(QStringLiteral("local:ukui-panel-config-")  + QString(qgetenv("USER")) + display);
+
+    qDebug() << "panel ukcc plugin connect to source:" << m_qroNode.connectToNode(address);
     m_configReplica = m_qroNode.acquire<RemoteConfigReplica>();
     connect(m_configReplica, &QRemoteObjectReplica::initialized, this, &PanelUkccPlugin::initData);
     connect(m_configReplica, &QRemoteObjectReplica::stateChanged, this, &PanelUkccPlugin::sourceStateChanged);
