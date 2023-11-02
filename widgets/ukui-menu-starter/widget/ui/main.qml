@@ -3,7 +3,7 @@ import QtQuick.Layouts 1.15
 
 import org.ukui.panel.widgets 1.0
 import org.ukui.menu.starter 1.0
-import org.ukui.publicItems 1.0
+import org.ukui.quick.items 1.0
 
 WidgetItem {
     id: root

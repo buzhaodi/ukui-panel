@@ -1,5 +1,5 @@
 import QtQuick 2.15
-import org.ukui.panel.publicItems 1.0
+import org.ukui.quick.items 1.0
 
 Rectangle {
     color: "transparent"
