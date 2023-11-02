@@ -171,7 +171,14 @@ ListView {
                     id: content
                     property var currentWinIdList: model.CurrentWinIdList
                     property var modelIcon: model.Icon
+                    property var demandsAttentionWinIdList: model.DemandsAttentionWinIdList
+
                     sourceComponent: isMergeApp ? appIconComponent : applistComponent
+                    onCurrentWinIdListChanged: {
+                        if (!currentWinIdList) {
+                            currentWinIdList = [];
+                        }
+                    }
                 }
             }
             Component {
@@ -198,7 +205,6 @@ ListView {
                     appBackgroud.alpha: mouseArea.containsPress ? 0.10 : mouseArea.containsMouse ? 0.05 : 0
                     appIcon.source: modelIcon
                     appIcon.scale: mouseArea.containsPress ? 0.9 : 1.0
-                    appStateTip.width: Math.min(currentWinIdList.length * 8, 16)
                 }
             }
 

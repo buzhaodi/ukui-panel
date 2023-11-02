@@ -5,7 +5,7 @@ import org.ukui.publicItems 1.0 as PublicItems
 Item {
     property alias appIcon: icon
     property alias appBackgroud: backgroud
-    property alias appStateTip: stateTip
+
     PublicItems.StyleBackground {
         id: backgroud
         anchors.fill: parent
@@ -13,6 +13,23 @@ Item {
         useStyleTransparency: false
         paletteRole: PublicItems.Theme.BrightText
         radius: 8
+
+        Rectangle {
+            id: demandsAttention
+            anchors.fill: parent
+            color: "#FF9100"
+            z: -1
+            radius: 8
+            visible: demandsAttentionWinIdList.length > 0
+
+            NumberAnimation on opacity {
+                running: demandsAttention.visible
+                loops: 4
+                from: 0.25
+                to: 0.6
+                duration: 450
+            }
+        }
 
         PublicItems.ThemeIcon {
             id: icon
@@ -24,8 +41,8 @@ Item {
         }
     }
     PublicItems.StyleBackground {
-        id: stateTip
         height: 4
+        width: Math.min(currentWinIdList.length * 8, 16)
         radius: 2
 
         anchors.verticalCenter: backgroud.bottom

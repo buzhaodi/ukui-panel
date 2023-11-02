@@ -44,7 +44,7 @@ Item {
             }
             PublicItems.StyleBackground {
                 id: visualDelegate
-                width: childrenRect.width
+                width: viewLayout.width
                 height: root.itemSize
 
                 useStyleTransparency: false
@@ -60,7 +60,7 @@ Item {
                     State {
                         name: "normal"
                         ParentChange { target: visualDelegate; parent: normalLayout; x: 0; y: 0 }
-                        PropertyChanges { target: visualDelegate; width: childrenRect.width }
+                        PropertyChanges { target: visualDelegate; width: viewLayout.width }
                     },
                     State {
                         name: "dragging"
@@ -103,10 +103,28 @@ Item {
                     }
                 ]
 
+                Rectangle {
+                    id: demandsAttention
+                    anchors.fill: parent
+                    color: "#FF9100"
+                    radius: 8
+                    visible: demandsAttentionWinIdList.includes(modelData)
+
+                    NumberAnimation on opacity {
+                        running: demandsAttention.visible
+                        loops: 4
+                        from: 0.25
+                        to: 0.6
+                        duration: 450
+                    }
+                }
+
                 RowLayout {
+                    id: viewLayout
                     height: parent.height
                     spacing: 0
                     onChildrenRectChanged: width = childrenRect.width
+                    z: 1
 
                     PublicItems.ThemeIcon {
                         id: themeicon
