@@ -13,10 +13,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(QT NAMES Qt6 Qt5 COMPONENTS Core Quick Widgets LinguistTools RemoteObjects REQUIRED)
 find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Quick Widgets LinguistTools RemoteObjects REQUIRED)
-find_package(PkgConfig REQUIRED)
-find_package(KF5WindowSystem)
-
 find_package(KF5WindowSystem REQUIRED)
+find_package(PkgConfig REQUIRED)
+find_package(ukui-quick)
 
 add_subdirectory(3rd-parties/qtsingleapplication)
 include_directories(3rd-parties/qtsingleapplication/src)
@@ -85,6 +84,7 @@ target_link_libraries(${PROJECT_NAME}
         qtsingleapplication
         ${UKUI_PANEL_EXTERNAL_LIBS}
         ukui-panel-framework
+        ukui-quick
 )
 add_subdirectory(src/ukcc-plugin)
 #if(QT_VERSION_MAJOR EQUAL 6)

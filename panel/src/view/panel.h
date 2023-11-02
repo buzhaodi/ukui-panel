@@ -6,41 +6,36 @@
 #include <QQuickView>
 #include <QScreen>
 #include <QRect>
-#include "shared-engine-view.h"
+#include <ukui-quick/shared-engine-view.h>
+#include <ukui-quick/global.h>
 #include "ini-config.h"
 #include "widget-container.h"
 
 namespace UkuiPanel {
 
-class Panel : public SharedEngineView
+class Panel : public UkuiQuick::SharedEngineView
 {
     Q_OBJECT
 public:
-    enum Position {
-        Bottom,
-        Left,
-        Top,
-        Right
-    };
     Panel(QScreen *screen, const QString &id, QWindow *parent = nullptr);
-    void changeScreen(QScreen *screen);
+    void setPanelScreen(QScreen *screen);
 
 private Q_SLOTS:
     void onScreenGeometryChanged(const QRect &geometry);
-    void setPosition(Panel::Position position);
+    void setPosition(UkuiQuick::Position::Pos position);
 
 private:
-    QRect refreshRect();
     void initContainer();
+    void loadContainerItem();
     void initWidgets();
     void updateGeometry();
+    void refreshRect();
 
-    QScreen *m_screen = nullptr;
-    Position m_position = Bottom;
+private:
+    int m_panelSize {48};
     QString m_id;
     IniConfig *m_config = nullptr;
     WidgetContainer* m_container = nullptr;
-
 };
 
 } // UkuiPanel

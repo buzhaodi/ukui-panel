@@ -13,20 +13,23 @@ public:
     QString appid;
     QString containerId;
     bool visible {false};
+    int radius {0};
     QRect geometry;
-    QMargins margins {0, 0, 0, 0};
+    QScreen *screen {nullptr};
+    UkuiQuick::Margin *margin {nullptr};
+    UkuiQuick::Position::Pos position {UkuiQuick::Position::NoPosition};
 
     ContainerProperty::Orientation orientation {ContainerProperty::Horizontal};
 
     // widgets
     QVector<Widget *> widgets;
-    QScreen *screen;
 };
 
 WidgetContainer::WidgetContainer(const QString &appid, const QString &containerId, QObject *parent) : QObject(parent), d(new WidgetContainerPrivate)
 {
     d->appid = appid;
     d->containerId = containerId;
+    d->margin = new UkuiQuick::Margin(this);
     qRegisterMetaType<ContainerProperty::Orientation>("ContainerProperty::Orientation");
     qRegisterMetaType<WidgetContainer*>("WidgetContainer*");
 }
@@ -140,19 +143,9 @@ void WidgetContainer::setGeometry(QRect geometry)
     Q_EMIT geometryChanged();
 }
 
-QMargins WidgetContainer::margins() const
+UkuiQuick::Margin* WidgetContainer::margin() const
 {
-    return d->margins;
-}
-
-void WidgetContainer::setMargins(QMargins margins)
-{
-    if (d->margins == margins) {
-        return;
-    }
-
-    d->margins = margins;
-    Q_EMIT marginsChanged();
+    return d->margin;
 }
 
 QScreen *WidgetContainer::screen() const
@@ -167,6 +160,36 @@ void WidgetContainer::setScreen(QScreen *screen)
     }
     d->screen = screen;
     Q_EMIT screenChanged();
+}
+
+int WidgetContainer::radius() const
+{
+    return d->radius;
+}
+
+void WidgetContainer::setRadius(int radius)
+{
+    if (d->radius == radius) {
+        return;
+    }
+
+    d->radius = radius;
+    Q_EMIT radiusChanged();
+}
+
+UkuiQuick::Position::Pos WidgetContainer::position() const
+{
+    return d->position;
+}
+
+void WidgetContainer::setPosition(UkuiQuick::Position::Pos position)
+{
+    if (d->position == position) {
+        return;
+    }
+
+    d->position = position;
+    Q_EMIT positionChanged();
 }
 
 } // UkuiPanel

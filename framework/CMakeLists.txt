@@ -17,6 +17,8 @@ set(UKUI_PANEL_FRAMEWORK_VERSION ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_MIC
 
 find_package(QT NAMES Qt6 Qt5 COMPONENTS Core Quick REQUIRED)
 find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Quick REQUIRED)
+find_package(ukui-quick REQUIRED)
+
 set(PROJECT_SOURCES
         widget/widget.cpp widget/widget.h
         widget/widget-loader.cpp widget/widget-loader.h
@@ -30,7 +32,6 @@ set(PROJECT_SOURCES
         widget-ui/widget-item-attached.cpp widget-ui/widget-item-attached.h
         widget-ui/widget-container-item.cpp widget-ui/widget-container-item.h
         widget-ui/shared-engine-component.cpp widget-ui/shared-engine-component.h
-        view/shared-engine-view.h view/shared-engine-view.cpp
         config/config.h config/config.cpp
         config/ini-config.h config/ini-config.cpp
         config/json-config.h config/json-config.cpp
@@ -44,6 +45,7 @@ target_link_libraries(${PROJECT_NAME}
         PRIVATE
         Qt${QT_VERSION_MAJOR}::Core
         Qt${QT_VERSION_MAJOR}::Quick
+        ukui-quick
 )
 include(CMakePackageConfigHelpers)
 set(CMAKE_CONFIG_INSTALL_DIR "/usr/share/cmake/ukui-panel-framework")

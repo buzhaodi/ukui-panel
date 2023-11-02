@@ -4,6 +4,7 @@ import QtQuick.Layouts 1.15
 
 import org.ukui.panel.widgets 1.0
 import org.ukui.panel.container 1.0
+import org.ukui.quick.items 1.0
 
 WidgetContainerItem {
     id: containerItem
@@ -30,55 +31,62 @@ WidgetContainerItem {
         id: widgetModel
     }
 
-    GridLayout {
-        id: mainLayout
+    StyleBackground {
         anchors.fill: parent
-        rows: containerItem.isHorizontal ? 1 : widgetModel.count
-        columns: containerItem.isHorizontal ? widgetModel.count : 1
-        rowSpacing: 0
-        columnSpacing: 0
+        // borderColor: Theme.ButtonText
+        radius: containerItem.WidgetContainer.radius
 
-        Repeater {
-            id: repeater
-            model: widgetModel
-            delegate: widgetLoaderComponent
+        GridLayout {
+            id: mainLayout
+            anchors.fill: parent
+
+            rows: containerItem.isHorizontal ? 1 : widgetModel.count
+            columns: containerItem.isHorizontal ? widgetModel.count : 1
+            rowSpacing: 4
+            columnSpacing: 4
+
+            Repeater {
+                id: repeater
+                model: widgetModel
+                delegate: widgetLoaderComponent
+            }
         }
-    }
 
-    Component {
-        id: widgetLoaderComponent
+        Component {
+            id: widgetLoaderComponent
 
-        Rectangle {
-            id: widgetParent
-            color: "#DAE3E6CC"
+            Item {
+                id: widgetParent
+                clip: true
 
-            property int index: model.index
-            property Item widgetItem: model.widgetItem
+                property int index: model.index
+                property Item widgetItem: model.widgetItem
 
-            function computeFillWidth(w) {
-                return w < 0 ? mainLayout.width : Math.min(w, mainLayout.width);
-            }
+                function computeFillWidth(w) {
+                    return w < 0 ? mainLayout.width : Math.min(w, mainLayout.width);
+                }
 
-            function computeFillHeight(h) {
-                return h < 0 ? mainLayout.height : Math.min(h, mainLayout.height);
-            }
+                function computeFillHeight(h) {
+                    return h < 0 ? mainLayout.height : Math.min(h, mainLayout.height);
+                }
 
-            Layout.fillWidth: widgetItem && widgetItem.Layout.fillWidth
-            Layout.fillHeight: widgetItem && widgetItem.Layout.fillHeight
+                Layout.fillWidth: widgetItem && widgetItem.Layout.fillWidth
+                Layout.fillHeight: widgetItem && widgetItem.Layout.fillHeight
 
-            Layout.minimumWidth: widgetItem ? computeFillWidth(widgetItem.Layout.minimumWidth) : mainLayout.width
-            Layout.minimumHeight: widgetItem ? computeFillHeight(widgetItem.Layout.minimumHeight) : mainLayout.height
+                Layout.minimumWidth: widgetItem ? computeFillWidth(widgetItem.Layout.minimumWidth) : mainLayout.width
+                Layout.minimumHeight: widgetItem ? computeFillHeight(widgetItem.Layout.minimumHeight) : mainLayout.height
 
-            Layout.maximumWidth: widgetItem ? computeFillWidth(widgetItem.Layout.maximumWidth) : mainLayout.width
-            Layout.maximumHeight: widgetItem ? computeFillHeight(widgetItem.Layout.maximumHeight) : mainLayout.height
+                Layout.maximumWidth: widgetItem ? computeFillWidth(widgetItem.Layout.maximumWidth) : mainLayout.width
+                Layout.maximumHeight: widgetItem ? computeFillHeight(widgetItem.Layout.maximumHeight) : mainLayout.height
 
-            Layout.preferredWidth: widgetItem ? computeFillWidth(widgetItem.Layout.preferredWidth) : mainLayout.width
-            Layout.preferredHeight: widgetItem ? computeFillHeight(widgetItem.Layout.preferredHeight) : mainLayout.height
+                Layout.preferredWidth: widgetItem ? computeFillWidth(widgetItem.Layout.preferredWidth) : mainLayout.width
+                Layout.preferredHeight: widgetItem ? computeFillHeight(widgetItem.Layout.preferredHeight) : mainLayout.height
 
-            onWidgetItemChanged: {
-                if (widgetItem) {
-                    widgetItem.parent = widgetParent
-                    widgetItem.anchors.fill = widgetParent
+                onWidgetItemChanged: {
+                    if (widgetItem) {
+                        widgetItem.parent = widgetParent
+                        widgetItem.anchors.fill = widgetParent
+                    }
                 }
             }
         }

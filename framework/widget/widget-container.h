@@ -4,9 +4,9 @@
 #include <QObject>
 #include <QString>
 #include <QRect>
-#include <QMargins>
 #include <QScreen>
 
+#include <ukui-quick/global.h>
 #include "widget-property.h"
 
 namespace UkuiPanel {
@@ -21,7 +21,9 @@ class WidgetContainer : public QObject
     Q_PROPERTY(QString containerId READ containerId CONSTANT FINAL)
     Q_PROPERTY(bool visible READ visible NOTIFY visibleChanged FINAL)
     Q_PROPERTY(QRect geometry READ geometry NOTIFY geometryChanged FINAL)
-    Q_PROPERTY(QMargins margins READ margins NOTIFY marginsChanged FINAL)
+    Q_PROPERTY(int radius READ radius CONSTANT FINAL)
+    Q_PROPERTY(UkuiQuick::Margin* margin READ margin CONSTANT FINAL)
+    Q_PROPERTY(UkuiQuick::Position::Pos position READ position CONSTANT FINAL)
     Q_PROPERTY(ContainerProperty::Orientation orientation READ orientation NOTIFY orientationChanged FINAL)
     Q_PROPERTY(QScreen* screen READ screen NOTIFY screenChanged FINAL)
 public:
@@ -37,8 +39,13 @@ public:
     QRect geometry() const;
     void setGeometry(QRect geometry);
 
-    QMargins margins() const;
-    void setMargins(QMargins margins);
+    int radius() const;
+    void setRadius(int radius);
+
+    UkuiQuick::Position::Pos position() const;
+    void setPosition(UkuiQuick::Position::Pos position);
+
+    UkuiQuick::Margin* margin() const;
 
     ContainerProperty::Orientation orientation() const;
     void setOrientation(ContainerProperty::Orientation o);
@@ -61,6 +68,8 @@ Q_SIGNALS:
     void marginsChanged();
     void orientationChanged();
     void screenChanged();
+    void radiusChanged();
+    void positionChanged();
 
 private:
     WidgetContainerPrivate *d {nullptr};
