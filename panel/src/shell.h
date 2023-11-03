@@ -22,6 +22,9 @@ public:
     void start();
 
 private:
+    void initRemoteConfig();
+
+private:
     QMap<QScreen*, Panel*> m_panels;
     RemoteConfig *m_remoteConfig = nullptr;
     QRemoteObjectHost m_qroHost;

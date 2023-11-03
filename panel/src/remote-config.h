@@ -53,7 +53,7 @@ private:
     bool m_panelLock;
     QStringList m_panelWidgets;
 
-    UkuiPanel::IniConfig *m_panel0Config = nullptr;
+    UkuiPanel::IniConfig *m_panelConfig = nullptr;
     UkuiPanel::WidgetConfig *m_taskManagerConfig = nullptr;
 };
 

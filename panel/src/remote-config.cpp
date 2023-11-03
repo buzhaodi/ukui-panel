@@ -20,8 +20,10 @@
  */
 
 #include "remote-config.h"
-#include <QVariant>
 #include "config-loader.h"
+
+#include <ukui-quick/global.h>
+#include <QVariant>
 
 RemoteConfig::RemoteConfig(QObject *parent) : RemoteConfigSource(parent)
         , m_mergeIcons(GeneralConfigDefine::MergeIcons::Never)
@@ -33,15 +35,31 @@ RemoteConfig::RemoteConfig(QObject *parent) : RemoteConfigSource(parent)
     qRegisterMetaType<GeneralConfigDefine::MergeIcons>("GeneralConfigDefine::MergeIcons");
     qRegisterMetaType<GeneralConfigDefine::PanelLocation>("GeneralConfigDefine::PanelLocation");
     qRegisterMetaType<GeneralConfigDefine::PanelSizePolicy>("GeneralConfigDefine::PanelSizePolicy");
-    m_panel0Config = UkuiPanel::ConfigLoader::getConfig("panel0", "panel0", "ukui-panel");
+    m_panelConfig = UkuiPanel::ConfigLoader::getGlobalConfig("panel", "ukui-panel");
     m_taskManagerConfig = UkuiPanel::ConfigLoader::getGlobalWidgetConfig("org.ukui.panel.taskManager");
-    m_mergeIcons = m_taskManagerConfig->getValue(QStringLiteral("mergeIcons")).value<GeneralConfigDefine::MergeIcons>();
-    m_panelLocation = m_panel0Config->getValue(QStringLiteral("panelLocation")).value<GeneralConfigDefine::PanelLocation>();
-    m_panelSizePolicy = m_panel0Config->getValue(QStringLiteral("panelSizePolicy")).value<GeneralConfigDefine::PanelSizePolicy>();
-    m_panelAutoHide = m_panel0Config->getValue(QStringLiteral("panelAutoHide")).toBool();
-    m_panelLock = m_panel0Config->getValue(QStringLiteral("panelLock")).toBool();
-    m_panelWidgets = m_panel0Config->getValue(QStringLiteral("widgets")).toStringList();
 
+    m_mergeIcons = m_taskManagerConfig->getValue(QStringLiteral("mergeIcons")).value<GeneralConfigDefine::MergeIcons>();
+    m_panelSizePolicy = m_panelConfig->getValue(QStringLiteral("panelSizePolicy")).value<GeneralConfigDefine::PanelSizePolicy>();
+    m_panelAutoHide = m_panelConfig->getValue(QStringLiteral("panelAutoHide")).toBool();
+    m_panelLock = m_panelConfig->getValue(QStringLiteral("panelLock")).toBool();
+    m_panelWidgets = m_panelConfig->getValue(QStringLiteral("widgets")).toStringList();
+
+    auto pos = m_panelConfig->getValue(QStringLiteral("position")).value<UkuiQuick::Position::Pos>();
+    switch (pos) {
+        case UkuiQuick::Position::Left:
+            m_panelLocation = GeneralConfigDefine::PanelLocation::Left;
+            break;
+        case UkuiQuick::Position::Top:
+            m_panelLocation = GeneralConfigDefine::PanelLocation::Top;
+            break;
+        case UkuiQuick::Position::Right:
+            m_panelLocation = GeneralConfigDefine::PanelLocation::Right;
+            break;
+        default:
+        case UkuiQuick::Position::Bottom:
+            m_panelLocation = GeneralConfigDefine::PanelLocation::Bottom;
+            break;
+    }
 }
 
 void RemoteConfig::setMergeIcons(GeneralConfigDefine::MergeIcons mergeIcons)
@@ -57,7 +75,25 @@ void RemoteConfig::setPanelLocation(GeneralConfigDefine::PanelLocation panelLoca
 {
     if (panelLocation != m_panelLocation) {
         m_panelLocation = panelLocation;
-        m_panel0Config->setValue(QStringLiteral("panelLocation"), panelLocation);
+
+        UkuiQuick::Position::Pos pos;
+        switch (m_panelLocation) {
+            default:
+            case GeneralConfigDefine::Bottom:
+                pos = UkuiQuick::Position::Bottom;
+                break;
+            case GeneralConfigDefine::Left:
+                pos = UkuiQuick::Position::Left;
+                break;
+            case GeneralConfigDefine::Top:
+                pos = UkuiQuick::Position::Top;
+                break;
+            case GeneralConfigDefine::Right:
+                pos = UkuiQuick::Position::Right;
+                break;
+        }
+
+        m_panelConfig->setValue(QStringLiteral("position"), pos);
         Q_EMIT panelLocationChanged(m_panelLocation);
     }
 }
@@ -66,7 +102,7 @@ void RemoteConfig::setPanelSizePolicy(GeneralConfigDefine::PanelSizePolicy panel
 {
     if (panelSizePolicy != m_panelSizePolicy) {
         m_panelSizePolicy = panelSizePolicy;
-        m_panel0Config->setValue(QStringLiteral("panelSizePolicy"), panelSizePolicy);
+        m_panelConfig->setValue(QStringLiteral("panelSizePolicy"), panelSizePolicy);
         Q_EMIT panelSizePolicyChanged(m_panelSizePolicy);
     }
 }
@@ -75,7 +111,7 @@ void RemoteConfig::setPanelAutoHide(bool panelAutoHide)
 {
     if (panelAutoHide != m_panelAutoHide) {
         m_panelAutoHide = panelAutoHide;
-        m_panel0Config->setValue(QStringLiteral("panelAutoHide"), panelAutoHide);
+        m_panelConfig->setValue(QStringLiteral("panelAutoHide"), panelAutoHide);
         Q_EMIT panelAutoHideChanged(m_panelAutoHide);
     }
 }
@@ -84,7 +120,7 @@ void RemoteConfig::setPanelLock(bool panelLock)
 {
     if (panelLock != m_panelLock) {
         m_panelLock = panelLock;
-        m_panel0Config->setValue(QStringLiteral("panelLock"), panelLock);
+        m_panelConfig->setValue(QStringLiteral("panelLock"), panelLock);
         Q_EMIT panelLockChanged(m_panelLock);
     }
 }
@@ -93,7 +129,7 @@ void RemoteConfig::setPanelWidgets(QStringList panelWidgets)
 {
     if (panelWidgets != m_panelWidgets) {
         m_panelWidgets = panelWidgets;
-        m_panel0Config->setValue(QStringLiteral("widgets"), panelWidgets);
+        m_panelConfig->setValue(QStringLiteral("widgets"), panelWidgets);
         Q_EMIT panelWidgetsChanged(m_panelWidgets);
     }
 }

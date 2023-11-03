@@ -49,16 +49,13 @@ Panel::Panel(QScreen *screen, const QString &id, QWindow *parent)
     loadContainerItem();
     initWidgets();
 
-//    connect(m_config, &IniConfig::configChanged, this, &Panel::initContainer);
     KWindowEffects::enableBlurBehind(this);
 
-    // test
-    auto button = new QPushButton();
-    button->resize(200, 100);
-    connect(button, &QPushButton::clicked, this, [this] {
-        setPosition(UkuiQuick::Position::Pos(m_container->position() - 1));
+    connect(m_config, &IniConfig::configChanged, this, [this] (const QString &key) {
+        if (key == QStringLiteral("position")) {
+            setPosition(UkuiQuick::Position::Pos(m_config->getValue(key).toInt()));
+        }
     });
-    button->show();
 }
 
 void Panel::setPanelScreen(QScreen *screen)
@@ -127,6 +124,7 @@ void Panel::initContainer()
 
     // position
     setPosition(UkuiQuick::Position::Pos(map.value(QStringLiteral("position"))));
+    m_config->setValue(QStringLiteral("position"), UkuiQuick::Position::Pos(map.value(QStringLiteral("position"))));
 }
 
 void Panel::setPosition(UkuiQuick::Position::Pos position)
@@ -143,8 +141,6 @@ void Panel::setPosition(UkuiQuick::Position::Pos position)
     } else {
         m_container->setOrientation(ContainerProperty::Horizontal);
     }
-
-    m_config->setValue("position", position);
 }
 
 void Panel::loadContainerItem()

@@ -11,11 +11,7 @@ using namespace UkuiPanel;
 
 Shell::Shell(QObject *parent) : QObject(parent)
 {
-    m_remoteConfig = new RemoteConfig(this);
-    QString display = QCoreApplication::instance()->property("display").toString();
-    QUrl address(QStringLiteral("local:ukui-panel-config-")  + QString(qgetenv("USER")) + display);
-    m_qroHost.setHostUrl(address);
-    qDebug() << "Init remote status object:" << m_qroHost.enableRemoting<RemoteConfigSourceAPI>(m_remoteConfig);
+
 }
 
 void Shell::start()
@@ -31,6 +27,9 @@ void Shell::start()
             panel->show();
         }
     }
+
+    initRemoteConfig();
+
     connect(qApp, &QGuiApplication::screenAdded, this, [&](QScreen *screen){
         if(!m_panels.contains(screen)) {
             panel = new Panel(screen, QString("panel%1").arg(m_panels.size()));
@@ -43,4 +42,13 @@ void Shell::start()
             delete m_panels.take(screen);
         }
     });
+}
+
+void Shell::initRemoteConfig()
+{
+    m_remoteConfig = new RemoteConfig(this);
+    QString display = QCoreApplication::instance()->property("display").toString();
+    QUrl address(QStringLiteral("local:ukui-panel-config-")  + QString(qgetenv("USER")) + display);
+    m_qroHost.setHostUrl(address);
+    qDebug() << "Init remote status object:" << m_qroHost.enableRemoting<RemoteConfigSourceAPI>(m_remoteConfig);
 }
