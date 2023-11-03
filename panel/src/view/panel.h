@@ -23,6 +23,7 @@ public:
 private Q_SLOTS:
     void onScreenGeometryChanged(const QRect &geometry);
     void setPosition(UkuiQuick::Position::Pos position);
+    void setPanelSize(int size);
 
 private:
     void initContainer();

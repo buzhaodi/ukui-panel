@@ -7,12 +7,14 @@
 #include <QPushButton>
 #include <QMapIterator>
 #include <KWindowEffects>
+#include <utility>
 
 #include "widget.h"
 #include "widget-loader.h"
 #include "widget-item.h"
 #include "config-loader.h"
 #include "widget-container-item.h"
+#include "general-config-define.h"
 
 #define DEFAULT_PANEL_SIZE 48
 static const QString WIDGETS_KEY = QStringLiteral("widgets");
@@ -25,6 +27,17 @@ static const QStringList DEFAULT_LOADING_WIDGETS = {QStringLiteral("org.ukui.men
 };
 
 namespace UkuiPanel {
+
+class NumberSetting
+{
+public:
+    NumberSetting(QString k, int d, int l, int r) : key(std::move(k)), defaultValue(d), min(l), max(r) {}
+
+    QString key;
+    int defaultValue {0};
+    int min {0};
+    int max {0};
+};
 
 Panel::Panel(QScreen *screen, const QString &id, QWindow *parent)
   : UkuiQuick::SharedEngineView(parent),
@@ -50,10 +63,28 @@ Panel::Panel(QScreen *screen, const QString &id, QWindow *parent)
     initWidgets();
 
     KWindowEffects::enableBlurBehind(this);
+    kdk::WindowManager::setSkipSwitcher(this, true);
+    kdk::WindowManager::setSkipTaskBar(this, true);
 
     connect(m_config, &IniConfig::configChanged, this, [this] (const QString &key) {
         if (key == QStringLiteral("position")) {
             setPosition(UkuiQuick::Position::Pos(m_config->getValue(key).toInt()));
+        } else if (key == QStringLiteral("panelSizePolicy")) {
+            auto policy = m_config->getValue(key).value<GeneralConfigDefine::PanelSizePolicy>();
+            switch (policy) {
+                default:
+                case GeneralConfigDefine::Small:
+                    setPanelSize(DEFAULT_PANEL_SIZE);
+                    break;
+                case GeneralConfigDefine::Medium:
+                    setPanelSize(72);
+                    break;
+                case GeneralConfigDefine::Large:
+                    setPanelSize(92);
+                    break;
+                case GeneralConfigDefine::Custom:
+                    break;
+            }
         }
     });
 }
@@ -83,29 +114,30 @@ void Panel::onScreenGeometryChanged(const QRect &geometry)
 void Panel::initContainer()
 {
     // border, margin
-    // [key, default value]
-    QMap<QString, int> map;
-    map.insert(QStringLiteral("radius"), 0);
-    // position的默认值应该为bottom，此处不做处理
-    map.insert(QStringLiteral("position"), UkuiQuick::Position::Pos::Left);
-    map.insert(QStringLiteral("leftMargin"), 0);
-    map.insert(QStringLiteral("topMargin"), 0);
-    map.insert(QStringLiteral("rightMargin"), 0);
-    map.insert(QStringLiteral("bottomMargin"), 0);
-    map.insert(QStringLiteral("leftPadding"), 0);
-    map.insert(QStringLiteral("topPadding"), 0);
-    map.insert(QStringLiteral("rightPadding"), 0);
-    map.insert(QStringLiteral("bottomPadding"), 0);
-    map.insert(QStringLiteral("panelSize"), DEFAULT_PANEL_SIZE);
+    QList<NumberSetting> list;
+    list.append({QStringLiteral("radius"),0, 0, 24});
+    list.append({QStringLiteral("leftMargin"), 0, 0, 512});
+    list.append({QStringLiteral("topMargin"), 0, 0, 512});
+    list.append({QStringLiteral("rightMargin"), 0, 0, 512});
+    list.append({QStringLiteral("bottomMargin"), 0, 0, 512});
+    list.append({QStringLiteral("leftPadding"), 2, 0, 48});
+    list.append({QStringLiteral("topPadding"), 2, 0, 48});
+    list.append({QStringLiteral("rightPadding"), 2, 0, 48});
+    list.append({QStringLiteral("bottomPadding"), 2, 0, 48});
+    list.append({QStringLiteral("panelSize"), DEFAULT_PANEL_SIZE, DEFAULT_PANEL_SIZE, 128});
+    list.append({QStringLiteral("position"), UkuiQuick::Position::Pos::Bottom, UkuiQuick::Position::Pos::Left, UkuiQuick::Position::Pos::Bottom});
+    list.append({QStringLiteral("panelSizePolicy"), GeneralConfigDefine::Small, GeneralConfigDefine::Small, GeneralConfigDefine::Custom});
 
-    QStringList keys = map.keys();
-    for (const auto &key : keys) {
-        QVariant var = m_config->getValue(key);
-        if (var.isNull() || var.toInt() < map.value(key)) {
-            m_config->setValue(key, map.value(key));
-        } else {
-            map.insert(key, var.toInt());
+    QMap<QString, int> map;
+    for (const auto &item : list) {
+        QVariant var = m_config->getValue(item.key);
+        int v = var.toInt();
+        if (var.isNull() || (v < item.min || v > item.max)) {
+            v = item.defaultValue;
+            m_config->setValue(item.key, item.defaultValue);
         }
+
+        map.insert(item.key, v);
     }
 
     // panelSize
@@ -124,7 +156,6 @@ void Panel::initContainer()
 
     // position
     setPosition(UkuiQuick::Position::Pos(map.value(QStringLiteral("position"))));
-    m_config->setValue(QStringLiteral("position"), UkuiQuick::Position::Pos(map.value(QStringLiteral("position"))));
 }
 
 void Panel::setPosition(UkuiQuick::Position::Pos position)
@@ -141,6 +172,23 @@ void Panel::setPosition(UkuiQuick::Position::Pos position)
     } else {
         m_container->setOrientation(ContainerProperty::Horizontal);
     }
+}
+
+void Panel::setPanelSize(int size)
+{
+    if (size == m_panelSize) {
+        return;
+    }
+
+    if (size < DEFAULT_PANEL_SIZE) {
+        size = DEFAULT_PANEL_SIZE;
+    } else if (size > 128) {
+        size = 128;
+    }
+
+    m_panelSize = size;
+    updateGeometry();
+    m_config->setValue(QStringLiteral("panelSize"), m_panelSize);
 }
 
 void Panel::loadContainerItem()
