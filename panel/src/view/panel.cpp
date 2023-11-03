@@ -6,6 +6,7 @@
 #include <KWindowSystem>
 #include <QPushButton>
 #include <QMapIterator>
+#include <KWindowEffects>
 
 #include "widget.h"
 #include "widget-loader.h"
@@ -49,6 +50,7 @@ Panel::Panel(QScreen *screen, const QString &id, QWindow *parent)
     initWidgets();
 
 //    connect(m_config, &IniConfig::configChanged, this, &Panel::initContainer);
+    KWindowEffects::enableBlurBehind(this);
 
     // test
     auto button = new QPushButton();
@@ -93,6 +95,10 @@ void Panel::initContainer()
     map.insert(QStringLiteral("topMargin"), 0);
     map.insert(QStringLiteral("rightMargin"), 0);
     map.insert(QStringLiteral("bottomMargin"), 0);
+    map.insert(QStringLiteral("leftPadding"), 0);
+    map.insert(QStringLiteral("topPadding"), 0);
+    map.insert(QStringLiteral("rightPadding"), 0);
+    map.insert(QStringLiteral("bottomPadding"), 0);
     map.insert(QStringLiteral("panelSize"), DEFAULT_PANEL_SIZE);
 
     QStringList keys = map.keys();
@@ -114,6 +120,10 @@ void Panel::initContainer()
     m_container->margin()->setTop(map.value(QStringLiteral("topMargin")));
     m_container->margin()->setRight(map.value(QStringLiteral("rightMargin")));
     m_container->margin()->setBottom(map.value(QStringLiteral("bottomMargin")));
+    m_container->padding()->setLeft(map.value(QStringLiteral("leftPadding")));
+    m_container->padding()->setTop(map.value(QStringLiteral("topPadding")));
+    m_container->padding()->setRight(map.value(QStringLiteral("rightPadding")));
+    m_container->padding()->setBottom(map.value(QStringLiteral("bottomPadding")));
 
     // position
     setPosition(UkuiQuick::Position::Pos(map.value(QStringLiteral("position"))));

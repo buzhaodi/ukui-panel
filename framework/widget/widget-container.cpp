@@ -17,6 +17,7 @@ public:
     QRect geometry;
     QScreen *screen {nullptr};
     UkuiQuick::Margin *margin {nullptr};
+    UkuiQuick::Margin *padding {nullptr};
     UkuiQuick::Position::Pos position {UkuiQuick::Position::NoPosition};
 
     ContainerProperty::Orientation orientation {ContainerProperty::Horizontal};
@@ -30,6 +31,7 @@ WidgetContainer::WidgetContainer(const QString &appid, const QString &containerI
     d->appid = appid;
     d->containerId = containerId;
     d->margin = new UkuiQuick::Margin(this);
+    d->padding = new UkuiQuick::Margin(this);
     qRegisterMetaType<ContainerProperty::Orientation>("ContainerProperty::Orientation");
     qRegisterMetaType<WidgetContainer*>("WidgetContainer*");
 }
@@ -146,6 +148,11 @@ void WidgetContainer::setGeometry(QRect geometry)
 UkuiQuick::Margin* WidgetContainer::margin() const
 {
     return d->margin;
+}
+
+UkuiQuick::Margin *WidgetContainer::padding() const
+{
+    return d->padding;
 }
 
 QScreen *WidgetContainer::screen() const

@@ -33,12 +33,21 @@ WidgetContainerItem {
 
     StyleBackground {
         anchors.fill: parent
-        // borderColor: Theme.ButtonText
+        borderColor: Theme.ButtonText
+        borderAlpha: 0.25
+        border.width: 1
         radius: containerItem.WidgetContainer.radius
 
         GridLayout {
             id: mainLayout
             anchors.fill: parent
+            anchors.margins: 2
+            anchors {
+                leftMargin: containerItem.WidgetContainer.padding.left
+                topMargin: containerItem.WidgetContainer.padding.top
+                rightMargin: containerItem.WidgetContainer.padding.right
+                bottomMargin: containerItem.WidgetContainer.padding.bottom
+            }
 
             rows: containerItem.isHorizontal ? 1 : widgetModel.count
             columns: containerItem.isHorizontal ? widgetModel.count : 1
