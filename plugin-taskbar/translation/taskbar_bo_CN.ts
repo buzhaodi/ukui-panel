@@ -2,15 +2,53 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="bo_CN">
 <context>
-    <name>UKUITaskBar</name>
+    <name>PipeWireCore</name>
     <message>
-        <location filename="../ukuitaskbar.cpp" line="1167"/>
-        <source>Drop Error</source>
+        <location filename="../window-thumbnail/pipewire-core.cpp" line="67"/>
+        <source>Failed to create PipeWire context</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ukuitaskbar.cpp" line="1168"/>
-        <source>File/URL &apos;%1&apos; cannot be embedded into QuickLaunch for now</source>
+        <location filename="../window-thumbnail/pipewire-core.cpp" line="74"/>
+        <source>Failed to connect PipeWire context</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../window-thumbnail/pipewire-core.cpp" line="80"/>
+        <source>Failed to start main PipeWire loop</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ThumbnailView</name>
+    <message>
+        <location filename="../windowThumbnailView.cpp" line="362"/>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../windowThumbnailView.cpp" line="370"/>
+        <source>Restore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../windowThumbnailView.cpp" line="378"/>
+        <source>Maximize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../windowThumbnailView.cpp" line="387"/>
+        <source>Minimize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../windowThumbnailView.cpp" line="394"/>
+        <source>Keep above</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../windowThumbnailView.cpp" line="404"/>
+        <source>Unset keep above</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -77,70 +115,65 @@
         <translation type="vanished">ཁ་རྒྱག་པ།&amp;C</translation>
     </message>
     <message>
-        <location filename="../ukuitaskbutton.cpp" line="480"/>
         <source>delete from quicklaunch</source>
-        <translation>ལས་འགན་སྡེ་ནས་གཏན་འཇགས་འདོར་བ།</translation>
+        <translation type="vanished">ལས་འགན་སྡེ་ནས་གཏན་འཇགས་འདོར་བ།</translation>
+    </message>
+    <message>
+        <location filename="../ukuitaskbutton.cpp" line="481"/>
+        <source>Unpin from taskbar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ukuitaskbutton.cpp" line="484"/>
+        <source>Pin to taskbar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ukuitaskbutton.cpp" line="537"/>
+        <source>close</source>
+        <translation type="unfinished">ཁ་རྒྱག</translation>
     </message>
 </context>
 <context>
     <name>UKUITaskGroup</name>
     <message>
-        <location filename="../ukuitaskgroup.cpp" line="148"/>
-        <source>Group</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../ukuitaskgroup.cpp" line="163"/>
         <source>delete from taskbar</source>
-        <translation>ལས་འགན་སྡེ་ནས་གཏན་འཇགས་འདོར་བ།</translation>
+        <translation type="vanished">ལས་འགན་སྡེ་ནས་གཏན་འཇགས་འདོར་བ།</translation>
     </message>
     <message>
-        <location filename="../ukuitaskgroup.cpp" line="166"/>
         <source>add to taskbar</source>
-        <translation>ལས་འགན་སྡེ་རུ་ཁ་སྣོན་བྱེད་པ།</translation>
+        <translation type="vanished">ལས་འགན་སྡེ་རུ་ཁ་སྣོན་བྱེད་པ།</translation>
     </message>
     <message>
-        <location filename="../ukuitaskgroup.cpp" line="136"/>
         <source>close</source>
-        <translation>ཁ་རྒྱག</translation>
+        <translation type="vanished">ཁ་རྒྱག</translation>
     </message>
 </context>
 <context>
     <name>UKUITaskWidget</name>
     <message>
-        <location filename="../ukuitaskwidget.cpp" line="328"/>
-        <source>Widget</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../ukuitaskwidget.cpp" line="331"/>
         <source>close</source>
-        <translation>ཁ་རྒྱག</translation>
+        <translation type="vanished">ཁ་རྒྱག</translation>
     </message>
     <message>
-        <location filename="../ukuitaskwidget.cpp" line="332"/>
         <source>restore</source>
-        <translation>སླར་གསོ།</translation>
+        <translation type="vanished">སླར་གསོ།</translation>
     </message>
     <message>
-        <location filename="../ukuitaskwidget.cpp" line="334"/>
         <source>maximaze</source>
-        <translation>ཆེ་སྒྱུར།</translation>
+        <translation type="vanished">ཆེ་སྒྱུར།</translation>
     </message>
     <message>
-        <location filename="../ukuitaskwidget.cpp" line="337"/>
         <source>minimize</source>
-        <translation>ཆུང་སྒྱུར།</translation>
+        <translation type="vanished">ཆུང་སྒྱུར།</translation>
     </message>
     <message>
-        <location filename="../ukuitaskwidget.cpp" line="338"/>
         <source>above</source>
-        <translation>ཡན་ཆད།</translation>
+        <translation type="vanished">ཡན་ཆད།</translation>
     </message>
     <message>
-        <location filename="../ukuitaskwidget.cpp" line="339"/>
         <source>clear</source>
-        <translation>གཙང་སེལ།</translation>
+        <translation type="vanished">གཙང་སེལ།</translation>
     </message>
 </context>
 </TS>

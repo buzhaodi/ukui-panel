@@ -2,85 +2,76 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="zh_CN">
 <context>
-    <name>UKUITaskBar</name>
+    <name>PipeWireCore</name>
     <message>
-        <location filename="../ukuitaskbar.cpp" line="1167"/>
-        <source>Drop Error</source>
-        <translation type="unfinished"></translation>
+        <location filename="../window-thumbnail/pipewire-core.cpp" line="67"/>
+        <source>Failed to create PipeWire context</source>
+        <translation>创建PipeWire上下文失败</translation>
     </message>
     <message>
-        <location filename="../ukuitaskbar.cpp" line="1168"/>
-        <source>File/URL &apos;%1&apos; cannot be embedded into QuickLaunch for now</source>
-        <translation type="unfinished"></translation>
+        <location filename="../window-thumbnail/pipewire-core.cpp" line="74"/>
+        <source>Failed to connect PipeWire context</source>
+        <translation>连接PipeWire上下文失败</translation>
+    </message>
+    <message>
+        <location filename="../window-thumbnail/pipewire-core.cpp" line="80"/>
+        <source>Failed to start main PipeWire loop</source>
+        <translation>开启PipeWire主循环失败</translation>
+    </message>
+</context>
+<context>
+    <name>ThumbnailView</name>
+    <message>
+        <location filename="../windowThumbnailView.cpp" line="362"/>
+        <source>Close</source>
+        <translation>退出</translation>
+    </message>
+    <message>
+        <location filename="../windowThumbnailView.cpp" line="370"/>
+        <source>Restore</source>
+        <translation>恢复</translation>
+    </message>
+    <message>
+        <location filename="../windowThumbnailView.cpp" line="378"/>
+        <source>Maximize</source>
+        <translation>最大化</translation>
+    </message>
+    <message>
+        <location filename="../windowThumbnailView.cpp" line="387"/>
+        <source>Minimize</source>
+        <translation>最小化</translation>
+    </message>
+    <message>
+        <location filename="../windowThumbnailView.cpp" line="394"/>
+        <source>Keep above</source>
+        <translation>置顶</translation>
+    </message>
+    <message>
+        <location filename="../windowThumbnailView.cpp" line="404"/>
+        <source>Unset keep above</source>
+        <translation>取消置顶</translation>
     </message>
 </context>
 <context>
     <name>UKUITaskButton</name>
     <message>
-        <location filename="../ukuitaskbutton.cpp" line="480"/>
         <source>delete from quicklaunch</source>
-        <translation type="unfinished">从任务栏取消固定</translation>
-    </message>
-</context>
-<context>
-    <name>UKUITaskGroup</name>
-    <message>
-        <location filename="../ukuitaskgroup.cpp" line="148"/>
-        <source>Group</source>
-        <translation>组</translation>
+        <translation type="obsolete">从任务栏取消固定</translation>
     </message>
     <message>
-        <location filename="../ukuitaskgroup.cpp" line="163"/>
-        <source>delete from taskbar</source>
+        <location filename="../ukuitaskbutton.cpp" line="481"/>
+        <source>Unpin from taskbar</source>
         <translation>从任务栏取消固定</translation>
     </message>
     <message>
-        <location filename="../ukuitaskgroup.cpp" line="166"/>
-        <source>add to taskbar</source>
+        <location filename="../ukuitaskbutton.cpp" line="484"/>
+        <source>Pin to taskbar</source>
         <translation>固定到任务栏</translation>
     </message>
     <message>
-        <location filename="../ukuitaskgroup.cpp" line="136"/>
+        <location filename="../ukuitaskbutton.cpp" line="537"/>
         <source>close</source>
         <translation>退出</translation>
-    </message>
-</context>
-<context>
-    <name>UKUITaskWidget</name>
-    <message>
-        <location filename="../ukuitaskwidget.cpp" line="328"/>
-        <source>Widget</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../ukuitaskwidget.cpp" line="331"/>
-        <source>close</source>
-        <translation>退出</translation>
-    </message>
-    <message>
-        <location filename="../ukuitaskwidget.cpp" line="332"/>
-        <source>restore</source>
-        <translation>恢复</translation>
-    </message>
-    <message>
-        <location filename="../ukuitaskwidget.cpp" line="334"/>
-        <source>maximaze</source>
-        <translation>最大化</translation>
-    </message>
-    <message>
-        <location filename="../ukuitaskwidget.cpp" line="337"/>
-        <source>minimize</source>
-        <translation>最小化</translation>
-    </message>
-    <message>
-        <location filename="../ukuitaskwidget.cpp" line="338"/>
-        <source>above</source>
-        <translation>置顶</translation>
-    </message>
-    <message>
-        <location filename="../ukuitaskwidget.cpp" line="339"/>
-        <source>clear</source>
-        <translation>取消置顶</translation>
     </message>
 </context>
 </TS>
