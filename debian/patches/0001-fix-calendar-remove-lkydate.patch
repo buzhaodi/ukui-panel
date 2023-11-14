@@ -1,0 +1,32 @@
+From: Mouse Zhang <mousezhang@openkylin.top>
+Date: Tue, 14 Nov 2023 13:50:50 +0800
+Subject: fix(calendar): remove -lkydate
+
+---
+ plugin-calendar/CMakeLists.txt | 6 ------
+ 1 file changed, 6 deletions(-)
+
+diff --git a/plugin-calendar/CMakeLists.txt b/plugin-calendar/CMakeLists.txt
+index 6076b53..a000ec6 100644
+--- a/plugin-calendar/CMakeLists.txt
++++ b/plugin-calendar/CMakeLists.txt
+@@ -48,11 +48,6 @@ pkg_check_modules(CALENDAR_DEPS REQUIRED glib-2.0)
+ link_libraries(glib-2.0.so)
+ 
+ 
+-pkg_check_modules(KYSDKSYSTIME_PKG kysdk-systime)
+-include_directories(${KYSDKSYSTIME_PKG_INCLUDE_DIRS})
+-link_directories(${KYSDKSYSTIME_PKG_LIBRARY_DIRS})
+-link_libraries(kydate.so)
+-
+ pkg_check_modules(KYSDKQTWIDGETS_PKG kysdk-qtwidgets)
+ include_directories(${KYSDKQTWIDGETS_PKG_INCLUDE_DIRS})
+ link_directories(${KYSDKQTWIDGETS_PKG_LIBRARY_DIRS})
+@@ -63,7 +58,6 @@ include_directories(${KYSDKWAYLANDHELPER_PKG_INCLUDE_DIRS})
+ link_directories(${KYSDKWAYLANDHELPER_PKG_LIBRARY_DIRS})
+ link_libraries(kysdk-waylandhelper.so)
+ 
+-message("${KYSDKWAYLANDHELPER_PKG_LIBRARY_DIRS}")
+ include_directories(${CALENDAR_DEPS_INCLUDE_DIRS})
+ 
+ ADD_DEFINITIONS(-DQT_NO_KEYWORDS)
