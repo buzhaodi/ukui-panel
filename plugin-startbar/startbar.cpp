@@ -74,21 +74,11 @@ UKUIStartBarWidget::UKUIStartBarWidget( IUKUIPanelPlugin *plugin, QWidget* paren
     realign();
 }
 
-void UKUIStartBarWidget::translator(){
-    m_translator = new QTranslator(this);
-     QString locale = QLocale::system().name();
-     if (locale == "zh_CN"){
-         if (m_translator->load(QM_INSTALL))
-             qApp->installTranslator(m_translator);
-         else
-             qDebug() <<PLUGINNAME<<"Load translations file" << locale << "failed!";
-     } else if (locale == "bo_CN") {
-         if (m_translator->load(BO_QM_INSTALL)) {
-             qApp->installTranslator(m_translator);
-         } else {
-             qDebug() <<PLUGINNAME<<"Load translations file" << locale << "failed!";
-         }
-     }
+void UKUIStartBarWidget::translator()
+{
+    QTranslator *translator = new QTranslator(this);
+    translator->load(QLocale(), "startbar", "_", STARTBAR_TRANSLATION_DIR);
+    QCoreApplication::installTranslator(translator);
 }
 
 UKUIStartBarWidget::~UKUIStartBarWidget()

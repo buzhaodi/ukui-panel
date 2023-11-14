@@ -141,21 +141,21 @@ LunarCalendarWidget::LunarCalendarWidget(QWidget *parent) : QWidget(parent)
         m_fontName = style_settings->get(SYSTEM_FONT).toString();
         qDebug() << m_fontName;
         m_font.setFamily(m_fontName);
+        connect(style_settings, &QGSettings::changed, this, [=] (const QString &key){
+            if (key == STYLE_NAME) {
+                dark_style = stylelist.contains(style_settings->get(STYLE_NAME).toString());
+                _timeUpdate();
+                setColor(dark_style);
+            } else if (key == SYSTEM_FONT){
+                m_fontName = style_settings->get(SYSTEM_FONT).toString();
+                qDebug() << m_fontName;
+                m_font.setFamily(m_fontName);
+            } else {
+                qDebug()<<"key!=STYLE_NAME";
+            }
+        });
     }
 
-    connect(style_settings, &QGSettings::changed, this, [=] (const QString &key){
-        if(key==STYLE_NAME){
-            dark_style=stylelist.contains(style_settings->get(STYLE_NAME).toString());
-            _timeUpdate();
-            setColor(dark_style);
-        }else if(key == SYSTEM_FONT){
-            m_fontName = style_settings->get(SYSTEM_FONT).toString();
-            qDebug() << m_fontName;
-            m_font.setFamily(m_fontName);
-        }else{
-            qDebug()<<"key!=STYLE_NAME";
-        }
-    });
 
 
 

@@ -39,7 +39,7 @@
 
 int main(int argc, char *argv[])
 {
-    initUkuiLog4qt("ukui-panel");
+    // initUkuiLog4qt("ukui-panel");
     qDebug()<<"Main :: ukui-panel start"<<QDateTime::currentDateTime();
     QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
     QApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);

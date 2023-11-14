@@ -306,12 +306,14 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
     if (m_interface->isValid()) {
         QDBusReply<bool> status = m_interface->call("get_current_tabletmode");
         setPanelHide(status);
-        QDBusConnection::sessionBus().connect("com.kylin.statusmanager.interface","/",
-                                 "com.kylin.statusmanager.interface","mode_change_signal",
-                                 this,SLOT(setPanelHide(bool)));
     } else {
+        qWarning()<<"Cann't connect kylin-status-manager";
         setPanelHide(false);
     }
+    QDBusConnection::sessionBus().connect("com.kylin.statusmanager.interface","/",
+                             "com.kylin.statusmanager.interface","mode_change_signal",
+                             this,SLOT(setPanelHide(bool)));
+
     qDebug()<<"Panel :: show UKuiPanel finished";	
     //给session发信号，告知任务栏已经启动完成，可以启动下一个组件
     QDBusInterface interface(UKUI_SERVICE,
@@ -449,7 +451,20 @@ void UKUIPanel::ensureVisible()
 void UKUIPanel::primaryChangedSlot(int x, int y, int w, int h, int r)
 {
     qDebug() << " primaryChanged from USD " << x << y << w << h << r;
-    m_primaryScreenGeometry = QRect(x, y, w, h);
+    if (QGuiApplication::screens().size() < 1) {
+        qWarning() << "No Valid Screen !!!";
+        return;
+    }
+
+    if (QGuiApplication::screens().at(0)->geometry().width() != w
+            || QGuiApplication::screens().at(0)->geometry().height() != h)
+    {
+        qWarning() << "The Screen size obtained from USD and QGuiApplication dose not match,Follow QGuiApplication !!";
+        qWarning() << "---------From USD             " << x << y << w << h << r;
+        qWarning() << "---------From QGuiApplication " << QGuiApplication::screens().at(0)->geometry();
+    }
+
+    m_primaryScreenGeometry = QGuiApplication::screens().at(0)->geometry();
     realign();
 }
 
@@ -649,6 +664,7 @@ void UKUIPanel::setPanelGeometry(bool animate)
             kdk::WindowManager::setGeometry(this->windowHandle(), rect);
         }
     }
+
     QDBusMessage message =QDBusMessage::createSignal("/panel/position", "org.ukui.panel", "UKuiPanelPosition");
     QList<QVariant> args;
     args.append(m_primaryScreenGeometry.x());
@@ -886,7 +902,8 @@ void UKUIPanel::setPosition(int screen, IUKUIPanel::Position position, bool save
 
     realign();
     m_gsettings->set(PANEL_POSITION_KEY,position);
-    setPanelGeometry(true);
+    QRect rect = caculPanelGeometry(m_primaryScreenGeometry);
+    kdk::WindowManager::setGeometry(this->windowHandle(), rect);
 }
 
 void UKUIPanel::setAlignment(Alignment value, bool save)

@@ -675,7 +675,7 @@ public:
     QGSettings *m_transparencyGsettings;
     QTimer *m_time;
 
-    QDBusInterface *m_interface;
+    QDBusInterface *m_interface = nullptr;
 
 };
 

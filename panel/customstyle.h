@@ -151,13 +151,13 @@ public:
      */
     virtual QRect subElementRect(QStyle::SubElement element, const QStyleOption *option, const QWidget *widget = nullptr) const;
 
-signals:
+    void setOpacity(int alpha);
 
-public slots:
 private:
     QString m_pluginName;
     bool m_multileWindow = false;
     bool m_isDarkStyle;
     QGSettings *m_gsettings;
+    int m_alpha;
 };
 #endif // CUSTOMSTYLE_H

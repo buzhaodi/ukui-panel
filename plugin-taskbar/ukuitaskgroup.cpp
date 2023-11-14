@@ -1,667 +1,608 @@
-﻿/* BEGIN_COMMON_COPYRIGHT_HEADER
- * (c)LGPL2+
+/*
  *
- * Copyright: 2011 Razor team
- *            2014 LXQt team
- * Authors:
- *   Alexander Sokoloff <sokoloff.a@gmail.com>
- *   Maciej Płaza <plaza.maciej@gmail.com>
- *   Kuzma Shapran <kuzma.shapran@gmail.com>
+ *  * Copyright (C) 2023, KylinSoft Co., Ltd.
+ *  *
+ *  * This program is free software: you can redistribute it and/or modify
+ *  * it under the terms of the GNU General Public License as published by
+ *  * the Free Software Foundation, either version 3 of the License, or
+ *  * (at your option) any later version.
+ *  *
+ *  * This program is distributed in the hope that it will be useful,
+ *  * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  * GNU General Public License for more details.
+ *  *
+ *  * You should have received a copy of the GNU General Public License
+ *  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *  *
+ *  * Authors: Nicole <buxiaoqing@kylinos.cn>
  *
- * Copyright: 2019 Tianjin KYLIN Information Technology Co., Ltd. *
- *
- * This program or library is free software; you can redistribute it
- * and/or modify it under the terms of the GNU Lesser General Public
- * License as published by the Free Software Foundation; either
- * version 2.1 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Lesser General Public License for more details.
-
- * You should have received a copy of the GNU Lesser General
- * Public License along with this library; if not, write to the
- * Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301 USA
- *
- * END_COMMON_COPYRIGHT_HEADER */
+ */
 
 #include "ukuitaskgroup.h"
-
+#include "../panel/common/common.h"
+#include <QDBusVariant>
+#include <QToolTip>
 #include <XdgDesktopFile>
 
-UKUITaskGroup::UKUITaskGroup(QuickLaunchAction * act, IUKUIPanelPlugin * plugin, UKUITaskBar * parent)
-    : UKUITaskButton(act, plugin, parent),
-      m_plugin(plugin),
-      m_act(act),
-      m_parent(parent)
-{
-    m_statFlag = false;
-    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    setAcceptDrops(true);
-    /*设置快速启动栏的按键不接受焦点*/
-    setFocusPolicy(Qt::NoFocus);
-    setAutoRaise(true);
+#define SMALL_PANEL_SIZE   46
+#define MIDDLE_PANEL_SIZE  70
+#define LARGE_PANEL_SIZE   92
 
-    setDefaultAction(m_act);
-    m_act->setParent(this);
-
-    /*设置快速启动栏的菜单项*/
-    const QByteArray id(PANEL_SETTINGS);
-    m_gsettings = new QGSettings(id);
-    toDoModifyQuicklaunchMenuAction(true);
-    connect(m_gsettings, &QGSettings::changed, this, [=] (const QString &key){
-                if(key == PANEL_POSITION_KEY){
-                    toDoModifyQuicklaunchMenuAction(true);
-                }
-            });
-    setContextMenuPolicy(Qt::CustomContextMenu);
-    setIconSize(QSize(m_plugin->panel()->iconSize(), m_plugin->panel()->iconSize()));
-
-    m_fileName = act->m_settingsMap["desktop"];
-    this->setStyle(new CustomStyle());
-    repaint();
-}
-
-UKUITaskGroup::UKUITaskGroup(const QString &groupName, const WindowId& window, UKUITaskBar *parent)
-    : UKUITaskButton(groupName, window, parent, parent),
-    m_groupName(groupName),
-    m_popup(new UKUIGroupPopup(this)),
-    m_preventPopup(false),
+UKUITaskGroup::UKUITaskGroup(const QString &groupName, const QString & desktopFileName, QWidget *parent) :
+    QWidget(parent),
     m_timer(new QTimer(this)),
+    m_groupName(groupName),
+    m_desktopFileName(desktopFileName),
     m_parent(parent)
 {
-    Q_ASSERT(parent);
-    m_taskGroupStatus = NORMAL;
+    m_layout.reset(new UKUi::GridLayout(this));
+    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    realign();
 
-    initSdkDesktopFileName(window);
+    QDBusConnection::sessionBus().connect(QString("org.ukui.panel.daemon"), QString("/panel/cornermark"),
+                                          "org.ukui.panel.daemon", "appsCornerMarkChanged",
+                                          this, SLOT(appsCornerMarkChangedSlot(QString, int)));
+    const QByteArray id(PANEL_SETTINGS);
+    if (QGSettings::isSchemaInstalled(id)) {
+        m_gsettings.reset(new QGSettings(id));
 
-    initActionsInRightButtonMenu();
-    refreshIconsGeometry();
-    getThumbnailIfAvailable();
+        if (m_gsettings->keys().contains(GROUPING_ENABLE)) {
+            m_isGrouping = m_gsettings->get(GROUPING_ENABLE).toBool();
+        }
+        if (m_gsettings->keys().contains(PANEL_POSITION_KEY)) {
+            m_panelPosition = m_gsettings->get(PANEL_POSITION_KEY).toInt();
+        }
+        if (m_gsettings->keys().contains(PANEL_SIZE_KEY)) {
+            m_panelSize = m_gsettings->get(PANEL_SIZE_KEY).toInt();
+        }
+        if (m_gsettings->keys().contains(TASKBAR_BTN_SPAN)) {
+            m_buttonsSpan = m_gsettings->get((TASKBAR_BTN_SPAN)).toInt();
+        }
 
-    connect(this, SIGNAL(clicked(bool)), this, SLOT(onClicked(bool)));
-    connect(WindowManager::self(), &WindowManager::activeWindowChanged, this, &UKUITaskGroup::onActiveWindowChanged);
-    connect(parent, &UKUITaskBar::refreshIconGeometry, this, &UKUITaskGroup::refreshIconsGeometry);
-    connect(parent, &UKUITaskBar::buttonStyleRefreshed, this, &UKUITaskGroup::setToolButtonsStyle);
-    connect(parent, &UKUITaskBar::showOnlySettingChanged, this, &UKUITaskGroup::refreshSdkVisibility);
+        connect(m_gsettings.get(), &QGSettings::changed, this, [&] (const QString &key) {
+            if (key == TASKBAR_BTN_SPAN) {
+                m_buttonsSpan = m_gsettings->get((TASKBAR_BTN_SPAN)).toInt();
+                changeButtonsSize();
+            }
+            if (key == GROUPING_ENABLE) {
+                m_isGrouping = m_gsettings->get(GROUPING_ENABLE).toBool();
+                onExpandModeChanged(m_isGrouping);
+            }
+            if (key == PANEL_POSITION_KEY) {
+                m_panelPosition = m_gsettings->get(PANEL_POSITION_KEY).toInt();
+                for (WindowId window : qAsConst(m_currentDesktopWindowIdList)) {
+                    setButtonsStyle(m_buttonsMap.value(window));
+                }
+                changeButtonsSize();
+            }
+            if (key == PANEL_SIZE_KEY) {
+                m_panelSize = m_gsettings->get(PANEL_SIZE_KEY).toInt();
+                changeButtonsSize();
+                setCornerMarkSize();
+            }
+        });
+    }
+
     m_timer->setTimerType(Qt::PreciseTimer);
-    connect(m_timer, SIGNAL(timeout()), SLOT(timeout()));
+    connect(m_timer, &QTimer::timeout, this, &UKUITaskGroup::timeToEmit);
+
+    connect(kdk::WindowManager::self(), &WindowManager::currentDesktopChanged, this, &UKUITaskGroup::onCurrentDesktopChanged);
+
 }
 
 UKUITaskGroup::~UKUITaskGroup()
 {
+    if (m_gsettings) {
+        m_gsettings.reset(nullptr);
+    }
 }
 
-
-void UKUITaskGroup::getThumbnailIfAvailable()
+QString UKUITaskGroup::getGroupName()
 {
-
-    QString filename = QString::fromLocal8Bit(PANEL_CONFIG_PATH);
-    QSettings settings(filename, QSettings::IniFormat);
-    settings.setIniCodec("UTF-8");
-    settings.beginGroup("Thumbnail");
-    m_isThumbnailAvailable = settings.value("thumbnailAvailable").toBool();
-    settings.endGroup();
-    settings.sync();
-
+    return m_groupName;
 }
 
-void UKUITaskGroup::initSdkDesktopFileName(const WindowId& window) {
+QString UKUITaskGroup::getDesktopFileName()
+{
+    return m_desktopFileName;
+}
+
+void UKUITaskGroup::setDesktopFileName(QString desktopFileName)
+{
+    m_desktopFileName = desktopFileName;
+}
+
+QMap<WindowId, std::shared_ptr<UKUITaskButton> > UKUITaskGroup::getButtonsInfo()
+{
+    return m_buttonsMap;
+}
+
+bool UKUITaskGroup::getButtonsStatus()
+{
+    return m_isPinned;
+}
+
+void UKUITaskGroup::addWindow(WindowId window)
+{
+    if (m_groupName.isEmpty()) {
+        m_groupName = kdk::WindowManager::getWindowGroup(window);
+    }
+    if (m_buttonsMap.contains(window)) {
+        return;
+    }
+    std::shared_ptr<UKUITaskButton> btn(new UKUITaskButton(window, ""));
+    connect(btn.get(), &UKUITaskButton::pinToTaskbar, this, [&](){ emit pinToTaskbarSignal(m_desktopFileName);});
+    connect(btn.get(), &UKUITaskButton::unPinFromTaskbar, this, [&](){ emit unpinFromTaskbarSignal(m_desktopFileName);});
+    connect(btn.get(), &UKUITaskButton::closeGroup, this, &UKUITaskGroup::closeAllWindowInGroup);
+    connect(btn.get(), &UKUITaskButton::enterButton, this, [=](QList<WindowId> winIdList, QString groupName, int x, int y){
+        emit enterGroup(winIdList, groupName, x, y);
+    });
+    connect(btn.get(), &UKUITaskButton::leaveButton, this, [=](QList<WindowId> winIdList, QString groupName, int x, int y){
+        emit leaveGroup(groupName);
+    });
+
+    btn->setDesktopFileName(tranWinIdToDesktop(window));
+    qDebug() << tranWinIdToDesktop(window);
+    btn->onButtonsStatusChanged(m_isPinned);
+    m_buttonsMap.insert(window, btn);
+    if (btn->isOnCurrentDesktop()) {
+        m_currentDesktopWindowIdList.append(window);
+        this->setVisible(true);
+    }
+    m_layout->addWidget(btn.get());
+    realign();
+    changeButtonsCount();
+    refreshButtonsVisible();
+    setButtonsStyle(btn);
+    changeButtonsSize();
+}
+
+void UKUITaskGroup::removeWindow(WindowId window)
+{
+    if (m_buttonsMap.keys().contains(window)) {
+        std::shared_ptr<UKUITaskButton> btn = m_buttonsMap.value(window);
+        m_layout->removeWidget(btn.get());
+        m_buttonsMap.remove(window);
+        if (m_currentDesktopWindowIdList.contains(window))
+            m_currentDesktopWindowIdList.removeAll(window);
+        btn.reset();
+    }
+    changeButtonsCount();
+    calculGroupSize();
+    //固定且所有打开窗口已关闭，则显示出固定按钮
+    if (m_isPinned && m_currentDesktopWindowIdList.size() == 0) {
+        m_buttonsMap.begin().value()->setVisible(true);
+    } else if (m_currentDesktopWindowIdList.isEmpty()) {
+        this->setVisible(false);
+    }
+}
+
+void UKUITaskGroup::changeButtonsCount()
+{
+    for (WindowId window : qAsConst(m_currentDesktopWindowIdList)) {
+        m_buttonsMap.value(window)->onButtonsCountChanged(m_currentDesktopWindowIdList.size());
+    }
+    if (m_isPinned && m_currentDesktopWindowIdList.size() == 0) {
+        m_buttonsMap.begin().value()->onButtonsCountChanged(0);
+    }
+}
+
+bool UKUITaskGroup::isHorizontalPanel()
+{
+    return m_panelPosition == PanelPosition::Bottom || m_panelPosition == PanelPosition::Top;
+}
+
+void UKUITaskGroup::refreshButtonsVisible()
+{
+    //只固定无打开，保持不变；
+    if (m_isPinned && m_currentDesktopWindowIdList.size() == 0) {
+        return;
+    }
+
+    if (m_isGrouping) {
+        //合并且打开，仅显示当前桌面的Leader Window;
+        for (QMap<WindowId, std::shared_ptr<UKUITaskButton>>::const_iterator i = m_buttonsMap.begin(); i != m_buttonsMap.end(); i++) {
+            std::shared_ptr<UKUITaskButton> btn = i.value();
+            btn->setVisible(/*btn->isLeaderWindow() &&*/ btn->isOnCurrentDesktop());
+        }
+    } else {
+        //展开固定且打开，隐藏固定按钮，其余全显示
+        if (m_isPinned) {
+            m_buttonsMap.begin().value()->setVisible(false);
+        }
+        for (WindowId window : qAsConst(m_currentDesktopWindowIdList)) {
+            m_buttonsMap.value(window)->setVisible(true);
+        }
+    }
+}
+
+void UKUITaskGroup::setButtonsStyle(std::shared_ptr<UKUITaskButton> btn)
+{
+    if (m_isGrouping) {
+        btn->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    } else {
+        btn->setVisible(btn->isOnCurrentDesktop());
+        if (isHorizontalPanel()) {
+            btn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+            btn->updateCaption();
+        } else {
+            btn->setToolButtonStyle(Qt::ToolButtonIconOnly);
+        }
+    }
+    btn->repaint();
+}
+
+void UKUITaskGroup::pinToTaskbar(QString desktopFileName)
+{
+    if (m_isPinned) {
+        qDebug() << "This App has pinned on taskbar!";
+        return;
+    }
+
+    std::shared_ptr<UKUITaskButton> pinBtn(new UKUITaskButton(0, desktopFileName));
+//    connect(pinBtn.get(), &UKUITaskButton::unPinFromTaskbar, this, &UKUITaskGroup::unpinFromTaskbar);
+    connect(pinBtn.get(), &UKUITaskButton::unPinFromTaskbar, this, [&](){ emit unpinFromTaskbarSignal(m_desktopFileName);});
+    connect(pinBtn.get(), &UKUITaskButton::clicked, this, [&](){
+        if (pinBtn)
+            pinBtn->execAction();
+    });
+
+    //固定按钮始终存储在QMap中的第一位
+    m_buttonsMap.insert(m_buttonsMap.begin(), 0, pinBtn);
+    m_layout->addWidget(pinBtn.get());
+    pinBtn->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    pinBtn->setVisible(m_currentDesktopWindowIdList.size() == 0);
+    pinBtn->quickLaunchAction();
+    m_isPinned = true;
+    changeButtonsStatus();
+    onCurrentDesktopChanged();
+}
+
+void UKUITaskGroup::unpinFromTaskbar(QString desktopFileName)
+{
+    if (!m_isPinned) {
+        qDebug() << "This App has NOT pinned!";
+        return;
+    }
+    if (m_buttonsMap.begin().value()->desktopFileName() == desktopFileName && m_buttonsMap.keys().contains(0)) {
+        std::shared_ptr<UKUITaskButton> pinBtn = m_buttonsMap.value(0);
+        m_layout->removeWidget(pinBtn.get());
+        m_buttonsMap.remove(0);
+        m_isPinned = false;
+    }
+    changeButtonsStatus();
+    onCurrentDesktopChanged();
+}
+
+void UKUITaskGroup::closeAllWindowInGroup()
+{
+    for (WindowId window : qAsConst(m_currentDesktopWindowIdList)) {
+        kdk::WindowManager::closeWindow(window);
+    }
+}
+
+void UKUITaskGroup::appsCornerMarkChangedSlot(QString arg, int value)
+{
+    //将软件商店角标数据信息写入ini配置文件，便于重启后立即显示
+    QString filename = QDir::homePath() + "/.config/ukui/panel.conf";
+    QSettings *cornerSettings = new QSettings(filename, QSettings::IniFormat);
+    cornerSettings->setIniCodec("utf-8");
+    if (arg.contains("kylin-software-center")) {
+        qDebug() << "[Panel] write kylin-software-center corner mark data";
+        cornerSettings->beginGroup("CornerMark");
+        cornerSettings->setValue("desktop", arg);
+        cornerSettings->setValue("value", value);
+        cornerSettings->endGroup();
+    }
+    cornerSettings->sync();
+
+    if(m_desktopFileName == arg) {
+        if(!m_isHaveCornerMark) {
+            m_badge = new KBadge(this);
+        }
+        m_badge->setColor(Qt::red);
+        m_badge->setValue(value);
+        m_badge->setVisible(true);
+        m_isHaveCornerMark = true;
+        setCornerMarkSize();
+    }
+}
+
+void UKUITaskGroup::setCornerMarkSize()
+{
+    if (!m_isHaveCornerMark || m_badge == nullptr) {
+        return;
+    }
+
+    if(m_panelSize <= SMALL_PANEL_SIZE) {
+        m_badge->setFontSize(8);
+        m_badge->repaint();
+        m_badge->move((m_panelSize - m_badge->width() - 4), 4);
+
+    } else if (SMALL_PANEL_SIZE < m_panelSize && m_panelSize <= MIDDLE_PANEL_SIZE) {
+        m_badge->setFontSize(12);
+        m_badge->repaint();
+        m_badge->move((m_panelSize - m_badge->width() - 4), 4);
+
+    } else if (MIDDLE_PANEL_SIZE < m_panelSize && m_panelSize <= LARGE_PANEL_SIZE) {
+        m_badge->setFontSize(16);
+        m_badge->repaint();
+        m_badge->move((m_panelSize - m_badge->width() - 4), 4);
+    }
+    m_badge->raise();
+}
+
+void UKUITaskGroup::changeButtonsStatus()
+{
+    for (QMap<WindowId, std::shared_ptr<UKUITaskButton>>::const_iterator i = m_buttonsMap.begin(); i != m_buttonsMap.end(); i++) {
+        std::shared_ptr<UKUITaskButton> btn = i.value();
+        btn->onButtonsStatusChanged(m_isPinned);
+    }
+}
+
+void UKUITaskGroup::onExpandModeChanged(bool isGrouping)
+{
+    calculGroupSize();
+    realign();
+    refreshButtonsVisible();
+    for (WindowId window : qAsConst(m_currentDesktopWindowIdList)) {
+        setButtonsStyle(m_buttonsMap.value(window));
+    }
+    changeButtonsSize();
+}
+
+void UKUITaskGroup::calculGroupSize()
+{
+    int openWindowsCount = m_currentDesktopWindowIdList.size();
+    if (m_isGrouping) {
+        this->setFixedSize(m_panelSize, m_panelSize);
+    } else {
+        if (isHorizontalPanel()) {
+            if (m_isPinned && openWindowsCount == 0) {
+                this->setFixedSize(m_panelSize, m_panelSize);
+            } else {
+                this->setFixedSize(m_panelSize * m_buttonsSpan * openWindowsCount, m_panelSize);
+            }
+        } else {
+            if (m_isPinned && openWindowsCount == 0) {
+                this->setFixedSize(m_panelSize, m_panelSize);
+            } else {
+                this->setFixedSize(m_panelSize, m_panelSize * openWindowsCount);
+            }
+        }
+    }
+}
+
+void UKUITaskGroup::changeButtonsSize()
+{
+    if (m_isPinned) {
+        m_buttonsMap.begin().value()->updateIcon();
+        m_buttonsMap.begin().value()->setFixedSize(m_panelSize, m_panelSize);
+    }
+
+    for (WindowId window : qAsConst(m_currentDesktopWindowIdList)) {
+        m_buttonsMap.value(window)->updateIcon();
+        if (m_isGrouping) {
+            m_buttonsMap.value(window)->setFixedSize(m_panelSize, m_panelSize);
+        } else {
+            if (isHorizontalPanel()) {
+                m_buttonsMap.value(window)->setFixedSize(m_panelSize * m_buttonsSpan, m_panelSize);
+                m_buttonsMap.value(window)->updateCaption();
+            } else {
+                m_buttonsMap.value(window)->setFixedSize(m_panelSize, m_panelSize);
+            }
+        }
+    }
+
+    int size = m_layout->count();
+    for (int j = 0; j < size; ++j) {
+        UKUITaskButton *btn = qobject_cast<UKUITaskButton*>(m_layout->itemAt(j)->widget());
+    }
+}
+
+QString UKUITaskGroup::tranWinIdToDesktop(WindowId window)
+{
+    QString desktopName;
+    QDBusInterface *ukuiSearchInterface = new QDBusInterface("com.ukui.search.appdb.service",
+                                          "/org/ukui/search/appDataBase/dbManager",
+                                          "org.ukui.search.appDBManager");
+    if (ukuiSearchInterface->isValid()) {
+        QDBusReply<QString> reply = ukuiSearchInterface->call("tranWinIdToDesktopFilePath", QVariant::fromValue(QDBusVariant(window)));
+            if (reply.isValid()) {
+                desktopName = reply.value();
+            } else {
+                qDebug() << ukuiSearchInterface->lastError();
+            }
+    }
+    if (desktopName.isEmpty()) {
+        desktopName = tranClassNameToDesktop(window);
+    }
+    return desktopName;
+}
+
+QString UKUITaskGroup::tranClassNameToDesktop(WindowId window)
+{
     QDBusInterface iface(UKUI_PANEL_DAEMON,
                          UKUI_PANEL_DAEMON_PATH,
                          UKUI_PANEL_DAEMON_INTERFACE,
                          QDBusConnection::sessionBus());
+    if (!iface.isValid()) {
+        qDebug() << "Invalid Interface:" << iface.lastError();
+        return "";
+    }
     QDBusReply<QString> reply = iface.call(UKUI_PANEL_DAEMON_METHOD, window.toInt());
+    if (!reply.isValid()) {
+        qDebug() << "Invalid QDBusReply:" << reply.error();
+        return "";
+    }
     QString processExeName = reply.value();
-    if (!processExeName.isEmpty()) {
-        m_fileName = processExeName;
+    qDebug() << processExeName;
+    return processExeName;
+
+}
+
+void UKUITaskGroup::realign()
+{
+    calculGroupSize();
+    QSize btnSize = QSize(m_panelSize, m_panelSize);
+    if (isHorizontalPanel()) {
+        m_layout->setRowCount(1);
+        m_layout->setColumnCount(0);
+
+    } else {
+        m_layout->setRowCount(0);
+        m_layout->setColumnCount(1);
+
+    }
+    m_layout->setCellMinimumSize(btnSize);
+    if (m_isGrouping) {
+        m_layout->setCellMaximumSize(btnSize);
+    } else {
+        m_layout->setCellMaximumSize(btnSize * m_buttonsSpan);
     }
 }
 
-void UKUITaskGroup::initActionsInRightButtonMenu(){
-    if (m_fileName.isEmpty()) return;
-    const auto url=QUrl(m_fileName);
-    QString fileName(url.isLocalFile() ? url.toLocalFile() : url.url());
-    XdgDesktopFile xdg;
-    if (xdg.load(fileName)) {
-        m_act = new QuickLaunchAction(&xdg, this);
-        setGroupIcon(m_act->getIconfromAction());
-    }
+bool UKUITaskGroup::isHaveCornerMark()
+{
+    return m_isHaveCornerMark;
 }
 
-void UKUITaskGroup::rightMenuCloseAction(QMenu *menu)
+void UKUITaskGroup::setHaveCornerMark(bool isHave)
 {
-    QAction *mCloseAct = menu->addAction(QIcon::fromTheme("application-exit-symbolic"), tr("close"));
-    connect(mCloseAct, SIGNAL(triggered()), this, SLOT(closeGroup()));
-    connect(menu, &QMenu::aboutToHide, [this] {
-                m_preventPopup = false;
-            });
-    plugin()->willShowWindow(menu);
+    m_isHaveCornerMark = isHave;
 }
 
-void UKUITaskGroup::contextMenuEvent(QContextMenuEvent *event)
+KBadge *UKUITaskGroup::getKbadge()
 {
-    setPopupVisible(false, true);
-    m_preventPopup = true;
-    QMenu * menu = new QMenu(tr("Group"), this);
-    menu->setAttribute(Qt::WA_DeleteOnClose);
-    //若应用卸载后主窗口仍为打开状态，则右键菜单只显示“退出”选项
-    XdgDesktopFile xdg;
-    if (!xdg.load(m_fileName)) {
-        rightMenuCloseAction(menu);
-        menu->setGeometry(plugin()->panel()->calculatePopupWindowPos(mapToGlobal(event->pos()), menu->sizeHint()));
-        menu->show();
+    return m_badge;
+}
+
+void UKUITaskGroup::newKbage()
+{
+    if (m_badge) {
         return;
     }
-
-    if (!m_fileName.isEmpty()) {
-        menu->addAction(m_act);
-        menu->addActions(m_act->addtitionalActions());
-        if (m_existSameQckBtn) {
-            QAction *m_deleteAct = menu->addAction(QIcon::fromTheme("ukui-unfixed-symbolic"), tr("delete from taskbar"));
-            connect(m_deleteAct, SIGNAL(triggered()), this, SLOT(RemovefromTaskBar()));
-        } else {
-            QAction *mAddAct = menu->addAction(QIcon::fromTheme("ukui-fixed-symbolic"), tr("add to taskbar"));
-            connect(mAddAct, SIGNAL(triggered()), this, SLOT(AddtoTaskBar()));
-        }
-    }
-    menu->addSeparator();
-    rightMenuCloseAction(menu);
-    menu->setGeometry(plugin()->panel()->calculatePopupWindowPos(mapToGlobal(event->pos()), menu->sizeHint()));
-    plugin()->willShowWindow(menu);
-    menu->show();
-}
-void UKUITaskGroup::RemovefromTaskBar()
-{
-    emit WindowRemovefromTaskBar(m_fileName);
-}
-void UKUITaskGroup::AddtoTaskBar()
-{
-    emit WindowAddtoTaskBar(groupName());
-}
-/************************************************
-
- ************************************************/
-void UKUITaskGroup::closeGroup()
-{
-     for (UKUISdkTaskButtonHash::const_iterator it = m_sdkButtonHash.begin(); it != m_sdkButtonHash.end(); ++it) {
-        WindowManager::closeWindow(it.key());
-    }
-}
-
-/************************************************
-
- ************************************************/
-UKUITaskButton * UKUITaskGroup::addWindow(const WindowId& id)
-{
-    qint32 idnum = id.toInt();
-    if (m_sdkButtonHash.contains(idnum)) {
-        return m_sdkButtonHash.value(idnum);
-    }
-    UKUITaskButton *btn = new UKUITaskButton(m_groupName, id, parentTaskBar(), m_popup);
-    btn->setTaskButtonVisible(false);
-    m_sdkButtonHash.insert(idnum, btn);
-    m_popup->addWindow(id,parentTaskBar());
-//    connect(taskwidget, SIGNAL(clicked()), this, SLOT(onChildButtonClicked()));
-//    connect(taskwidget, SIGNAL(windowMaximize()), this, SLOT(onChildButtonClicked()));
-    refreshSdkVisibility();
-    changeTaskButtonStyle();
-    refreshIconsGeometry();
-    update();
-
-    return btn;
-}
-
-/*changeTaskButtonStyle in class UKUITaskGroup not class UKUITaskButton
- * because class UKUITaskButton can not get m_buttonHash.size
- */
-void UKUITaskGroup::changeTaskButtonStyle()
-{
-        this->setStyle(new CustomStyle());
-}
-
-void UKUITaskGroup::onActiveWindowChanged(const WindowId& window)
-{
-    UKUITaskButton *button = m_sdkButtonHash.value(window.toInt(), nullptr);
-    for (UKUITaskButton *btn : qAsConst(m_sdkButtonHash))  //delete?
-        btn->setChecked(false);
-
-    if (button)
-    {
-        button->setChecked(true);
-        if (button->hasUrgencyHint())
-            button->setUrgencyHint(false);
-    }
-    setChecked(nullptr != button);
-}
-
-/************************************************
-
- ************************************************/
-void UKUITaskGroup::onDesktopChanged()
-{
-    refreshSdkVisibility();
-    changeTaskButtonStyle();
+    m_badge = new KBadge(this);
 }
 
 
-void UKUITaskGroup::onWindowRemoved(const WindowId& window)
+void UKUITaskGroup::enterEvent(QEvent *e)
 {
-    qint32 windowid = window.toInt();
-    m_popup->onWindowRemoved(window);
-    if (m_sdkButtonHash.contains(windowid)) {
-        UKUITaskButton *button = m_sdkButtonHash.value(windowid);
-        m_sdkButtonHash.remove(windowid);
-        if (m_sdkVisibleHash.contains(windowid)) {
-            m_sdkVisibleHash.remove(windowid);
-        }
-        button->deleteLater();
-        if (isLeaderWindow(window)) {
-            setLeaderWindow(m_sdkButtonHash.begin().key());
-        }
-        if (m_sdkButtonHash.count()) {
-            if(!m_popup->isVisible()) {
-                refreshSdkVisibility();
-            }
-        } else {
-            if (isVisible()) {
-                emit visibilityChanged(false);
-            }
-            hide();
-            emit groupBecomeEmpty(groupName());
-        }
-        changeTaskButtonStyle();
-    }
-    update();
-}
-
-void UKUITaskGroup::setToolButtonsStyle(Qt::ToolButtonStyle style)
-{
-    setToolButtonStyle(style);
-
-//    const Qt::ToolButtonStyle styleInPopup = popupButtonStyle();
-//    for (auto & button : m_buttonHash)
-//    {
-//        button->setToolButtonStyle(styleInPopup);
-//    }
-}
-
-int UKUITaskGroup::visibleSdkButtonsCount() const
-{
-    int i = 0;
-#if (QT_VERSION < QT_VERSION_CHECK(5,7,0))
-    for (auto it=m_buttonHash.begin();it!=m_buttonHash.end();it++)
-     {
-        UKUITaskWidget *btn=it.value();
-        if (btn->isVisibleTo(m_popup))
-            i++;
-    }
-#else
-    for (UKUITaskButton *btn : qAsConst(m_sdkButtonHash)) {
-        if (btn->isVisibleTo(m_popup)) {
-            i++;
-        }
-    }
-#endif
-    return i;
-}
-
-void UKUITaskGroup::onClicked(bool)
-{
-    if (1 == m_sdkVisibleHash.size()) {
-        return singleSdkWindowClick();
-    }
-    if (m_popup->isVisible()) {
-        if(HOVER == m_taskGroupStatus) {
-            m_taskGroupStatus = NORMAL;
-            return;
-        } else {
-            m_popup->hide();
-            return;
-        }
-    } else {
-        showPreviewMode();
-    }
-    m_taskGroupEvent = OTHEREVENT;
-    if (m_timer->isActive()) {
-       m_timer->stop();
-    }
-}
-
-void UKUITaskGroup::singleSdkWindowClick()
-{
-    UKUITaskButton *btn = m_sdkVisibleHash.begin().value();
-    if (btn) {
-        if (!btn->isSdkFocusState() || btn->isSdkMinimized()) {
-            if (m_popup->isVisible()) {
-                m_popup->hide();
-            }
-            WindowManager::activateWindow(m_sdkVisibleHash.begin().key());
-        } else {
-            refreshIconsGeometry();
-            btn->minimizeSdkApplication();
-            if (m_popup->isVisible()) {
-                m_popup->hide();
-            }
-        }
-    }
-    m_taskGroupEvent = OTHEREVENT;
-    if (m_timer->isActive()) {
-       m_timer->stop();
-    }
-}
-
-void UKUITaskGroup::recalculateFrameIfVisible()
-{
-    if (m_popup->isVisible()) {
-        recalculateFrameSize();
-        if (plugin()->panel()->position() == IUKUIPanel::PositionBottom) {
-            recalculateFramePosition();
-        }
-    }
-}
-
-void UKUITaskGroup::setAutoRotation(bool value, IUKUIPanel::Position position)
-{
-//    for (QWidget *button : qAsConst(m_buttonHash))
-//        button->setAutoRotation(false, position);
-
-    //UKUITaskWidget::setAutoRotation(value, position);
-}
-
-void UKUITaskGroup::refreshSdkVisibility()
-{
-    bool will = false;
-    UKUITaskBar const * taskbar = parentTaskBar();
-    const int showDesktop = taskbar->showDesktopNum();
-
-    for(UKUISdkTaskButtonHash::const_iterator i=m_sdkButtonHash.begin(); i!=m_sdkButtonHash.end(); i++) {
-        UKUITaskButton * btn=i.value();
-        bool visible = btn->isOnDesktop(0 == showDesktop ? KWindowSystem::currentDesktop() : showDesktop);
-        visible = true;
-        btn->setVisible(visible);
-        if (btn->isVisibleTo(m_popup) && !m_sdkVisibleHash.contains(i.key())) {
-            m_sdkVisibleHash.insert(i.key(), i.value());
-        } else if (!btn->isVisibleTo(m_popup) && m_sdkVisibleHash.contains(i.key())) {
-                    m_sdkVisibleHash.remove(i.key());
-        }
-        will |= visible;
-    }
-    setLeaderWindow(m_sdkVisibleHash.begin().key());
-    bool is = isVisible();
-    setVisible(will);
-    if (this->m_existSameQckBtn) {
-        m_qckLchBtn->setHidden(will);
-    }
-    if (!m_popup->isVisible()) {
-        recalculateFrameIfVisible();
-    }
-
-    if (is != will) {
-        emit visibilityChanged(will);
-    }
-}
-
-/************************************************
-
- ************************************************/
-QMimeData * UKUITaskGroup::mimeData()
-{
-    QMimeData *mimedata = new QMimeData;
-    QByteArray byteArray;
-    QDataStream stream(&byteArray, QIODevice::WriteOnly);
-    stream << groupName();
-    mimedata->setData(mimeDataFormat(), byteArray);
-    return mimedata;
-}
-
-/************************************************
-
- ************************************************/
-void UKUITaskGroup::setPopupVisible(bool visible, bool fast)
-{
-    if (!m_statFlag) {
-        return;
-    }
-    if (visible && !m_preventPopup) {
-//        QTimer::singleShot(400, this,SLOT(showPreviewMode()));
-        showPreviewMode();
-        /* for origin preview
-        plugin()->willShowWindow(m_popup);
-        m_popup->show();
-        qDebug()<<"setPopupVisible ********";
-        emit popupShown(this);*/
-    } else {
-        m_popup->hide(fast);
-    }
-}
-
-void UKUITaskGroup::refreshIconsGeometry()
-{
-    float scale = qApp->devicePixelRatio();
-    QRect rect = geometry();
-    rect.moveTo(mapToGlobal(QPoint(0, 0)).x() * scale, mapToGlobal(QPoint(0, 0)).y() * scale);
-
-    for(UKUITaskButton *btn : qAsConst(m_sdkButtonHash)) {
-        btn->refreshIconGeometry(rect);
-    }
-}
-
-QSize UKUITaskGroup::recalculateFrameSize()
-{
-    int height = 120;
-    m_popup->setMaximumHeight(1000);
-    m_popup->setMinimumHeight(0);
-
-    int hh = recalculateFrameWidth();
-    m_popup->setMaximumWidth(hh);
-    m_popup->setMinimumWidth(0);
-
-    QSize newSize(hh, height);
-    m_popup->resize(newSize);
-
-    return newSize;
-}
-
-int UKUITaskGroup::recalculateFrameWidth() const
-{
-    const QFontMetrics fm = fontMetrics();
-    int max = 100 * fm.width (' '); // elide after the max width
-    int txtWidth = 0;
-//    for (UKUITaskButton *btn : qAsConst(m_buttonHash))
-//        txtWidth = qMax(fm.width(btn->text()), txtWidth);
-    return iconSize().width() + qMin(txtWidth, max) + 30/* give enough room to margins and borders*/;
-
-}
-
-QPoint UKUITaskGroup::recalculateFramePosition()
-{
-    // Set position
-    int x_offset = 0, y_offset = 0;
-    switch (plugin()->panel()->position()) {
-        case IUKUIPanel::PositionTop:
-            y_offset += height();
-            break;
-        case IUKUIPanel::PositionBottom:
-            y_offset = -120;
-            break;
-        case IUKUIPanel::PositionLeft:
-            x_offset += width();
-            break;
-        case IUKUIPanel::PositionRight:
-            x_offset = -recalculateFrameWidth();
-            break;
-    }
-
-    QPoint pos = mapToGlobal(QPoint(x_offset, y_offset));
-    m_popup->move(pos);
-
-    return pos;
-}
-
-void UKUITaskGroup::leaveEvent(QEvent *event)
-{
-    //QTimer::singleShot(300, this,SLOT(mouseLeaveOut()));
-    m_taskGroupEvent = LEAVEEVENT;
-    if (!m_statFlag) {
-        update();
-        return;
-    }
-    m_event = event;
-    if (m_timer->isActive()) {
-        m_timer->stop();//stay time is no more than 400 ms need kill timer
-    } else {
-        if (!m_popup->geometry().contains(QCursor::pos())) {
-            m_timer->start(0);
-        }
-    }
-}
-
-void UKUITaskGroup::enterEvent(QEvent *event)
-{
-    //QToolButton::enterEvent(event);
     m_taskGroupEvent = ENTEREVENT;
-    if (!m_statFlag) {
-        update();
-        return;
-    }
-    m_event = event;
-    m_timer->start(400);
-}
 
-void UKUITaskGroup::handleSavedEvent()
-{
-    if (m_draggging) {
-        return;
-    }
-    if (!m_statFlag) {
-        return;
-    }
-
-    if (m_statFlag ) {
-        setPopupVisible(true);
-    }
-    m_taskGroupStatus = HOVER;
-    repaint();
-    QToolButton::enterEvent(m_event);
-}
-
-void UKUITaskGroup::dragEnterEvent(QDragEnterEvent *event)
-{
-    // only show the popup if we aren't dragging a taskgroup
-    if (!event->mimeData()->hasFormat(mimeDataFormat())) {
-        setPopupVisible(true);
-    }
-    UKUITaskButton::dragEnterEvent(event);
-}
-
-void UKUITaskGroup::mouseReleaseEvent(QMouseEvent *event)
-{
-    // only show the popup if we aren't dragging a taskgroup
-
-    UKUITaskButton::mouseReleaseEvent(event);
-}
-
-/************************************************
-
- ************************************************/
-void UKUITaskGroup::dragLeaveEvent(QDragLeaveEvent *event)
-{
-    // if draggind something into the taskgroup or the taskgroups' popup,
-    // do not close the popup
-    if (!m_draggging) {
-        setPopupVisible(false);
-    }
-    UKUITaskButton::dragLeaveEvent(event);
-}
-
-void UKUITaskGroup::mouseMoveEvent(QMouseEvent* event)
-{
-    // if dragging the taskgroup, do not show the popup
-    setPopupVisible(false, true);
-    UKUITaskButton::mouseMoveEvent(event);
-}
-/************************************************
-
- ************************************************/
-bool UKUITaskGroup::onWindowChanged(const WindowId& window)
-{ // returns true if the class is preserved
-    bool needsRefreshVisibility{false};
-    QVector<QWidget *> buttons;
-    if (m_sdkButtonHash.contains(window.toInt())) {
-        buttons.append(m_sdkButtonHash.value(window.toInt()));
-    }
-
-    // If group is based on that window properties must be changed also on button group
-    if (window == sdkWindowId()) {
-        buttons.append(this);
-    }
-
-    if (!buttons.isEmpty()) {
-        if (!WindowManager::getWindowIcon(window).isNull()){
-            updateSdkIcon();
-            for(UKUISdkTaskButtonHash::const_iterator i = m_sdkVisibleHash.begin(); i != m_sdkVisibleHash.end(); i++) {
-                i.value()->updateSdkIcon();
-            }
-            m_popup->onWindowChanged(window);
+    if (m_currentDesktopWindowIdList.isEmpty() && !m_desktopFileName.isEmpty()) {
+        XdgDesktopFile xdg;
+        if (xdg.load(m_desktopFileName)) {
+            QString nameStr(xdg.localizedValue("Name").toString());
+            this->setToolTip(nameStr);
         }
     }
-    if (needsRefreshVisibility) {
-        refreshSdkVisibility();
-    }
-    if (!m_isShowByList) {
-        m_allWidgetWidth = m_popup->width();
-        m_allWidgetHeight = m_popup->height();
-    }
 
-    return true;
-}
-
-void UKUITaskGroup::timeout()
-{
-    if (m_taskGroupEvent == ENTEREVENT) {
+    if (m_isGrouping && !m_currentDesktopWindowIdList.isEmpty()) {
+        qDebug() << "all windows' id in this group is :" << m_currentDesktopWindowIdList;
+        m_event = e;
         if (m_timer->isActive()) {
             m_timer->stop();
         }
-        handleSavedEvent();
-    } else if(m_taskGroupEvent == LEAVEEVENT) {
-        if (m_timer->isActive()) {
-            m_timer->stop();
-        }
-        setPopupVisible(false);
-        QToolButton::leaveEvent(m_event);
-        m_taskGroupStatus = NORMAL;
-        update();
+        m_timer->start(400);
     } else {
-        setPopupVisible(false);
+        e->setAccepted(false);
+        return;
     }
 }
 
-void UKUITaskGroup::showPreviewMode()
+void UKUITaskGroup::leaveEvent(QEvent *e)
 {
-    m_popup->showPreviewMode();
-
-}
-
-void UKUITaskGroup::paintEvent(QPaintEvent *event)
-{
-    QToolButton::paintEvent(event);
-
-    QStyleOption option;
-    option.initFrom(this);
-    QPainter painter(this);
-    if(m_sdkVisibleHash.size() > 1) {
-        painter.setRenderHint(QPainter::Antialiasing, true);
-        painter.setPen(QPen(option.palette.color(QPalette::Highlight), 4, Qt::SolidLine, Qt::RoundCap));
-        painter.drawLine(QPoint(option.rect.center().x() - 6, option.rect.bottomLeft().y() - 3),
-                         QPoint(option.rect.center().x() + 6, option.rect.bottomLeft().y() - 3));
-    } else if(m_sdkVisibleHash.size() == 1) {
-        painter.setRenderHint(QPainter::Antialiasing, true);
-        painter.setPen(QPen(option.palette.color(QPalette::Highlight), 4, Qt::SolidLine, Qt::RoundCap));
-        painter.drawLine(QPoint(option.rect.center().x() - 2, option.rect.bottomLeft().y() - 3),
-                         QPoint(option.rect.center().x() + 2, option.rect.bottomLeft().y() - 3));
+    m_taskGroupEvent = LEAVEEVENT;
+    if (m_isGrouping && !m_currentDesktopWindowIdList.isEmpty()) {
+        m_event = e;
+        if (m_timer->isActive()) {
+            m_timer->stop();
+        }
+        m_timer->start(400);
+    } else {
+        e->setAccepted(false);
+        return;
     }
-    return;
 }
+
+void UKUITaskGroup::timeToEmit()
+{
+    if (m_timer->isActive()) {
+        m_timer->stop();
+    }
+    QPoint abs = mapToGlobal(QPoint(0, 0));
+
+    switch (m_taskGroupEvent) {
+    case ENTEREVENT:
+        if (isHorizontalPanel()) {
+            int groupCenterPositionX = abs.x() + this->width() / 2;
+            emit enterGroup(m_currentDesktopWindowIdList, m_groupName, groupCenterPositionX, 0);
+        } else {
+            int groupCenterPositionY = abs.y() + this->height() / 2;
+            emit enterGroup(m_currentDesktopWindowIdList, m_groupName, 0, groupCenterPositionY);
+        }
+        QWidget::enterEvent(m_event);
+        break;
+
+    case LEAVEEVENT:
+        if (isHorizontalPanel()) {
+            int groupCenterPositionX = abs.x() + this->width() / 2;
+            emit leaveGroup(m_groupName);
+        } else {
+            int groupCenterPositionY = abs.y() + this->height() / 2;
+            emit leaveGroup(m_groupName);
+        }
+        QWidget::leaveEvent(m_event);
+        break;
+
+    case OTHEREVENT:
+    default:
+        break;
+    }
+}
+
+void UKUITaskGroup::onCurrentDesktopChanged()
+{
+    qDebug() << __func__ << kdk::WindowManager::currentDesktop();
+    m_currentDesktopWindowIdList.clear();
+    for (QMap<WindowId, std::shared_ptr<UKUITaskButton>>::const_iterator i = m_buttonsMap.begin(); i != m_buttonsMap.end(); i++) {
+        if (i.value()->isOnCurrentDesktop()) {
+            m_currentDesktopWindowIdList.append(i.key());
+            i.value()->setVisible(true);
+        }
+    }
+
+    //非固定，当前桌面未打开，但是其他桌面有打开，需要隐藏当前桌面的group
+    if (m_currentDesktopWindowIdList.isEmpty() && !m_isPinned) {
+        this->setVisible(false);
+    }
+    //固定，当前桌面未打开，但是其他桌面有打开，需要只显示固定按钮
+    if (m_currentDesktopWindowIdList.isEmpty() && m_isPinned) {
+        this->setVisible(true);
+        for (QMap<WindowId, std::shared_ptr<UKUITaskButton>>::const_iterator i = m_buttonsMap.begin(); i != m_buttonsMap.end(); i++) {
+            if (i.key() == 0) {
+                i.value()->setVisible(true);
+            } else {
+                i.value()->setVisible(false);
+            }
+        }
+    }
+    //固定，当前桌面有打开，需要隐藏固定按钮，只显示打开的按钮和样式
+    if (!m_currentDesktopWindowIdList.isEmpty() && m_isPinned) {
+        this->setVisible(true);
+        m_buttonsMap.value(0)->setVisible(false);
+    }
+    //非固定，当前桌面打开，需要显示出group，否则button无法显示
+    if(!m_currentDesktopWindowIdList.isEmpty() && !m_isPinned) {
+        this->setVisible(true);
+    }
+    realign();
+}
+
+void UKUITaskGroup::mousePressEvent(QMouseEvent *event)
+{
+    event->setAccepted(false);
+}
+

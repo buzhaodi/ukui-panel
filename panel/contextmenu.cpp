@@ -13,8 +13,8 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
 
     QAction * showtaskview = this->addAction(tr("Show Taskview"));
     showtaskview->setCheckable(true);
-    if (m_gsettingsKeys.contains(SHOW_TASKVIEW_KEY)) {
-        showtaskview->setChecked(m_gsettings->get(SHOW_TASKVIEW_KEY).toBool());
+    if (m_gsettingsKeys.contains(SHOW_TASKVIEW)) {
+        showtaskview->setChecked(m_gsettings->get(SHOW_TASKVIEW).toBool());
         connect(showtaskview, &QAction::triggered, [this] { showTaskView(); });
     }
 
@@ -173,7 +173,7 @@ void ContextMenu::showDesktop()
 /*右键　显示任务视图　选项*/
 void ContextMenu::showTaskView()
 {
-    if (m_gsettingsKeys.contains(SHOW_TASKVIEW_KEY)) {
-        m_gsettings->set(SHOW_TASKVIEW_KEY,!m_gsettings->get(SHOW_TASKVIEW_KEY).toBool());
+    if (m_gsettingsKeys.contains(SHOW_TASKVIEW)) {
+        m_gsettings->set(SHOW_TASKVIEW,!m_gsettings->get(SHOW_TASKVIEW).toBool());
     }
 }

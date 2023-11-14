@@ -1,6 +1,5 @@
 set(PLUGIN "statusnotifier")
 
-
 find_package(dbusmenu-qt5 REQUIRED)
 
 set(HEADERS
@@ -48,4 +47,15 @@ set(LIBRARIES
     dbusmenu-qt5
 )
 
+#加载翻译文件
+file(GLOB TS_FILES "${PROJECT_SOURCE_DIR}/plugin-statusnotifier/translation/*.ts" )
+#更新翻译文件并创建.qm文件
+qt5_create_translation(QM_FILES ${PROJECT_SOURCE_DIR}/plugin-statusnotifier ${TS_FILES})
+set(${PLUGIN}_QM_FILES ${QM_FILES})
+
 BUILD_UKUI_PLUGIN(${PLUGIN})
+
+#安装翻译文件
+set(STATUSNOTIFIER_TRANSLATION_DIR "${PACKAGE_DATA_DIR}/plugin-statusnotifier/translation")
+add_compile_definitions(STATUSNOTIFIER_TRANSLATION_DIR="${STATUSNOTIFIER_TRANSLATION_DIR}")
+install(FILES ${QM_FILES} DESTINATION ${STATUSNOTIFIER_TRANSLATION_DIR})

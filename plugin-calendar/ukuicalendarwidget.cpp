@@ -92,20 +92,9 @@ void UKUICalendarWidget::realign()
 
 void UKUICalendarWidget::translator()
 {
-    m_translator = new QTranslator(this);
-     QString locale = QLocale::system().name();
-     if (locale == "zh_CN"){
-         if (m_translator->load(QM_INSTALL))
-             qApp->installTranslator(m_translator);
-         else
-             qDebug() <<PLUGINNAME<<"Load translations file" << locale << "failed!";
-     } else if (locale == "bo_CN") {
-         if (m_translator->load(BO_QM_INSTALL)) {
-             qApp->installTranslator(m_translator);
-         } else {
-             qDebug() <<PLUGINNAME<<"Load translations file" << locale << "failed!";
-         }
-     }
+    QTranslator *translator = new QTranslator(this);
+    translator->load(QLocale(), "calendar", "_", CALENDAR_TRANSLATION_DIR);
+    QCoreApplication::installTranslator(translator);
 }
 
 

@@ -70,16 +70,28 @@
             <summary>show Statusnotifier button</summary>
             <description>show Statusnotifier button</description>
          </key>
-	 <key name="hidepanel" type="b">
-            <default>false</default>
-            <summary>has ability to hidepanel</summary>
-            <description>has ability to hide ukui-panel</description>
+         <key name="groupingenable" type="b">
+             <default>true</default>
+             <summary>If taskbar needs to group</summary>
+             <description>If taskbar needs to group</description>
          </key>
-	 <key name="lockpanel" type="b">
-            <default>false</default>
-            <summary>lock ukui-panel</summary>
-            <description>has ability to lock ukui-panel </description>
+         <key name="lockpanel" type="b">
+             <default>false</default>
+             <summary>If taskbar needs to lock</summary>
+             <description>If taskbar needs to lock</description>
          </key>
+         <key name="hidepanel" type="b">
+             <default>false</default>
+             <summary>If taskbar needs to hide</summary>
+             <description>If taskbar needs to hide</description>
+         </key>
+         <key name="taskbarbtnspan" type="i">
+             <default>3</default>
+             <summary>Taskbar button width</summary>
+             <description>Taskbar button width</description>
+         </key>
+
+
     </schema>
 </schemalist>
 

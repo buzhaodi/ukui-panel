@@ -50,7 +50,6 @@ private:
     IUKUIPanelPlugin *m_plugin;
     QWidget *m_parent;
     UKUi::GridLayout *m_layout;
-    QTranslator *m_translator;
     frmLunarCalendarWidget *m_frmLunarWidget;
     CalendarButton *m_calendarButton;
     LunarCalendarWidget *m_widget;

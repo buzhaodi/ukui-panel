@@ -27,16 +27,18 @@
 ListenGsettings::ListenGsettings()
 {
     const QByteArray id(PANEL_SETTINGS);
-    m_panelGsettings = new QGSettings(id);
-    QObject::connect(m_panelGsettings, &QGSettings::changed, this, [=] (const QString &key){
-        if(key == PANEL_POSITION_KEY){
-            emit panelpositionchanged(m_panelGsettings->get(PANEL_POSITION_KEY).toInt());
-        }
-        if(key == ICON_SIZE_KEY){
-            emit iconsizechanged(m_panelGsettings->get(ICON_SIZE_KEY).toInt());
-        }
-        if(key == PANEL_SIZE_KEY){
-            emit panelsizechanged(m_panelGsettings->get(PANEL_SIZE_KEY).toInt());
-        }
-    });
+    if (QGSettings::isSchemaInstalled(id)) {
+        m_panelGsettings = new QGSettings(id);
+        QObject::connect(m_panelGsettings, &QGSettings::changed, this, [=] (const QString &key){
+            if(key == PANEL_POSITION_KEY){
+                emit panelpositionchanged(m_panelGsettings->get(PANEL_POSITION_KEY).toInt());
+            }
+            if(key == ICON_SIZE_KEY){
+                emit iconsizechanged(m_panelGsettings->get(ICON_SIZE_KEY).toInt());
+            }
+            if(key == PANEL_SIZE_KEY){
+                emit panelsizechanged(m_panelGsettings->get(PANEL_SIZE_KEY).toInt());
+            }
+        });
+    }
 }

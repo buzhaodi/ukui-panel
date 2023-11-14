@@ -1,4 +1,4 @@
-project(ukui-panel LANGUAGES CXX)
+set(PROJECT ukui-panel)
 
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
@@ -56,17 +56,12 @@ set(SOURCES
     customstyle.cpp
 )
 
-set(PLUGIN_DESKTOPS_DIR "${CMAKE_INSTALL_FULL_DATAROOTDIR}/ukui/${PROJECT_NAME}")
-set(QTX_LIBRARIES Qt5::Widgets Qt5::Xml Qt5::DBus)
-set(UKUI_PANEL_MAN ../man/ukui-panel.1)
-set(DESKTOP_FILE resources/ukui-panel.desktop)
-set(IMAGE_DIR ./img/)
-set(GSETTINGS_FILE resources/org.ukui.panel.settings.gschema.xml)
-set(PANEL_GLOBAL_CONFIG_FILES resources/panel-commission.sh  resources/panel-commission.ini
-                              resources/ukui-panel-reset.sh resources/ukui-panel-config.sh)
-file(GLOB UKUI_PANEL_CONFIG_FILES resources/*.conf)
+file(GLOB CONFIG_FILES resources/*.conf )
+############################################
 
 add_definitions(-DCOMPILE_UKUI_PANEL)
+
+set(PLUGIN_DESKTOPS_DIR "${CMAKE_INSTALL_FULL_DATAROOTDIR}/ukui/${PROJECT}")
 add_definitions(-DPLUGIN_DESKTOPS_DIR=\"${PLUGIN_DESKTOPS_DIR}\")
 
 if (WITH_SCREENSAVER_FALLBACK)
@@ -74,12 +69,19 @@ if (WITH_SCREENSAVER_FALLBACK)
     add_definitions(-DWITH_SCREENSAVER_FALLBACK "-DUKUI_LOCK_DESKTOP=\"${CMAKE_INSTALL_FULL_DATAROOTDIR}/applications/ukui-lockscreen.desktop\"")
 endif ()
 
-ukui_app_translation_loader(SOURCES ${PROJECT_NAME})
+project(${PROJECT})
+
+set(QTX_LIBRARIES Qt5::Widgets Qt5::Xml Qt5::DBus)
 
 set_property(SOURCE ${DBUS_INTERFACE_SRCS} ${DBUS_ADAPTOR_SRCS} PROPERTY SKIP_AUTOGEN ON)
 list(APPEND SOURCES "${DBUS_INTERFACE_SRCS}" "${DBUS_ADAPTOR_SRCS}")
 
-add_executable(${PROJECT_NAME}
+# 翻译文件
+file(GLOB TS_FILES "translation/*.ts")
+# 更新翻译并创建.qm文件
+qt5_create_translation(QM_FILES ${PROJECT_SOURCE_DIR} ${TS_FILES})
+
+add_executable(${PROJECT}
     ${PUB_HEADERS}
     ${PRIV_HEADERS}
     ${QM_FILES}
@@ -133,15 +135,43 @@ install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION bin)
 install(FILES ${DESKTOP_FILE} DESTINATION "/etc/xdg/autostart/" COMPONENT Runtime)
 install(FILES ${UKUI_PANEL_CONFIG_FILES} DESTINATION ${CMAKE_INSTALL_DATADIR}/ukui)
 install(FILES ${PUB_HEADERS} DESTINATION include/ukui)
-install(FILES ${UKUI_PANEL_MAN} DESTINATION "${CMAKE_INSTALL_MANDIR}/man1" COMPONENT Runtime)
-install(FILES ${GSETTINGS_FILE} DESTINATION "/usr/share/glib-2.0/schemas" COMPONENT Runtime)
-install(FILES ${PANEL_GLOBAL_CONFIG_FILES} DESTINATION "/usr/share/ukui/ukui-panel" COMPONENT Runtime
+install(FILES
+    ../man/ukui-panel.1
+    DESTINATION "${CMAKE_INSTALL_MANDIR}/man1"
+    COMPONENT Runtime
+)
+install(FILES
+    resources/ukui-panel.desktop
+    DESTINATION "/etc/xdg/autostart/"
+    COMPONENT Runtime
+)
+
+install(DIRECTORY
+	./img/
+    DESTINATION "${PACKAGE_DATA_DIR}/panel/img"
+)
+
+install(FILES
+    resources/ukui-panel_zh_CN.qm resources/ukui-panel_zh_CN.ts resources/ukui-panel_tr.ts
+    DESTINATION "${PACKAGE_DATA_DIR}/panel/resources"
+    COMPONENT Runtime
+)
+
+install(FILES
+    resources/org.ukui.panel.settings.gschema.xml
+    DESTINATION "/usr/share/glib-2.0/schemas"
+    COMPONENT Runtime
+)
+
+install(FILES
+    resources/panel-commission.sh  resources/panel-commission.ini  resources/ukui-panel-reset.sh resources/ukui-panel-config.sh
+    DESTINATION "/usr/share/ukui/ukui-panel"
+    COMPONENT Runtime
     PERMISSIONS OWNER_EXECUTE OWNER_WRITE OWNER_READ GROUP_EXECUTE GROUP_READ GROUP_WRITE WORLD_READ WORLD_WRITE WORLD_EXECUTE
     GROUP_EXECUTE GROUP_READ
 )
-install(DIRECTORY ${IMAGE_DIR} DESTINATION "${PACKAGE_DATA_DIR}/panel/img")
 
-set(PLUGIN panel)
-include(../cmake/UkuiPluginTranslationTs.cmake)
-ukui_plugin_translate_ts(${PLUGIN})
+set(PANEL_TRANSLATION_DIR "${PACKAGE_DATA_DIR}/panel/translation")
+add_compile_definitions(PANEL_TRANSLATION_DIR="${PANEL_TRANSLATION_DIR}")
+install(FILES ${QM_FILES} DESTINATION "${PANEL_TRANSLATION_DIR}")
 
