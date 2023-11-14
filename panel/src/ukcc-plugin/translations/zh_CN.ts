@@ -75,5 +75,32 @@
         <source>Task view</source>
         <translation>多任务视图</translation>
     </message>
+    <message>
+        <source>Volume</source>
+        <translation>声音</translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation>网络</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>电源</translation>
+    </message>
+    <message>
+        <source>Bluetooth</source>
+        <translation>蓝牙</translation>
+    </message>
+    <message>
+        <source>Icons showed on system tray</source>
+        <translation>显示在托盘的系统图标</translation>
+    </message>
+</context>
+<context>
+    <name>SwitchButton</name>
+    <message>
+        <source>Task view</source>
+        <translation type="obsolete">多任务视图</translation>
+    </message>
 </context>
 </TS>

@@ -37,12 +37,14 @@ RemoteConfig::RemoteConfig(QObject *parent) : RemoteConfigSource(parent)
     qRegisterMetaType<GeneralConfigDefine::PanelSizePolicy>("GeneralConfigDefine::PanelSizePolicy");
     m_panelConfig = UkuiPanel::ConfigLoader::getGlobalConfig("panel", "ukui-panel");
     m_taskManagerConfig = UkuiPanel::ConfigLoader::getGlobalWidgetConfig("org.ukui.panel.taskManager");
+    m_systemTrayConfig = UkuiPanel::ConfigLoader::getGlobalWidgetConfig("org.ukui.systemTray");
 
     m_mergeIcons = m_taskManagerConfig->getValue(QStringLiteral("mergeIcons")).value<GeneralConfigDefine::MergeIcons>();
     m_panelSizePolicy = m_panelConfig->getValue(QStringLiteral("panelSizePolicy")).value<GeneralConfigDefine::PanelSizePolicy>();
     m_panelAutoHide = m_panelConfig->getValue(QStringLiteral("panelAutoHide")).toBool();
     m_panelLock = m_panelConfig->getValue(QStringLiteral("panelLock")).toBool();
     m_panelWidgets = m_panelConfig->getValue(QStringLiteral("widgets")).toStringList();
+    m_trayIconsInhibited = m_systemTrayConfig->getValue(QStringLiteral("trayIconsInhibited")).toStringList();
 
     auto pos = m_panelConfig->getValue(QStringLiteral("position")).value<UkuiQuick::Position::Pos>();
     switch (pos) {
@@ -131,5 +133,14 @@ void RemoteConfig::setPanelWidgets(QStringList panelWidgets)
         m_panelWidgets = panelWidgets;
         m_panelConfig->setValue(QStringLiteral("widgets"), panelWidgets);
         Q_EMIT panelWidgetsChanged(m_panelWidgets);
+    }
+}
+
+void RemoteConfig::setTrayIconsInhibited(QStringList trayIconsInhibited)
+{
+    if (trayIconsInhibited != m_trayIconsInhibited) {
+        m_trayIconsInhibited = trayIconsInhibited;
+        m_systemTrayConfig->setValue(QStringLiteral("widgets"), trayIconsInhibited);
+        Q_EMIT trayIconsInhibitedChanged(m_trayIconsInhibited);
     }
 }

@@ -8,4 +8,5 @@ class RemoteConfig
     PROP(bool panelAutoHide READWRITE);
     PROP(bool panelLock READWRITE);
     PROP(QStringList panelWidgets READWRITE);
+    PROP(QStringList trayIconsInhibited READWRITE);
 };

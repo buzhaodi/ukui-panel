@@ -98,13 +98,25 @@ private:
     TitleLabel *m_titleLabel2{};
     QFrame *m_frame2{};
     QVBoxLayout *m_vLayout2{};
-    QHBoxLayout *m_widgetsShowedLayout = nullptr;
 
     //task view
     QFrame *m_showTaskViewFrame = nullptr;
     QHBoxLayout *m_showTaskViewLayout = nullptr;
     QLabel *m_showTaskViewLabel = nullptr;
     kdk::KSwitchButton *m_showTaskView = nullptr;
+
+    //"widgets showed on panel"
+    TitleLabel *m_titleLabel3{};
+    QFrame *m_frame3{};
+    QVBoxLayout *m_vLayout3{};
+
+    QStringList m_systemTrayIconId = {
+            "ukui-power-manager-tray",
+            "ukui-volume-control-applet-qt",
+            "kylin-nm",
+            "ukui-bluetooth"
+    };
+    QMap<QString, QString> m_systemTrayIconIdName;
 };
 
 

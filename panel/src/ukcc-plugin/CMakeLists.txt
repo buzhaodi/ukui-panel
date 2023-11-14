@@ -22,6 +22,8 @@ file(GLOB UKCC_PLUGIN_TS_FILES ${CMAKE_CURRENT_SOURCE_DIR}/translations/*.ts)
 qt5_create_translation(UKCC_PLUGIN_QM_FILES ${CMAKE_CURRENT_SOURCE_DIR} ${UKCC_PLUGIN_TS_FILES})
 
 set(UKCC_PLUGIN_SRC
+        switch-button.cpp
+        switch-button.h
         panel-ukcc-plugin.cpp
         panel-ukcc-plugin.h
         ../general-config-define.h

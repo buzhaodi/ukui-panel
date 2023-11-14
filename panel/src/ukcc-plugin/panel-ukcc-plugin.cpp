@@ -23,6 +23,7 @@
 #include <QTranslator>
 #include <QApplication>
 #include "general-config-define.h"
+#include "switch-button.h"
 
 PanelUkccPlugin::PanelUkccPlugin(QObject *parent): QObject(parent)
 {
@@ -232,6 +233,37 @@ void PanelUkccPlugin::initUI()
     m_vLayout2->addWidget(m_showTaskViewFrame);
 
     m_mainLayout->addWidget(m_frame2);
+    m_mainLayout->addSpacerItem(new QSpacerItem(40, 40, QSizePolicy::Fixed));
+
+    //Icons showed on system tray
+    m_titleLabel3 = new TitleLabel(m_widget);
+    m_titleLabel3->setText(tr("Icons showed on system tray"));
+    m_mainLayout->addWidget(m_titleLabel3);
+
+    m_frame3 = new QFrame(m_widget);
+//    m_frame3->setFixedHeight(56);
+    m_frame3->setFrameShape(QFrame::Box);
+    m_vLayout3 = new QVBoxLayout(m_frame3);
+    m_vLayout3->setContentsMargins(0, 0, 0, 0);
+    m_vLayout3->setSpacing(0);
+
+   m_systemTrayIconIdName = {
+        {"ukui-power-manager-tray",tr("Power")},
+        {"ukui-volume-control-applet-qt", tr("Volume")},
+        {"kylin-nm", tr("Network")},
+        {"ukui-bluetooth", tr("Bluetooth")}
+    };
+
+    for(const QString &id : m_systemTrayIconId) {
+        auto button = new SwitchButton(m_frame3, m_systemTrayIconIdName.value(id));
+        button->setObjectName(id);
+        button->setEnabled(false);
+        m_vLayout3->addWidget(button);
+        if(m_systemTrayIconId.indexOf(id) < m_systemTrayIconId.size()) {
+            m_vLayout3->addWidget(setLine(m_frame3));
+        }
+    }
+    m_mainLayout->addWidget(m_frame3);
     m_mainLayout->addStretch();
 }
 
@@ -289,6 +321,23 @@ void PanelUkccPlugin::initData()
         }
     });
     m_showTaskView->setEnabled(true);
+
+    for(const QString &id : m_systemTrayIconId) {
+        auto button = m_frame3->findChild<SwitchButton *>(id, Qt::FindDirectChildrenOnly);
+        if(button) {
+            button->setChecked(m_configReplica->trayIconsInhibited().contains(id));
+            connect(button, &SwitchButton::stateChanged, this, [&, button](bool show){
+                QStringList icons = m_configReplica->trayIconsInhibited();
+                if(!show && !icons.contains(button->objectName())) {
+                    m_configReplica->setTrayIconsInhibited(icons << button->objectName());
+                } else if (show && icons.contains(button->objectName())) {
+                    icons.removeAll(button->objectName());
+                    m_configReplica->setTrayIconsInhibited(icons);
+                }
+            });
+            button->setEnabled(true);
+        }
+    }
 }
 
 void PanelUkccPlugin::sourceStateChanged(QRemoteObjectReplica::State state, QRemoteObjectReplica::State oldState)
@@ -310,5 +359,12 @@ void PanelUkccPlugin::sourceStateChanged(QRemoteObjectReplica::State state, QRem
         m_panelLock->disconnect(this);
         m_showTaskView->setEnabled(false);
         m_showTaskView->disconnect(this);
+        for(const QString &id : m_systemTrayIconId) {
+            auto button = m_frame3->findChild<SwitchButton *>("id", Qt::FindDirectChildrenOnly);
+            if(button) {
+                button->setEnabled(false);
+                button->disconnect(this);
+            }
+        }
     }
 }
