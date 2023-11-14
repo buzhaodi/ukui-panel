@@ -325,7 +325,7 @@ void PanelUkccPlugin::initData()
     for(const QString &id : m_systemTrayIconId) {
         auto button = m_frame3->findChild<SwitchButton *>(id, Qt::FindDirectChildrenOnly);
         if(button) {
-            button->setChecked(m_configReplica->trayIconsInhibited().contains(id));
+            button->setChecked(!m_configReplica->trayIconsInhibited().contains(id));
             connect(button, &SwitchButton::stateChanged, this, [&, button](bool show){
                 QStringList icons = m_configReplica->trayIconsInhibited();
                 if(!show && !icons.contains(button->objectName())) {
@@ -360,7 +360,7 @@ void PanelUkccPlugin::sourceStateChanged(QRemoteObjectReplica::State state, QRem
         m_showTaskView->setEnabled(false);
         m_showTaskView->disconnect(this);
         for(const QString &id : m_systemTrayIconId) {
-            auto button = m_frame3->findChild<SwitchButton *>("id", Qt::FindDirectChildrenOnly);
+            auto button = m_frame3->findChild<SwitchButton *>(id, Qt::FindDirectChildrenOnly);
             if(button) {
                 button->setEnabled(false);
                 button->disconnect(this);

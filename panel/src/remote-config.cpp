@@ -140,7 +140,7 @@ void RemoteConfig::setTrayIconsInhibited(QStringList trayIconsInhibited)
 {
     if (trayIconsInhibited != m_trayIconsInhibited) {
         m_trayIconsInhibited = trayIconsInhibited;
-        m_systemTrayConfig->setValue(QStringLiteral("widgets"), trayIconsInhibited);
+        m_systemTrayConfig->setValue(QStringLiteral("trayIconsInhibited"), trayIconsInhibited);
         Q_EMIT trayIconsInhibitedChanged(m_trayIconsInhibited);
     }
 }
