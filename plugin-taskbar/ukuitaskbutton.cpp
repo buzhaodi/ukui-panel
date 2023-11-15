@@ -304,9 +304,9 @@ void UKUITaskButton::execAction(QString additionalAction)
     XdgDesktopFile xdg;
     if (xdg.load(m_desktopFileName)) {
         if (additionalAction.isEmpty()) {
-            QDBusInterface iface("com.kylin.AppManager",
-                                 "/com/kylin/AppManager",
-                                 "com.kylin.AppManager",
+            QDBusInterface iface("com.kylin.ProcessManager",
+                                 "/com/kylin/ProcessManager/AppLaunche",
+                                 "com.kylin.ProcessManager.AppLauncher",
                                  QDBusConnection::sessionBus());
             QDBusReply<bool> reply;
             if (iface.isValid()) {
