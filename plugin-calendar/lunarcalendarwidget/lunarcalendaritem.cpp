@@ -347,8 +347,8 @@ void LunarCalendarItem::drawLunar(QPainter *painter)
             QRect lunarRect(0, height / 2 + 4, width, height / 2);
             painter->drawText(lunarRect, Qt::AlignTop|Qt::AlignHCenter, lunar);
             }
-            painter->restore();
         }
+    painter->restore();
 }
 
 

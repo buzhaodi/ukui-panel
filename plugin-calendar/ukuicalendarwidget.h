@@ -49,7 +49,7 @@ protected:
 private:
     IUKUIPanelPlugin *m_plugin;
     QWidget *m_parent;
-    UKUi::GridLayout *m_layout;
+    QHBoxLayout *m_layout;
     frmLunarCalendarWidget *m_frmLunarWidget;
     CalendarButton *m_calendarButton;
     LunarCalendarWidget *m_widget;

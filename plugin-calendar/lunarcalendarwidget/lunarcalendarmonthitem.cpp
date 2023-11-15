@@ -183,6 +183,46 @@ void LunarCalendarMonthItem::drawMonth(QPainter *painter)
 
     QRect dayRect = QRect(0, 0, width, height / 1.7);
     QString arg = QString::number(date.month()) /*+ "月"*/;
+    switch(date.month()){
+    case 1:
+        arg = tr("Janurary");
+        break;
+    case 2:
+        arg = tr("Februray");
+        break;
+    case 3:
+        arg = tr("March");
+        break;
+    case 4:
+        arg = tr("April");
+        break;
+    case 5:
+        arg = tr("May");
+        break;
+    case 6:
+        arg = tr("June");
+        break;
+    case 7:
+        arg = tr("July");
+        break;
+    case 8:
+        arg = tr("August");
+        break;
+    case 9:
+        arg = tr("September");
+        break;
+    case 10:
+        arg = tr("October");
+        break;
+    case 11:
+        arg = tr("November");
+        break;
+    case 12:
+        arg = tr("December");
+        break;
+    default :
+        break;
+    }
     painter->drawText(dayRect, Qt::AlignHCenter | Qt::AlignBottom, arg);
     painter->restore();
 }

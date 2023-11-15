@@ -46,6 +46,7 @@ private:
     QGSettings *transparency_gsettings;
     QGSettings *calendar_gsettings;
     bool eventFilter(QObject *, QEvent *);
+    bool yijiIsUp = true;
 
 private Q_SLOTS:
     void initForm();
