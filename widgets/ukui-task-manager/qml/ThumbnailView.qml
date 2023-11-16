@@ -96,8 +96,11 @@ MouseArea {
                 }
                 WindowThumbnail {
                     id: windowThumbnail
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
+                    // Layout.fillWidth: true
+                    // Layout.fillHeight: true
+                    Layout.preferredHeight: childrenRect.height
+                    Layout.preferredWidth: childrenRect.width
+
                     winId: thumbnailView.visible ? modelData : ""
                 }
 

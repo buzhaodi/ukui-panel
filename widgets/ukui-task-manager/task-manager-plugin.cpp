@@ -24,6 +24,7 @@
 #include "task-manager-model.h"
 #include "ukui-task-manager.h"
 #include "actions.h"
+#include "window-manager.h"
 #include "task-manager-filter-model.h"
 
 #include <QQmlEngine>
@@ -33,6 +34,12 @@ void TaskManagerPlugin::registerTypes(const char *uri)
 {
     Q_ASSERT(QLatin1String(uri) == QLatin1String("org.ukui.panel.taskManager"));
 
+    qmlRegisterSingletonType<TaskManager::UkuiTaskManager>(uri, 1, 0, "TaskManager", [] (QQmlEngine *, QJSEngine *) -> QObject* {
+        return &TaskManager::UkuiTaskManager::self();
+    });
+    qmlRegisterSingletonType<WindowManager>(uri, 1, 0, "WindowManager", [] (QQmlEngine *, QJSEngine *) -> QObject* {
+        return WindowManager::self();
+    });
     qmlRegisterType<TaskManager::TaskManagerFilterModel>(uri, 1, 0, "TaskManagerFilterModel");
     qmlRegisterUncreatableType<TaskManager::Action>(uri, 1, 0, "Action", "Only enumeration variables are required");
 
@@ -45,8 +52,8 @@ void TaskManagerPlugin::initializeEngine(QQmlEngine *engine, const char *uri)
 {
     Q_ASSERT(QLatin1String(uri) == QLatin1String("org.ukui.panel.taskManager"));
 
-    engine->rootContext()->setContextProperty("thumbnailView", &ThumbnailView::self());
-    engine->rootContext()->setContextProperty("taskManager", &TaskManager::UkuiTaskManager::self());
+//    engine->rootContext()->setContextProperty("thumbnailView", &ThumbnailView::self());
+//    engine->rootContext()->setContextProperty("taskManager", &TaskManager::UkuiTaskManager::self());
     auto taskModel = new TaskManager::TaskManagerModel(&TaskManager::UkuiTaskManager::self());
     engine->rootContext()->setContextProperty("taskModel", taskModel);
 }

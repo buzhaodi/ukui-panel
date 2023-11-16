@@ -23,8 +23,9 @@ import QtQuick 2.12
 import QtQml.Models 2.12
 import QtQuick.Layouts 1.12
 
+import org.ukui.quick.types 1.0
 import org.ukui.panel.widgets 1.0
-import org.ukui.panel.taskManager 1.0 as TaskManager
+import org.ukui.panel.taskManager 1.0 as UkuiTaskManager
 import org.ukui.quick.items 1.0 as Items
 
 ListView {
@@ -33,14 +34,15 @@ ListView {
     property int dragStartIndex: 0
     property bool isBusy: false
     property int itemSize: (orientation == ListView.Horizontal) ? height : width
-    property alias screen: proxyModel.screen
+    property var screen
     spacing: 8
 
     interactive: false
 
-    TaskManager.TaskManagerFilterModel {
+    UkuiTaskManager.TaskManagerFilterModel {
         id: proxyModel
         sourceModel: taskModel
+        screen: baseView.screen
     }
     model: DelegateModel {
         id: visualModel
@@ -129,7 +131,6 @@ ListView {
 
                 // *********mouseEvent*********
                 onPressed: {
-                    thumbnailView.hide();
                     draggableItem.grabImage();
                     baseView.dragStartIndex = draggableItem.draggableOrder;
                 }
@@ -150,21 +151,12 @@ ListView {
                         }
 
                         var currentWinId = CurrentWinIdList[index];
-                        if (taskManager.windowIsActivated(currentWinId)) {
-                            taskManager.execSpecifiedAction(TaskManager.Action.Minimize, currentWinId);
+                        if (UkuiTaskManager.TaskManager.windowIsActivated(currentWinId)) {
+                            UkuiTaskManager.TaskManager.execSpecifiedAction(UkuiTaskManager.Action.Minimize, currentWinId);
                         } else {
-                            taskManager.activateWindow(currentWinId);
+                            UkuiTaskManager.TaskManager.activateWindow(currentWinId);
                         }
                     }
-                }
-
-                onEntered: {
-                    viewShowTimer.start();
-                    viewHideTimer.stop();
-                }
-                onExited: {
-                    viewHideTimer.start();
-                    viewShowTimer.stop();
                 }
 
                 Loader {
@@ -183,7 +175,7 @@ ListView {
             }
             Component {
                 id: applistComponent
-                TaskManager.AppList {
+                UkuiTaskManager.AppList {
                     height: childrenRect.height
                     width: childrenRect.width
 
@@ -198,7 +190,7 @@ ListView {
 
             Component {
                 id: appIconComponent
-                TaskManager.AppIcon {
+                UkuiTaskManager.AppIcon {
                     height: baseView.itemSize
                     width: baseView.itemSize
 
@@ -208,31 +200,31 @@ ListView {
                 }
             }
 
-            // *********Animation*********
-            PauseAnimation {
-                id: viewShowTimer
-                duration: 500
-                onFinished: {
-                    if (CurrentWinIdList.length === 0) {
-                        return;
-                    }
-                    if (baseView.isBusy) {
-                        return;
-                    }
+            Loader {
+                id: thumbnailLoader
+                active: false
+                property var currentWinIdList: model.CurrentWinIdList
+                property bool thumbnailPrepared: mouseArea.containsMouse && CurrentWinIdList.length !== 0 && !baseView.isBusy
+                property bool itemVisible: false
 
-                    var thumbnailPoint = mapToGlobal(mouseArea.width / 2, -8);
-                    thumbnailView.viewPoint = thumbnailPoint;
-                    thumbnailView.viewModel = CurrentWinIdList;
-                    thumbnailView.show();
+                onThumbnailPreparedChanged: {
+                    if (thumbnailPrepared) {
+                        active = true;
+                    }
                 }
-            }
+                onItemVisibleChanged: {
+                    if (!thumbnailPrepared && !itemVisible){
+                        active = false;
+                    }
+                }
 
-            PauseAnimation {
-                id: viewHideTimer
-                duration: 300
-                onFinished: {
-                    if (!thumbnailView.viewVisible) {
-                        thumbnailView.hide();
+                sourceComponent: Component {
+                    UkuiTaskManager.ThumbnailWindow {
+                        id: thumbnailView
+                        screen: baseView.screen
+                        onWidthChanged: {
+                            margin.left = Math.max((mapToGlobal(Qt.point(mouseArea.x, 0)).x - (width - mouseArea.width) / 2 - thumbnailView.screen.geometry.x), 8)
+                        }
                     }
                 }
             }

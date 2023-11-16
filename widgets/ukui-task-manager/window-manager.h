@@ -55,7 +55,7 @@ public:
     static bool isDemandsAttention(const QString& wid);
     static quint32 pid(const QString& wid);
     static QString appId(const QString& wid);
-    static QRect geometry(const QString& wid);
+    Q_INVOKABLE static QRect geometry(const QString& wid);
 
 Q_SIGNALS:
     void currentDesktopChanged();
