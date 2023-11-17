@@ -16,6 +16,6 @@ PipeWireSourceItem {
 
     ScreenCastingRequest {
         id: waylandItem
-        uuid: toolTipDelegate.Window.visibility === Window.Hidden ? "" : thumbnailSourceItem.winId
+        uuid: {thumbnailSourceItem.winId}
     }
 }

@@ -232,6 +232,11 @@ bool UKUITaskButton::isOnCurrentDesktop()
 
 void UKUITaskButton::refreshIconGeometry()
 {
+    QString platform = QGuiApplication::platformName();
+    if (platform.startsWith(QLatin1String("wayland"), Qt::CaseInsensitive)) {
+        return;
+    }
+
     float scale = qApp->devicePixelRatio();
     QRect rect = geometry();
     rect.moveTo(mapToGlobal(QPoint(0, 0)).x() * scale, mapToGlobal(QPoint(0, 0)).y() * scale);

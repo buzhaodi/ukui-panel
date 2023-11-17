@@ -21,9 +21,9 @@
 #include <QQmlContext>
 #include <QQmlEngine>
 
-//#include "pipewire-source-item.h"
-//#include "screen-casting.h"
-//#include "screen-casting-request.h"
+#include "pipewire-source-item.h"
+#include "screen-casting.h"
+#include "screen-casting-request.h"
 #include "x-window-thumbnail.h"
 #include "window-thumbnail-config.h"
 #include "window-thumbnail-mpris-model.h"
@@ -31,12 +31,12 @@
 void WindowThumbnailPlugin::registerTypes(const char *uri)
 {
     Q_ASSERT(QLatin1String(uri) == QLatin1String(PLUGIN_IMPORT_URI));
-//    qmlRegisterType<PipeWireSourceItem>(uri, 1, 0, "PipeWireSourceItem");
-//    qmlRegisterType<ScreenCastingRequest>(uri, 1, 0, "ScreenCastingRequest");
+    qmlRegisterType<PipeWireSourceItem>(uri, 1, 0, "PipeWireSourceItem");
+    qmlRegisterType<ScreenCastingRequest>(uri, 1, 0, "ScreenCastingRequest");
     qmlRegisterType<XWindowThumbnail>(uri, 1, 0, "XWindowThumbnail");
     qmlRegisterType<WindowThumbnailMprisModel>(uri, 1, 0, "WindowThumbnailMprisModel");
 
-//    qmlRegisterUncreatableType<Screencasting>(uri, 1, 0, "Screencasting", "Only enumeration variables are required");
+    qmlRegisterUncreatableType<Screencasting>(uri, 1, 0, "Screencasting", "Only enumeration variables are required");
     qmlRegisterUncreatableType<MprisProperties>(uri, 1, 0, "MprisProperties", "Only enumeration variables are required");
     qRegisterMetaType<MprisProperties::Operations>("MprisProperties::Operations");
     qRegisterMetaType<MprisProperties::Properties>("MprisProperties::Properties");

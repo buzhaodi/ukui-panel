@@ -22,11 +22,11 @@ Item {
             if (mprisModel.count > 0) {
                 return mprisPlayerComponent;
             } else {
-                // if (windowThumbnailConfig.pipewireThumbnailEnable) {
-                //     return piperWireThumbnailComponent;
-                // } else {
+                 if (windowThumbnailConfig.pipewireThumbnailEnable) {
+                     return piperWireThumbnailComponent;
+                 } else {
                     return x11ThumbnailComponent;
-                // }
+                 }
             }
         }
 
@@ -36,10 +36,10 @@ Item {
                 winId: thumbnailSourceItem.winId
             }
         }
-        // Component {
-        //     id: piperWireThumbnailComponent
-        //     PipeWireThumbnail { }
-        // }
+         Component {
+             id: piperWireThumbnailComponent
+             PipeWireThumbnail { }
+         }
         Component {
             id: mprisPlayerComponent
             MprisPlayerThumbnail { }

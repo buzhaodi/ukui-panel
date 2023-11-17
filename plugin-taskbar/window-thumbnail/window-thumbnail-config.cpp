@@ -32,6 +32,5 @@ bool WindowThumbnailConfig::realTimeThumbnailEnable()
 
 bool WindowThumbnailConfig::pipewireThumbnailEnable()
 {
-    return false;
-//    return qApp->platformName() == "wayland";;
+    return qApp->platformName() == "wayland";;
 }
