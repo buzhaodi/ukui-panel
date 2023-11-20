@@ -1,0 +1,196 @@
+From: buxiaoqing <buxiaoqing@kylinos.cn>
+Date: Mon, 20 Nov 2023 10:07:55 +0800
+Subject: chore(changlog): update changelog 4.10.0.0-0k1.5
+
+---
+ plugin-taskbar/CMakeLists.txt                      |  4 ++--
+ plugin-taskbar/ukuitaskbutton.cpp                  |  5 +++++
+ plugin-taskbar/window-thumbnail/CMakeLists.txt     | 24 +++++++++++-----------
+ .../window-thumbnail/qml/PipeWireThumbnail.qml     |  2 +-
+ .../window-thumbnail/qml/WindowThumbnail.qml       | 16 +++++++--------
+ .../window-thumbnail/window-thumbnail-config.cpp   |  3 +--
+ .../window-thumbnail/window-thumbnail-plugin.cpp   | 12 +++++------
+ 7 files changed, 35 insertions(+), 31 deletions(-)
+
+diff --git a/plugin-taskbar/CMakeLists.txt b/plugin-taskbar/CMakeLists.txt
+index 5721a2a..2c3a148 100644
+--- a/plugin-taskbar/CMakeLists.txt
++++ b/plugin-taskbar/CMakeLists.txt
+@@ -30,12 +30,12 @@ find_package(KF5Wayland)
+ find_package(KF5WindowSystem)
+ find_package(KF5IconThemes)
+ find_package(Qt5WaylandClient)
+-#find_package(PlasmaWaylandProtocols 1.6 REQUIRED)
++find_package(PlasmaWaylandProtocols 1.6 REQUIRED)
+ find_package(Qt5Xdg REQUIRED)
+ 
+ find_package(ECM ${KF5_MIN_VERSION} REQUIRED NO_MODULE)
+ set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH} ${CMAKE_SOURCE_DIR}/cmake)
+-#include(FindQtWaylandScanner)
++include(FindQtWaylandScanner)
+ add_subdirectory(window-thumbnail)
+ add_subdirectory(ukui-panel-items)
+ 
+diff --git a/plugin-taskbar/ukuitaskbutton.cpp b/plugin-taskbar/ukuitaskbutton.cpp
+index 8b11fe1..72086e5 100644
+--- a/plugin-taskbar/ukuitaskbutton.cpp
++++ b/plugin-taskbar/ukuitaskbutton.cpp
+@@ -232,6 +232,11 @@ bool UKUITaskButton::isOnCurrentDesktop()
+ 
+ void UKUITaskButton::refreshIconGeometry()
+ {
++    QString platform = QGuiApplication::platformName();
++    if (platform.startsWith(QLatin1String("wayland"), Qt::CaseInsensitive)) {
++        return;
++    }
++
+     float scale = qApp->devicePixelRatio();
+     QRect rect = geometry();
+     rect.moveTo(mapToGlobal(QPoint(0, 0)).x() * scale, mapToGlobal(QPoint(0, 0)).y() * scale);
+diff --git a/plugin-taskbar/window-thumbnail/CMakeLists.txt b/plugin-taskbar/window-thumbnail/CMakeLists.txt
+index 4725256..cdf8120 100644
+--- a/plugin-taskbar/window-thumbnail/CMakeLists.txt
++++ b/plugin-taskbar/window-thumbnail/CMakeLists.txt
+@@ -16,15 +16,15 @@ find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Qml Gui X11Extras Quick DBus
+ find_package(KF5Wayland)
+ find_package(KF5WindowSystem)
+ find_package(Qt5WaylandClient)
+-#find_package(PlasmaWaylandProtocols 1.6 REQUIRED)
++find_package(PlasmaWaylandProtocols 1.6 REQUIRED)
+ 
+ find_package(ECM ${KF5_MIN_VERSION} REQUIRED NO_MODULE)
+ set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH} ${CMAKE_SOURCE_DIR}/cmake)
+-#include(FindQtWaylandScanner)
++include(FindQtWaylandScanner)
+ 
+ #find other modules
+ find_package(PkgConfig REQUIRED)
+-set(WINDOW_THUMBNAIL_PLUGIN_PC_PKGS x11 xcb xcb-damage xcb-composite egl xcb-render kysdk-waylandhelper)
++set(WINDOW_THUMBNAIL_PLUGIN_PC_PKGS libpipewire-0.3 x11 xcb xcb-damage xcb-composite egl xcb-render wayland-client kysdk-waylandhelper)
+ foreach(external_lib IN ITEMS ${WINDOW_THUMBNAIL_PLUGIN_PC_PKGS})
+     pkg_check_modules(${external_lib} REQUIRED IMPORTED_TARGET ${external_lib})
+     if(${${external_lib}_FOUND})
+@@ -36,11 +36,11 @@ endforeach()
+ 
+ include_directories(mpris)
+ set (PLUGIN_SRCS
+-#        screen-casting-request.cpp
+-#        screen-casting.cpp
+-#        pipewire-core.cpp
+-#        pipewire-source-stream.cpp
+-#        pipewire-source-item.cpp
++        screen-casting-request.cpp
++        screen-casting.cpp
++        pipewire-core.cpp
++        pipewire-source-stream.cpp
++        pipewire-source-item.cpp
+         window-thumbnail-plugin.cpp
+         x-window-thumbnail.cpp
+         window-thumbnail-config.cpp
+@@ -56,10 +56,10 @@ set (PLUGIN_SRCS
+         mpris/properties.h
+ )
+ #generate wayland protocol files
+-#ecm_add_qtwayland_client_protocol(PLUGIN_SRCS
+-#        PROTOCOL ${PLASMA_WAYLAND_PROTOCOLS_DIR}/screencast.xml
+-#        BASENAME zkde-screencast-unstable-v1
+-#)
++ecm_add_qtwayland_client_protocol(PLUGIN_SRCS
++        PROTOCOL ${PLASMA_WAYLAND_PROTOCOLS_DIR}/screencast.xml
++        BASENAME zkde-screencast-unstable-v1
++)
+ set_source_files_properties(
+         mpris/org.freedesktop.DBus.Properties.xml
+         mpris/org.mpris.MediaPlayer2.Player.xml
+diff --git a/plugin-taskbar/window-thumbnail/qml/PipeWireThumbnail.qml b/plugin-taskbar/window-thumbnail/qml/PipeWireThumbnail.qml
+index 3adfd6b..edb221c 100644
+--- a/plugin-taskbar/window-thumbnail/qml/PipeWireThumbnail.qml
++++ b/plugin-taskbar/window-thumbnail/qml/PipeWireThumbnail.qml
+@@ -16,6 +16,6 @@ PipeWireSourceItem {
+ 
+     ScreenCastingRequest {
+         id: waylandItem
+-        uuid: toolTipDelegate.Window.visibility === Window.Hidden ? "" : thumbnailSourceItem.winId
++        uuid: {thumbnailSourceItem.winId}
+     }
+ }
+diff --git a/plugin-taskbar/window-thumbnail/qml/WindowThumbnail.qml b/plugin-taskbar/window-thumbnail/qml/WindowThumbnail.qml
+index dbd804b..53e055c 100644
+--- a/plugin-taskbar/window-thumbnail/qml/WindowThumbnail.qml
++++ b/plugin-taskbar/window-thumbnail/qml/WindowThumbnail.qml
+@@ -22,11 +22,11 @@ Item {
+             if (mprisModel.count > 0) {
+                 return mprisPlayerComponent;
+             } else {
+-                // if (windowThumbnailConfig.pipewireThumbnailEnable) {
+-                //     return piperWireThumbnailComponent;
+-                // } else {
++                 if (windowThumbnailConfig.pipewireThumbnailEnable) {
++                     return piperWireThumbnailComponent;
++                 } else {
+                     return x11ThumbnailComponent;
+-                // }
++                 }
+             }
+         }
+ 
+@@ -36,10 +36,10 @@ Item {
+                 winId: thumbnailSourceItem.winId
+             }
+         }
+-        // Component {
+-        //     id: piperWireThumbnailComponent
+-        //     PipeWireThumbnail { }
+-        // }
++         Component {
++             id: piperWireThumbnailComponent
++             PipeWireThumbnail { }
++         }
+         Component {
+             id: mprisPlayerComponent
+             MprisPlayerThumbnail { }
+diff --git a/plugin-taskbar/window-thumbnail/window-thumbnail-config.cpp b/plugin-taskbar/window-thumbnail/window-thumbnail-config.cpp
+index 52b6493..156eddd 100644
+--- a/plugin-taskbar/window-thumbnail/window-thumbnail-config.cpp
++++ b/plugin-taskbar/window-thumbnail/window-thumbnail-config.cpp
+@@ -32,6 +32,5 @@ bool WindowThumbnailConfig::realTimeThumbnailEnable()
+ 
+ bool WindowThumbnailConfig::pipewireThumbnailEnable()
+ {
+-    return false;
+-//    return qApp->platformName() == "wayland";;
++    return qApp->platformName() == "wayland";;
+ }
+diff --git a/plugin-taskbar/window-thumbnail/window-thumbnail-plugin.cpp b/plugin-taskbar/window-thumbnail/window-thumbnail-plugin.cpp
+index d0fe797..5ddc682 100644
+--- a/plugin-taskbar/window-thumbnail/window-thumbnail-plugin.cpp
++++ b/plugin-taskbar/window-thumbnail/window-thumbnail-plugin.cpp
+@@ -21,9 +21,9 @@
+ #include <QQmlContext>
+ #include <QQmlEngine>
+ 
+-//#include "pipewire-source-item.h"
+-//#include "screen-casting.h"
+-//#include "screen-casting-request.h"
++#include "pipewire-source-item.h"
++#include "screen-casting.h"
++#include "screen-casting-request.h"
+ #include "x-window-thumbnail.h"
+ #include "window-thumbnail-config.h"
+ #include "window-thumbnail-mpris-model.h"
+@@ -31,12 +31,12 @@
+ void WindowThumbnailPlugin::registerTypes(const char *uri)
+ {
+     Q_ASSERT(QLatin1String(uri) == QLatin1String(PLUGIN_IMPORT_URI));
+-//    qmlRegisterType<PipeWireSourceItem>(uri, 1, 0, "PipeWireSourceItem");
+-//    qmlRegisterType<ScreenCastingRequest>(uri, 1, 0, "ScreenCastingRequest");
++    qmlRegisterType<PipeWireSourceItem>(uri, 1, 0, "PipeWireSourceItem");
++    qmlRegisterType<ScreenCastingRequest>(uri, 1, 0, "ScreenCastingRequest");
+     qmlRegisterType<XWindowThumbnail>(uri, 1, 0, "XWindowThumbnail");
+     qmlRegisterType<WindowThumbnailMprisModel>(uri, 1, 0, "WindowThumbnailMprisModel");
+ 
+-//    qmlRegisterUncreatableType<Screencasting>(uri, 1, 0, "Screencasting", "Only enumeration variables are required");
++    qmlRegisterUncreatableType<Screencasting>(uri, 1, 0, "Screencasting", "Only enumeration variables are required");
+     qmlRegisterUncreatableType<MprisProperties>(uri, 1, 0, "MprisProperties", "Only enumeration variables are required");
+     qRegisterMetaType<MprisProperties::Operations>("MprisProperties::Operations");
+     qRegisterMetaType<MprisProperties::Properties>("MprisProperties::Properties");
