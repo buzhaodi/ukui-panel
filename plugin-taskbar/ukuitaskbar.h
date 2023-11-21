@@ -29,6 +29,8 @@
 #include "ukuitaskgroup.h"
 #include "ukuitaskbutton.h"
 #include "windowThumbnailManager.h"
+//数据埋点
+#include "/usr/include/kysdk/diagnosetest/libkydatacollect.h"
 
 #include <QScrollArea>
 #include <QScrollBar>
@@ -57,6 +59,8 @@ public:
     void saveSettings();
     void appsUnistallWatcher();
     void directoryUpdated(const QString &path);
+    //固定到任务栏事件埋点
+    void pinToTaskbarEvent(QString applicationName);
 
 protected:
     void wheelEvent(QWheelEvent* event) override;

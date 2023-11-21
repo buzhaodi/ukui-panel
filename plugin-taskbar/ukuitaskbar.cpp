@@ -221,11 +221,13 @@ void UKUITaskBar::pinToTaskbar(QString desktopFileName)
     for (auto i : m_groupList) {
         if (i->getDesktopFileName() == desktopFileName) {
             i->pinToTaskbar(desktopFileName);
+            pinToTaskbarEvent(desktopFileName);
             saveSettings();
             return;
         }
     }
     std::shared_ptr<UKUITaskGroup> group(new UKUITaskGroup("", desktopFileName, this));
+    connect(group.get(), &UKUITaskGroup::pinToTaskbarSignal, this, &UKUITaskBar::pinToTaskbar);
     connect(group.get(), &UKUITaskGroup::unpinFromTaskbarSignal, this, &UKUITaskBar::unpinFromTaskbar, Qt::QueuedConnection);
     connect(group.get(), &UKUITaskGroup::enterGroup, this, &UKUITaskBar::enterGroupSlot);
     connect(group.get(), &UKUITaskGroup::leaveGroup, this, &UKUITaskBar::leaveGroupSlot);
@@ -238,6 +240,7 @@ void UKUITaskBar::pinToTaskbar(QString desktopFileName)
     this->realign();
 
     getInitCornerMarkValue(group, desktopFileName);
+    pinToTaskbarEvent(desktopFileName);
 }
 
 void UKUITaskBar::unpinFromTaskbar(QString desktopFileName)
@@ -684,5 +687,21 @@ void UKUITaskBar::directoryUpdated(const QString &path)
         qDebug() << "Uninstall App is:" << path + file;
         unpinFromTaskbar(path + file);
     }
+}
+
+void UKUITaskBar::pinToTaskbarEvent(QString applicationName)
+{
+    KCustomProperty *property = new KCustomProperty;
+    property->key = strdup(QStringLiteral("applicationName").toLocal8Bit().data());
+    property->value = strdup(applicationName.toLocal8Bit().data());
+    qDebug() << __func__ << property->key << property->value << applicationName;
+    KTrackData *node = kdk_dia_data_init(KEVENTSOURCE_DESKTOP, KEVENT_CLICK);
+    kdk_dia_append_custom_property(node, property, 1);
+    kdk_dia_upload_default(node, strdup(QStringLiteral("pin_to_taskbar_event").toLocal8Bit().data()),
+                           strdup(QStringLiteral("ukui-panel").toLocal8Bit().data()));
+    kdk_dia_data_free(node);
+    free(property->key);
+    free(property->value);
+    delete property;
 }
 

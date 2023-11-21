@@ -253,16 +253,20 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
             m_hidable = m_gsettings->get(HIDE_PANEL_KEY).toBool();
         }
         connect(m_gsettings, &QGSettings::changed, this, [=] (const QString &key){
-            if(key == ICON_SIZE_KEY) {
+            if (key == ICON_SIZE_KEY) {
                 setIconSize(m_gsettings->get(ICON_SIZE_KEY).toInt(),true);
             }
-            if(key == PANEL_SIZE_KEY) {
-                setPanelSize(m_gsettings->get(PANEL_SIZE_KEY).toInt(),true);
+            if (key == PANEL_SIZE_KEY) {
+                int panelSize = m_gsettings->get(PANEL_SIZE_KEY).toInt();
+                setPanelSize(panelSize, true);
+                adjustPanelSizeEvent(panelSize);
             }
-            if(key == PANEL_POSITION_KEY) {
-                setPosition(0,intToPosition(m_gsettings->get(PANEL_POSITION_KEY).toInt(),PositionBottom),true);
+            if (key == PANEL_POSITION_KEY) {
+                Position panelPosition = intToPosition(m_gsettings->get(PANEL_POSITION_KEY).toInt(), PositionBottom);
+                setPosition(0, panelPosition, true);
+                adjustPanelPositionEvent(panelPosition);
             }
-            if(key == HIDE_PANEL_KEY) {
+            if (key == HIDE_PANEL_KEY) {
                 m_hidable = !m_gsettings->get(HIDE_PANEL_KEY).toBool();
                 if(m_hidable)
                     m_hideTimer.stop();
@@ -329,7 +333,6 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
 
     styleAdjust();
     qDebug()<<"Panel :: UKuiPanel  finished";
-
 }
 
 void UKUIPanel::configWatch(KScreen::ConfigOperation *op)
@@ -1018,6 +1021,38 @@ void UKUIPanel::styleAdjust()
     } else {
         m_transparency=0.75;
     }
+}
+
+void UKUIPanel::adjustPanelPositionEvent(Position position)
+{
+    KCustomProperty *property = new KCustomProperty;
+    property->key = strdup(QStringLiteral("panelPosition").toLocal8Bit().data());
+    property->value = strdup(positionToStr(position).toLocal8Bit().data());
+    qDebug() << __func__ << property->key << property->value << positionToStr(position);
+    KTrackData *node = kdk_dia_data_init(KEVENTSOURCE_DESKTOP, KEVENT_CLICK);
+    kdk_dia_append_custom_property(node, property, 1);
+    kdk_dia_upload_default(node, strdup(QStringLiteral("adjust_panel_position_event").toLocal8Bit().data()),
+                           strdup(QStringLiteral("ukui-panel").toLocal8Bit().data()));
+    kdk_dia_data_free(node);
+    free(property->key);
+    free(property->value);
+    delete property;
+}
+
+void UKUIPanel::adjustPanelSizeEvent(int panelSize)
+{
+    KCustomProperty *property = new KCustomProperty;
+    property->key = strdup(QStringLiteral("panelSize").toLocal8Bit().data());
+    property->value = strdup(QString::number(panelSize).toLocal8Bit().data());
+    qDebug() << __func__ << property->key << property->value << panelSize;
+    KTrackData *node = kdk_dia_data_init(KEVENTSOURCE_DESKTOP, KEVENT_CLICK);
+    kdk_dia_append_custom_property(node, property, 1);
+    kdk_dia_upload_default(node, strdup(QStringLiteral("adjust_panel_size_event").toLocal8Bit().data()),
+                           strdup(QStringLiteral("ukui-panel").toLocal8Bit().data()));
+    kdk_dia_data_free(node);
+    free(property->key);
+    free(property->value);
+    delete property;
 }
 
 void UKUIPanel::paintEvent(QPaintEvent *)

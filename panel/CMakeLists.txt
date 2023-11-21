@@ -102,6 +102,12 @@ find_package(KF5WindowSystem)
 find_package(KF5Screen)
 pkg_check_modules(KYSDKWAYLANDHELPER_PKG kysdk-waylandhelper)
 
+#埋点数据上传
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(DATACOLLECT kysdk-datacollect)
+target_include_directories(${PROJECT_NAME} PRIVATE ${DATACOLLECT_INCLUDE_DIRS})
+target_link_directories(${PROJECT_NAME} PRIVATE ${DATACOLLECT_LIBRARY_DIRS})
+
 #ADD_DEFINITIONS(-DQT_NO_KEYWORDS)
 target_link_libraries(${PROJECT_NAME}
     ${LIBRARIES}
@@ -114,6 +120,7 @@ target_link_libraries(${PROJECT_NAME}
     ${Gsetting_LIBRARIES}
     Qt${QT_VERSION_MAJOR}::Quick
     KF5::Screen
+    ${DATACOLLECT_LIBRARIES}
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${KYSDKWAYLANDHELPER_PKG_INCLUDE_DIRS})

@@ -43,6 +43,8 @@
 #include "contextmenu.h"
 #include <KF5/KScreen/kscreen/config.h>
 #include <KF5/KScreen/kscreen/getconfigoperation.h>
+//数据埋点
+#include "/usr/include/kysdk/diagnosetest/libkydatacollect.h"
 
 
 class QMenu;
@@ -657,6 +659,9 @@ private:
     QMenu * m_menu;
     QAction * m_lockAction;
     QRect m_currentScreenRect;
+    //埋点数据上传
+    void adjustPanelPositionEvent(IUKUIPanel::Position position);
+    void adjustPanelSizeEvent(int panelSize);
 
     IUKUIPanel::Position areaDivid(QPoint globalpos);
     int m_moveLock = -1;
