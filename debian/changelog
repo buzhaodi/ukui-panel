@@ -1,3 +1,11 @@
+ukui-panel (4.10.0.0-ok2.0) nile; urgency=medium
+  * bug: 
+  * 需求号：24994 数据埋点需求
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 22 Nov 2023 09:42:48 +0800
+
 ukui-panel (4.10.0.0-ok1.5) nile; urgency=medium
 
   * 解决wayland环境下点击任务栏图标导致的段错误问题
