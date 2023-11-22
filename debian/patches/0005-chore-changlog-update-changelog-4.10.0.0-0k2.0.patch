@@ -1,0 +1,234 @@
+From: buxiaoqing <buxiaoqing@kylinos.cn>
+Date: Wed, 22 Nov 2023 14:22:28 +0800
+Subject: chore(changlog): update changelog 4.10.0.0-0k2.0
+
+---
+ panel/CMakeLists.txt                      |  7 +++++
+ panel/ukuipanel.cpp                       | 49 ++++++++++++++++++++++++++-----
+ panel/ukuipanel.h                         |  5 ++++
+ plugin-taskbar/CMakeLists.txt             |  2 +-
+ plugin-taskbar/ukuitaskbar.cpp            | 19 ++++++++++++
+ plugin-taskbar/ukuitaskbar.h              |  4 +++
+ plugin-taskbar/windowThumbnailManager.cpp |  2 +-
+ 7 files changed, 79 insertions(+), 9 deletions(-)
+
+diff --git a/panel/CMakeLists.txt b/panel/CMakeLists.txt
+index 4890932..a68d552 100644
+--- a/panel/CMakeLists.txt
++++ b/panel/CMakeLists.txt
+@@ -102,6 +102,12 @@ find_package(KF5WindowSystem)
+ find_package(KF5Screen)
+ pkg_check_modules(KYSDKWAYLANDHELPER_PKG kysdk-waylandhelper)
+ 
++#埋点数据上传
++find_package(PkgConfig REQUIRED)
++pkg_check_modules(DATACOLLECT kysdk-datacollect)
++target_include_directories(${PROJECT_NAME} PRIVATE ${DATACOLLECT_INCLUDE_DIRS})
++target_link_directories(${PROJECT_NAME} PRIVATE ${DATACOLLECT_LIBRARY_DIRS})
++
+ #ADD_DEFINITIONS(-DQT_NO_KEYWORDS)
+ target_link_libraries(${PROJECT_NAME}
+     ${LIBRARIES}
+@@ -114,6 +120,7 @@ target_link_libraries(${PROJECT_NAME}
+     ${Gsetting_LIBRARIES}
+     Qt${QT_VERSION_MAJOR}::Quick
+     KF5::Screen
++    ${DATACOLLECT_LIBRARIES}
+ )
+ 
+ target_include_directories(${PROJECT_NAME} PRIVATE ${KYSDKWAYLANDHELPER_PKG_INCLUDE_DIRS})
+diff --git a/panel/ukuipanel.cpp b/panel/ukuipanel.cpp
+index 81794cd..9b37f4a 100644
+--- a/panel/ukuipanel.cpp
++++ b/panel/ukuipanel.cpp
+@@ -253,16 +253,20 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
+             m_hidable = m_gsettings->get(HIDE_PANEL_KEY).toBool();
+         }
+         connect(m_gsettings, &QGSettings::changed, this, [=] (const QString &key){
+-            if(key == ICON_SIZE_KEY) {
++            if (key == ICON_SIZE_KEY) {
+                 setIconSize(m_gsettings->get(ICON_SIZE_KEY).toInt(),true);
+             }
+-            if(key == PANEL_SIZE_KEY) {
+-                setPanelSize(m_gsettings->get(PANEL_SIZE_KEY).toInt(),true);
++            if (key == PANEL_SIZE_KEY) {
++                int panelSize = m_gsettings->get(PANEL_SIZE_KEY).toInt();
++                setPanelSize(panelSize, true);
++                adjustPanelSizeEvent(panelSize);
+             }
+-            if(key == PANEL_POSITION_KEY) {
+-                setPosition(0,intToPosition(m_gsettings->get(PANEL_POSITION_KEY).toInt(),PositionBottom),true);
++            if (key == PANEL_POSITION_KEY) {
++                Position panelPosition = intToPosition(m_gsettings->get(PANEL_POSITION_KEY).toInt(), PositionBottom);
++                setPosition(0, panelPosition, true);
++                adjustPanelPositionEvent(panelPosition);
+             }
+-            if(key == HIDE_PANEL_KEY) {
++            if (key == HIDE_PANEL_KEY) {
+                 m_hidable = !m_gsettings->get(HIDE_PANEL_KEY).toBool();
+                 if(m_hidable)
+                     m_hideTimer.stop();
+@@ -329,7 +333,6 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
+ 
+     styleAdjust();
+     qDebug()<<"Panel :: UKuiPanel  finished";
+-
+ }
+ 
+ void UKUIPanel::configWatch(KScreen::ConfigOperation *op)
+@@ -1020,6 +1023,38 @@ void UKUIPanel::styleAdjust()
+     }
+ }
+ 
++void UKUIPanel::adjustPanelPositionEvent(Position position)
++{
++    KCustomProperty *property = new KCustomProperty;
++    property->key = strdup(QStringLiteral("panelPosition").toLocal8Bit().data());
++    property->value = strdup(positionToStr(position).toLocal8Bit().data());
++    qDebug() << __func__ << property->key << property->value << positionToStr(position);
++    KTrackData *node = kdk_dia_data_init(KEVENTSOURCE_DESKTOP, KEVENT_CLICK);
++    kdk_dia_append_custom_property(node, property, 1);
++    kdk_dia_upload_default(node, strdup(QStringLiteral("adjust_panel_position_event").toLocal8Bit().data()),
++                           strdup(QStringLiteral("ukui-panel").toLocal8Bit().data()));
++    kdk_dia_data_free(node);
++    free(property->key);
++    free(property->value);
++    delete property;
++}
++
++void UKUIPanel::adjustPanelSizeEvent(int panelSize)
++{
++    KCustomProperty *property = new KCustomProperty;
++    property->key = strdup(QStringLiteral("panelSize").toLocal8Bit().data());
++    property->value = strdup(QString::number(panelSize).toLocal8Bit().data());
++    qDebug() << __func__ << property->key << property->value << panelSize;
++    KTrackData *node = kdk_dia_data_init(KEVENTSOURCE_DESKTOP, KEVENT_CLICK);
++    kdk_dia_append_custom_property(node, property, 1);
++    kdk_dia_upload_default(node, strdup(QStringLiteral("adjust_panel_size_event").toLocal8Bit().data()),
++                           strdup(QStringLiteral("ukui-panel").toLocal8Bit().data()));
++    kdk_dia_data_free(node);
++    free(property->key);
++    free(property->value);
++    delete property;
++}
++
+ void UKUIPanel::paintEvent(QPaintEvent *)
+ {
+     QStyleOption opt;
+diff --git a/panel/ukuipanel.h b/panel/ukuipanel.h
+index 10c4b70..b5e3b8f 100644
+--- a/panel/ukuipanel.h
++++ b/panel/ukuipanel.h
+@@ -43,6 +43,8 @@
+ #include "contextmenu.h"
+ #include <KF5/KScreen/kscreen/config.h>
+ #include <KF5/KScreen/kscreen/getconfigoperation.h>
++//数据埋点
++#include "/usr/include/kysdk/diagnosetest/libkydatacollect.h"
+ 
+ 
+ class QMenu;
+@@ -657,6 +659,9 @@ private:
+     QMenu * m_menu;
+     QAction * m_lockAction;
+     QRect m_currentScreenRect;
++    //埋点数据上传
++    void adjustPanelPositionEvent(IUKUIPanel::Position position);
++    void adjustPanelSizeEvent(int panelSize);
+ 
+     IUKUIPanel::Position areaDivid(QPoint globalpos);
+     int m_moveLock = -1;
+diff --git a/plugin-taskbar/CMakeLists.txt b/plugin-taskbar/CMakeLists.txt
+index 2c3a148..d800e6c 100644
+--- a/plugin-taskbar/CMakeLists.txt
++++ b/plugin-taskbar/CMakeLists.txt
+@@ -40,7 +40,7 @@ add_subdirectory(window-thumbnail)
+ add_subdirectory(ukui-panel-items)
+ 
+ find_package(PkgConfig REQUIRED)
+-set(UKUI_TASK_MANAGER_PC_PKGS kysdk-waylandhelper kysdk-sysinfo)
++set(UKUI_TASK_MANAGER_PC_PKGS kysdk-waylandhelper kysdk-sysinfo kysdk-datacollect)
+ foreach(external_lib IN ITEMS ${UKUI_TASK_MANAGER_PC_PKGS})
+     pkg_check_modules(${external_lib} REQUIRED IMPORTED_TARGET ${external_lib})
+     if(${${external_lib}_FOUND})
+diff --git a/plugin-taskbar/ukuitaskbar.cpp b/plugin-taskbar/ukuitaskbar.cpp
+index e29cdd4..d602073 100644
+--- a/plugin-taskbar/ukuitaskbar.cpp
++++ b/plugin-taskbar/ukuitaskbar.cpp
+@@ -221,11 +221,13 @@ void UKUITaskBar::pinToTaskbar(QString desktopFileName)
+     for (auto i : m_groupList) {
+         if (i->getDesktopFileName() == desktopFileName) {
+             i->pinToTaskbar(desktopFileName);
++            pinToTaskbarEvent(desktopFileName);
+             saveSettings();
+             return;
+         }
+     }
+     std::shared_ptr<UKUITaskGroup> group(new UKUITaskGroup("", desktopFileName, this));
++    connect(group.get(), &UKUITaskGroup::pinToTaskbarSignal, this, &UKUITaskBar::pinToTaskbar);
+     connect(group.get(), &UKUITaskGroup::unpinFromTaskbarSignal, this, &UKUITaskBar::unpinFromTaskbar, Qt::QueuedConnection);
+     connect(group.get(), &UKUITaskGroup::enterGroup, this, &UKUITaskBar::enterGroupSlot);
+     connect(group.get(), &UKUITaskGroup::leaveGroup, this, &UKUITaskBar::leaveGroupSlot);
+@@ -238,6 +240,7 @@ void UKUITaskBar::pinToTaskbar(QString desktopFileName)
+     this->realign();
+ 
+     getInitCornerMarkValue(group, desktopFileName);
++    pinToTaskbarEvent(desktopFileName);
+ }
+ 
+ void UKUITaskBar::unpinFromTaskbar(QString desktopFileName)
+@@ -686,3 +689,19 @@ void UKUITaskBar::directoryUpdated(const QString &path)
+     }
+ }
+ 
++void UKUITaskBar::pinToTaskbarEvent(QString applicationName)
++{
++    KCustomProperty *property = new KCustomProperty;
++    property->key = strdup(QStringLiteral("applicationName").toLocal8Bit().data());
++    property->value = strdup(applicationName.toLocal8Bit().data());
++    qDebug() << __func__ << property->key << property->value << applicationName;
++    KTrackData *node = kdk_dia_data_init(KEVENTSOURCE_DESKTOP, KEVENT_CLICK);
++    kdk_dia_append_custom_property(node, property, 1);
++    kdk_dia_upload_default(node, strdup(QStringLiteral("pin_to_taskbar_event").toLocal8Bit().data()),
++                           strdup(QStringLiteral("ukui-panel").toLocal8Bit().data()));
++    kdk_dia_data_free(node);
++    free(property->key);
++    free(property->value);
++    delete property;
++}
++
+diff --git a/plugin-taskbar/ukuitaskbar.h b/plugin-taskbar/ukuitaskbar.h
+index 9619196..2ac963a 100644
+--- a/plugin-taskbar/ukuitaskbar.h
++++ b/plugin-taskbar/ukuitaskbar.h
+@@ -29,6 +29,8 @@
+ #include "ukuitaskgroup.h"
+ #include "ukuitaskbutton.h"
+ #include "windowThumbnailManager.h"
++//数据埋点
++#include "/usr/include/kysdk/diagnosetest/libkydatacollect.h"
+ 
+ #include <QScrollArea>
+ #include <QScrollBar>
+@@ -57,6 +59,8 @@ public:
+     void saveSettings();
+     void appsUnistallWatcher();
+     void directoryUpdated(const QString &path);
++    //固定到任务栏事件埋点
++    void pinToTaskbarEvent(QString applicationName);
+ 
+ protected:
+     void wheelEvent(QWheelEvent* event) override;
+diff --git a/plugin-taskbar/windowThumbnailManager.cpp b/plugin-taskbar/windowThumbnailManager.cpp
+index 6dc5abb..a3ae635 100644
+--- a/plugin-taskbar/windowThumbnailManager.cpp
++++ b/plugin-taskbar/windowThumbnailManager.cpp
+@@ -75,7 +75,7 @@ void WindowThumbnailManager::hide(QString groupName)
+ {
+     Q_UNUSED(groupName);
+     if (!m_view->geometry().contains(QCursor::pos())) {
+-        m_view->setViewVisible(false);
++        m_view->close();
+     }
+ }
+ 
