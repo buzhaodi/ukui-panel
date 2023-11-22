@@ -1,3 +1,12 @@
+ukui-panel (4.10.0.0-ok2.1) nile; urgency=medium
+
+  * bug:无
+  * 需求号：无
+  * 其他改动说明：新增libkysdk-datacollect-dev依赖
+  * 其他改动影响域：无
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 22 Nov 2023 15:14:47 +0800
+
 ukui-panel (4.10.0.0-ok2.0) nile; urgency=medium
   * bug: 
   * 需求号：24994 数据埋点需求
