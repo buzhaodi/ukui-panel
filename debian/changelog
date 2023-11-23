@@ -1,3 +1,9 @@
+ukui-panel (4.10.0.0-ok2.2) nile; urgency=medium
+
+  * No change rebuild
+
+ -- CI Bot <cibot@openkylin.top>  Thu, 23 Nov 2023 10:39:54 +0000
+
 ukui-panel (4.10.0.0-ok2.1) nile; urgency=medium
 
   * bug:无
