@@ -22,6 +22,10 @@
 
 #ifndef WINDOWTHUMBNAILMANAGER_H
 #define WINDOWTHUMBNAILMANAGER_H
+
+#include <KWayland/Client/plasmawindowmanagement.h>
+#include <KWayland/Client/registry.h>
+#include <KWayland/Client/connection_thread.h>
 #include "ukuitaskgroup.h"
 #include <windowmanager/windowmanager.h>
 #include "windowThumbnailView.h"
@@ -41,6 +45,9 @@ public:
 
 private:
     bool isHorizontalPanel();
+    void initWaylandSource();
+    QMap<QVariant, QVariant> getCurrentWidToUuidMap();
+
     QList<WindowId> m_winIdList;
     QString m_groupName;
     ThumbnailView *m_view;
@@ -48,6 +55,11 @@ private:
     int m_panelSize = 24;
     int m_x = 0;
     int m_y = 0;
+
+    KWayland::Client::Registry *m_registry = nullptr;
+    KWayland::Client::PlasmaWindowManagement *m_windowManagement = nullptr;
+    KWayland::Client::ConnectionThread *m_connection = nullptr;
+    QMap<QVariant, QVariant> m_widToUuid;
 };
 
 #endif //WINDOWTHUMBNAILMANAGER_H

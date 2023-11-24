@@ -453,3 +453,24 @@ void ThumbnailView::openMenu(const QVariant &winId)
         setViewVisible(geometry().contains(QCursor::pos()));
     });
 }
+
+void ThumbnailView::setWidToUuidMap(QMap<QVariant, QVariant> &map)
+{
+    m_widToUuid = map;
+}
+
+QVariant ThumbnailView::getUuidFromWid(QVariant &winId)
+{
+    if (m_widToUuid.isEmpty()) {
+        return;
+    }
+    QVariant uuid = m_widToUuid.value(winId);
+    if (uuid != "") {
+        qDebug() << __func__ << "Window winId is :" << winId;
+        qDebug() << __func__ <<"Window uuid is :" << uuid;
+        return uuid;
+    } else {
+        qDebug() << "Can't get window uuid from winId" << winId;
+        return "";
+    }
+}

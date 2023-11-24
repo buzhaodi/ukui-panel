@@ -201,6 +201,7 @@ Rectangle {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             winId: windowView.isList ? "" : Number.parseInt(modelData)
+                            winUuid: windowView.isList ? "" : Number.parseInt(wThumbnailView.getUuidFromWid(modelData))
                             visible: !windowView.isList
                         }
                     } //ColumnLayout

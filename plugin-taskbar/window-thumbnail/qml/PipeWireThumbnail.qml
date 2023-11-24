@@ -16,6 +16,6 @@ PipeWireSourceItem {
 
     ScreenCastingRequest {
         id: waylandItem
-        uuid: {thumbnailSourceItem.winId}
+        uuid: {thumbnailSourceItem.winUuid}
     }
 }

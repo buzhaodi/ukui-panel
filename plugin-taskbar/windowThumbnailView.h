@@ -26,6 +26,7 @@
 #include <QQuickView>
 #include <QWindow>
 #include <QGSettings>
+#include <QMap>
 
 #include "windowThumbnailModel.h"
 
@@ -77,6 +78,9 @@ public:
      */
     Q_INVOKABLE void openMenu(const QVariant &winId);
 
+    void setWidToUuidMap(QMap<QVariant, QVariant> &map);
+    Q_INVOKABLE QVariant getUuidFromWid(QVariant &winId);
+
 protected:
     bool event(QEvent *event);
 
@@ -100,6 +104,7 @@ private:
     bool m_mprisFlag = false;
 
     std::unique_ptr<QGSettings> m_styleGsettings;
+    QMap<QVariant, QVariant> m_widToUuid;
 
 Q_SIGNALS:
     void viewVisibleChanged(bool viewVisible);

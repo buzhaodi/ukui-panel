@@ -36,6 +36,8 @@ WindowThumbnailManager::WindowThumbnailManager(QObject *parent)
     connect(kdk::WindowManager::self(), &WindowManager::currentDesktopChanged, this, [&](){
         hide("");
     });
+
+    initWaylandSource();
 }
 
 WindowThumbnailManager::~WindowThumbnailManager()
@@ -64,6 +66,7 @@ void WindowThumbnailManager::show(QList<WindowId> winIdList, QString groupName, 
     ThumbnailModel::instance()->clear();
     ThumbnailModel::instance()->setModelData(winIdList, groupName);
 
+    m_view->setWidToUuidMap(getCurrentWidToUuidMap());
     m_view->setShowHorizontalView(isHorizontalPanel());
     m_view->setViewModel(winIdList);
     m_view->setViewPosition(m_panelPosition, m_panelSize, m_x, m_y);
@@ -83,4 +86,43 @@ void WindowThumbnailManager::hide(QString groupName)
 bool WindowThumbnailManager::isHorizontalPanel()
 {
     return m_panelPosition == PanelPositionType::Bottom || m_panelPosition == PanelPositionType::Top;
+}
+
+void WindowThumbnailManager::initWaylandSource()
+{
+    m_widToUuid.clear();
+    m_connection = KWayland::Client::ConnectionThread::fromApplication(this);
+
+    if (!m_connection) {
+        return;
+    }
+
+    m_registry = new KWayland::Client::Registry(this);
+    m_registry->create(m_connection);
+    QObject::connect(m_registry, &KWayland::Client::Registry::plasmaWindowManagementAnnounced,
+                     [this](quint32 name, quint32 version) {
+        m_windowManagement = m_registry->createPlasmaWindowManagement(name, version, this);
+        connect(m_windowManagement, &KWayland::Client::PlasmaWindowManagement::windowCreated, this, [this](KWayland::Client::PlasmaWindow *w) {
+            m_widToUuid.insert(w->internalId(), w->uuid());
+        });
+    });
+
+    connect(kdk::WindowManager::self(), &WindowManager::windowRemoved, this, [=](QVariant winId) {
+        m_widToUuid.remove(winId);
+    });
+
+    m_registry->setup();
+    m_connection->roundtrip();
+}
+
+QMap<QVariant, QVariant> WindowThumbnailManager::getCurrentWidToUuidMap()
+{
+    if (m_winIdList.isEmpty()) {
+        return;
+    }
+    QMap<QVariant, QVariant> widToUuidMap;
+    for(auto const winId : m_winIdList) {
+        widToUuidMap.insert(winId, m_widToUuid[winId]);
+    }
+    return widToUuidMap;
 }
