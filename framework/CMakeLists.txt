@@ -38,7 +38,20 @@ set(PROJECT_SOURCES
         config/widget-config.cpp config/widget-config.h
         config/config-loader.cpp config/config-loader.h
 )
-set(HEADERS widget/widget.h widget/widget-interface.h)
+set(HEADERS widget/widget.h
+        widget/widget-interface.h
+        config/widget-config.h
+        config/config-loader.h
+        config/config.h
+        config/ini-config.h
+        config/json-config.h
+        widget/widget-loader.h
+        widget/widget-metadata.h
+        widget/widget-container.h
+        widget/widget-property.h
+        widget-ui/widget-item.h
+)
+
 
 add_library(${PROJECT_NAME} SHARED ${PROJECT_SOURCES})
 target_link_libraries(${PROJECT_NAME}
