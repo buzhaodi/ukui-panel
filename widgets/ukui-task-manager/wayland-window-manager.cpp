@@ -84,67 +84,102 @@ QStringList WaylandWindowManager::windows()
 
 QIcon WaylandWindowManager::windowIcon(const QString &wid)
 {
-    return m_uuidToWindow.value(wid.toUtf8())->icon();
+    if(m_uuidToWindow.contains(wid.toUtf8())) {
+        return m_uuidToWindow.value(wid.toUtf8())->icon();
+    }
+    return {};
 }
 
 QString WaylandWindowManager::windowTitle(const QString &wid)
 {
-    return m_uuidToWindow.value(wid.toUtf8())->title();;
+    if(m_uuidToWindow.contains(wid.toUtf8())) {
+        return m_uuidToWindow.value(wid.toUtf8())->title();
+    }
+    return {};
 }
 
 bool WaylandWindowManager::skipTaskBar(const QString &wid)
 {
-    return m_uuidToWindow.value(wid.toUtf8())->skipTaskbar();;
+    if(m_uuidToWindow.contains(wid.toUtf8())) {
+        return m_uuidToWindow.value(wid.toUtf8())->skipTaskbar();
+    }
+    return {};
 }
 
 QString WaylandWindowManager::windowGroup(const QString &wid)
 {
-    return m_uuidToWindow.value(wid.toUtf8())->appId();;
+    if(m_uuidToWindow.contains(wid.toUtf8())) {
+        return m_uuidToWindow.value(wid.toUtf8())->appId();
+    }
+    return {};
 }
 
 bool WaylandWindowManager::isMaximized(const QString &wid)
 {
-    return m_uuidToWindow.value(wid.toUtf8())->isMaximized();
+    if(m_uuidToWindow.contains(wid.toUtf8())) {
+        return m_uuidToWindow.value(wid.toUtf8())->isMaximized();
+    }
+    return false;
 }
 
 void WaylandWindowManager::maximizeWindow(const QString &wid)
 {
-    m_uuidToWindow.value(wid.toUtf8())->requestToggleMaximized();
+    if(m_uuidToWindow.contains(wid.toUtf8())) {
+        m_uuidToWindow.value(wid.toUtf8())->requestToggleMaximized();
+    }
 }
 
 bool WaylandWindowManager::isMinimized(const QString &wid)
 {
-    return m_uuidToWindow.value(wid.toUtf8())->isMinimized();
+    if(m_uuidToWindow.contains(wid.toUtf8())) {
+        return m_uuidToWindow.value(wid.toUtf8())->isMinimized();
+    }
+    return false;
 }
 
 void WaylandWindowManager::minimizeWindow(const QString &wid)
 {
-    m_uuidToWindow.value(wid.toUtf8())->requestToggleMinimized();
+    if(m_uuidToWindow.contains(wid.toUtf8())) {
+        m_uuidToWindow.value(wid.toUtf8())->requestToggleMinimized();
+    }
 }
 
 bool WaylandWindowManager::isKeepAbove(const QString &wid)
 {
-    return m_uuidToWindow.value(wid.toUtf8())->isKeepAbove();;
+    if(m_uuidToWindow.contains(wid.toUtf8())) {
+        return m_uuidToWindow.value(wid.toUtf8())->isKeepAbove();
+    }
+    return false;
 }
 
 void WaylandWindowManager::keepAboveWindow(const QString &wid)
 {
-    m_uuidToWindow.value(wid.toUtf8())->requestToggleKeepAbove();
+    if(m_uuidToWindow.contains(wid.toUtf8())) {
+        m_uuidToWindow.value(wid.toUtf8())->requestToggleKeepAbove();
+    }
 }
 
 bool WaylandWindowManager::isOnAllDesktops(const QString &wid)
 {
-    return m_uuidToWindow.value(wid.toUtf8())->isOnAllDesktops();
+    if(m_uuidToWindow.contains(wid.toUtf8())) {
+        return m_uuidToWindow.value(wid.toUtf8())->isOnAllDesktops();
+    }
+    return false;
 }
 
 bool WaylandWindowManager::isOnCurrentDesktop(const QString &wid)
 {
-    return m_uuidToWindow.value(wid.toUtf8())->plasmaVirtualDesktops().contains(m_currentDesktop);
+    if(m_uuidToWindow.contains(wid.toUtf8())) {
+        return m_uuidToWindow.value(wid.toUtf8())->plasmaVirtualDesktops().contains(m_currentDesktop);
+    }
+    return false;
 }
 
 void WaylandWindowManager::activateWindow(const QString &wid)
 {
-    m_uuidToWindow.value(wid.toUtf8())->requestActivate();
+    if(m_uuidToWindow.contains(wid.toUtf8())) {
+        m_uuidToWindow.value(wid.toUtf8())->requestActivate();
+    }
 }
 
 QString WaylandWindowManager::currentActiveWindow()
@@ -157,18 +192,25 @@ QString WaylandWindowManager::currentActiveWindow()
 
 void WaylandWindowManager::closeWindow(const QString &wid)
 {
-    m_uuidToWindow.value(wid.toUtf8())->requestClose();
+    if(m_uuidToWindow.contains(wid.toUtf8())) {
+        m_uuidToWindow.value(wid.toUtf8())->requestClose();
+    }
 }
 
 void WaylandWindowManager::restoreWindow(const QString &wid)
 {
-    m_uuidToWindow.value(wid.toUtf8())->requestToggleKeepAbove();
-    m_uuidToWindow.value(wid.toUtf8())->requestActivate();
+    if(m_uuidToWindow.contains(wid.toUtf8())) {
+        m_uuidToWindow.value(wid.toUtf8())->requestToggleKeepAbove();
+        m_uuidToWindow.value(wid.toUtf8())->requestActivate();
+    }
 }
 
 bool WaylandWindowManager::isDemandsAttention(const QString &wid)
 {
-    return m_uuidToWindow.value(wid.toUtf8())->isDemandingAttention();
+    if(m_uuidToWindow.contains(wid.toUtf8())) {
+        return m_uuidToWindow.value(wid.toUtf8())->isDemandingAttention();
+    }
+    return false;
 }
 
 void WaylandWindowManager::desktopCreated(const QString &id, quint32 position)
@@ -205,16 +247,25 @@ void WaylandWindowManager::desktopRemoved(const QString &id)
 
 quint32 WaylandWindowManager::pid(const QString &wid)
 {
-    return m_uuidToWindow.value(wid.toUtf8())->pid();
+    if(m_uuidToWindow.contains(wid.toUtf8())) {
+        return m_uuidToWindow.value(wid.toUtf8())->pid();
+    }
+    return 0;
 }
 
 QString WaylandWindowManager::appId(const QString &wid)
 {
-    return m_uuidToWindow.value(wid.toUtf8())->appId();
+    if(m_uuidToWindow.contains(wid.toUtf8())) {
+        return m_uuidToWindow.value(wid.toUtf8())->appId();
+    }
+    return {};
 }
 
 QRect WaylandWindowManager::geometry(const QString &wid)
 {
-    return m_uuidToWindow.value(wid.toUtf8())->geometry();
+    if(m_uuidToWindow.contains(wid.toUtf8())) {
+        return m_uuidToWindow.value(wid.toUtf8())->geometry();
+    }
+    return {};
 }
 

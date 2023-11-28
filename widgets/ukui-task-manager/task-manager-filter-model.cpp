@@ -8,7 +8,7 @@
 namespace TaskManager {
 TaskManagerFilterModel::TaskManagerFilterModel(QObject *parent) : QSortFilterProxyModel(parent)
 {
-
+    setFilterRole(UkuiTaskManager::CurrentWinIdList);
 }
 
 void TaskManagerFilterModel::setSourceModel(QAbstractItemModel *sourceModel)
@@ -65,15 +65,6 @@ void TaskManagerFilterModel::setScreen(QScreen *screen)
 {
     m_screen = screen;
     invalidateFilter();
-}
-
-void TaskManagerFilterModel::onDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight,
-                                           const QVector<int> &roles)
-{
-    if(roles.contains(UkuiTaskManager::CurrentDesktopWinIdList) || roles.contains(UkuiTaskManager::WinIdsOnScreens)) {
-        invalidateFilter();
-        Q_EMIT dataChanged(QSortFilterProxyModel::mapFromSource(topLeft), QSortFilterProxyModel::mapFromSource(bottomRight), {UkuiTaskManager::CurrentWinIdList});
-    }
 }
 
 bool TaskManagerFilterModel::filterAcceptsRow(int source_row, const QModelIndex &source_parent) const

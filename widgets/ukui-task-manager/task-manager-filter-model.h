@@ -38,8 +38,6 @@ protected:
     bool filterAcceptsRow(int source_row, const QModelIndex &source_parent) const override;
 
 private:
-    void onDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight,
-                       const QVector<int> &roles = QVector<int>());
 
     TaskManagerModel *m_sourceModel = nullptr;
     QScreen *m_screen = nullptr;
