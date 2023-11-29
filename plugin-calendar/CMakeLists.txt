@@ -63,7 +63,7 @@ include_directories(${KYSDKWAYLANDHELPER_PKG_INCLUDE_DIRS})
 link_directories(${KYSDKWAYLANDHELPER_PKG_LIBRARY_DIRS})
 link_libraries(kysdk-waylandhelper.so)
 
-message("${KYSDKWAYLANDHELPER_PKG_LIBRARY_DIRS}")
+
 include_directories(${CALENDAR_DEPS_INCLUDE_DIRS})
 
 ADD_DEFINITIONS(-DQT_NO_KEYWORDS)

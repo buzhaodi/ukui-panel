@@ -110,11 +110,10 @@ if(TASKBAR_PLUGIN)
     add_subdirectory(plugin-taskbar)
 endif()
 
-
 add_subdirectory(panel-daemon)
 add_subdirectory(sni-daemon)
 add_subdirectory(sni-xembed-proxy)
-# add_subdirectory(plugin-ukcc)
+add_subdirectory(plugin-ukcc)
 
 setByDefault(STATUSNOTIFIER_PLUGIN Yes)
 if(STATUSNOTIFIER_PLUGIN)
