@@ -90,7 +90,6 @@ private:
     StartMenuButton *m_startMenuButton;
     TaskViewButton *m_taskViewButton;
     UKUi::GridLayout *m_layout;
-    QTranslator *m_translator;
     QGSettings *m_gsettings;
 private:
     void translator();

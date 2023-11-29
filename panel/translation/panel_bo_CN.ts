@@ -4,77 +4,77 @@
 <context>
     <name>ContextMenu</name>
     <message>
-        <location filename="../contextmenu.cpp" line="11"/>
+        <location filename="../contextmenu.cpp" line="14"/>
         <source>Show Taskview</source>
         <translation>ལས་འགན་མཐོང་སྣེ་འཆར་བའི་གནོན་མཐེབ།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="16"/>
+        <location filename="../contextmenu.cpp" line="21"/>
         <source>Show Desktop</source>
         <translation>ཅོག་ངོས་འཆར་བ།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="23"/>
+        <location filename="../contextmenu.cpp" line="28"/>
         <source>Show System Monitor</source>
         <translation>བརྒྱུད་ཁོངས་ལྟ་ཞིབ་ཆས།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="32"/>
+        <location filename="../contextmenu.cpp" line="37"/>
         <source>Lock This Panel</source>
         <translation>འགན་བྱང་ལ་ཟྭ་རྒྱག་པ།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="39"/>
+        <location filename="../contextmenu.cpp" line="46"/>
         <source>About Kylin</source>
         <translation>དགུ་ཚིགས་ཆིག་ལིན་གྱི་སྐོར།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="57"/>
+        <location filename="../contextmenu.cpp" line="70"/>
         <source>Small</source>
         <translation>ཡིག་གཟུགས་ཆུང་བ།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="59"/>
+        <location filename="../contextmenu.cpp" line="72"/>
         <source>Medium</source>
         <translation>འབྲིང་རིམ།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="61"/>
+        <location filename="../contextmenu.cpp" line="74"/>
         <source>Large</source>
         <translation>ཆེ།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="66"/>
+        <location filename="../contextmenu.cpp" line="79"/>
         <source>Adjustment Size</source>
         <translation>ཆེ་ཆུང་སྙོམས་སྒྲིག</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="102"/>
+        <location filename="../contextmenu.cpp" line="114"/>
         <source>Up</source>
         <translation>སྟེང་།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="104"/>
+        <location filename="../contextmenu.cpp" line="116"/>
         <source>Bottom</source>
         <translation>ཞབས་ཁུལ།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="106"/>
+        <location filename="../contextmenu.cpp" line="118"/>
         <source>Left</source>
         <translation>གཡོན།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="108"/>
+        <location filename="../contextmenu.cpp" line="120"/>
         <source>Right</source>
         <translation>གཡས།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="111"/>
+        <location filename="../contextmenu.cpp" line="123"/>
         <source>Adjustment Position</source>
         <translation>གནས་ཡུལ་ལེགས་སྒྲིག</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="136"/>
+        <location filename="../contextmenu.cpp" line="148"/>
         <source>Hide Panel</source>
         <translation>ངོས་པང་སྦེད་པ།</translation>
     </message>

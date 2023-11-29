@@ -3,12 +3,6 @@ project(ukui-panel)
 
 option(WITH_SCREENSAVER_FALLBACK "Include support for converting the deprecated 'screensaver' plugin to 'quicklaunch'. This requires the ukui-leave (ukui-session) to be installed in runtime." OFF)
 
-#判断编译器类型,如果是gcc编译器,则在编译选项中加入c++11支持
-if(CMAKE_COMPILER_IS_GNUCXX)
-    set(CMAKE_CXX_FLAGS "-std=c++11 ${CMAKE_CXX_FLAGS}")
-    message(STATUS "optional:-std=c++11")   
-endif(CMAKE_COMPILER_IS_GNUCXX)
-
 # additional cmake files
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 
@@ -29,16 +23,13 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
-set(REQUIRED_QT_VERSION "5.6.1")
 set(KF5_MINIMUM_VERSION "5.18.0")
 set(QT_MINIMUM_VERSION "5.6.1")
-set(UKUI_MINIMUM_VERSION "0.14.1")
 set(QTXDG_MINIMUM_VERSION "3.3.1")
 
 find_package(KF5WindowSystem ${KF5_MINIMUM_VERSION} REQUIRED)
-find_package(Qt5 ${QT_MINIMUM_VERSION} CONFIG REQUIRED Widgets Core QuickWidgets DBus X11Extras LinguistTools Xml)
+find_package(Qt5 ${QT_MINIMUM_VERSION} CONFIG REQUIRED Widgets Core Quick QuickWidgets DBus X11Extras LinguistTools Xml)
 find_package(Qt5Xdg ${QTXDG_MINIMUM_VERSION} REQUIRED)
-find_package(QT NAMES Qt6 Qt5 COMPONENTS  Quick REQUIRED)
 find_package(X11 REQUIRED)
 
 find_package(PkgConfig)
@@ -108,8 +99,6 @@ endif()
 
 setByDefault(SHOWDESKTOP_PLUGIN Yes)
 if(SHOWDESKTOP_PLUGIN)
-    list(APPEND STATIC_PLUGINS "showdesktop")
-    add_definitions(-DWITH_SHOWDESKTOP_PLUGIN)
     list(APPEND ENABLED_PLUGINS "Show Desktop")
     add_subdirectory(plugin-showdesktop)
 endif()
@@ -117,21 +106,18 @@ endif()
 
 setByDefault(TASKBAR_PLUGIN Yes)
 if(TASKBAR_PLUGIN)
-  list(APPEND STATIC_PLUGINS "taskbar")
-  add_definitions(-DWITH_TASKBAR_PLUGIN)
-  list(APPEND ENABLED_PLUGINS "Taskbar")
-  add_subdirectory(plugin-taskbar)
+    list(APPEND ENABLED_PLUGINS "taskbar")
+    add_subdirectory(plugin-taskbar)
 endif()
 
 add_subdirectory(panel-daemon)
 add_subdirectory(sni-daemon)
 add_subdirectory(sni-xembed-proxy)
+add_subdirectory(plugin-ukcc)
 
 setByDefault(STATUSNOTIFIER_PLUGIN Yes)
 if(STATUSNOTIFIER_PLUGIN)
-    list(APPEND STATIC_PLUGINS "statusnotifier")
-    add_definitions(-DWITH_STATUSNOTIFIER_PLUGIN)
-    list(APPEND ENABLED_PLUGINS "Status Notifier")
+    list(APPEND ENABLED_PLUGINS "statusnotifier")
     add_subdirectory(plugin-statusnotifier)
 endif()
 
@@ -164,7 +150,6 @@ endforeach()
 message(STATUS "*********************************************************************")
 
 add_subdirectory(panel)
-add_subdirectory(libtaskmanager)
 
 file(GLOB_RECURSE QRC_SOURCE_FILES ${CMAKE_CURRENT_SOURCE_DIR}/*.qrc)
 

@@ -51,65 +51,6 @@
 #include <XdgIcon>
 
 
-// statically linked built-in plugins
-#if defined(WITH_DESKTOPSWITCH_PLUGIN)
-#include "../plugin-desktopswitch/desktopswitch.h" // desktopswitch
-extern void * loadPluginTranslation_desktopswitch_helper;
-#endif
-#if defined(WITH_MAINMENU_PLUGIN)
-#include "../plugin-mainmenu/ukuimainmenu.h" // mainmenu
-extern void * loadPluginTranslation_mainmenu_helper;
-#endif
-#if defined(WITH_QUICKLAUNCH_PLUGIN)
-#include "../plugin-quicklaunch/ukuiquicklaunchplugin.h" // quicklaunch
-extern void * loadPluginTranslation_quicklaunch_helper;
-#endif
-#if defined(WITH_SHOWDESKTOP_PLUGIN)
-#include "../plugin-showdesktop/showdesktop.h" // showdesktop
-extern void * loadPluginTranslation_showdesktop_helper;
-#endif
-#if defined(WITH_SPACERX_PLUGIN)
-#include "../plugin-spacerx/spacerx.h" // spacerx
-extern void * loadPluginTranslation_spacerx_helper;
-#endif
-#if defined(WITH_SPACER_PLUGIN)
-#include "../plugin-spacer/spacer.h" // spacer
-extern void * loadPluginTranslation_spacer_helper;
-#endif
-#if defined(WITH_STATUSNOTIFIER_PLUGIN)
-#include "../plugin-statusnotifier/statusnotifier.h" // statusnotifier
-extern void * loadPluginTranslation_statusnotifier_helper;
-#endif
-#if defined(WITH_TASKBAR_PLUGIN)
-#include "../plugin-taskbar/ukuitaskbarplugin.h" // taskbar
-extern void * loadPluginTranslation_taskbar_helper;
-#endif
-#if defined(WITH_TRAY_PLUGIN)
-#include "../plugin-tray/ukuitrayplugin.h" // tray
-extern void * loadPluginTranslation_tray_helper;
-#endif
-#if defined(WITH_QUICKLAUNCH_PLUGIN)
-#include "../plugin-statusnotifier/statusnotifier.h" // statusnotifier
-extern void * loadPluginTranslation_quicklaunch_helper;
-#endif
-#if defined(WITH_WORLDCLOCK_PLUGIN)
-#include "../plugin-worldclock/ukuiworldclock.h" // worldclock
-extern void * loadPluginTranslation_worldclock_helper;
-#endif
-#if defined(WITH_CALENDAR_PLUGIN)
-#include "../plugin-calendar/ukuicalendar.h" // indicatorCalendar
-extern void * loadPluginTranslation_calendar_helper;
-#endif
-
-#if defined(WITH_STARTMENU_PLUGIN)
-#include "../plugin-startmenu/startmenu.h" // startmenu
-extern void * loadPluginTranslation_startmenu_helper;
-#endif
-#if defined(WITH_SEGMENTATION_PLUGIN)
-#include "../plugin-segmentation/segmentation.h" // startmenu
-extern void * loadPluginTranslation_segmentation_helper;
-#endif
-
 QColor Plugin::m_moveMarkerColor= QColor(255, 0, 0, 255);
 
 /************************************************
@@ -240,49 +181,6 @@ namespace
     // to be not stripped (as unused/unreferenced) in static linking time
     static plugin_tuple_t const static_plugins[] = {
 
-#if defined(WITH_CALENDAR_PLUGIN)
-      std::make_tuple(QLatin1String("calendar"), plugin_ptr_t{new IndicatorCalendarPluginLibrary}, loadPluginTranslation_calendar_helper),// desktopswitch
-#endif
-
-#if defined(WITH_DESKTOPSWITCH_PLUGIN)
-        std::make_tuple(QLatin1String("desktopswitch"), plugin_ptr_t{new DesktopSwitchPluginLibrary}, loadPluginTranslation_desktopswitch_helper),// desktopswitch
-#endif
-#if defined(WITH_MAINMENU_PLUGIN)
-        std::make_tuple(QLatin1String("mainmenu"), plugin_ptr_t{new UKUiMainMenuPluginLibrary}, loadPluginTranslation_mainmenu_helper),// mainmenu
-#endif
-#if defined(WITH_QUICKLAUNCH_PLUGIN)
-        std::make_tuple(QLatin1String("quicklaunch"), plugin_ptr_t{new UKUIQuickLaunchPluginLibrary}, loadPluginTranslation_quicklaunch_helper),// quicklaunch
-#endif
-#if defined(WITH_SHOWDESKTOP_PLUGIN)
-        std::make_tuple(QLatin1String("showdesktop"), plugin_ptr_t{new ShowDesktopLibrary}, loadPluginTranslation_showdesktop_helper),// showdesktop
-#endif
-#if defined(WITH_SPACERX_PLUGIN)
-        std::make_tuple(QLatin1String("spacerx"), plugin_ptr_t{new SpacerXPluginLibrary}, loadPluginTranslation_spacerx_helper),// spacerx
-#endif
-#if defined(WITH_SPACER_PLUGIN)
-        std::make_tuple(QLatin1String("spacer"), plugin_ptr_t{new SpacerPluginLibrary}, loadPluginTranslation_spacer_helper),// spacer
-#endif
-#if defined(WITH_STATUSNOTIFIER_PLUGIN)
-        std::make_tuple(QLatin1String("statusnotifier"), plugin_ptr_t{new StatusNotifierLibrary}, loadPluginTranslation_statusnotifier_helper),// statusnotifier
-#endif
-#if defined(WITH_TASKBAR_PLUGIN)
-        std::make_tuple(QLatin1String("taskbar"), plugin_ptr_t{new UKUITaskBarPluginLibrary}, loadPluginTranslation_taskbar_helper),// taskbar
-#endif
-#if defined(WITH_TRAY_PLUGIN)
-        std::make_tuple(QLatin1String("tray"), plugin_ptr_t{new UKUITrayPluginLibrary}, loadPluginTranslation_tray_helper),// tray
-#endif
-#if defined(WITH_WORLDCLOCK_PLUGIN)
-        std::make_tuple(QLatin1String("worldclock"), plugin_ptr_t{new UKUiWorldClockLibrary}, loadPluginTranslation_worldclock_helper),// worldclock
-#endif
-#if defined(WITH_CALENDAR_PLUGIN)
-        std::make_tuple(QLatin1String("calendar"), plugin_ptr_t{new UKUICalendarPluginLibrary}, loadPluginTranslation_calendar_helper),// calendar
-#endif
-#if defined(WITH_STARTMENU_PLUGIN)
-        std::make_tuple(QLatin1String("startmenu"), plugin_ptr_t{new UKUIStartMenuLibrary}, loadPluginTranslation_startmenu_helper),// startmenu
-#endif
-#if defined(WITH_SEGMENTATION_PLUGIN)
-        std::make_tuple(QLatin1String("segmentation"), plugin_ptr_t{new StartMenuLibrary}, loadPluginTranslation_segementation_helper),// startmenu
-#endif
     };
     static constexpr plugin_tuple_t const * const plugins_begin = static_plugins;
     static constexpr plugin_tuple_t const * const plugins_end = static_plugins + sizeof (static_plugins) / sizeof (static_plugins[0]);

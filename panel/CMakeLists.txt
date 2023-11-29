@@ -1,4 +1,4 @@
-project(ukui-panel LANGUAGES CXX)
+project(ukui-panel LANGUAGES C CXX)
 
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
@@ -74,11 +74,14 @@ if (WITH_SCREENSAVER_FALLBACK)
     add_definitions(-DWITH_SCREENSAVER_FALLBACK "-DUKUI_LOCK_DESKTOP=\"${CMAKE_INSTALL_FULL_DATAROOTDIR}/applications/ukui-lockscreen.desktop\"")
 endif ()
 
-ukui_app_translation_loader(SOURCES ${PROJECT_NAME})
 
 set_property(SOURCE ${DBUS_INTERFACE_SRCS} ${DBUS_ADAPTOR_SRCS} PROPERTY SKIP_AUTOGEN ON)
 list(APPEND SOURCES "${DBUS_INTERFACE_SRCS}" "${DBUS_ADAPTOR_SRCS}")
 
+# 翻译文件
+file(GLOB TS_FILES "translation/*.ts")
+# 更新翻译并创建.qm文件
+qt5_create_translation(QM_FILES ${PROJECT_SOURCE_DIR} ${TS_FILES})
 add_executable(${PROJECT_NAME}
     ${PUB_HEADERS}
     ${PRIV_HEADERS}
@@ -142,6 +145,7 @@ install(FILES ${PANEL_GLOBAL_CONFIG_FILES} DESTINATION "/usr/share/ukui/ukui-pan
 install(DIRECTORY ${IMAGE_DIR} DESTINATION "${PACKAGE_DATA_DIR}/panel/img")
 
 set(PLUGIN panel)
-include(../cmake/UkuiPluginTranslationTs.cmake)
-ukui_plugin_translate_ts(${PLUGIN})
+set(PANEL_TRANSLATION_DIR "${PACKAGE_DATA_DIR}/panel/translation")
+add_compile_definitions(PANEL_TRANSLATION_DIR="${PANEL_TRANSLATION_DIR}")
+install(FILES ${QM_FILES} DESTINATION "${PANEL_TRANSLATION_DIR}")
 

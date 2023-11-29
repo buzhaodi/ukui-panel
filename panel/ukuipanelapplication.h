@@ -120,7 +120,6 @@ private:
      * so session manager can restart the panel.
      * \param caight signal number (15).
      */
-    QTranslator *m_translator;
      static void sigtermHandler(int signo);
      void translator();
      bool copyFileToPath(QString sourceDir ,QString toDir, QString copyFileToPath, bool coverFileIfExist);

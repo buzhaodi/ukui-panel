@@ -1,8 +1,6 @@
 <RCC>
     <qresource prefix="/">
-        <file>qml/PreviewItem.qml</file>
-        <file>qml/PipeWireThumbnail.qml</file>
-        <file>qml/TitleComponent.qml</file>
-        <file>qml/WaylandPreviewItem.qml</file>
+        <file>qml/thumbnailView.qml</file>
+        <file>qml/StyleScrollBar.qml</file>
     </qresource>
 </RCC>
