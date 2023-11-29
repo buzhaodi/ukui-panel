@@ -1,0 +1,75 @@
+From: buxiaoqing <buxiaoqing@kylinos.cn>
+Date: Wed, 29 Nov 2023 16:10:31 +0800
+Subject: chore(changelog): update changelog 4.10.0.0-ok2.3
+
+---
+ CMakeLists.txt                                      |  3 +--
+ plugin-calendar/CMakeLists.txt                      |  2 +-
+ .../lunarcalendarwidget/picturetowhite.cpp          | 21 ++++++++++-----------
+ 3 files changed, 12 insertions(+), 14 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 97c9cf1..0e9b03e 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -110,11 +110,10 @@ if(TASKBAR_PLUGIN)
+     add_subdirectory(plugin-taskbar)
+ endif()
+ 
+-
+ add_subdirectory(panel-daemon)
+ add_subdirectory(sni-daemon)
+ add_subdirectory(sni-xembed-proxy)
+-# add_subdirectory(plugin-ukcc)
++add_subdirectory(plugin-ukcc)
+ 
+ setByDefault(STATUSNOTIFIER_PLUGIN Yes)
+ if(STATUSNOTIFIER_PLUGIN)
+diff --git a/plugin-calendar/CMakeLists.txt b/plugin-calendar/CMakeLists.txt
+index 6076b53..0564cd5 100644
+--- a/plugin-calendar/CMakeLists.txt
++++ b/plugin-calendar/CMakeLists.txt
+@@ -63,7 +63,7 @@ include_directories(${KYSDKWAYLANDHELPER_PKG_INCLUDE_DIRS})
+ link_directories(${KYSDKWAYLANDHELPER_PKG_LIBRARY_DIRS})
+ link_libraries(kysdk-waylandhelper.so)
+ 
+-message("${KYSDKWAYLANDHELPER_PKG_LIBRARY_DIRS}")
++
+ include_directories(${CALENDAR_DEPS_INCLUDE_DIRS})
+ 
+ ADD_DEFINITIONS(-DQT_NO_KEYWORDS)
+diff --git a/plugin-calendar/lunarcalendarwidget/picturetowhite.cpp b/plugin-calendar/lunarcalendarwidget/picturetowhite.cpp
+index 2c71d8d..ac701a4 100644
+--- a/plugin-calendar/lunarcalendarwidget/picturetowhite.cpp
++++ b/plugin-calendar/lunarcalendarwidget/picturetowhite.cpp
+@@ -31,20 +31,19 @@ void PictureToWhite::initGsettingValue()
+         m_pgsettings = new QGSettings(id);
+         if (stylelist.contains(m_pgsettings->get(STYLE_NAME).toString()) && m_pgsettings->get(STYLE_NAME).toString() == STYLE_NAME_KEY_LIGHT){
+             tray_icon_color = TRAY_ICON_COLOR_LOGHT;
+-        }else{
++        } else {
+             tray_icon_color = TRAY_ICON_COLOR_DRAK;
+         }
+-    }
+-    connect(m_pgsettings, &QGSettings::changed, this, [=] (const QString &key) {
+-        if (key==STYLE_NAME) {
+-            if (stylelist.contains(m_pgsettings->get(STYLE_NAME).toString()) && m_pgsettings->get(STYLE_NAME).toString() == STYLE_NAME_KEY_LIGHT){
+-                tray_icon_color = TRAY_ICON_COLOR_LOGHT;
+-            }else{
+-                tray_icon_color = TRAY_ICON_COLOR_DRAK;
++        connect(m_pgsettings, &QGSettings::changed, this, [=] (const QString &key) {
++            if (key == STYLE_NAME) {
++                if (stylelist.contains(m_pgsettings->get(STYLE_NAME).toString()) && m_pgsettings->get(STYLE_NAME).toString() == STYLE_NAME_KEY_LIGHT){
++                    tray_icon_color = TRAY_ICON_COLOR_LOGHT;
++                } else {
++                    tray_icon_color = TRAY_ICON_COLOR_DRAK;
++                }
+             }
+-
+-        }
+-    });
++        });
++    }
+ }
+ 
+ QPixmap PictureToWhite::drawSymbolicColoredPixmap(const QPixmap &source)

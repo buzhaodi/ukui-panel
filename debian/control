@@ -36,7 +36,8 @@ Build-Depends: cmake,
                qtdeclarative5-dev,
                qttools5-dev,
                qtwayland5-dev-tools,
-               libkysdk-datacollect-dev
+               libkysdk-datacollect-dev,
+               libukcc-dev
 Standards-Version: 4.5.0
 Rules-Requires-Root: no
 Vcs-Browser: https://github.com/ukui/ukui-panel
