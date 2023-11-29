@@ -141,48 +141,48 @@ public:
     void getFontInfo(QString &fontName, int &fontSize);
     bool getShowLunar();
 private:
-    QLabel *datelabel;
-    QLabel *timelabel;
-    QLabel *lunarlabel;
-    QTimer *timer;
-    QVBoxLayout *timeShow;
-    QWidget *widgetTime;
-    QPushButton *btnYear;
-    QPushButton *btnMonth;
-    QPushButton *btnToday;
-    QWidget *labWidget;
-    QLabel *labBottom;
-    QHBoxLayout *labLayout;
-    PartLineWidget *lineUp;
-    PartLineWidget *lineDown;
+    QLabel *datelabel = nullptr;
+    QLabel *timelabel = nullptr;
+    QLabel *lunarlabel = nullptr;
+    QTimer *timer = nullptr;
+    QVBoxLayout *timeShow = nullptr;
+    QWidget *widgetTime = nullptr;
+    QPushButton *btnYear = nullptr;
+    QPushButton *btnMonth = nullptr;
+    QPushButton *btnToday = nullptr;
+    QWidget *labWidget = nullptr;
+    QLabel *labBottom = nullptr;
+    QHBoxLayout *labLayout = nullptr;
+    PartLineWidget *lineUp = nullptr;
+    PartLineWidget *lineDown = nullptr;
     kdk::KBorderlessButton *btnPrevYear;
     kdk::KBorderlessButton *btnNextYear;
-    QLabel *yijichooseLabel;
-    QCheckBox *yijichoose;
-    QVBoxLayout *yijiLayout;
-    QWidget *yijiWidget;
-    QLabel *yiLabel;
-    QLabel *jiLabel;
-    QWidget *widgetWeek;
-    QWidget *m_widgetDayBody;
-    QWidget *widgetYearBody;
-    QWidget *widgetmonthBody;
-    QProcess *myProcess;
+    QLabel *yijichooseLabel = nullptr;
+    QCheckBox *yijichoose = nullptr;
+    QVBoxLayout *yijiLayout = nullptr;
+    QWidget *yijiWidget = nullptr;
+    QLabel *yiLabel = nullptr;
+    QLabel *jiLabel = nullptr;
+    QWidget *widgetWeek = nullptr;
+    QWidget *m_widgetDayBody = nullptr;
+    QWidget *widgetYearBody = nullptr;
+    QWidget *widgetmonthBody = nullptr;
+    QProcess *myProcess = nullptr;
     QWidget *m_widgetTop = nullptr;
     QString timemodel = 0;
     bool yijistate = false;
     bool lunarstate =false;
     bool oneRun = true;
 //    IUKUIPanelPlugin *mPlugin;
-    QString dateShowMode;
+//    QString dateShowMode;
     QMap<QString,QString> worktimeinside;
     QMap<QString,QMap<QString,QString>> worktime;
     void analysisWorktimeJs();       //解析js文件
     void downLabelHandle(const QDate &date);
     QFont iconFont;                     //图形字体
     bool btnClick;                      //按钮单击,避开下拉选择重复触发
-    QComboBox *cboxYearandMonth;        //年份下拉框
-    QLabel *cboxYearandMonthLabel;
+    QComboBox *cboxYearandMonth = nullptr;        //年份下拉框
+    QLabel *cboxYearandMonthLabel = nullptr;
     QList<QLabel *> labWeeks;           //顶部星期名称
     QList<LunarCalendarItem *> dayItems;            //日期元素
     QList<LunarCalendarYearItem *> yearItems;       //年份元素
@@ -193,13 +193,10 @@ private:
     bool FirstdayisSun;                 //首日期为周日
     QDate date;                         //当前日期
     static QDate s_clickDate;                    //保存点击日期
-
     QColor weekTextColor;               //星期名称文字颜色
     QColor weekBgColor;                 //星期名称背景色
-
     QString bgImage;                    //背景图片
     SelectType selectType;              //选中模式
-
     QColor borderColor;                 //边框颜色
     QColor weekColor;                   //周末颜色
     QColor superColor;                  //角标颜色
@@ -220,14 +217,14 @@ private:
     QColor selectBgColor;               //选中日期背景颜色
     QColor hoverBgColor;                //悬停日期背景颜色
 
-    QGSettings *calendar_gsettings;
+    QGSettings *calendar_gsettings = nullptr;
 
     void setColor(bool mdark_style);
     void _timeUpdate();
     void yijihandle(const QDate &date);
     QString getSettings();
     void setSettings(QString arg);
-    QGSettings *style_settings;
+    QGSettings *style_settings = nullptr;
     bool dark_style;
 
     QStringList getLocale(QString &language, QString &locale);
@@ -251,10 +248,12 @@ private:
     void initTransparency();
     QGSettings *m_transparencySetting = nullptr;
     int m_trans = 75;
+    void controlDownLine();
 protected :
     void wheelEvent(QWheelEvent *event)override;
     bool eventFilter(QObject *watched, QEvent *event)override;
     void paintEvent(QPaintEvent*)override;
+    void keyPressEvent(QKeyEvent *ev)override;
 
 private Q_SLOTS:
     void initWidget();
@@ -270,6 +269,7 @@ private Q_SLOTS:
     void customButtonsClicked(int x);
     void yearWidgetChange();
     void monthWidgetChange();
+    void updateYearMonthString(int year, int month);
 public:
     QDate getCurrentDate(){return date;}
     static QDate getClickedDate(){

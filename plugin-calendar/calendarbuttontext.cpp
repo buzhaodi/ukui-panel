@@ -17,11 +17,13 @@
 */
 
 #include "calendarbuttontext.h"
+#include "../panel/common/common.h"
 #include <QtDBus/QtDBus>
 
-#define HOUR_SYSTEM_CONTROL "org.ukui.control-center.panel.plugins"
-#define DATA_FORMAT     "date"          //日期格式：yyyy/MM/dd、yyyy-MM-dd
-#define TIME_FORMAT     "hoursystem"    //时间格式：12小时制、24小时制
+#define  UKUI_CONTROL_CENTER_SERVER     "org.freedesktop.Accounts"
+#define  UKUI_CONTROL_CENTER_PATH       "/org/freedesktop/Accounts/User1000"
+#define  UKUI_CONTROL_CENTER_INTERFACE  "org.freedesktop.Accounts.User"
+#define  PROPERTIES_NAME                "FormatsLocale"
 
 #define SYSTEM_FONT_SET  "org.ukui.style"
 #define SYSTEM_FONT_SIZE "systemFontSize"
@@ -39,12 +41,7 @@
 #define PANEL_SIZE_SMALL  46
 #define PANEL_SIZE_KEY    "panelsize"
 
-#define  UKUI_CONTROL_CENTER_SERVER     "org.freedesktop.Accounts"
-#define  UKUI_CONTROL_CENTER_PATH       "/org/freedesktop/Accounts/User1000"
-#define  UKUI_CONTROL_CENTER_INTERFACE  "org.freedesktop.Accounts.User"
-#define  PROPERTIES_NAME                "FormatsLocale"
-#define  US_FORMATS                        "en_US.UTF-8"
-#define  ZH_CN_FORMATS                     "zh_CN.UTF-8"
+#define  EN_FORMATS                        "en_US"
 
 #define INSIDE_SPAC 6
 
@@ -53,11 +50,6 @@ CalendarButtonText::CalendarButtonText(IUKUIPanelPlugin *plugin, QPushButton *pa
     m_plugin(plugin),
     m_parent(parent)
 {
-    m_dataTime = QDateTime::currentDateTime();
-    const QByteArray controlId(HOUR_SYSTEM_CONTROL);
-    if (QGSettings::isSchemaInstalled(controlId)) {
-        m_timeFormat = new QGSettings(controlId);
-    }
     const QByteArray fontId(SYSTEM_FONT_SET);
     if (QGSettings::isSchemaInstalled(fontId)) {
         m_fontGsettings = new QGSettings(fontId);
@@ -70,9 +62,6 @@ CalendarButtonText::CalendarButtonText(IUKUIPanelPlugin *plugin, QPushButton *pa
 
 CalendarButtonText::~CalendarButtonText()
 {
-    if(m_timeFormat) {
-        m_timeFormat->deleteLater();
-    }
     if(m_fontGsettings) {
         m_fontGsettings->deleteLater();
     }
@@ -81,69 +70,95 @@ CalendarButtonText::~CalendarButtonText()
     }
 }
 
-QString CalendarButtonText::getAmPm()
+/*
+ * 更新时间文字显示
+ * 横向任务栏显示格式(中文)：
+ *      24小时制：
+ *              hh:mm ddd
+ *              yyyy/MM/dd
+ *      12小时制：
+ *              AM hh:mm ddd
+ *              yyyy/MM/dd
+ *
+ * 纵向任务栏显示格式:
+ *      24小时制：
+ *              hh:mm        或   hh:mm
+ *               ddd               ddd
+ *              yyyy/MM/dd        MM/dd
+ *      12小时制：
+ *               AM                  AM
+ *              hh:mm               hh:mm
+ *               ddd          或     ddd
+ *              yyyy/MM/dd          MM/dd
+*/
+QString CalendarButtonText::getBtnText()
 {
-    QString time = m_dataTime.toString("A hh:mm");
-    QStringList timeList = time.split(" ", QString::SkipEmptyParts);
-    return timeList.first();
-}
+    QString timeStr = SDK2CPP(kdk_system_nowtime)();
+    QString weekStr = SDK2CPP(kdk_system_longweek)();
+    QString dateStr = SDK2CPP(kdk_system_get_shortformat_date)();
 
-QString CalendarButtonText::getTime()
-{
-    QString time = m_dataTime.toString("A hh:mm");
-    QStringList timeList = time.split(" ", QString::SkipEmptyParts);
-    QString time12 = timeList.last();
-    QString time24 = m_dataTime.toString("hh:mm");
+    if(QLocale::system().name() == EN_FORMATS) {
+        weekStr = SDK2CPP(kdk_system_shortweek)();
+    }
 
-    if(m_timeFormat && m_timeFormat->get(TIME_FORMAT).toString() == "12") {
-        return time12;
+    QString btnTextStr;
+    if(m_plugin->panel()->isHorizontal()) {
+        btnTextStr = timeStr + " " + weekStr + "\n" + dateStr;
     } else {
-        return time24;
-    }
-}
+        if (timeStr.contains(" ")) {
+            QStringList list = timeStr.split(" ");
+            timeStr = list.takeFirst() + "\n" + list.takeLast();
+        } else {
+            auto iter = std::find_if(timeStr.begin(), timeStr.end(), [](auto c){
+                return c >= "0" && c <= "9";
+            });
+            int numAt = timeStr.indexOf(*iter);
+            if (numAt > 0) {
+                QString ampmStr;
+                ampmStr = timeStr.left(numAt);
+                timeStr = ampmStr + "\n" + timeStr.mid(numAt);
+            }
+        }
 
-QString CalendarButtonText::getWeek()
-{
-    QDBusInterface interface(UKUI_CONTROL_CENTER_SERVER,
-                             UKUI_CONTROL_CENTER_PATH,
-                             UKUI_CONTROL_CENTER_INTERFACE,
-                             QDBusConnection::systemBus());
-    QString language = interface.property(PROPERTIES_NAME).toString();
-    if(language == US_FORMATS) {
-        return m_dataTime.toString("ddd");
-    } else if(language == ZH_CN_FORMATS) {
-        return m_dataTime.toString("dddd");
-    }
-}
+        if(getFormatsLocale().contains(EN_FORMATS)) {
+            if (dateStr.contains("/")) {
+                dateStr = dateStr.section("/", 0, 1);
+            } else if (dateStr.contains("-")) {
+                dateStr = dateStr.section("-", 0, 1);
+            } else if (dateStr.contains(".")) {
+                dateStr = dateStr.section(".", 0, 1);
+            }
+        } else {
+            if (dateStr.contains("/")) {
+                dateStr = dateStr.section("/", 1);
+            } else if (dateStr.contains("-")) {
+                dateStr = dateStr.section("-", 1);
+            } else if (dateStr.contains(".")) {
+                dateStr = dateStr.section(".", 1);
+            }
+        }
 
-QString CalendarButtonText::getDate(DateStyle dateStyle)
-{
-    QString year = m_dataTime.toString("yyyy");
-    QString mon = m_dataTime.toString("MM");
-    QString day = m_dataTime.toString("dd");
-    QString spacer = "/";
-    if(m_timeFormat && m_timeFormat->get(DATA_FORMAT).toString() == "en") {
-        spacer = "-";
-    } else {
-        spacer = "/";
+        btnTextStr = timeStr + "\n" + weekStr + "\n" + dateStr;
     }
-    if(dateStyle == DateStyle::YEAR_MON_DAY) {
-        return year + spacer + mon + spacer + day;
-    }
-    else {
-        return mon + spacer + day;
-    }
+    updateFontSize(btnTextStr);
+    return btnTextStr;
 }
 
 void CalendarButtonText::updateFontSize(QString btnText)
 {
+    if (m_panelGsettings == nullptr) {
+        qWarning()<<Q_FUNC_INFO<<__LINE__<<"gsettings init error!";
+        return;
+    }
     QStringList textList = btnText.split("\n", QString::SkipEmptyParts);
 
     int maxLength;
     if(m_plugin->panel()->isHorizontal()) {
         if(m_panelGsettings->get(PANEL_SIZE_KEY).toInt() < PANEL_SIZE_MEDIUM) {
-            QString systemFont = m_fontGsettings->get(SYSTEM_FONT).toString();
-            m_parent->setFont(QFont(systemFont, SYSTEM_MIN_FONT));
+            if (m_fontGsettings != nullptr) {
+                QString systemFont = m_fontGsettings->get(SYSTEM_FONT).toString();
+                m_parent->setFont(QFont(systemFont, SYSTEM_MIN_FONT));
+            }
             return;
         }
         maxLength = CALENDAR_BUTTON_WIDTH;
@@ -166,6 +181,10 @@ void CalendarButtonText::updateFontSize(QString btnText)
 //判断最长字体的是否可以显示下，选取最优字体大小显示
 void CalendarButtonText::setOptimalFont(QStringList textList, int btnMaxLength)
 {
+    if (m_fontGsettings == nullptr) {
+        qWarning()<<Q_FUNC_INFO<<__LINE__<<"gsettings init error!";
+        return;
+    }
     QString systemFont = m_fontGsettings->get(SYSTEM_FONT).toString();
     double fontSizeCurrent = m_fontGsettings->get(SYSTEM_FONT_SIZE).toDouble();
     QList<double> systemFonts;
@@ -185,13 +204,13 @@ void CalendarButtonText::setOptimalFont(QStringList textList, int btnMaxLength)
 
     //判断最长字体的是否可以显示下，选取最优字体
     int maxFontWidth = fontMetrics.width(textList.at(maxIndex));
-    if(maxFontWidth > (btnMaxLength - INSIDE_SPAC*2)) {
+    if(maxFontWidth > btnMaxLength-INSIDE_SPAC) {
         int index = systemFonts.indexOf(fontSizeCurrent);
         if(index>0) {
             for(int i=index-1; i>=0; i--) {
                 QFontMetrics fontMetrics(QFont(systemFont, systemFonts.at(i)));
                 int width = fontMetrics.width(textList.at(maxIndex));
-                if(width <= (btnMaxLength - INSIDE_SPAC*2)) {
+                if(width <= btnMaxLength-INSIDE_SPAC) {
                     m_parent->setFont(QFont(systemFont, systemFonts.at(i)));
                     break;
                 }
@@ -205,115 +224,12 @@ void CalendarButtonText::setOptimalFont(QStringList textList, int btnMaxLength)
     }
 }
 
-EnUsText::EnUsText(IUKUIPanelPlugin *plugin,QPushButton *parent):
-   CalendarButtonText(plugin,parent)
+QString CalendarButtonText::getFormatsLocale()
 {
-
-}
-
-QString EnUsText::getBtnText()
-{
-    QString amPmStr = getAmPm();
-    QString timeStr = getTime();
-    QString weekStr = getWeek();
-    QString dataStr;
-
-    QString btnTextStr;
-    if(m_plugin->panel()->isHorizontal()) {
-        dataStr = getDate(DateStyle::YEAR_MON_DAY);
-        if(m_timeFormat && m_timeFormat->get(TIME_FORMAT).toString() == "12") {
-            btnTextStr = timeStr + " " + amPmStr + " " + weekStr + "\n" + dataStr;
-        } else {
-            btnTextStr = timeStr + " " + weekStr + "\n" + dataStr;
-        }
-    } else {
-        if(m_panelGsettings->get(PANEL_SIZE_KEY).toInt() < PANEL_SIZE_LARGE) {
-            dataStr = getDate(DateStyle::MON_DAY);
-        } else {
-            dataStr = getDate(DateStyle::YEAR_MON_DAY);
-        }
-
-        if(m_timeFormat && m_timeFormat->get(TIME_FORMAT).toString() == "12") {
-            btnTextStr = timeStr + "\n" + amPmStr  + "\n" + weekStr + "\n" + dataStr;
-        } else {
-            btnTextStr = timeStr + "\n" + weekStr + "\n" + dataStr;
-        }
-    }
-    updateFontSize(btnTextStr);
-    return btnTextStr;
-}
-
-ZhCnText::ZhCnText(IUKUIPanelPlugin *plugin,QPushButton *parent):
-    CalendarButtonText(plugin,parent)
-{
-
-}
-
-QString ZhCnText::getBtnText()
-{
-    QString amPmStr = getAmPm();
-    QString timeStr = getTime();
-    QString weekStr = getWeek();
-    QString dataStr;
-
-    QString btnTextStr;
-    if(m_plugin->panel()->isHorizontal()) {
-        dataStr = getDate(DateStyle::YEAR_MON_DAY);
-        if(m_timeFormat && m_timeFormat->get(TIME_FORMAT).toString() == "12") {
-            btnTextStr = amPmStr + " " + timeStr + " " + weekStr + "\n" + dataStr;
-        } else {
-            btnTextStr = timeStr + " " + weekStr + "\n" + dataStr;
-        }
-    } else {
-        if(m_panelGsettings->get(PANEL_SIZE_KEY).toInt() < PANEL_SIZE_LARGE) {
-            dataStr = getDate(DateStyle::MON_DAY);
-        } else {
-            dataStr = getDate(DateStyle::YEAR_MON_DAY);
-        }
-
-        if(m_timeFormat && m_timeFormat->get(TIME_FORMAT).toString() == "12") {
-            btnTextStr = amPmStr + "\n" + timeStr + "\n" + weekStr + "\n" + dataStr;
-        } else {
-            btnTextStr = timeStr + "\n" + weekStr + "\n" + dataStr;
-        }
-    }
-    updateFontSize(btnTextStr);
-    return btnTextStr;
-}
-
-OtherLanguagText::OtherLanguagText(IUKUIPanelPlugin *plugin,QPushButton *parent):
-    CalendarButtonText(plugin,parent)
-{
-
-}
-
-QString OtherLanguagText::getBtnText()
-{
-    QString amPmStr = getAmPm();
-    QString timeStr = getTime();
-    QString dataStr;
-
-    QString btnTextStr;
-    if(m_plugin->panel()->isHorizontal()) {
-        dataStr = getDate(DateStyle::YEAR_MON_DAY);
-        if(m_timeFormat && m_timeFormat->get(TIME_FORMAT).toString() == "12") {
-            btnTextStr = amPmStr + " " + timeStr + "\n" + dataStr;
-        } else {
-            btnTextStr = timeStr + "\n" + dataStr;
-        }
-    } else {
-        //任务栏纵向状态下，大尺寸以下均不显示year
-        if(m_panelGsettings->get(PANEL_SIZE_KEY).toInt() < PANEL_SIZE_LARGE) {
-            dataStr = getDate(DateStyle::MON_DAY);
-        } else {
-            dataStr = getDate(DateStyle::YEAR_MON_DAY);
-        }
-        if(m_timeFormat && m_timeFormat->get(TIME_FORMAT).toString() == "12") {
-            btnTextStr = amPmStr + "\n" + timeStr + "\n" + dataStr;
-        } else {
-            btnTextStr = timeStr + "\n" + dataStr;
-        }
-    }
-    updateFontSize(btnTextStr);
-    return btnTextStr;
+    QDBusInterface interface(UKUI_CONTROL_CENTER_SERVER,
+                             UKUI_CONTROL_CENTER_PATH,
+                             UKUI_CONTROL_CENTER_INTERFACE,
+                             QDBusConnection::systemBus());
+    QVariant ret = interface.property(PROPERTIES_NAME);
+    return ret.toString();
 }

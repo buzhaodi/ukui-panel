@@ -27,8 +27,9 @@
 #define FIRST_DAY_KEY "firstday"
 
 const int CALENDAR_WIDTH = 440;
-const int CALENDAR_HEIGHT = 575;
-const int CALENDAR_LUNAR_HEIGHT = 77;
+const int CALENDAR_HEIGHT = 500;
+const int CALENDAR_LUNAR_HEIGHT = 75;
+const int CALENDAR_LUNAR_HEIGHT_PLUSE = 77;
 
 frmLunarCalendarWidget::frmLunarCalendarWidget(QWidget *parent) : QWidget(parent), ui(new Ui::frmLunarCalendarWidget)
 {
@@ -40,7 +41,7 @@ frmLunarCalendarWidget::frmLunarCalendarWidget(QWidget *parent) : QWidget(parent
     //默认展开状态
     bool showLunar = ui->lunarCalendarWidget->getShowLunar();
     if(showLunar)
-        this->setFixedSize(CALENDAR_WIDTH, CALENDAR_HEIGHT+CALENDAR_LUNAR_HEIGHT);
+        this->setFixedSize(CALENDAR_WIDTH, CALENDAR_HEIGHT+CALENDAR_LUNAR_HEIGHT+CALENDAR_LUNAR_HEIGHT_PLUSE);
     else
         this->setFixedSize(CALENDAR_WIDTH,CALENDAR_HEIGHT);
 
@@ -76,7 +77,7 @@ void frmLunarCalendarWidget::showAlmanac(bool big)
 {
     qDebug() << __FILE__ <<__LINE__<<__FUNCTION__<<big;
     if(big){
-        setFixedHeight(CALENDAR_HEIGHT+CALENDAR_LUNAR_HEIGHT);
+        setFixedHeight(CALENDAR_HEIGHT+CALENDAR_LUNAR_HEIGHT+CALENDAR_LUNAR_HEIGHT_PLUSE);
     }else{
         setFixedHeight(CALENDAR_HEIGHT);
     }
@@ -84,13 +85,15 @@ void frmLunarCalendarWidget::showAlmanac(bool big)
 
 void frmLunarCalendarWidget::changeUpSize()
 {
-    this->setFixedSize(CALENDAR_WIDTH, CALENDAR_HEIGHT+CALENDAR_LUNAR_HEIGHT);
+    yijiIsUp = true;
+    this->setFixedSize(CALENDAR_WIDTH, CALENDAR_HEIGHT+CALENDAR_LUNAR_HEIGHT+CALENDAR_LUNAR_HEIGHT_PLUSE);
     Q_EMIT yijiFChangeUp();
 }
 
 void frmLunarCalendarWidget::changeDownSize()
 {
-    this->setFixedSize(CALENDAR_WIDTH, CALENDAR_HEIGHT);
+    yijiIsUp = false;
+    this->setFixedSize(CALENDAR_WIDTH, CALENDAR_HEIGHT+CALENDAR_LUNAR_HEIGHT);
     Q_EMIT yijiFChangeDown();
 }
 
@@ -116,6 +119,15 @@ void frmLunarCalendarWidget::cboxWeekNameFormat_currentIndexChanged(bool FirstDa
 
 void frmLunarCalendarWidget::ckShowLunar_stateChanged(bool arg1)
 {
+    if (arg1) {
+        if (yijiIsUp) {
+            this->setFixedSize(CALENDAR_WIDTH,CALENDAR_HEIGHT+CALENDAR_LUNAR_HEIGHT+CALENDAR_LUNAR_HEIGHT_PLUSE);
+        } else {
+            this->setFixedSize(CALENDAR_WIDTH,CALENDAR_HEIGHT+CALENDAR_LUNAR_HEIGHT);
+        }
+    } else {
+        this->setFixedSize(CALENDAR_WIDTH,CALENDAR_HEIGHT);
+    }
 }
 
 void frmLunarCalendarWidget::paintEvent(QPaintEvent *)

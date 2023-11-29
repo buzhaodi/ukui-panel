@@ -20,20 +20,13 @@
 #include <QStylePainter>
 #include <QStyleOptionButton>
 #include <QApplication>
+#include <QToolTip>
 #include "kysdk/applications/windowmanager/windowmanager.h"
+#include "../panel/common/common.h"
 
 
 #define ORG_UKUI_STYLE            "org.ukui.style"
 #define STYLE_NAME                "styleName"
-
-#define HOUR_SYSTEM_CONTROL "org.ukui.control-center.panel.plugins"
-
-#define DATA_FORMAT     "date"          //日期格式：yyyy/MM/dd、yyyy-MM-dd
-#define TIME_FORMAT     "hoursystem"    //时间格式：12小时制、24小时制
-#define WEEK_FORMAT     "firstday"      //一周第一天：星期一、星期日
-#define CALENDAR_FORMAT "calendar"      //日历格式：公历-solarlunar、农历-lunar
-#define HOUR_SYSTEM_24_Vertical     "hh:mm ddd  yyyy/MM/dd"
-#define HOUR_SYSTEM_12_Horizontal   "Ahh:mm ddd  yyyy/MM/dd"
 
 #define SYSTEM_FONT_SET  "org.ukui.style"
 #define SYSTEM_FONT_SIZE "systemFontSize"
@@ -45,13 +38,13 @@
 #define KYSDK_TIMERPATH "/com/kylin/kysdk/Timer"
 #define KYSDK_TIMERINTERFACE "com.kylin.kysdk.TimeInterface"
 
+#define KYSDK_DATESERVER "com.kylin.kysdk.DateServer"
+#define KYSDK_DATEPATH "/com/kylin/kysdk/Date"
+#define KYSDK_DATEINTERFACE "com.kylin.kysdk.DateInterface"
+
 #define  UKUI_CONTROL_CENTER_SERVER     "org.freedesktop.Accounts"
 #define  UKUI_CONTROL_CENTER_PATH       "/org/freedesktop/Accounts/User1000"
 #define  UKUI_CONTROL_CENTER_INTERFACE  "org.freedesktop.Accounts.User"
-#define  PROPERTIES_NAME                "FormatsLocale"
-#define  US_FORMATS                        "en_US.UTF-8"
-#define  ZH_CN_FORMATS                     "zh_CN.UTF-8"
-#define  BO_CN_FORMATS                     "bo_CN.UTF-8"  //藏文
 
 #define PANEL_SIZE_LARGE  92
 #define PANEL_SIZE_MEDIUM 70
@@ -66,7 +59,9 @@ CalendarButton::CalendarButton(IUKUIPanelPlugin *plugin, QWidget *parent):
     //设置按钮样式和属性
     this->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     this->setFlat(true);
-
+    /*按钮边距固定0px，尽可能多显示日期信息。CalendarButton不继承ToolButton的原因就是
+    主题框架提供的ToolButton的边距是固定值，无法修改*/
+    this->setStyleSheet("padding: 0px;}");
     const QByteArray id(ORG_UKUI_STYLE);
     if (QGSettings::isSchemaInstalled(id)) {
         m_styleGsettings = new QGSettings(id);
@@ -76,10 +71,6 @@ CalendarButton::CalendarButton(IUKUIPanelPlugin *plugin, QWidget *parent):
             }
         });
     }
-    this->setToolTip(tr("Time and Date"));
-
-    //初始化时间日期格式相关Gsettings
-    initTimeGsettings();
 
     //初始化系统字体相关Gsetting
     initFontGsettings();
@@ -100,6 +91,22 @@ CalendarButton::CalendarButton(IUKUIPanelPlugin *plugin, QWidget *parent):
                                          SLOT(updateBtnText(QString))
                                          );
 
+    QDBusConnection::sessionBus().connect(KYSDK_DATESERVER,
+                                         KYSDK_DATEPATH,
+                                         KYSDK_DATEINTERFACE,
+                                         "TimeSignal",
+                                         this,
+                                         SLOT(updateBtnText(QString))
+                                         );
+
+    QDBusConnection::sessionBus().connect(KYSDK_DATESERVER,
+                                         KYSDK_DATEPATH,
+                                         KYSDK_DATEINTERFACE,
+                                         "DateSignal",
+                                         this,
+                                         SLOT(updateBtnText(QString))
+                                         );
+
     m_listenGsettings = new ListenGsettings();
     QObject::connect(m_listenGsettings,&ListenGsettings::iconsizechanged,[this]{updateBtnText(QString());});
     QObject::connect(m_listenGsettings,&ListenGsettings::panelpositionchanged,[this]{updateBtnText(QString());});
@@ -113,9 +120,6 @@ CalendarButton::~CalendarButton()
     if(m_styleGsettings) {
         m_styleGsettings->deleteLater();
     }
-    if(m_timeGsettings) {
-        m_timeGsettings->deleteLater();
-    }
     if(m_fontGsettings) {
         m_fontGsettings->deleteLater();
     }
@@ -126,7 +130,7 @@ CalendarButton::~CalendarButton()
 
 void CalendarButton::contextMenuEvent(QContextMenuEvent *event)
 {
-    m_menuCalender = new QMenu(this);
+    m_menuCalender = new QMenu();
     m_menuCalender->setAttribute(Qt::WA_DeleteOnClose);
     m_menuCalender->setGeometry(m_plugin->panel()->calculatePopupWindowPos
                               (mapToGlobal(event->pos()),
@@ -137,43 +141,19 @@ void CalendarButton::contextMenuEvent(QContextMenuEvent *event)
     m_menuCalender->show();
     kdk::WindowManager::setGeometry(m_menuCalender->windowHandle(),
                                         m_plugin->panel()->calculatePopupWindowPos(mapToGlobal(event->pos()), m_menuCalender->sizeHint()));
+
+    QObject::connect(m_menuCalender, &QMenu::destroyed, this, [&](){
+        this->setAttribute(Qt::WA_UnderMouse, false);
+        this->setDown(false);
+        this->update();
+    });
+
 }
 
 void CalendarButton::mousePressEvent(QMouseEvent *event)
 {
     if (Qt::LeftButton == event->button()){
         Q_EMIT pressShowHideCalendar();
-    }
-}
-
-//初始化时间日期格式相关Gsettings
-void CalendarButton::initTimeGsettings()
-{
-    const QByteArray id(HOUR_SYSTEM_CONTROL);
-    if (QGSettings::isSchemaInstalled(id)) {
-        m_timeGsettings = new QGSettings(id);
-        connect(m_timeGsettings, &QGSettings::changed, this, [=] (const QString &key) {
-            if (key == DATA_FORMAT) {
-                m_dataFormat = m_timeGsettings->get(DATA_FORMAT).toString();
-            } else if(key == TIME_FORMAT) {
-                m_timeFormat = m_timeGsettings->get(TIME_FORMAT).toString();
-            } else if(key == WEEK_FORMAT) {
-                m_weekFormat = m_timeGsettings->get(WEEK_FORMAT).toString();
-            } else if(key == CALENDAR_FORMAT) {
-                m_calendarFormat = m_timeGsettings->get(CALENDAR_FORMAT).toString();
-            }
-            updateBtnText(QString());
-        });
-
-        QStringList ketList = m_timeGsettings->keys();
-        if(ketList.contains(DATA_FORMAT))
-            m_dataFormat = m_timeGsettings->get(DATA_FORMAT).toString();
-        if(ketList.contains(TIME_FORMAT))
-            m_timeFormat = m_timeGsettings->get(TIME_FORMAT).toString();
-        if(ketList.contains(WEEK_FORMAT))
-            m_weekFormat = m_timeGsettings->get(WEEK_FORMAT).toString();
-        if(ketList.contains(CALENDAR_FORMAT))
-            m_calendarFormat = m_timeGsettings->get(CALENDAR_FORMAT).toString();
     }
 }
 
@@ -216,54 +196,11 @@ void CalendarButton::setControlTime()
     }
 }
 
-/*
- * 更新时间文字显示
- * 横向任务栏显示格式(中文)：
- *      24小时制：
- *              hh:mm ddd
- *              yyyy/MM/dd
- *      12小时制：
- *              AM hh:mm ddd
- *              yyyy/MM/dd
- *
- * 纵向任务栏显示格式:
- *      24小时制：
- *              hh:mm        或   hh:mm
- *               ddd               ddd
- *              yyyy/MM/dd        MM/dd
- *      12小时制：
- *               AM                  AM
- *              hh:mm               hh:mm
- *               ddd          或     ddd
- *              yyyy/MM/dd          MM/dd
-*/
 void CalendarButton::updateBtnText(QString timerStr)
 {
     Q_UNUSED(timerStr);
-    QString formatsLocale = getFormatsLocale();
-    QString displayText;
-    CalendarButtonText *m_btnText;
-    if(formatsLocale == ZH_CN_FORMATS) {
-        m_btnText = new ZhCnText(m_plugin,this);
-    } else if(formatsLocale == US_FORMATS) {
-        m_btnText = new EnUsText(m_plugin,this);
-    } else {
-        m_btnText = new OtherLanguagText(m_plugin,this);
-    }
-    displayText = m_btnText->getBtnText();
-    m_btnText->deleteLater();
-    this->setText(displayText);
-}
-
-/* 获取时间、日期、货币格式 */
-QString CalendarButton::getFormatsLocale()
-{
-    QDBusInterface interface(UKUI_CONTROL_CENTER_SERVER,
-                             UKUI_CONTROL_CENTER_PATH,
-                             UKUI_CONTROL_CENTER_INTERFACE,
-                             QDBusConnection::systemBus());
-    QVariant ret = interface.property(PROPERTIES_NAME);
-    return ret.toString();
+    CalendarButtonText btnText(m_plugin,this);
+    this->setText(btnText.getBtnText());
 }
 
 void CalendarButton::paintEvent(QPaintEvent* event)
@@ -292,4 +229,15 @@ void CalendarButton::paintEvent(QPaintEvent* event)
     subopt.palette.setBrush(QPalette::BrightText, subopt.palette.brightText());
     painter.style()->drawControl(QStyle::CE_PushButtonLabel, &subopt, &painter, this);
     return;
+}
+
+bool CalendarButton::event(QEvent *event)
+{
+    if (event->type() == QEvent::ToolTip) {
+        QString toolTipText = SDK2CPP(kdk_system_get_longformat_date)();
+        QHelpEvent *helpEvent = static_cast<QHelpEvent *>(event);
+        QToolTip::showText(helpEvent->globalPos(), toolTipText);
+        return true;
+    }
+    return QWidget::event(event);
 }

@@ -70,10 +70,10 @@ UKUICalendarWidget::UKUICalendarWidget(IUKUIPanelPlugin *plugin, QWidget *parent
     });
 
     //按钮布局
-    m_layout=new UKUi::GridLayout(this);
+    m_layout=new QHBoxLayout(this);
     m_layout->addWidget(m_calendarButton);
     m_layout->setAlignment(Qt::AlignCenter);
-
+    m_layout->setContentsMargins(0, 0, 0, 0);
 }
 
 UKUICalendarWidget::~UKUICalendarWidget()

@@ -38,10 +38,9 @@ void PictureToWhite::initGsettingValue()
             if (key == STYLE_NAME) {
                 if (stylelist.contains(m_pgsettings->get(STYLE_NAME).toString()) && m_pgsettings->get(STYLE_NAME).toString() == STYLE_NAME_KEY_LIGHT){
                     tray_icon_color = TRAY_ICON_COLOR_LOGHT;
-                }else{
+                } else {
                     tray_icon_color = TRAY_ICON_COLOR_DRAK;
                 }
-
             }
         });
     }

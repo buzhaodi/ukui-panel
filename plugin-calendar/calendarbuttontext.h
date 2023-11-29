@@ -25,6 +25,8 @@
 #include <QPushButton>
 #include "../panel/iukuipanelplugin.h"
 
+#include "kysdk/kysdk-system/libkydate.h"
+
 class CalendarButtonText : public QObject
 {
     Q_OBJECT
@@ -32,43 +34,20 @@ public:
     CalendarButtonText(IUKUIPanelPlugin *plugin,QPushButton *parent);
     ~CalendarButtonText();
     enum DateStyle{YEAR_MON_DAY=0, MON_DAY};
+
 public:
-    virtual QString getBtnText() = 0;
-    QString getAmPm();
-    QString getTime();
-    QString getWeek();
-    QString getDate(DateStyle dateStyle);
+    QString getBtnText();
+
+private:
     void updateFontSize(QString btnText);
     void setOptimalFont(QStringList textList, int btnMaxLength);
+    QString getFormatsLocale();
+
 public:
-    QDateTime m_dataTime;
     QPushButton *m_parent;
     IUKUIPanelPlugin * m_plugin;
-    QGSettings *m_timeFormat;
-    QGSettings *m_fontGsettings;
-    QGSettings *m_panelGsettings;
+    QGSettings *m_fontGsettings = nullptr;
+    QGSettings *m_panelGsettings = nullptr;
 };
-
-class EnUsText : public CalendarButtonText
-{
-public:
-    EnUsText(IUKUIPanelPlugin *plugin,QPushButton *parent);
-    QString getBtnText() override;
-};
-
-class ZhCnText : public CalendarButtonText
-{
-public:
-    ZhCnText(IUKUIPanelPlugin *plugin,QPushButton *parent);
-    QString getBtnText() override;
-};
-
-class OtherLanguagText : public CalendarButtonText
-{
-public:
-    OtherLanguagText(IUKUIPanelPlugin *plugin,QPushButton *parent);
-    QString getBtnText() override;
-};
-
 
 #endif // CALENDARBUTTONTEXT_H

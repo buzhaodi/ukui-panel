@@ -47,6 +47,12 @@ include_directories(${Gsetting_INCLUDE_DIRS})
 pkg_check_modules(CALENDAR_DEPS REQUIRED glib-2.0)
 link_libraries(glib-2.0.so)
 
+
+pkg_check_modules(KYSDKSYSTIME_PKG kysdk-systime)
+include_directories(${KYSDKSYSTIME_PKG_INCLUDE_DIRS})
+link_directories(${KYSDKSYSTIME_PKG_LIBRARY_DIRS})
+link_libraries(kydate.so)
+
 pkg_check_modules(KYSDKQTWIDGETS_PKG kysdk-qtwidgets)
 include_directories(${KYSDKQTWIDGETS_PKG_INCLUDE_DIRS})
 link_directories(${KYSDKQTWIDGETS_PKG_LIBRARY_DIRS})

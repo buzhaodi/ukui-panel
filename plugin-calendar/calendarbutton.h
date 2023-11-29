@@ -45,10 +45,10 @@ protected:
     void contextMenuEvent(QContextMenuEvent *event);
     void mousePressEvent(QMouseEvent *event);
     void paintEvent(QPaintEvent* event);
+    bool event(QEvent *event);
 private:
     void initTimeGsettings();
     void initFontGsettings();
-    QString getFormatsLocale();
 Q_SIGNALS:
     void pressTimeText();
     void pressShowHideCalendar();
@@ -59,13 +59,8 @@ private:
     IUKUIPanelPlugin * m_plugin;
     QWidget *m_parent;
     QGSettings *m_styleGsettings;
-    QGSettings *m_timeGsettings;
     ListenGsettings *m_listenGsettings;
     int m_panelSize;
-    QString m_dataFormat;
-    QString m_timeFormat;
-    QString m_weekFormat;
-    QString m_calendarFormat;
     QGSettings *m_fontGsettings;
     QString m_systemFontSize;
     QString m_systemFont;
