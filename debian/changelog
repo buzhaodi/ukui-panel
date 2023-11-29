@@ -1,3 +1,9 @@
+ukui-panel (4.0.0.0-ok0.15) yangtze; urgency=medium
+
+  * 增加libukcc-dev依赖
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 29 Nov 2023 15:58:22 +0800
+
 ukui-panel (4.0.0.0-ok0.14) yangtze; urgency=medium
 
   * 同步主线重构后的任务栏版本
