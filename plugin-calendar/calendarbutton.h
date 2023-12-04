@@ -44,7 +44,6 @@ public:
 protected:
     void contextMenuEvent(QContextMenuEvent *event);
     void mousePressEvent(QMouseEvent *event);
-    void paintEvent(QPaintEvent* event);
     bool event(QEvent *event);
 private:
     void initTimeGsettings();
@@ -55,6 +54,8 @@ Q_SIGNALS:
 private Q_SLOTS:
     void setControlTime();
     void updateBtnText(QString timerStr);
+    void setSystemStyle();
+
 private:
     IUKUIPanelPlugin * m_plugin;
     QWidget *m_parent;
