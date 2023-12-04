@@ -35,6 +35,7 @@
 #include <QMenu>
 #include <QDebug>
 #include <QPainterPath>
+#include "../panel/common/common.h"
 
 #define NORMAL_WIDTH 272
 #define NORMAL_HEIGHT 192
@@ -59,6 +60,20 @@ ThumbnailView::ThumbnailView(QWindow *parent)
     setSource(QUrl("qrc:/qml/thumbnailView.qml"));
 
     connect(ThumbnailModel::instance(), &ThumbnailModel::updateWinIdList, this, &ThumbnailView::setViewModel);
+    //预览图监听主题圆角
+    const QByteArray styleId(ORG_UKUI_STYLE);
+    if (QGSettings::isSchemaInstalled(styleId)) {
+        m_styleGsettings.reset(new QGSettings(styleId));
+        if (m_styleGsettings->keys().contains(WINDOW_RADIUS)) {
+            m_windowRadius = m_styleGsettings->get(WINDOW_RADIUS).toInt();
+            connect(m_styleGsettings.get(), &QGSettings::changed, this, [=] (const QString &key) {
+                if (key == WINDOW_RADIUS) {
+                    int radius = m_styleGsettings->get(WINDOW_RADIUS).toInt();
+                    setRadius(radius);
+                }
+            });
+        }
+    }
 }
 
 bool ThumbnailView::event(QEvent *event)
@@ -143,6 +158,17 @@ void ThumbnailView::setShowHorizontalView(bool state)
 {
     m_isHorizontal = state;
     Q_EMIT showHorizontalViewChanged(m_isHorizontal);
+}
+
+int ThumbnailView::radius()
+{
+    return m_windowRadius;
+}
+
+void ThumbnailView::setRadius(int radius)
+{
+    m_windowRadius = m_isShowList ? (radius < 8 ? radius : 8) : radius;
+    Q_EMIT radiusChanged(m_windowRadius);
 }
 
 QSize ThumbnailView::windowSize(const int &index)
