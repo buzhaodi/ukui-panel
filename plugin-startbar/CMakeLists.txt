@@ -4,12 +4,14 @@ set(HEADERS
     startbar.h
     startmenu_button.h
     taskview_button.h
+    divider.h
 )
 
 set(SOURCES
     startbar.cpp
     startmenu_button.cpp
     taskview_button.cpp
+    divider.cpp
 )
 
 set(UIS
