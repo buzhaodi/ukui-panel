@@ -61,9 +61,9 @@ void StartMenuButton::setSystemStyle()
 void StartMenuButton::realign()
 {
     if (m_plugin->panel()->isHorizontal())
-        this->setFixedSize(m_plugin->panel()->panelSize()*1.3,m_plugin->panel()->panelSize());
+        this->setFixedSize(m_plugin->panel()->panelSize(),m_plugin->panel()->panelSize());
     else
-        this->setFixedSize(m_plugin->panel()->panelSize(),m_plugin->panel()->panelSize()*1.3);
+        this->setFixedSize(m_plugin->panel()->panelSize(),m_plugin->panel()->panelSize());
     this->setIconSize(QSize(m_plugin->panel()->iconSize(),m_plugin->panel()->iconSize()));
 }
 
