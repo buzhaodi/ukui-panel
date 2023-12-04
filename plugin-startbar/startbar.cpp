@@ -24,7 +24,6 @@
 #include <QMenu>
 
 #include <QStyle>
-#include "../panel/customstyle.h"
 #define THEME_QT_SCHEMA                     "org.ukui.style"
 #define THEME_Style_Name                    "styleName"
 #define UKUI_PANEL_SETTINGS                 "org.ukui.panel.settings"

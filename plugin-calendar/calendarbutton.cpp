@@ -25,9 +25,6 @@
 #include "../panel/common/common.h"
 
 
-#define ORG_UKUI_STYLE            "org.ukui.style"
-#define STYLE_NAME                "styleName"
-
 #define SYSTEM_FONT_SET  "org.ukui.style"
 #define SYSTEM_FONT_SIZE "systemFontSize"
 #define SYSTEM_FONT      "systemFont"
@@ -59,6 +56,9 @@ CalendarButton::CalendarButton(IUKUIPanelPlugin *plugin, QWidget *parent):
     //设置按钮样式和属性
     this->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     this->setFlat(true);
+    setProperty("useButtonPalette",true);
+    setSystemStyle();
+
     /*按钮边距固定0px，尽可能多显示日期信息。CalendarButton不继承ToolButton的原因就是
     主题框架提供的ToolButton的边距是固定值，无法修改*/
     this->setStyleSheet("padding: 0px;}");
@@ -66,7 +66,8 @@ CalendarButton::CalendarButton(IUKUIPanelPlugin *plugin, QWidget *parent):
     if (QGSettings::isSchemaInstalled(id)) {
         m_styleGsettings = new QGSettings(id);
         connect(m_styleGsettings, &QGSettings::changed, this, [=] (const QString &key) {
-            if (key==STYLE_NAME) {
+            if (key == STYLE_NAME) {
+                setSystemStyle();
                 update();
             }
         });
@@ -203,32 +204,13 @@ void CalendarButton::updateBtnText(QString timerStr)
     this->setText(btnText.getBtnText());
 }
 
-void CalendarButton::paintEvent(QPaintEvent* event)
+void CalendarButton::setSystemStyle()
 {
-    QStylePainter painter(this);
-    QStyleOptionButton option;
-    initStyleOption(&option);
-    if ((option.state & QStyle::State_Enabled) &&
-            (option.state & QStyle::State_MouseOver ||
-             option.state & QStyle::State_HasFocus)) {
-        painter.save();
-        painter.setPen(Qt::NoPen);
-
-        QPalette pal = qApp->palette();
-        QColor color = pal.color(QPalette::Active, QPalette::BrightText);
-        color.setAlphaF(m_btnAlphaF);
-        painter.setBrush(color);
-        painter.setRenderHint(QPainter::Antialiasing);
-
-        painter.drawRoundedRect(option.rect, 6, 6);
-        painter.restore();
-    }
-
-    QStyleOptionButton subopt = option;
-    subopt.rect = painter.style()->subElementRect(QStyle::SE_PushButtonContents, &option, this);
-    subopt.palette.setBrush(QPalette::BrightText, subopt.palette.brightText());
-    painter.style()->drawControl(QStyle::CE_PushButtonLabel, &subopt, &painter, this);
-    return;
+    QPalette pal = this->palette();
+    QColor col = pal.color(QPalette::Active, QPalette::ButtonText);
+    col.setAlphaF(0.05);
+    pal.setColor(QPalette::Button, col);
+    this->setPalette(pal);
 }
 
 bool CalendarButton::event(QEvent *event)

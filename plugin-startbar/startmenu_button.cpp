@@ -40,7 +40,6 @@ StartMenuButton::StartMenuButton(IUKUIPanelPlugin *plugin, QWidget* parent ):
         });
     }
     this->setIcon(QIcon::fromTheme("kylin-startmenu",QIcon("/usr/share/ukui-panel/panel/img/startmenu.svg")));
-//    this->setStyle(new CustomStyle());
     QTimer::singleShot(5000,[this] {this->setToolTip(tr("UKUI Menu")); });
     this->setIconSize(QSize(m_plugin->panel()->iconSize(),m_plugin->panel()->iconSize()));
 }

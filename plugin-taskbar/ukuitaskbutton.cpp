@@ -40,7 +40,6 @@ UKUITaskButton::UKUITaskButton(const WindowId window, const QString desktopFile,
     setProperty("useButtonPalette",true);
     setAutoRaise(true);
     setSystemStyle();
-    setStyle(new CustomStyle());
     const QByteArray styleId(ORG_UKUI_STYLE);
     if (QGSettings::isSchemaInstalled(styleId)) {
         m_styleGsettings.reset(new QGSettings(styleId));
