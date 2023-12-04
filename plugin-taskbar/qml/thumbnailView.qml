@@ -30,7 +30,7 @@ import org.ukui.windowThumbnail 1.0
 Rectangle {
     id: root
     anchors.centerIn: parent
-    radius: 12
+    radius: wThumbnailView.radius
     width: listview.width
     height: listview.height
     color: "transparent"
@@ -60,7 +60,7 @@ Rectangle {
                 border.width: 1.0;
                 width: isList ? 220 : wThumbnailView.windowSize(index).width
                 height: isList ? 40 : wThumbnailView.windowSize(index).height
-                radius: isList ? 8 : 12
+                radius: wThumbnailView.radius
 
                 Component.onCompleted: {
                     if (isList) {
@@ -164,7 +164,7 @@ Rectangle {
                                 id: closeButton
                                 Layout.preferredWidth: 18
                                 Layout.preferredHeight: 18
-                                radius: 6
+                                radius: wThumbnailView.radius < 6 ? wThumbnailView.radius : 6
                                 Layout.alignment: Qt.AlignRight
                                 visible: false
                                 color: closeBtnArea.containsPress ? "firebrick" :

@@ -25,6 +25,7 @@
 #include <QObject>
 #include <QQuickView>
 #include <QWindow>
+#include <QGSettings>
 
 #include "windowThumbnailModel.h"
 
@@ -43,6 +44,7 @@ class ThumbnailView : public QQuickView
     Q_PROPERTY(QList<QVariant> viewModel READ viewModel WRITE setViewModel NOTIFY viewModelChanged)
     Q_PROPERTY(bool isShowByList READ isShowByList WRITE setShowByList NOTIFY showByListChanged)
     Q_PROPERTY(bool isShowHorizontalView READ isShowHorizontalView WRITE setShowHorizontalView NOTIFY showHorizontalViewChanged)
+    Q_PROPERTY(int radius READ radius WRITE setRadius NOTIFY radiusChanged)
 
 public:
     explicit ThumbnailView(QWindow *parent = nullptr);
@@ -58,6 +60,8 @@ public:
     void setShowByList(bool state);
     bool isShowHorizontalView();
     void setShowHorizontalView(bool state);
+    int radius();
+    void setRadius(int radius);
     void setViewPosition(PanelPositionType position, int panelSize, int x, int y);
     void updataWindowRegion();
 
@@ -85,6 +89,7 @@ private:
     QList<QVariant> m_viewModel;
     bool m_isShowList = false;
     bool m_isHorizontal = true;
+    int m_windowRadius = 12;
     int m_totalLenth;
     int m_panelSize = 24;
     QPoint m_viewPoint;
@@ -94,12 +99,15 @@ private:
     QVector<QSize> m_mprisWinSize;
     bool m_mprisFlag = false;
 
+    std::unique_ptr<QGSettings> m_styleGsettings;
+
 Q_SIGNALS:
     void viewVisibleChanged(bool viewVisible);
     void menuVisibleChanged(bool m_menuVisible);
     void viewModelChanged(QList<QVariant> viewModel);
     void showByListChanged(bool state);
     void showHorizontalViewChanged(bool state);
+    void radiusChanged(int radius);
 };
 
 #endif // THUMBNAILVIEW_H

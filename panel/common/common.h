@@ -101,6 +101,7 @@
 #define STYLE_NAME_KEY_WHITE        "ukui-white"
 #define STYLE_NAME_KEY_ICONTHEME    "iconThemeName"
 #define SYSTEM_FONT_SIZE            "systemFontSize"
+#define WINDOW_RADIUS               "windowRadius"
 
 //USD primary screen changed Infomation
 #define USD_SERVICE                "org.ukui.SettingsDaemon"
