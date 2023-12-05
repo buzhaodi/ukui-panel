@@ -1,0 +1,23 @@
+{
+  "Authors": [
+    {
+      "Name": "iaom",
+      "Email": "zhangpengfei@kylinos.cn"
+    }
+  ],
+  "Id": "org.ukui.panel.search",
+  "Icon": "kylin-search",
+  "Name": "ukui-panel-search",
+  "Name[zh_CN]": "全局搜索",
+  "Tooltip": "start ukui-search",
+  "Tooltip[zh_CN]": "启动全局搜索",
+  "Description": "start ukui-search",
+  "Description[zh_CN]": "启动全局搜索",
+  "Version": "1.0",
+  "Website": "https://ukui.org",
+  "BugReport": "https://gitee.com/openkylin/ukui-panel/issues",
+
+  "Contents": {
+    "Main": "ui/main.qml"
+  }
+}
