@@ -36,6 +36,7 @@ UKUITaskGroup::UKUITaskGroup(const QString &groupName, const QString & desktopFi
     m_desktopFileName(desktopFileName),
     m_parent(parent)
 {
+    this->setObjectName("UKUITaskGroup-" + desktopFileName);
     m_layout.reset(new UKUi::GridLayout(this));
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     realign();
@@ -46,20 +47,15 @@ UKUITaskGroup::UKUITaskGroup(const QString &groupName, const QString & desktopFi
     const QByteArray id(PANEL_SETTINGS);
     if (QGSettings::isSchemaInstalled(id)) {
         m_gsettings.reset(new QGSettings(id));
-
-        if (m_gsettings->keys().contains(GROUPING_ENABLE)) {
+        m_gsettingKeys = m_gsettings->keys();
+        if (m_gsettingKeys.contains(GROUPING_ENABLE))
             m_isGrouping = m_gsettings->get(GROUPING_ENABLE).toBool();
-        }
-        if (m_gsettings->keys().contains(PANEL_POSITION_KEY)) {
+        if (m_gsettingKeys.contains(PANEL_POSITION_KEY))
             m_panelPosition = m_gsettings->get(PANEL_POSITION_KEY).toInt();
-        }
-        if (m_gsettings->keys().contains(PANEL_SIZE_KEY)) {
+        if (m_gsettingKeys.contains(PANEL_SIZE_KEY))
             m_panelSize = m_gsettings->get(PANEL_SIZE_KEY).toInt();
-        }
-        if (m_gsettings->keys().contains(TASKBAR_BTN_SPAN)) {
+        if (m_gsettingKeys.contains(TASKBAR_BTN_SPAN))
             m_buttonsSpan = m_gsettings->get((TASKBAR_BTN_SPAN)).toInt();
-        }
-
         connect(m_gsettings.get(), &QGSettings::changed, this, [&] (const QString &key) {
             if (key == TASKBAR_BTN_SPAN) {
                 m_buttonsSpan = m_gsettings->get((TASKBAR_BTN_SPAN)).toInt();
@@ -86,9 +82,6 @@ UKUITaskGroup::UKUITaskGroup(const QString &groupName, const QString & desktopFi
 
     m_timer->setTimerType(Qt::PreciseTimer);
     connect(m_timer, &QTimer::timeout, this, &UKUITaskGroup::timeToEmit);
-
-    connect(kdk::WindowManager::self(), &WindowManager::currentDesktopChanged, this, &UKUITaskGroup::onCurrentDesktopChanged);
-
 }
 
 UKUITaskGroup::~UKUITaskGroup()
@@ -142,8 +135,8 @@ void UKUITaskGroup::addWindow(WindowId window)
         emit leaveGroup(groupName);
     });
 
-    btn->setDesktopFileName(tranWinIdToDesktop(window));
-    qDebug() << tranWinIdToDesktop(window);
+    btn->setDesktopFileName(m_desktopFileName);
+    qDebug() << btn->desktopFileName();
     btn->onButtonsStatusChanged(m_isPinned);
     m_buttonsMap.insert(window, btn);
     if (btn->isOnCurrentDesktop()) {
@@ -171,7 +164,7 @@ void UKUITaskGroup::removeWindow(WindowId window)
     changeButtonsCount();
     calculGroupSize();
     //固定且所有打开窗口已关闭，则显示出固定按钮
-    if (m_isPinned && m_currentDesktopWindowIdList.size() == 0) {
+    if (isOnlyPinned()) {
         m_buttonsMap.begin().value()->setVisible(true);
     } else if (m_currentDesktopWindowIdList.isEmpty()) {
         this->setVisible(false);
@@ -183,7 +176,7 @@ void UKUITaskGroup::changeButtonsCount()
     for (WindowId window : qAsConst(m_currentDesktopWindowIdList)) {
         m_buttonsMap.value(window)->onButtonsCountChanged(m_currentDesktopWindowIdList.size());
     }
-    if (m_isPinned && m_currentDesktopWindowIdList.size() == 0) {
+    if (isOnlyPinned()) {
         m_buttonsMap.begin().value()->onButtonsCountChanged(0);
     }
 }
@@ -193,10 +186,15 @@ bool UKUITaskGroup::isHorizontalPanel()
     return m_panelPosition == PanelPosition::Bottom || m_panelPosition == PanelPosition::Top;
 }
 
+bool UKUITaskGroup::isOnlyPinned()
+{
+    return m_isPinned && m_currentDesktopWindowIdList.isEmpty();
+}
+
 void UKUITaskGroup::refreshButtonsVisible()
 {
     //只固定无打开，保持不变；
-    if (m_isPinned && m_currentDesktopWindowIdList.size() == 0) {
+    if (isOnlyPinned()) {
         return;
     }
 
@@ -241,7 +239,7 @@ void UKUITaskGroup::pinToTaskbar(QString desktopFileName)
     }
 
     std::shared_ptr<UKUITaskButton> pinBtn(new UKUITaskButton(0, desktopFileName));
-//    connect(pinBtn.get(), &UKUITaskButton::unPinFromTaskbar, this, &UKUITaskGroup::unpinFromTaskbar);
+    connect(pinBtn.get(), &UKUITaskButton::pinToTaskbar, this, [&](){ emit pinToTaskbarSignal(m_desktopFileName);});
     connect(pinBtn.get(), &UKUITaskButton::unPinFromTaskbar, this, [&](){ emit unpinFromTaskbarSignal(m_desktopFileName);});
     connect(pinBtn.get(), &UKUITaskButton::clicked, this, [&](){
         if (pinBtn)
@@ -401,47 +399,6 @@ void UKUITaskGroup::changeButtonsSize()
     }
 }
 
-QString UKUITaskGroup::tranWinIdToDesktop(WindowId window)
-{
-    QString desktopName;
-    QDBusInterface *ukuiSearchInterface = new QDBusInterface("com.ukui.search.appdb.service",
-                                          "/org/ukui/search/appDataBase/dbManager",
-                                          "org.ukui.search.appDBManager");
-    if (ukuiSearchInterface->isValid()) {
-        QDBusReply<QString> reply = ukuiSearchInterface->call("tranWinIdToDesktopFilePath", QVariant::fromValue(QDBusVariant(window)));
-            if (reply.isValid()) {
-                desktopName = reply.value();
-            } else {
-                qDebug() << ukuiSearchInterface->lastError();
-            }
-    }
-    if (desktopName.isEmpty()) {
-        desktopName = tranClassNameToDesktop(window);
-    }
-    return desktopName;
-}
-
-QString UKUITaskGroup::tranClassNameToDesktop(WindowId window)
-{
-    QDBusInterface iface(UKUI_PANEL_DAEMON,
-                         UKUI_PANEL_DAEMON_PATH,
-                         UKUI_PANEL_DAEMON_INTERFACE,
-                         QDBusConnection::sessionBus());
-    if (!iface.isValid()) {
-        qDebug() << "Invalid Interface:" << iface.lastError();
-        return "";
-    }
-    QDBusReply<QString> reply = iface.call(UKUI_PANEL_DAEMON_METHOD, window.toInt());
-    if (!reply.isValid()) {
-        qDebug() << "Invalid QDBusReply:" << reply.error();
-        return "";
-    }
-    QString processExeName = reply.value();
-    qDebug() << processExeName;
-    return processExeName;
-
-}
-
 void UKUITaskGroup::realign()
 {
     calculGroupSize();
@@ -501,6 +458,7 @@ void UKUITaskGroup::enterEvent(QEvent *e)
 
     if (m_isGrouping && !m_currentDesktopWindowIdList.isEmpty()) {
         qDebug() << "all windows' id in this group is :" << m_currentDesktopWindowIdList;
+        this->setToolTip("");
         m_event = e;
         if (m_timer->isActive()) {
             m_timer->stop();
@@ -571,6 +529,8 @@ void UKUITaskGroup::onCurrentDesktopChanged()
         if (i.value()->isOnCurrentDesktop()) {
             m_currentDesktopWindowIdList.append(i.key());
             i.value()->setVisible(true);
+        } else {
+            i.value()->setVisible(false);
         }
     }
 
@@ -597,6 +557,11 @@ void UKUITaskGroup::onCurrentDesktopChanged()
     //非固定，当前桌面打开，需要显示出group，否则button无法显示
     if(!m_currentDesktopWindowIdList.isEmpty() && !m_isPinned) {
         this->setVisible(true);
+    }
+    changeButtonsSize();
+    setCornerMarkSize();
+    for (WindowId window : qAsConst(m_currentDesktopWindowIdList)) {
+        setButtonsStyle(m_buttonsMap.value(window));
     }
     realign();
 }

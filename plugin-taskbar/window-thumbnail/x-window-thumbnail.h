@@ -20,9 +20,6 @@
 #define PLASMA_WINDOWTHUMBNAIL_H
 
 #define HAVE_XCB_COMPOSITE 1
-#define HAVE_X11 1
-#define HAVE_EGL 1
-#define HAVE_GLX 1
 
 #include <cstdint>
 
@@ -34,8 +31,14 @@
 #include <QWindow>
 // xcb
 #if HAVE_XCB_COMPOSITE
+#include <QX11Info>
+#include <xcb/composite.h>
+#include <X11/Xutil.h>
+#include <X11/Xlib.h>
 #include <xcb/damage.h>
-
+#ifdef Bool
+#undef Bool
+#endif
 #if HAVE_EGL
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
@@ -152,6 +155,9 @@ private:
     QFunctionPointer m_eglDestroyImageKHR;
     QFunctionPointer m_glEGLImageTargetTexture2DOES;
 #endif // HAVE_EGL
+    // incase that both GLX and EGL are unavailable.
+    QImage convertToQImage(XImage* ximage);
+    bool xlibWindowToTexture(WindowTextureNode *textureNode);
 #endif
 };
 

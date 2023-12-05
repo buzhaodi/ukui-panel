@@ -56,14 +56,13 @@ public:
     void removeWindow(WindowId window);
     void changeButtonsCount();
     bool isHorizontalPanel();
+    bool isOnlyPinned();
     void refreshButtonsVisible();
     void setButtonsStyle(std::shared_ptr<UKUITaskButton> btn);
     void changeButtonsStatus();
     void onExpandModeChanged(bool isGrouping);
     void calculGroupSize();
     void changeButtonsSize();
-    QString tranWinIdToDesktop(WindowId window);
-    QString tranClassNameToDesktop(WindowId window);
     void realign();
 
     bool isHaveCornerMark();
@@ -99,6 +98,7 @@ private:
     QMap<WindowId, std::shared_ptr<UKUITaskButton>> m_buttonsMap;
     QList<WindowId> m_currentDesktopWindowIdList;
     std::unique_ptr<QGSettings> m_gsettings;
+    QStringList m_gsettingKeys;
     std::unique_ptr<UKUi::GridLayout> m_layout;
     int m_panelPosition;
     int m_panelSize;

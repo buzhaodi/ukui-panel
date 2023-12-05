@@ -25,11 +25,9 @@
 #include <QOpenGLContext>
 #include <QQuickWindow>
 #include <QRunnable>
-
+#include <QSGSimpleRectNode>
 // X11
-#if HAVE_XCB_COMPOSITE
-#include <QX11Info>
-#include <xcb/composite.h>
+
 #if HAVE_GLX
 #include <GL/glx.h>
 typedef void (*glXBindTexImageEXT_func)(Display *dpy, GLXDrawable drawable,
@@ -41,7 +39,7 @@ typedef EGLImageKHR(*eglCreateImageKHR_func)(EGLDisplay, EGLContext, EGLenum, EG
 typedef EGLBoolean(*eglDestroyImageKHR_func)(EGLDisplay, EGLImageKHR);
 typedef GLvoid(*glEGLImageTargetTexture2DOES_func)(GLenum, GLeglImageOES);
 #endif // HAVE_EGL
-#endif
+#include <X11/Xlib.h>
 
 #include <cstdlib>
 
@@ -500,6 +498,75 @@ void XWindowThumbnail::bindEGLTexture()
     resetDamaged();
 }
 #endif // HAVE_EGL
+
+QImage XWindowThumbnail::convertToQImage(XImage* ximage)
+{
+    QImage::Format format = QImage::Format_ARGB32_Premultiplied;
+    if (ximage->depth == 24)
+        format = QImage::Format_RGB32;
+    else if (ximage->depth == 16)
+        format = QImage::Format_RGB16;
+
+    QImage image = QImage(reinterpret_cast<uchar*>(ximage->data),
+                          ximage->width, ximage->height,
+                          ximage->bytes_per_line, format).copy();
+
+    // 大端还是小端?
+    if ((QSysInfo::ByteOrder == QSysInfo::LittleEndian && ximage->byte_order == MSBFirst)
+            || (QSysInfo::ByteOrder == QSysInfo::BigEndian && ximage->byte_order == LSBFirst)) {
+
+        for (int i = 0; i < image.height(); i++) {
+            if (ximage->depth == 16) {
+                ushort* p = reinterpret_cast<ushort*>(image.scanLine(i));
+                ushort* end = p + image.width();
+                while (p < end) {
+                    *p = ((*p << 8) & 0xff00) | ((*p >> 8) & 0x00ff);
+                    p++;
+                }
+            } else {
+                uint* p = reinterpret_cast<uint*>(image.scanLine(i));
+                uint* end = p + image.width();
+                while (p < end) {
+                    *p = ((*p << 24) & 0xff000000) | ((*p << 8) & 0x00ff0000)
+                         | ((*p >> 8) & 0x0000ff00) | ((*p >> 24) & 0x000000ff);
+                    p++;
+                }
+            }
+        }
+    }
+
+    // 修复alpha通道
+    if (format == QImage::Format_RGB32) {
+        QRgb* p = reinterpret_cast<QRgb*>(image.bits());
+        for (int y = 0; y < ximage->height; ++y) {
+            for (int x = 0; x < ximage->width; ++x)
+                p[x] |= 0xff000000;
+            p += ximage->bytes_per_line / 4;
+        }
+    }
+
+    return image;
+}
+bool XWindowThumbnail::xlibWindowToTexture(WindowTextureNode *textureNode)
+{
+    XWindowAttributes attr;
+    Display *display = QX11Info::display();
+
+    XGetWindowAttributes(display, m_winId, &attr);
+    XImage *image = XGetImage(display, m_winId, 0, 0, attr.width, attr.height, 0xffffffff, ZPixmap);
+
+    if (image) {
+        QImage thumbnail = convertToQImage(image);
+        XDestroyImage(image);
+
+        textureNode->reset(window()->createTextureFromImage(thumbnail, QQuickWindow::TextureCanUseAtlas));
+        return true;
+    }
+
+    qDebug() << "[Warning]: No window thumbnails from X.";
+    return false;
+}
+
 #endif // HAVE_XCB_COMPOSITE
 
 void XWindowThumbnail::windowToTexture(WindowTextureNode *textureNode)
@@ -532,6 +599,10 @@ void XWindowThumbnail::windowToTexture(WindowTextureNode *textureNode)
         fallbackToIcon = !xcbWindowToTextureEGL(textureNode);
     }
 #endif // HAVE_EGL
+    if (fallbackToIcon) {
+        // incase both GLX and EGL are unavailable or KWin compositor is not opengl.
+        fallbackToIcon = !xlibWindowToTexture(textureNode);
+    }
     if (fallbackToIcon) {
         // just for safety to not crash
         iconToTexture(textureNode);

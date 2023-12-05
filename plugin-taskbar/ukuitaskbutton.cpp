@@ -32,6 +32,7 @@ UKUITaskButton::UKUITaskButton(const WindowId window, const QString desktopFile,
     m_desktopFileName(desktopFile),
     m_parent(parent)
 {
+    this->setObjectName("UKUITaskButton-" + desktopFile);
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     setMinimumWidth(1);
     setMinimumHeight(1);
@@ -281,7 +282,10 @@ void UKUITaskButton::quickLaunchAction()
 {
     XdgDesktopFile xdg;
     if (xdg.load(m_desktopFileName)) {
-        QString appName = xdg.localizedValue("Name").toString();
+        QString appName = xdg.localizedValue("Name[" + QLocale::system().name() + "]").toString();
+        if (appName.isEmpty()) {
+            appName = xdg.localizedValue("Name").toString();
+        }
         QIcon appIcon = QIcon::fromTheme(xdg.localizedValue("Icon").toString());
 
         if (appIcon.isNull()) {
@@ -295,7 +299,9 @@ void UKUITaskButton::quickLaunchAction()
         m_act->setText(appName);
         m_act->setIcon(appIcon);
         m_act->setData(xdg.fileName());
-        this->setIcon(appIcon);
+        if (this->icon().isNull()) {
+            this->setIcon(appIcon);
+        }
         this->setIconSize(QSize(m_iconSize, m_iconSize));
         connect(m_act.get(), &QAction::triggered, this, [this](){
             execAction();
@@ -466,11 +472,17 @@ void UKUITaskButton::contextMenuEvent(QContextMenuEvent *e)
     QMenu *rightMenu = new QMenu(this);
     rightMenu->setAttribute(Qt::WA_DeleteOnClose);
 
-    //desktop文件无法解析或不存在，右键菜单仅显示退出
+    //desktop文件无法解析,不存在或者NoDisplay值为true，右键菜单仅显示退出
     XdgDesktopFile xdg;
     if (!xdg.load(m_desktopFileName) || m_desktopFileName.isEmpty()) {
+        qDebug() << "Can't load desktop:" << m_desktopFileName;
         rightMenuCloseAction(rightMenu, e->pos());
         return;
+    }
+    if (xdg.localizedValue("NoDisplay").toBool()) {
+            qDebug() << "NoDisplay:" << xdg.localizedValue("NoDisplay").toBool();
+            rightMenuCloseAction(rightMenu, e->pos());
+            return;
     }
     quickLaunchAction();
 
