@@ -4,77 +4,82 @@
 <context>
     <name>ContextMenu</name>
     <message>
-        <location filename="../contextmenu.cpp" line="14"/>
+        <location filename="../contextmenu.cpp" line="16"/>
+        <source>Set Panel</source>
+        <translation>设置任务栏</translation>
+    </message>
+    <message>
+        <location filename="../contextmenu.cpp" line="23"/>
         <source>Show Taskview</source>
         <translation>显示“任务视图”按钮</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="21"/>
+        <location filename="../contextmenu.cpp" line="30"/>
         <source>Show Desktop</source>
         <translation>显示桌面</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="28"/>
+        <location filename="../contextmenu.cpp" line="37"/>
         <source>Show System Monitor</source>
         <translation>系统监视器</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="37"/>
+        <location filename="../contextmenu.cpp" line="46"/>
         <source>Lock This Panel</source>
         <translation>锁定任务栏</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="46"/>
+        <location filename="../contextmenu.cpp" line="55"/>
         <source>About Kylin</source>
         <translation>关于麒麟</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="70"/>
+        <location filename="../contextmenu.cpp" line="79"/>
         <source>Small</source>
         <translation>小尺寸</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="72"/>
+        <location filename="../contextmenu.cpp" line="81"/>
         <source>Medium</source>
         <translation>中尺寸</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="74"/>
+        <location filename="../contextmenu.cpp" line="83"/>
         <source>Large</source>
         <translation>大尺寸</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="79"/>
+        <location filename="../contextmenu.cpp" line="88"/>
         <source>Adjustment Size</source>
         <translation>调整大小</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="114"/>
+        <location filename="../contextmenu.cpp" line="123"/>
         <source>Up</source>
         <translation>上</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="116"/>
+        <location filename="../contextmenu.cpp" line="125"/>
         <source>Bottom</source>
         <translation>下</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="118"/>
+        <location filename="../contextmenu.cpp" line="127"/>
         <source>Left</source>
         <translation>左</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="120"/>
+        <location filename="../contextmenu.cpp" line="129"/>
         <source>Right</source>
         <translation>右</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="123"/>
+        <location filename="../contextmenu.cpp" line="132"/>
         <source>Adjustment Position</source>
         <translation>调整位置</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="148"/>
+        <location filename="../contextmenu.cpp" line="157"/>
         <source>Hide Panel</source>
         <translation>隐藏任务栏</translation>
     </message>
