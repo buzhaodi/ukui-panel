@@ -10,6 +10,15 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
         m_gsettings = new QGSettings(id);
         m_gsettingsKeys = m_gsettings->keys();
     }
+    //设置任务栏
+    QAction *setPanel;
+    setPanel = new QAction(this);
+    setPanel->setText(tr("Set Panel"));
+    this->addAction(setPanel);
+    connect(setPanel, &QAction::triggered, [this](){
+        QProcess::startDetached(QString("ukui-control-center -m ukccpanel"));
+    });
+
 
     QAction * showtaskview = this->addAction(tr("Show Taskview"));
     showtaskview->setCheckable(true);

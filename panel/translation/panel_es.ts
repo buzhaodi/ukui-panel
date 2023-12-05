@@ -2,91 +2,86 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="es">
 <context>
-    <name>UKUIPanel</name>
+    <name>ContextMenu</name>
     <message>
-        <location filename="../ukuipanel.cpp" line="787"/>
-        <source>Small</source>
-        <translation>Pequeño</translation>
-    </message>
-    <message>
-        <location filename="../ukuipanel.cpp" line="789"/>
-        <source>Medium</source>
-        <translation>Medio</translation>
-    </message>
-    <message>
-        <location filename="../ukuipanel.cpp" line="791"/>
-        <source>Large</source>
-        <translation>Grande</translation>
-    </message>
-    <message>
-        <location filename="../ukuipanel.cpp" line="796"/>
-        <source>Adjustment Size</source>
-        <translation>Tamaño de ajuste</translation>
-    </message>
-    <message>
-        <location filename="../ukuipanel.cpp" line="829"/>
-        <source>Up</source>
-        <translation>Hacia arriba</translation>
-    </message>
-    <message>
-        <location filename="../ukuipanel.cpp" line="831"/>
-        <source>Bottom</source>
-        <translation>Fondo</translation>
-    </message>
-    <message>
-        <location filename="../ukuipanel.cpp" line="833"/>
-        <source>Left</source>
-        <translation>Izquierda</translation>
-    </message>
-    <message>
-        <location filename="../ukuipanel.cpp" line="835"/>
-        <source>Right</source>
-        <translation>Derecha</translation>
-    </message>
-    <message>
-        <location filename="../ukuipanel.cpp" line="838"/>
-        <source>Adjustment Position</source>
-        <translation>Posición de ajuste</translation>
-    </message>
-    <message>
-        <location filename="../ukuipanel.cpp" line="864"/>
-        <source>Hide Panel</source>
-        <translation>Ocultar panel</translation>
-    </message>
-    <message>
-        <location filename="../ukuipanel.cpp" line="1176"/>
+        <location filename="../contextmenu.cpp" line="16"/>
         <source>Set Panel</source>
         <translation>Panel de configuración</translation>
     </message>
     <message>
-        <source>Set up Panel</source>
-        <translation type="vanished">设置任务栏</translation>
-    </message>
-    <message>
-        <location filename="../ukuipanel.cpp" line="1184"/>
+        <location filename="../contextmenu.cpp" line="23"/>
         <source>Show Taskview</source>
         <translation>Mostrar vista de tareas</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="1193"/>
+        <location filename="../contextmenu.cpp" line="30"/>
         <source>Show Desktop</source>
         <translation>Mostrar escritorio</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="1200"/>
+        <location filename="../contextmenu.cpp" line="37"/>
         <source>Show System Monitor</source>
         <translation>Mostrar monitor del sistema</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="1209"/>
+        <location filename="../contextmenu.cpp" line="46"/>
         <source>Lock This Panel</source>
         <translation>Bloquear este panel</translation>
     </message>
     <message>
-        <location filename="../ukuipanel.cpp" line="1221"/>
-        <location filename="../ukuipanel.cpp" line="1222"/>
+        <location filename="../contextmenu.cpp" line="55"/>
         <source>About Kylin</source>
         <translation>Acerca de Kylin</translation>
+    </message>
+    <message>
+        <location filename="../contextmenu.cpp" line="79"/>
+        <source>Small</source>
+        <translation>Pequeño</translation>
+    </message>
+    <message>
+        <location filename="../contextmenu.cpp" line="81"/>
+        <source>Medium</source>
+        <translation>Medio</translation>
+    </message>
+    <message>
+        <location filename="../contextmenu.cpp" line="83"/>
+        <source>Large</source>
+        <translation>Grande</translation>
+    </message>
+    <message>
+        <location filename="../contextmenu.cpp" line="88"/>
+        <source>Adjustment Size</source>
+        <translation>Tamaño de ajuste</translation>
+    </message>
+    <message>
+        <location filename="../contextmenu.cpp" line="123"/>
+        <source>Up</source>
+        <translation>Hacia arriba</translation>
+    </message>
+    <message>
+        <location filename="../contextmenu.cpp" line="125"/>
+        <source>Bottom</source>
+        <translation>Fondo</translation>
+    </message>
+    <message>
+        <location filename="../contextmenu.cpp" line="127"/>
+        <source>Left</source>
+        <translation>Izquierda</translation>
+    </message>
+    <message>
+        <location filename="../contextmenu.cpp" line="129"/>
+        <source>Right</source>
+        <translation>Derecha</translation>
+    </message>
+    <message>
+        <location filename="../contextmenu.cpp" line="132"/>
+        <source>Adjustment Position</source>
+        <translation>Posición de ajuste</translation>
+    </message>
+    <message>
+        <location filename="../contextmenu.cpp" line="157"/>
+        <source>Hide Panel</source>
+        <translation>Ocultar panel</translation>
     </message>
 </context>
 <context>
