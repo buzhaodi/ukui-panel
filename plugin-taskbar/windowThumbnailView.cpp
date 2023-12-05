@@ -109,7 +109,7 @@ void ThumbnailView::setViewVisible(const bool &viewVisible)
 {
     m_viewShow = viewVisible;
 
-    if (!m_menuVisible && !m_viewShow) {
+    if (!m_menuVisible && !m_viewShow && !geometry().contains(QCursor::pos())) {
         KWindowEffects::enableBlurBehind(this->winId(), false, QRegion());
         hide();
         sendCloseSigToKWin();

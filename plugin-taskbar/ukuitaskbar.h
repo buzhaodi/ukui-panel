@@ -53,10 +53,15 @@ public:
     void removeBlackListApp();
     void addWhiteListApp();
     void realign();
+    QString tranWinIdToDesktop(WindowId window);
+    QString tranClassNameToDesktop(WindowId window);
     bool acceptWindow(const WindowId& window);
     void saveSettings();
     void appsUnistallWatcher();
     void directoryUpdated(const QString &path);
+    QSize calcContextWidgetSize();
+    //固定到任务栏事件埋点
+    void pinToTaskbarEvent(QString applicationName);
 
 protected:
     void wheelEvent(QWheelEvent* event) override;
@@ -75,11 +80,13 @@ public Q_SLOTS:
     void unpinFromTaskbar(QString desktopFileName);
     void enterGroupSlot(QList<WindowId> winIdList, QString groupName, int x, int y);
     void leaveGroupSlot(QString groupName);
+    void onCurrentDesktopChanged();
 
 private:
     std::unique_ptr<QWidget> m_contextWidget;
     std::unique_ptr<UKUi::GridLayout> m_layout;
     std::unique_ptr<QGSettings> m_gsettings;
+    QStringList m_gsettingKeys;
     QDBusInterface *m_interface;
     QString m_mode;
     QStringList m_controlAppList;

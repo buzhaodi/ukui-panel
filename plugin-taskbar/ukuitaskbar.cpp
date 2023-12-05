@@ -61,12 +61,11 @@ UKUITaskBar::UKUITaskBar(IUKUIPanelPlugin *plugin, QWidget *parent) :
     const QByteArray id(PANEL_SETTINGS);
     if (QGSettings::isSchemaInstalled(id)) {
         m_gsettings.reset(new QGSettings(id));
-        if (m_gsettings->keys().contains(GROUPING_ENABLE)) {
+        m_gsettingKeys = m_gsettings->keys();
+        if (m_gsettingKeys.contains(GROUPING_ENABLE))
             m_isGrouping = m_gsettings->get(GROUPING_ENABLE).toBool();
-        }
-        if (m_gsettings->keys().contains(TASKBAR_BTN_SPAN)) {
+        if (m_gsettingKeys.contains(TASKBAR_BTN_SPAN))
             m_buttonSpan = m_gsettings->get((TASKBAR_BTN_SPAN)).toInt();
-        }
         connect(m_gsettings.get(), &QGSettings::changed, this, [&] (const QString &key) {
             if (key == TASKBAR_BTN_SPAN) {
                 m_buttonSpan = m_gsettings->get((TASKBAR_BTN_SPAN)).toInt();
@@ -80,11 +79,13 @@ UKUITaskBar::UKUITaskBar(IUKUIPanelPlugin *plugin, QWidget *parent) :
     }
 
     initQuickLaunchApps();
+    //应用黑白名单功能
     securityControlWatcher();
     initExistWindows();
 
     connect(kdk::WindowManager::self(), &WindowManager::windowAdded, this, &UKUITaskBar::onWindowAdded);
     connect(kdk::WindowManager::self(), &WindowManager::windowRemoved, this, &UKUITaskBar::onWindowRemove);
+    connect(kdk::WindowManager::self(), &WindowManager::currentDesktopChanged, this, &UKUITaskBar::onCurrentDesktopChanged);
 
     QDBusConnection::sessionBus().connect(QString(), QString("/taskbar/quicklaunch"), "org.ukui.panel.taskbar", "AddToTaskbar", this, SLOT(pinToTaskbar(QString)));
     QDBusConnection::sessionBus().connect(QString(), QString("/taskbar/quicklaunch"), "org.ukui.panel.taskbar", "RemoveFromTaskbar", this, SLOT(unpinFromTaskbar(QString)));
@@ -116,9 +117,9 @@ void UKUITaskBar::securityControlWatcher()
     if (m_interface->isValid()) {
         QDBusReply<QString> replay = m_interface->call("get_application_control_mode");
         m_mode = replay;
-
         QDBusReply<QStringList> list = m_interface->call("get_application_control_list");
         m_controlAppList = list;
+        securityControlApps(m_mode);
     }
     QDBusConnection::systemBus().connect(QString("com.kylin.kydevmonit.hedronclient"),
                                           QString("/com/kylin/kydevmonit/hedron_single"),
@@ -231,10 +232,10 @@ void UKUITaskBar::pinToTaskbar(QString desktopFileName)
     connect(group.get(), &UKUITaskGroup::leaveGroup, this, &UKUITaskBar::leaveGroupSlot);
     group->pinToTaskbar(desktopFileName);
     group->realign();
-    group->setVisible(true);
     m_layout->addWidget(group.get());
     m_groupList.append(group);
     saveSettings();
+    group->setVisible(true);
     this->realign();
 
     getInitCornerMarkValue(group, desktopFileName);
@@ -309,22 +310,108 @@ void UKUITaskBar::securityControlApps(QString mode)
         qDebug() << "Whitelist Control App list is :" << m_controlAppList;
         addWhiteListApp();
     } else {
-//        for (UKUITaskGroup * quicklaunch : qAsConst(m_vBtn)) {
-//            qDebug() << "normal mode need show all btn" << quicklaunch->m_fileName;
-//            quicklaunch->setVisible(true);
-//        }
+        for (std::shared_ptr<UKUITaskGroup> group : qAsConst(m_groupList)) {
+            qDebug() << "Normal mode needs show all btn" << group->getDesktopFileName();
+            group->setVisible(true);
+        }
     }
 
 }
 
 void UKUITaskBar::removeBlackListApp()
 {
-
+    for (std::shared_ptr<UKUITaskGroup> group : qAsConst(m_groupList)) {
+        if (m_controlAppList.contains(group->getDesktopFileName())) {
+            qDebug() << "Blacklist mode needs hide:" << group->getDesktopFileName();
+            group->setVisible(false);
+        } else {
+            group->setVisible(true);
+        }
+    }
 }
 
 void UKUITaskBar::addWhiteListApp()
 {
+    for (std::shared_ptr<UKUITaskGroup> group : qAsConst(m_groupList)) {
+        if (m_controlAppList.contains(group->getDesktopFileName())) {
+            qDebug() << "Whitelist mode needs show:" << group->getDesktopFileName();
+            group->setVisible(true);
+        } else {
+            group->setVisible(false);
+        }
+    }
+}
 
+void UKUITaskBar::onCurrentDesktopChanged() {
+    for (auto i : m_groupList) {
+        i->onCurrentDesktopChanged();
+    }
+    securityControlApps(m_mode);
+    this->realign();
+}
+
+QSize UKUITaskBar::calcContextWidgetSize() {
+    IUKUIPanel *panel = m_plugin->panel();
+    unsigned int inVisiblePinnedButtonCount = 0,
+                 inVisibleOpenedButtonCount = 0,
+                 inVisibleGroupCount = 0,
+                 visiblePinnedButtonCount = 0,
+                 visibleOpenedButtonCount = 0,
+                 visibleGroupCount = 0,
+                 allOpenedButtonCount = 0,
+                 allPinnedButtonCount = 0,
+                 allGroupCount = 0;
+    for (auto i : m_groupList) {
+        ++allGroupCount;
+        if (i->isVisible()) {
+            ++visibleGroupCount;
+            for (auto j : i->getButtonsInfo()) {
+                if (j->isVisible()) {
+                    if (j->windowId().toUInt() == 0) {
+                        ++visiblePinnedButtonCount;
+                        ++allPinnedButtonCount;
+                    } else {
+                        ++visibleOpenedButtonCount;
+                        ++allOpenedButtonCount;
+                    }
+                } else {
+                    if (j->windowId().toUInt() == 0) {
+                        ++inVisiblePinnedButtonCount;
+                        ++allPinnedButtonCount;
+                    } else {
+                        ++inVisibleOpenedButtonCount;
+                        ++allOpenedButtonCount;
+                    }
+                }
+            }
+        } else {
+            ++inVisibleGroupCount;
+            if (i->getButtonsStatus()) {
+                ++inVisiblePinnedButtonCount;
+                ++allPinnedButtonCount;
+                inVisibleOpenedButtonCount += i->getButtonsInfo().size() - 1;
+                allOpenedButtonCount += i->getButtonsInfo().size() - 1;
+            } else {
+                inVisibleOpenedButtonCount += i->getButtonsInfo().size();
+                allOpenedButtonCount += i->getButtonsInfo().size();
+            }
+        }
+    }
+
+    if (panel->isHorizontal()) {
+        if (m_isGrouping) {
+            return QSize(visibleGroupCount * panel->panelSize(), panel->panelSize());
+        } else {
+            return QSize(visibleOpenedButtonCount * panel->panelSize() * m_buttonSpan
+                       + visiblePinnedButtonCount * panel->panelSize(), panel->panelSize());
+        }
+    } else {
+        if (m_isGrouping) {
+            return QSize(panel->panelSize(), visibleGroupCount * panel->panelSize());
+        } else {
+            return QSize(panel->panelSize(), (visiblePinnedButtonCount + visibleOpenedButtonCount) * panel->panelSize());
+        }
+    }
 }
 
 void UKUITaskBar::realign()
@@ -341,20 +428,7 @@ void UKUITaskBar::realign()
         this->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         this->setMinimumHeight(panel->panelSize());
 
-        if (m_isGrouping) {
-            m_contextWidget->setFixedSize(QSize(m_groupList.size() * panel->panelSize(), panel->panelSize()));
-        } else {
-            unsigned int openedWindowCount = 0, pinnedWindowCount = 0;
-            for (auto i : m_groupList) {
-                if (i->getButtonsStatus() && (i->getButtonsInfo().size() <= 1)) {
-                    ++pinnedWindowCount;
-                    continue;
-                }
-                openedWindowCount += i->getButtonsInfo().size() - (i->getButtonsStatus() ? 1 : 0);
-            }
-            m_contextWidget->setFixedSize(QSize(openedWindowCount * panel->panelSize() * m_buttonSpan
-                                             + pinnedWindowCount * panel->panelSize(), panel->panelSize()));
-        }
+        m_contextWidget->setFixedSize(calcContextWidgetSize());
 
         m_layout->setRowCount(panel->lineCount());
         m_layout->setColumnCount(0);
@@ -364,24 +438,11 @@ void UKUITaskBar::realign()
         this->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
         this->setMinimumWidth(panel->panelSize());
 
-        if (m_isGrouping) {
-            m_contextWidget->setFixedSize(QSize(panel->panelSize(), m_groupList.size() * panel->panelSize()));
-        } else {
-            unsigned int openedWindowCount = 0, pinnedWindowCount = 0;
-            for (auto i : m_groupList) {
-                if (i->getButtonsStatus() && (i->getButtonsInfo().size() <= 1)) {
-                    ++pinnedWindowCount;
-                    continue;
-                }
-                openedWindowCount += i->getButtonsInfo().size() - (i->getButtonsStatus() ? 1 : 0);
-            }
-            m_contextWidget->setFixedSize(QSize(panel->panelSize(), (openedWindowCount + pinnedWindowCount) * panel->panelSize()));
-        }
+        m_contextWidget->setFixedSize(calcContextWidgetSize());
 
         m_layout->setRowCount(0);
         m_layout->setColumnCount(panel->lineCount());
         qWarning() << "panel->lineCount()" << panel->lineCount();
-
     }
     m_layout->setCellMinimumSize(btnSize);
     if (m_isGrouping || !m_plugin->panel()->isHorizontal()) {
@@ -389,6 +450,46 @@ void UKUITaskBar::realign()
     } else {
         m_layout->setCellMaximumSize(btnSize * m_buttonSpan);
     }
+}
+
+QString UKUITaskBar::tranWinIdToDesktop(WindowId window)
+{
+    QString desktopName;
+    QDBusInterface *ukuiSearchInterface = new QDBusInterface("com.ukui.search.appdb.service",
+                                          "/org/ukui/search/appDataBase/dbManager",
+                                          "org.ukui.search.appDBManager");
+    if (ukuiSearchInterface->isValid()) {
+        QDBusReply<QString> reply = ukuiSearchInterface->call("tranWinIdToDesktopFilePath", QVariant::fromValue(QDBusVariant(window)));
+            if (reply.isValid()) {
+                desktopName = reply.value();
+            } else {
+                qDebug() << ukuiSearchInterface->lastError();
+            }
+    }
+    if (desktopName.isEmpty()) {
+        desktopName = tranClassNameToDesktop(window);
+    }
+    return desktopName;
+}
+
+QString UKUITaskBar::tranClassNameToDesktop(WindowId window)
+{
+    QDBusInterface iface(UKUI_PANEL_DAEMON,
+                         UKUI_PANEL_DAEMON_PATH,
+                         UKUI_PANEL_DAEMON_INTERFACE,
+                         QDBusConnection::sessionBus());
+    if (!iface.isValid()) {
+        qDebug() << "Invalid Interface:" << iface.lastError();
+        return "";
+    }
+    QDBusReply<QString> reply = iface.call(UKUI_PANEL_DAEMON_METHOD, window.toInt());
+    if (!reply.isValid()) {
+        qDebug() << "Invalid QDBusReply:" << reply.error();
+        return "";
+    }
+    QString processExeName = reply.value();
+    qDebug() << __func__ << processExeName;
+    return processExeName;
 }
 
 void UKUITaskBar::wheelEvent(QWheelEvent *event)
@@ -430,7 +531,7 @@ void UKUITaskBar::mouseMoveEvent(QMouseEvent *event)
     if (m_contextWidget->geometry().contains(mapToParent(event->pos())) && m_canDragging) {
 
         UKUITaskButton *taskbutton = static_cast<UKUITaskButton*>(childAt(event->pos()));
-        if (!taskbutton)
+        if (!taskbutton || !taskbutton->objectName().contains("UKUITaskButton"))
             return;
         UKUITaskGroup* taskgroup = static_cast<UKUITaskGroup*>(taskbutton->parentWidget());
 
@@ -563,6 +664,7 @@ void UKUITaskBar::onWindowAdded(const WindowId& window)
 {
     if (acceptWindow(window)) {
         const QString groupName = kdk::WindowManager::getWindowGroup(window);
+        const QString desktopFileName = tranWinIdToDesktop(window);
         qDebug() << "Add window id is :" << window << groupName;
         m_windowId2GroupName.insert(window, groupName);
 
@@ -574,7 +676,7 @@ void UKUITaskBar::onWindowAdded(const WindowId& window)
             if (!m_groupList.at(i)->getGroupName().isEmpty() && m_groupList.at(i)->getGroupName() != groupName) {
                 continue;
             }
-            if (m_groupList.at(i)->getGroupName() == groupName) {
+            if (m_groupList.at(i)->getGroupName() == groupName && groupName != "kylin-kmre-window") {
                 qDebug() << "this app has been opened";
                 m_groupList.at(i)->addWindow(window);
                 if(m_groupList.at(i)->isHaveCornerMark()) {
@@ -582,8 +684,8 @@ void UKUITaskBar::onWindowAdded(const WindowId& window)
                 }
                 this->realign();
                 return;
-            } else if (m_groupList.at(i)->getDesktopFileName() == m_groupList.at(i)->tranWinIdToDesktop(window)
-                       && m_groupList.at(i)->tranWinIdToDesktop(window) != "") {
+            } else if (m_groupList.at(i)->getDesktopFileName() == desktopFileName
+                       && desktopFileName != "") {
                 m_groupList.at(i)->addWindow(window);
                 if(m_groupList.at(i)->isHaveCornerMark()) {
                     m_groupList.at(i)->appsCornerMarkChangedSlot(m_groupList.at(i)->getDesktopFileName(), m_groupList.at(i)->getKbadge()->value());
@@ -594,17 +696,17 @@ void UKUITaskBar::onWindowAdded(const WindowId& window)
             }
         }
         std::shared_ptr<UKUITaskGroup> group(new UKUITaskGroup(groupName, "", this));
-        group->setDesktopFileName(group->tranWinIdToDesktop(window));
+        group->setDesktopFileName(desktopFileName);
         connect(group.get(), &UKUITaskGroup::pinToTaskbarSignal, this, &UKUITaskBar::pinToTaskbar);
         connect(group.get(), &UKUITaskGroup::unpinFromTaskbarSignal, this, &UKUITaskBar::unpinFromTaskbar, Qt::QueuedConnection);
         connect(group.get(), &UKUITaskGroup::enterGroup, this, &UKUITaskBar::enterGroupSlot);
         connect(group.get(), &UKUITaskGroup::leaveGroup, this, &UKUITaskBar::leaveGroupSlot);
 
         group->realign();
-        group->setVisible(true);
         group->addWindow(window);
         m_layout->addWidget(group.get());
         m_groupList.append(group);
+        group->setVisible(true);
         this->realign();
     }
 }
@@ -615,22 +717,27 @@ void UKUITaskBar::onWindowRemove(const WindowId& window)
     const QString groupName = m_windowId2GroupName.value(window);
 
     for (int i = 0; i < m_groupList.size(); i++) {
-        if (m_groupList.at(i)->getGroupName() == groupName) {
+        if (m_groupList.at(i)->getGroupName() == "kylin-kmre-window"
+                && m_groupList.at(i)->getButtonsInfo().keys().contains(window)) {
+            m_groupList.at(i)->removeWindow(window);
+        }
+
+        if (m_groupList.at(i)->getGroupName() == groupName && groupName != "kylin-kmre-window") {
             m_groupList.at(i)->removeWindow(window);
 
             if(m_groupList.at(i)->getButtonsStatus() && m_groupList.at(i)->isHaveCornerMark()) {
                 m_groupList.at(i)->appsCornerMarkChangedSlot(m_groupList.at(i)->getDesktopFileName(), m_groupList.at(i)->getKbadge()->value());
             }
+        }
 
-            if (m_groupList.at(i)->getButtonsInfo().size() == 0) {
-                m_layout->removeWidget(m_groupList.at(i).get());
-                m_groupList.removeAt(i);
-            }
-            m_windowId2GroupName.remove(window);
-            this->realign();
-            return;
+        if (m_groupList.at(i)->getButtonsInfo().size() == 0) {
+            m_layout->removeWidget(m_groupList.at(i).get());
+            m_groupList.removeAt(i);
         }
     }
+    m_windowId2GroupName.remove(window);
+    this->realign();
+    return;
 }
 
 void UKUITaskBar::saveSettings()
