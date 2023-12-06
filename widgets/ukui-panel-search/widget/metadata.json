@@ -19,5 +19,6 @@
 
   "Contents": {
     "Main": "ui/main.qml"
-  }
+  },
+  "Translations": "/usr/share/ukui-panel/widgets/org.ukui.panel.search/translations"
 }

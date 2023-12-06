@@ -187,6 +187,15 @@ QVariantMap WidgetMetadata::contents() const
     return value.toObject().toVariantMap();
 }
 
+QString WidgetMetadata::translations() const
+{
+    QJsonValue value = m_object.value(QLatin1String("Translations"));
+    if (value.type() == QJsonValue::Undefined) {
+        return {};
+    }
+    return value.toString();
+}
+
 QVariantMap WidgetMetadata::config() const
 {
     QJsonValue value = m_object.value(QLatin1String("Config"));

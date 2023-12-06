@@ -11,8 +11,8 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(QT NAMES Qt6 Qt5 COMPONENTS Core Quick DBus REQUIRED)
-find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Quick DBus REQUIRED)
+find_package(QT NAMES Qt6 Qt5 COMPONENTS Core Quick DBus LinguistTools REQUIRED)
+find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Quick DBus LinguistTools REQUIRED)
 
 set(PROJECT_SOURCES
         plugin/search-button.h
@@ -20,12 +20,21 @@ set(PROJECT_SOURCES
         plugin/search-plugin.cpp
         plugin/search-button.cpp
 )
+set(TS_FILES translations/org.ukui.panel.search_zh_CN.ts)
+set(TRANSLATION_FILE_DIR "/usr/share/ukui-panel/widgets/org.ukui.panel.search/translations")
+add_compile_definitions(TRANSLATION_FILE_DIR="${TRANSLATION_FILE_DIR}"
+        UKUI_TASK_MANAGER_VERSION="${UKUI_TASK_MANAGER_VERSION}")
+
+if(COMMAND qt_create_translation)
+    qt_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR} ${TS_FILES})
+else()
+    qt5_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR}  ${TS_FILES})
+endif()
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
-    add_library(${PROJECT_NAME} SHARED MANUAL_FINALIZATION ${PROJECT_SOURCES})
-
+    add_library(${PROJECT_NAME} SHARED MANUAL_FINALIZATION ${PROJECT_SOURCES} ${QM_FILES})
 else()
-    add_library(${PROJECT_NAME} SHARED ${PROJECT_SOURCES})
+    add_library(${PROJECT_NAME} SHARED ${PROJECT_SOURCES} ${QM_FILES})
 endif()
 
 target_compile_definitions(${PROJECT_NAME}
@@ -40,5 +49,6 @@ target_link_libraries(${PROJECT_NAME}
 )
 
 install(DIRECTORY "widget/" DESTINATION "/usr/share/ukui-panel/widgets/org.ukui.panel.search")
+install(FILES ${QM_FILES} DESTINATION "${TRANSLATION_FILE_DIR}")
 install(FILES "plugin/qmldir" DESTINATION "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt5/qml/org/ukui/panel/search")
 install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION  "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt5/qml/org/ukui/panel/search")

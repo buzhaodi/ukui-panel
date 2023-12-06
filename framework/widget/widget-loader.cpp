@@ -1,14 +1,11 @@
-
-
 #include "widget-loader.h"
 #include "widget-metadata.h"
 #include "widget.h"
 
 #include <QDir>
-#include <QMap>
 #include <QHash>
-#include <QPointer>
-#include <QDebug>
+#include <QTranslator>
+#include <QGuiApplication>
 
 using namespace UkuiPanel;
 
@@ -34,16 +31,16 @@ public:
 
 public:
     QStringList widgetSearchPath;
+    static QStringList s_translationsCache;
 
 private:
     QHash<QString, WidgetMetadata> m_metadataCache;
 };
-
 }
+QStringList WidgetLoaderPrivate::s_translationsCache = {};
 
 WidgetLoader::WidgetLoader(QObject *parent) : QObject(parent), d(new WidgetLoaderPrivate())
 {
-
 }
 
 Widget *WidgetLoader::loadWidget(const QString &id)
@@ -54,6 +51,18 @@ Widget *WidgetLoader::loadWidget(const QString &id)
     }
 
     Widget *widget = new Widget(metaData);
+    if(metaData.translations().isEmpty() || WidgetLoaderPrivate::s_translationsCache.contains(metaData.id())) {
+        return widget;
+    }
+    auto translator = new QTranslator(this);
+    if (!translator->load(QString(metaData.translations()) + "/" + metaData.id() + "_" + QLocale::system().name() + ".qm")) {
+        qWarning() << "Load translations file" << QLocale::system().name() << "failed!";
+        return widget;
+    }
+    if(qApp->installTranslator(translator)) {
+        qDebug() << "Installing translator for:" << metaData.id();
+        WidgetLoaderPrivate::s_translationsCache.append(metaData.id());
+    }
 
     return widget;
 }
