@@ -20,6 +20,7 @@
 static const QString WIDGETS_KEY = QStringLiteral("widgets");
 static const QStringList DEFAULT_LOADING_WIDGETS = {QStringLiteral("org.ukui.menu.starter"),
                                                     QStringLiteral("org.ukui.panel.search"),
+                                                    QStringLiteral("org.ukui.menu.taskView"),
                                                     QStringLiteral("org.ukui.panel.separator"),
                                                     QStringLiteral("org.ukui.panel.taskManager"),
                                                     QStringLiteral("org.ukui.systemTray"),

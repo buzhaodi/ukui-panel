@@ -1,0 +1,23 @@
+{
+  "Authors": [
+    {
+      "Name": "iaom",
+      "Email": "zhangpengfei@kylinos.cn"
+    }
+  ],
+  "Id": "org.ukui.panel.taskView",
+  "Icon": "ukui-taskview-black-symbolic",
+  "Name": "ukui-panel-taskView",
+  "Name[zh_CN]": "多任务视图",
+  "Tooltip": "Show task view",
+  "Tooltip[zh_CN]": "显示多任务视图",
+  "Description": "Show task view",
+  "Description[zh_CN]": "显示多任务视图",
+  "Version": "1.0",
+  "Website": "https://ukui.org",
+  "BugReport": "https://gitee.com/openkylin/ukui-panel/issues",
+
+  "Contents": {
+    "Main": "ui/main.qml"
+  }
+}
