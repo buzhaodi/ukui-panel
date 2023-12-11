@@ -266,6 +266,11 @@ void StatusNotiferScrollArea::itemAdded(QString serviceAndPath)
         }
     }
 
+    if (m_services.contains(serviceAndPath)) {
+        qWarning() << serviceAndPath + " has been added.";
+        return ;
+    }
+
     int slash = serviceAndPath.indexOf('/');
     QString serv = serviceAndPath.left(slash);
     QString path = serviceAndPath.mid(slash);
