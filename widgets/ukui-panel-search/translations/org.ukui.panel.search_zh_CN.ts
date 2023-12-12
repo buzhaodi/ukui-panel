@@ -7,5 +7,9 @@
         <source>Search</source>
         <translation>搜索</translation>
     </message>
+    <message>
+        <source>Search settings</source>
+        <translation>设置搜索项</translation>
+    </message>
 </context>
 </TS>

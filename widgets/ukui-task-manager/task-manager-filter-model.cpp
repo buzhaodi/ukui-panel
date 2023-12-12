@@ -108,6 +108,4 @@ void TaskManagerFilterModel::openMenu(const Actions &modelActions, const QModelI
     m_contextMenu = menu;
     menu->popup(QCursor::pos());
 }
-
-
 }

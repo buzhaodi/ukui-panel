@@ -66,13 +66,18 @@ WidgetItem {
         id: mouseArea
         anchors.fill: backGround
         hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
 
         SearchButton {
             id: searchButton
         }
 
         onClicked: {
-            searchButton.openUkuiSearch();
+            if (mouse.button === Qt.RightButton) {
+                menu.open();
+            } else {
+                searchButton.openUkuiSearch();
+            }
         }
 
         onEntered: {
@@ -82,5 +87,15 @@ WidgetItem {
         onExited: {
             root.ToolTip.hide();
         }
+    }
+    Menu {
+        id:menu
+        content: [
+            MenuItem {
+                icon: "document-page-setup-symbolic"
+                text: qsTr("Search settings")
+                onClicked: searchButton.openSearchSetting();
+            }
+        ]
     }
 }
