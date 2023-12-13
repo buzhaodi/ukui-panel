@@ -61,7 +61,7 @@ StatusNotifierButton::StatusNotifierButton(QString service, QString objectPath, 
 
     hideAbleStatusNotifierButton();
     connect(this,&StatusNotifierButton::paramReady,this,[=]() {
-        qInfo()<<" Itme paramReady:" << "m_id:" << m_id << this->m_iconStatus << !m_paramInit;
+//        qInfo()<<" Itme paramReady:" << "m_id:" << m_id << this->m_iconStatus << !m_paramInit;
         if(!this->m_id.isEmpty() && this->m_iconStatus && !m_paramInit) {
             emit layoutReady();
             m_paramInit = true;

@@ -111,7 +111,7 @@ QMap<WindowId, std::shared_ptr<UKUITaskButton> > UKUITaskGroup::getButtonsInfo()
     return m_buttonsMap;
 }
 
-bool UKUITaskGroup::getButtonsStatus()
+bool UKUITaskGroup::isPinned()
 {
     return m_isPinned;
 }
