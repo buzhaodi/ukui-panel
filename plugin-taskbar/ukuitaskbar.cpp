@@ -345,11 +345,12 @@ void UKUITaskBar::addWhiteListApp()
     }
 }
 
-void UKUITaskBar::onCurrentDesktopChanged() {
+void UKUITaskBar::onCurrentDesktopChanged()
+{
+    securityControlApps(m_mode);
     for (auto i : m_groupList) {
         i->onCurrentDesktopChanged();
     }
-    securityControlApps(m_mode);
     this->realign();
 }
 
@@ -389,7 +390,7 @@ QSize UKUITaskBar::calcContextWidgetSize() {
             }
         } else {
             ++inVisibleGroupCount;
-            if (i->getButtonsStatus()) {
+            if (i->isPinned()) {
                 ++inVisiblePinnedButtonCount;
                 ++allPinnedButtonCount;
                 inVisibleOpenedButtonCount += i->getButtonsInfo().size() - 1;
@@ -676,6 +677,9 @@ void UKUITaskBar::onWindowAdded(const WindowId& window)
             return;
         }
         for (int i = 0; i < m_groupList.size(); i++) {
+            if (!m_groupList.at(i)->getGroupName().isEmpty() && m_groupList.at(i)->getGroupName() != groupName) {
+                continue;
+            }
             if (m_groupList.at(i)->getGroupName() == groupName && groupName != "kylin-kmre-window") {
                 qDebug() << "this app has been opened";
                 m_groupList.at(i)->addWindow(window);
@@ -685,7 +689,7 @@ void UKUITaskBar::onWindowAdded(const WindowId& window)
                 this->realign();
                 return;
             } else if (m_groupList.at(i)->getDesktopFileName() == desktopFileName
-                       && desktopFileName != "") {
+                       && desktopFileName != "" && m_groupList.at(i)->isPinned()) {
                 m_groupList.at(i)->addWindow(window);
                 if(m_groupList.at(i)->isHaveCornerMark()) {
                     m_groupList.at(i)->appsCornerMarkChangedSlot(m_groupList.at(i)->getDesktopFileName(), m_groupList.at(i)->getKbadge()->value());
@@ -713,7 +717,7 @@ void UKUITaskBar::onWindowAdded(const WindowId& window)
 
 void UKUITaskBar::onWindowRemove(const WindowId& window)
 {
-    qDebug() << "Remove window id is :" << window;
+    qDebug() << "Remove window id is :" << window << m_windowId2GroupName.value(window);
     const QString groupName = m_windowId2GroupName.value(window);
 
     for (int i = 0; i < m_groupList.size(); i++) {
@@ -721,11 +725,10 @@ void UKUITaskBar::onWindowRemove(const WindowId& window)
                 && m_groupList.at(i)->getButtonsInfo().keys().contains(window)) {
             m_groupList.at(i)->removeWindow(window);
         }
-
         if (m_groupList.at(i)->getGroupName() == groupName && groupName != "kylin-kmre-window") {
             m_groupList.at(i)->removeWindow(window);
 
-            if(m_groupList.at(i)->getButtonsStatus() && m_groupList.at(i)->isHaveCornerMark()) {
+            if(m_groupList.at(i)->isPinned() && m_groupList.at(i)->isHaveCornerMark()) {
                 m_groupList.at(i)->appsCornerMarkChangedSlot(m_groupList.at(i)->getDesktopFileName(), m_groupList.at(i)->getKbadge()->value());
             }
         }
@@ -748,7 +751,7 @@ void UKUITaskBar::saveSettings()
     int size = m_layout->count();
     for (int j = 0; j < size; ++j) {
         UKUITaskGroup *pinBtn = qobject_cast<UKUITaskGroup*>(m_layout->itemAt(j)->widget());
-        if (!pinBtn || !pinBtn->getButtonsStatus()) {
+        if (!pinBtn || !pinBtn->isPinned()) {
             continue;
         }
         QMap<QString, QVariant> map;

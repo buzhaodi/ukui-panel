@@ -51,7 +51,7 @@ public:
     QString getDesktopFileName();
     void setDesktopFileName(QString desktopFileName);
     QMap<WindowId, std::shared_ptr<UKUITaskButton>> getButtonsInfo();
-    bool getButtonsStatus();
+    bool isPinned();
     void addWindow(WindowId window);
     void removeWindow(WindowId window);
     void changeButtonsCount();
