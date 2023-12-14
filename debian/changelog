@@ -1,3 +1,12 @@
+ukui-panel (4.10.0.0-ok2.4) nile; urgency=medium
+
+  * bug:无
+  * 需求号：无
+  * 其他改动说明：修复微信打开链接后任务栏多出图标无法删除问题
+  * 其他改动影响域：微信图标显示问题
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Thu, 14 Dec 2023 10:46:00 +0800
+
 ukui-panel (4.10.0.0-ok2.3) nile; urgency=medium
 
   * bug:无
