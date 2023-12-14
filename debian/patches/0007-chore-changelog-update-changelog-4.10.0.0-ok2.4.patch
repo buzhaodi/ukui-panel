@@ -1,0 +1,2829 @@
+From: buxiaoqing <buxiaoqing@kylinos.cn>
+Date: Thu, 14 Dec 2023 10:50:48 +0800
+Subject: chore(changelog): update changelog 4.10.0.0-ok2.4
+
+---
+ panel/common/common.h                              |   1 +
+ panel/contextmenu.cpp                              |   9 +
+ panel/translation/panel_bo_CN.ts                   |  35 ++--
+ panel/translation/panel_de.ts                      |  87 ++++----
+ panel/translation/panel_es.ts                      |  87 ++++----
+ panel/translation/panel_fr.ts                      |  87 ++++----
+ panel/translation/panel_kk.ts                      |  86 ++++----
+ panel/translation/panel_ky.ts                      |  86 ++++----
+ panel/translation/panel_mn.ts                      |  93 ++++-----
+ panel/translation/panel_ug.ts                      |  86 ++++----
+ panel/translation/panel_zh_CN.ts                   |  35 ++--
+ panel/translation/panel_zh_HK.ts                   |  87 ++++----
+ plugin-calendar/calendarbutton.cpp                 |  40 +---
+ plugin-calendar/calendarbutton.h                   |   3 +-
+ plugin-startbar/CMakeLists.txt                     |   2 +
+ plugin-startbar/divider.cpp                        |  64 ++++++
+ plugin-startbar/divider.h                          |  39 ++++
+ plugin-startbar/startbar.cpp                       |  56 ++++--
+ plugin-startbar/startbar.h                         |   6 +-
+ plugin-startbar/startmenu_button.cpp               |   5 +-
+ plugin-startbar/taskview_button.cpp                |   1 -
+ plugin-statusnotifier/sniasync.h                   |   4 +-
+ plugin-statusnotifier/statusnotifierbutton.cpp     |   2 +-
+ plugin-taskbar/qml/thumbnailView.qml               |   6 +-
+ plugin-taskbar/ukuitaskbar.cpp                     | 222 +++++++++++++++------
+ plugin-taskbar/ukuitaskbar.h                       |   5 +
+ plugin-taskbar/ukuitaskbutton.cpp                  |  19 +-
+ plugin-taskbar/ukuitaskgroup.cpp                   |  87 +++-----
+ plugin-taskbar/ukuitaskgroup.h                     |   6 +-
+ plugin-taskbar/window-thumbnail/CMakeLists.txt     |  23 +++
+ .../window-thumbnail/x-window-thumbnail.cpp        |  81 +++++++-
+ .../window-thumbnail/x-window-thumbnail.h          |  14 +-
+ plugin-taskbar/windowThumbnailView.cpp             |  28 ++-
+ plugin-taskbar/windowThumbnailView.h               |   8 +
+ 34 files changed, 903 insertions(+), 597 deletions(-)
+ create mode 100644 plugin-startbar/divider.cpp
+ create mode 100644 plugin-startbar/divider.h
+
+diff --git a/panel/common/common.h b/panel/common/common.h
+index 60af448..66d6a15 100644
+--- a/panel/common/common.h
++++ b/panel/common/common.h
+@@ -97,6 +97,7 @@
+ #define STYLE_NAME_KEY_WHITE        "ukui-white"
+ #define STYLE_NAME_KEY_ICONTHEME    "iconThemeName"
+ #define SYSTEM_FONT_SIZE            "systemFontSize"
++#define WINDOW_RADIUS               "windowRadius"
+ 
+ //USD primary screen changed Infomation
+ #define USD_SERVICE                "org.ukui.SettingsDaemon"
+diff --git a/panel/contextmenu.cpp b/panel/contextmenu.cpp
+index 16d2a7d..f3d25a7 100644
+--- a/panel/contextmenu.cpp
++++ b/panel/contextmenu.cpp
+@@ -10,6 +10,15 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
+         m_gsettings = new QGSettings(id);
+         m_gsettingsKeys = m_gsettings->keys();
+     }
++    //设置任务栏
++    QAction *setPanel;
++    setPanel = new QAction(this);
++    setPanel->setText(tr("Set Panel"));
++    this->addAction(setPanel);
++    connect(setPanel, &QAction::triggered, [this](){
++        QProcess::startDetached(QString("ukui-control-center -m ukccpanel"));
++    });
++
+ 
+     QAction * showtaskview = this->addAction(tr("Show Taskview"));
+     showtaskview->setCheckable(true);
+diff --git a/panel/translation/panel_bo_CN.ts b/panel/translation/panel_bo_CN.ts
+index 36ed3aa..a5f2786 100644
+--- a/panel/translation/panel_bo_CN.ts
++++ b/panel/translation/panel_bo_CN.ts
+@@ -4,77 +4,82 @@
+ <context>
+     <name>ContextMenu</name>
+     <message>
+-        <location filename="../contextmenu.cpp" line="14"/>
++        <location filename="../contextmenu.cpp" line="16"/>
++        <source>Set Panel</source>
++        <translation>གཏན་འཁེལ་བྱས་པའི་པང་ལེབ</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="23"/>
+         <source>Show Taskview</source>
+         <translation>ལས་འགན་མཐོང་སྣེ་འཆར་བའི་གནོན་མཐེབ།</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="21"/>
++        <location filename="../contextmenu.cpp" line="30"/>
+         <source>Show Desktop</source>
+         <translation>ཅོག་ངོས་འཆར་བ།</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="28"/>
++        <location filename="../contextmenu.cpp" line="37"/>
+         <source>Show System Monitor</source>
+         <translation>བརྒྱུད་ཁོངས་ལྟ་ཞིབ་ཆས།</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="37"/>
++        <location filename="../contextmenu.cpp" line="46"/>
+         <source>Lock This Panel</source>
+         <translation>འགན་བྱང་ལ་ཟྭ་རྒྱག་པ།</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="46"/>
++        <location filename="../contextmenu.cpp" line="55"/>
+         <source>About Kylin</source>
+         <translation>དགུ་ཚིགས་ཆིག་ལིན་གྱི་སྐོར།</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="70"/>
++        <location filename="../contextmenu.cpp" line="79"/>
+         <source>Small</source>
+         <translation>ཡིག་གཟུགས་ཆུང་བ།</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="72"/>
++        <location filename="../contextmenu.cpp" line="81"/>
+         <source>Medium</source>
+         <translation>འབྲིང་རིམ།</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="74"/>
++        <location filename="../contextmenu.cpp" line="83"/>
+         <source>Large</source>
+         <translation>ཆེ།</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="79"/>
++        <location filename="../contextmenu.cpp" line="88"/>
+         <source>Adjustment Size</source>
+         <translation>ཆེ་ཆུང་སྙོམས་སྒྲིག</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="114"/>
++        <location filename="../contextmenu.cpp" line="123"/>
+         <source>Up</source>
+         <translation>སྟེང་།</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="116"/>
++        <location filename="../contextmenu.cpp" line="125"/>
+         <source>Bottom</source>
+         <translation>ཞབས་ཁུལ།</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="118"/>
++        <location filename="../contextmenu.cpp" line="127"/>
+         <source>Left</source>
+         <translation>གཡོན།</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="120"/>
++        <location filename="../contextmenu.cpp" line="129"/>
+         <source>Right</source>
+         <translation>གཡས།</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="123"/>
++        <location filename="../contextmenu.cpp" line="132"/>
+         <source>Adjustment Position</source>
+         <translation>གནས་ཡུལ་ལེགས་སྒྲིག</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="148"/>
++        <location filename="../contextmenu.cpp" line="157"/>
+         <source>Hide Panel</source>
+         <translation>ངོས་པང་སྦེད་པ།</translation>
+     </message>
+diff --git a/panel/translation/panel_de.ts b/panel/translation/panel_de.ts
+index d8fd5d8..1a75088 100644
+--- a/panel/translation/panel_de.ts
++++ b/panel/translation/panel_de.ts
+@@ -2,92 +2,87 @@
+ <!DOCTYPE TS>
+ <TS version="2.1" language="de">
+ <context>
+-    <name>UKUIPanel</name>
++    <name>ContextMenu</name>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="787"/>
++        <location filename="../contextmenu.cpp" line="16"/>
++        <source>Set Panel</source>
++        <translation>Bedienfeld festlegen</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="23"/>
++        <source>Show Taskview</source>
++        <translation>Aufgabenansicht anzeigen</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="30"/>
++        <source>Show Desktop</source>
++        <translation>Desktop anzeigen</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="37"/>
++        <source>Show System Monitor</source>
++        <translation>Systemmonitor anzeigen</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="46"/>
++        <source>Lock This Panel</source>
++        <translation>Diesen Bereich sperren</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="55"/>
++        <source>About Kylin</source>
++        <translation>Über Kylin</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="79"/>
+         <source>Small</source>
+         <translation>Klein</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="789"/>
++        <location filename="../contextmenu.cpp" line="81"/>
+         <source>Medium</source>
+         <translation>Mittel</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="791"/>
++        <location filename="../contextmenu.cpp" line="83"/>
+         <source>Large</source>
+         <translation>Groß</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="796"/>
++        <location filename="../contextmenu.cpp" line="88"/>
+         <source>Adjustment Size</source>
+         <translation>Größe der Anpassung</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="829"/>
++        <location filename="../contextmenu.cpp" line="123"/>
+         <source>Up</source>
+         <translation>Oben</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="831"/>
++        <location filename="../contextmenu.cpp" line="125"/>
+         <source>Bottom</source>
+         <translation>Unteres</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="833"/>
++        <location filename="../contextmenu.cpp" line="127"/>
+         <source>Left</source>
+         <translation>Links</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="835"/>
++        <location filename="../contextmenu.cpp" line="129"/>
+         <source>Right</source>
+         <translation>Rechts</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="838"/>
++        <location filename="../contextmenu.cpp" line="132"/>
+         <source>Adjustment Position</source>
+         <translation>Einstellposition</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="864"/>
++        <location filename="../contextmenu.cpp" line="157"/>
+         <source>Hide Panel</source>
+         <translation>Bedienfeld &quot;Ausblenden&quot;</translation>
+     </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1176"/>
+-        <source>Set Panel</source>
+-        <translation>Bedienfeld festlegen</translation>
+-    </message>
+-    <message>
+-        <source>Set up Panel</source>
+-        <translation type="vanished">设置任务栏</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1184"/>
+-        <source>Show Taskview</source>
+-        <translation>Aufgabenansicht anzeigen</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1193"/>
+-        <source>Show Desktop</source>
+-        <translation>Desktop anzeigen</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1200"/>
+-        <source>Show System Monitor</source>
+-        <translation>Systemmonitor anzeigen</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1209"/>
+-        <source>Lock This Panel</source>
+-        <translation>Diesen Bereich sperren</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1221"/>
+-        <location filename="../ukuipanel.cpp" line="1222"/>
+-        <source>About Kylin</source>
+-        <translation>Über Kylin</translation>
+-    </message>
+ </context>
+ <context>
+     <name>main</name>
+diff --git a/panel/translation/panel_es.ts b/panel/translation/panel_es.ts
+index 8264c0b..7e4c87d 100644
+--- a/panel/translation/panel_es.ts
++++ b/panel/translation/panel_es.ts
+@@ -2,92 +2,87 @@
+ <!DOCTYPE TS>
+ <TS version="2.1" language="es">
+ <context>
+-    <name>UKUIPanel</name>
++    <name>ContextMenu</name>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="787"/>
++        <location filename="../contextmenu.cpp" line="16"/>
++        <source>Set Panel</source>
++        <translation>Panel de configuración</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="23"/>
++        <source>Show Taskview</source>
++        <translation>Mostrar vista de tareas</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="30"/>
++        <source>Show Desktop</source>
++        <translation>Mostrar escritorio</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="37"/>
++        <source>Show System Monitor</source>
++        <translation>Mostrar monitor del sistema</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="46"/>
++        <source>Lock This Panel</source>
++        <translation>Bloquear este panel</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="55"/>
++        <source>About Kylin</source>
++        <translation>Acerca de Kylin</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="79"/>
+         <source>Small</source>
+         <translation>Pequeño</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="789"/>
++        <location filename="../contextmenu.cpp" line="81"/>
+         <source>Medium</source>
+         <translation>Medio</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="791"/>
++        <location filename="../contextmenu.cpp" line="83"/>
+         <source>Large</source>
+         <translation>Grande</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="796"/>
++        <location filename="../contextmenu.cpp" line="88"/>
+         <source>Adjustment Size</source>
+         <translation>Tamaño de ajuste</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="829"/>
++        <location filename="../contextmenu.cpp" line="123"/>
+         <source>Up</source>
+         <translation>Hacia arriba</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="831"/>
++        <location filename="../contextmenu.cpp" line="125"/>
+         <source>Bottom</source>
+         <translation>Fondo</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="833"/>
++        <location filename="../contextmenu.cpp" line="127"/>
+         <source>Left</source>
+         <translation>Izquierda</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="835"/>
++        <location filename="../contextmenu.cpp" line="129"/>
+         <source>Right</source>
+         <translation>Derecha</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="838"/>
++        <location filename="../contextmenu.cpp" line="132"/>
+         <source>Adjustment Position</source>
+         <translation>Posición de ajuste</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="864"/>
++        <location filename="../contextmenu.cpp" line="157"/>
+         <source>Hide Panel</source>
+         <translation>Ocultar panel</translation>
+     </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1176"/>
+-        <source>Set Panel</source>
+-        <translation>Panel de configuración</translation>
+-    </message>
+-    <message>
+-        <source>Set up Panel</source>
+-        <translation type="vanished">设置任务栏</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1184"/>
+-        <source>Show Taskview</source>
+-        <translation>Mostrar vista de tareas</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1193"/>
+-        <source>Show Desktop</source>
+-        <translation>Mostrar escritorio</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1200"/>
+-        <source>Show System Monitor</source>
+-        <translation>Mostrar monitor del sistema</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1209"/>
+-        <source>Lock This Panel</source>
+-        <translation>Bloquear este panel</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1221"/>
+-        <location filename="../ukuipanel.cpp" line="1222"/>
+-        <source>About Kylin</source>
+-        <translation>Acerca de Kylin</translation>
+-    </message>
+ </context>
+ <context>
+     <name>main</name>
+diff --git a/panel/translation/panel_fr.ts b/panel/translation/panel_fr.ts
+index 3751b2e..a88bc96 100644
+--- a/panel/translation/panel_fr.ts
++++ b/panel/translation/panel_fr.ts
+@@ -2,92 +2,87 @@
+ <!DOCTYPE TS>
+ <TS version="2.1" language="fr">
+ <context>
+-    <name>UKUIPanel</name>
++    <name>ContextMenu</name>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="787"/>
++        <location filename="../contextmenu.cpp" line="16"/>
++        <source>Set Panel</source>
++        <translation>Panneau Définir</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="23"/>
++        <source>Show Taskview</source>
++        <translation>Afficher la vue des tâches</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="30"/>
++        <source>Show Desktop</source>
++        <translation>Afficher le bureau</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="37"/>
++        <source>Show System Monitor</source>
++        <translation>Afficher le Moniteur système</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="46"/>
++        <source>Lock This Panel</source>
++        <translation>Verrouiller ce panneau</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="55"/>
++        <source>About Kylin</source>
++        <translation>À propos de Kylin</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="79"/>
+         <source>Small</source>
+         <translation>Petit</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="789"/>
++        <location filename="../contextmenu.cpp" line="81"/>
+         <source>Medium</source>
+         <translation>Douleur moyenne</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="791"/>
++        <location filename="../contextmenu.cpp" line="83"/>
+         <source>Large</source>
+         <translation>Grand</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="796"/>
++        <location filename="../contextmenu.cpp" line="88"/>
+         <source>Adjustment Size</source>
+         <translation>Taille de réglage</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="829"/>
++        <location filename="../contextmenu.cpp" line="123"/>
+         <source>Up</source>
+         <translation>En haut</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="831"/>
++        <location filename="../contextmenu.cpp" line="125"/>
+         <source>Bottom</source>
+         <translation>Fond</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="833"/>
++        <location filename="../contextmenu.cpp" line="127"/>
+         <source>Left</source>
+         <translation>Gauche</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="835"/>
++        <location filename="../contextmenu.cpp" line="129"/>
+         <source>Right</source>
+         <translation>Droite</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="838"/>
++        <location filename="../contextmenu.cpp" line="132"/>
+         <source>Adjustment Position</source>
+         <translation>Position de réglage</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="864"/>
++        <location filename="../contextmenu.cpp" line="157"/>
+         <source>Hide Panel</source>
+         <translation>Masquer le groupe de fonctions</translation>
+     </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1176"/>
+-        <source>Set Panel</source>
+-        <translation>Panneau Définir</translation>
+-    </message>
+-    <message>
+-        <source>Set up Panel</source>
+-        <translation type="vanished">设置任务栏</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1184"/>
+-        <source>Show Taskview</source>
+-        <translation>Afficher la vue des tâches</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1193"/>
+-        <source>Show Desktop</source>
+-        <translation>Afficher le bureau</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1200"/>
+-        <source>Show System Monitor</source>
+-        <translation>Afficher le Moniteur système</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1209"/>
+-        <source>Lock This Panel</source>
+-        <translation>Verrouiller ce panneau</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1221"/>
+-        <location filename="../ukuipanel.cpp" line="1222"/>
+-        <source>About Kylin</source>
+-        <translation>À propos de Kylin</translation>
+-    </message>
+ </context>
+ <context>
+     <name>main</name>
+diff --git a/panel/translation/panel_kk.ts b/panel/translation/panel_kk.ts
+index 23f1ef8..384b1ba 100644
+--- a/panel/translation/panel_kk.ts
++++ b/panel/translation/panel_kk.ts
+@@ -2,91 +2,87 @@
+ <!DOCTYPE TS>
+ <TS version="2.1" language="kk">
+ <context>
+-    <name>UKUIPanel</name>
++    <name>ContextMenu</name>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="837"/>
++        <location filename="../contextmenu.cpp" line="16"/>
++        <source>Set Panel</source>
++        <translation>панельдер жиыны параметрі</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="23"/>
++        <source>Show Taskview</source>
++        <translation>Тапсырма көрінісін көрсету</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="30"/>
++        <source>Show Desktop</source>
++        <translation>Жұмыс үстелін көрсету</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="37"/>
++        <source>Show System Monitor</source>
++        <translation>Жүйе мониторын көрсету</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="46"/>
++        <source>Lock This Panel</source>
++        <translation>Бұл панельді құлыптау</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="55"/>
++        <source>About Kylin</source>
++        <translation>Килин туралы</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="79"/>
+         <source>Small</source>
+         <translation>Кіші</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="839"/>
++        <location filename="../contextmenu.cpp" line="81"/>
+         <source>Medium</source>
+         <translation>Орташа</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="841"/>
++        <location filename="../contextmenu.cpp" line="83"/>
+         <source>Large</source>
+         <translation>Үлкен</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="846"/>
++        <location filename="../contextmenu.cpp" line="88"/>
+         <source>Adjustment Size</source>
+         <translation>Реттеу өлшемі</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="882"/>
++        <location filename="../contextmenu.cpp" line="123"/>
+         <source>Up</source>
+         <translation>Жоғары</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="884"/>
++        <location filename="../contextmenu.cpp" line="125"/>
+         <source>Bottom</source>
+         <translation>Төменгі жағы</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="886"/>
++        <location filename="../contextmenu.cpp" line="127"/>
+         <source>Left</source>
+         <translation>Сол жақта</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="888"/>
++        <location filename="../contextmenu.cpp" line="129"/>
+         <source>Right</source>
+         <translation>Оң жақта</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="891"/>
++        <location filename="../contextmenu.cpp" line="132"/>
+         <source>Adjustment Position</source>
+         <translation>Түзету позициясы</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="917"/>
++        <location filename="../contextmenu.cpp" line="157"/>
+         <source>Hide Panel</source>
+         <translation>Панельді жасыру</translation>
+     </message>
+-    <message>
+-        <source>Set up Panel</source>
+-        <translation type="vanished">设置任务栏</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1246"/>
+-        <source>Show Taskview</source>
+-        <translation>Тапсырма көрінісін көрсету</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1263"/>
+-        <source>Show Nightmode</source>
+-        <translation>Nightmode көрсетілсін</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1269"/>
+-        <source>Show Desktop</source>
+-        <translation>Жұмыс үстелін көрсету</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1276"/>
+-        <source>Show System Monitor</source>
+-        <translation>Жүйе мониторын көрсету</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1301"/>
+-        <source>Lock This Panel</source>
+-        <translation>Бұл панельді құлыптау</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1316"/>
+-        <source>About Kylin</source>
+-        <translation>Килин туралы</translation>
+-    </message>
+ </context>
+ <context>
+     <name>main</name>
+diff --git a/panel/translation/panel_ky.ts b/panel/translation/panel_ky.ts
+index 9be8f8f..5f20005 100644
+--- a/panel/translation/panel_ky.ts
++++ b/panel/translation/panel_ky.ts
+@@ -2,91 +2,87 @@
+ <!DOCTYPE TS>
+ <TS version="2.1" language="ky">
+ <context>
+-    <name>UKUIPanel</name>
++    <name>ContextMenu</name>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="837"/>
++        <location filename="../contextmenu.cpp" line="16"/>
++        <source>Set Panel</source>
++        <translation>панелди орнотуу опциясы</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="23"/>
++        <source>Show Taskview</source>
++        <translation>Taskview көрсөтүү</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="30"/>
++        <source>Show Desktop</source>
++        <translation>Иш столун көрсөтүү</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="37"/>
++        <source>Show System Monitor</source>
++        <translation>Система мониторун көрсөтүү</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="46"/>
++        <source>Lock This Panel</source>
++        <translation>Панелди кулпулоо</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="55"/>
++        <source>About Kylin</source>
++        <translation>Кайлин жөнүндө</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="79"/>
+         <source>Small</source>
+         <translation>Кичинекей</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="839"/>
++        <location filename="../contextmenu.cpp" line="81"/>
+         <source>Medium</source>
+         <translation>Орто</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="841"/>
++        <location filename="../contextmenu.cpp" line="83"/>
+         <source>Large</source>
+         <translation>Чоң</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="846"/>
++        <location filename="../contextmenu.cpp" line="88"/>
+         <source>Adjustment Size</source>
+         <translation>Оңдоп-түзөө өлчөмү</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="882"/>
++        <location filename="../contextmenu.cpp" line="123"/>
+         <source>Up</source>
+         <translation>Жогору</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="884"/>
++        <location filename="../contextmenu.cpp" line="125"/>
+         <source>Bottom</source>
+         <translation>Төмөнкү</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="886"/>
++        <location filename="../contextmenu.cpp" line="127"/>
+         <source>Left</source>
+         <translation>Солдо</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="888"/>
++        <location filename="../contextmenu.cpp" line="129"/>
+         <source>Right</source>
+         <translation>Туура</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="891"/>
++        <location filename="../contextmenu.cpp" line="132"/>
+         <source>Adjustment Position</source>
+         <translation>Оңдоп-түзөө пози</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="917"/>
++        <location filename="../contextmenu.cpp" line="157"/>
+         <source>Hide Panel</source>
+         <translation>Панелди жашыруу</translation>
+     </message>
+-    <message>
+-        <source>Set up Panel</source>
+-        <translation type="vanished">设置任务栏</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1246"/>
+-        <source>Show Taskview</source>
+-        <translation>Taskview көрсөтүү</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1263"/>
+-        <source>Show Nightmode</source>
+-        <translation>Найтмоде көрсөтүү</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1269"/>
+-        <source>Show Desktop</source>
+-        <translation>Иш столун көрсөтүү</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1276"/>
+-        <source>Show System Monitor</source>
+-        <translation>Система мониторун көрсөтүү</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1301"/>
+-        <source>Lock This Panel</source>
+-        <translation>Панелди кулпулоо</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1316"/>
+-        <source>About Kylin</source>
+-        <translation>Кайлин жөнүндө</translation>
+-    </message>
+ </context>
+ <context>
+     <name>main</name>
+diff --git a/panel/translation/panel_mn.ts b/panel/translation/panel_mn.ts
+index aa572e5..9b5f6ae 100644
+--- a/panel/translation/panel_mn.ts
++++ b/panel/translation/panel_mn.ts
+@@ -2,96 +2,87 @@
+ <!DOCTYPE TS>
+ <TS version="2.1" language="mn">
+ <context>
+-    <name>UKUIPanel</name>
++    <name>ContextMenu</name>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="837"/>
++        <location filename="../contextmenu.cpp" line="16"/>
++        <source>Set Panel</source>
++        <translation>ᠫᠡᠨᠧᠯ᠎ᠢ᠋ ᠵᠣᠬᠢᠷᠠᠭᠤᠯᠬᠤ</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="23"/>
++        <source>Show Taskview</source>
++        <translation>ᠡᠬᠦᠷᠭᠡ᠎ᠶᠢᠨ ᠬᠠᠷᠠᠭᠠᠨ ᠵᠢᠷᠤᠭ᠎ᠤᠨ ᠳᠠᠷᠤᠪᠴᠢ᠎ᠶᠢ ᠢᠯᠡᠷᠡᠬᠦᠯᠬᠦ᠌</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="30"/>
++        <source>Show Desktop</source>
++        <translation>ᠱᠢᠷᠡᠭᠡᠨ ᠨᠢᠭᠤᠷ᠎ᠢ ᠢᠯᠡᠷᠡᠬᠦᠯᠬᠦ᠌</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="37"/>
++        <source>Show System Monitor</source>
++        <translation>ᠰᠢᠰᠲ᠋ᠧᠮ ᠤ᠋ᠨ ᠬᠢᠨᠠᠨ ᠡᠵᠡᠮᠳᠡᠬᠦᠷ</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="46"/>
++        <source>Lock This Panel</source>
++        <translation>ᠡᠬᠦᠷᠭᠡ᠎ᠶᠢᠨ ᠬᠡᠷᠡᠭᠰᠡᠬᠡ᠎ᠶᠢ ᠤᠨᠢᠰᠤᠯᠠᠬᠤ</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="55"/>
++        <source>About Kylin</source>
++        <translation>ᠴᠢ ᠯᠢᠨ᠎ᠦ ᠲᠤᠬᠠᠢ</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="79"/>
+         <source>Small</source>
+         <translation>ᠪᠠᠭ᠎ᠠ ᠬᠡᠮᠵᠢᠶ᠎ᠡ</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="839"/>
++        <location filename="../contextmenu.cpp" line="81"/>
+         <source>Medium</source>
+         <translation>ᠳᠤᠮᠳᠠ ᠬᠡᠮᠵᠢᠶ᠎ᠡ</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="841"/>
++        <location filename="../contextmenu.cpp" line="83"/>
+         <source>Large</source>
+         <translation>ᠶᠡᠬᠡ ᠬᠡᠮᠵᠢᠶ᠎ᠡ</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="846"/>
++        <location filename="../contextmenu.cpp" line="88"/>
+         <source>Adjustment Size</source>
+         <translation>ᠶᠡᠬᠡ ᠪᠠᠭ᠎ᠠ᠎ᠶᠢ ᠵᠤᠬᠢᠴᠠᠭᠤᠯᠬᠤ</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="882"/>
++        <location filename="../contextmenu.cpp" line="123"/>
+         <source>Up</source>
+         <translation>ᠳᠡᠭᠡᠷ᠎ᠡ</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="884"/>
++        <location filename="../contextmenu.cpp" line="125"/>
+         <source>Bottom</source>
+         <translation>ᠳᠤᠤᠷ᠎ᠠ</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="886"/>
++        <location filename="../contextmenu.cpp" line="127"/>
+         <source>Left</source>
+         <translation>ᠵᠡᠬᠦᠨ</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="888"/>
++        <location filename="../contextmenu.cpp" line="129"/>
+         <source>Right</source>
+-        <translation>ᠪᠠᠷᠠᠭᠤᠨ</translation>
++        <translation type="unfinished">ᠪᠠᠷᠠᠭᠤᠨ</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="891"/>
++        <location filename="../contextmenu.cpp" line="132"/>
+         <source>Adjustment Position</source>
+         <translation>ᠪᠠᠢᠷᠢ᠎ᠶᠢ ᠵᠤᠬᠢᠴᠠᠭᠤᠯᠬᠤ</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="917"/>
++        <location filename="../contextmenu.cpp" line="157"/>
+         <source>Hide Panel</source>
+         <translation>ᠡᠬᠦᠷᠬᠡ᠎ᠶᠢᠨ ᠬᠡᠷᠡᠭᠰᠡᠬᠡ᠎ᠶᠢ ᠨᠢᠭᠤᠬᠤ</translation>
+     </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1176"/>
+-        <source>Set Panel</source>
+-        <translation>ᠫᠡᠨᠧᠯ᠎ᠢ᠋ ᠵᠣᠬᠢᠷᠠᠭᠤᠯᠬᠤ</translation>
+-    </message>
+-    <message>
+-        <source>Set up Panel</source>
+-        <translation type="vanished">设置任务栏</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1246"/>
+-        <source>Show Taskview</source>
+-        <translation>ᠡᠬᠦᠷᠭᠡ᠎ᠶᠢᠨ ᠬᠠᠷᠠᠭᠠᠨ ᠵᠢᠷᠤᠭ᠎ᠤᠨ ᠳᠠᠷᠤᠪᠴᠢ᠎ᠶᠢ ᠢᠯᠡᠷᠡᠬᠦᠯᠬᠦ᠌</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1263"/>
+-        <source>Show Nightmode</source>
+-        <translation>ᠰᠦᠨᠢ᠎ᠶᠢᠨ ᠵᠠᠭᠪᠤᠷ᠎ᠤᠨ ᠳᠠᠷᠤᠪᠴᠢ᠎ᠶᠢ ᠢᠯᠡᠷᠡᠬᠦᠯᠬᠦ᠌</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1269"/>
+-        <source>Show Desktop</source>
+-        <translation>ᠱᠢᠷᠡᠭᠡᠨ ᠨᠢᠭᠤᠷ᠎ᠢ ᠢᠯᠡᠷᠡᠬᠦᠯᠬᠦ᠌</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1276"/>
+-        <source>Show System Monitor</source>
+-        <translation>ᠰᠢᠰᠲ᠋ᠧᠮ ᠤ᠋ᠨ ᠬᠢᠨᠠᠨ ᠡᠵᠡᠮᠳᠡᠬᠦᠷ</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1301"/>
+-        <source>Lock This Panel</source>
+-        <translation>ᠡᠬᠦᠷᠭᠡ᠎ᠶᠢᠨ ᠬᠡᠷᠡᠭᠰᠡᠬᠡ᠎ᠶᠢ ᠤᠨᠢᠰᠤᠯᠠᠬᠤ</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1316"/>
+-        <source>About Kylin</source>
+-        <translation>ᠴᠢ ᠯᠢᠨ᠎ᠦ ᠲᠤᠬᠠᠢ</translation>
+-    </message>
+ </context>
+ <context>
+     <name>main</name>
+diff --git a/panel/translation/panel_ug.ts b/panel/translation/panel_ug.ts
+index 5eb5b1b..8ed2ce6 100644
+--- a/panel/translation/panel_ug.ts
++++ b/panel/translation/panel_ug.ts
+@@ -2,91 +2,87 @@
+ <!DOCTYPE TS>
+ <TS version="2.1" language="ug">
+ <context>
+-    <name>UKUIPanel</name>
++    <name>ContextMenu</name>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="837"/>
++        <location filename="../contextmenu.cpp" line="16"/>
++        <source>Set Panel</source>
++        <translation>تاختا بەلگىلەش تاللانما</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="23"/>
++        <source>Show Taskview</source>
++        <translation>ۋەزىپە چۈشەندۈرۈشىنى كۆرسەت</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="30"/>
++        <source>Show Desktop</source>
++        <translation>ئۈستەلئۈستىنى كۆرسەت</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="37"/>
++        <source>Show System Monitor</source>
++        <translation>سىستېما كۆزەتكۈچىنى كۆرسەت</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="46"/>
++        <source>Lock This Panel</source>
++        <translation>بۇ تاختىنى قۇلۇپلاپ قوي</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="55"/>
++        <source>About Kylin</source>
++        <translation>Kylin ھەققىدە</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="79"/>
+         <source>Small</source>
+         <translation>كىچىك</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="839"/>
++        <location filename="../contextmenu.cpp" line="81"/>
+         <source>Medium</source>
+         <translation>ئوتتۇراھال</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="841"/>
++        <location filename="../contextmenu.cpp" line="83"/>
+         <source>Large</source>
+         <translation>چوڭ</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="846"/>
++        <location filename="../contextmenu.cpp" line="88"/>
+         <source>Adjustment Size</source>
+         <translation>تەڭشەش چوڭلۇقى</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="882"/>
++        <location filename="../contextmenu.cpp" line="123"/>
+         <source>Up</source>
+         <translation>يۇقىرىغا</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="884"/>
++        <location filename="../contextmenu.cpp" line="125"/>
+         <source>Bottom</source>
+         <translation>ئاستىنقى</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="886"/>
++        <location filename="../contextmenu.cpp" line="127"/>
+         <source>Left</source>
+         <translation>سول</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="888"/>
++        <location filename="../contextmenu.cpp" line="129"/>
+         <source>Right</source>
+         <translation>توغرىسى</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="891"/>
++        <location filename="../contextmenu.cpp" line="132"/>
+         <source>Adjustment Position</source>
+         <translation>تەڭشەش ئورنى</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="917"/>
++        <location filename="../contextmenu.cpp" line="157"/>
+         <source>Hide Panel</source>
+         <translation>تاختىنى يوشۇر</translation>
+     </message>
+-    <message>
+-        <source>Set up Panel</source>
+-        <translation type="vanished">设置任务栏</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1246"/>
+-        <source>Show Taskview</source>
+-        <translation>ۋەزىپە چۈشەندۈرۈشىنى كۆرسەت</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1263"/>
+-        <source>Show Nightmode</source>
+-        <translation>كېچىلىكنى كۆرسەت</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1269"/>
+-        <source>Show Desktop</source>
+-        <translation>ئۈستەلئۈستىنى كۆرسەت</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1276"/>
+-        <source>Show System Monitor</source>
+-        <translation>سىستېما كۆزەتكۈچىنى كۆرسەت</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1301"/>
+-        <source>Lock This Panel</source>
+-        <translation>بۇ تاختىنى قۇلۇپلاپ قوي</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1316"/>
+-        <source>About Kylin</source>
+-        <translation>Kylin ھەققىدە</translation>
+-    </message>
+ </context>
+ <context>
+     <name>main</name>
+diff --git a/panel/translation/panel_zh_CN.ts b/panel/translation/panel_zh_CN.ts
+index 6c6184b..0571fc6 100644
+--- a/panel/translation/panel_zh_CN.ts
++++ b/panel/translation/panel_zh_CN.ts
+@@ -4,77 +4,82 @@
+ <context>
+     <name>ContextMenu</name>
+     <message>
+-        <location filename="../contextmenu.cpp" line="14"/>
++        <location filename="../contextmenu.cpp" line="16"/>
++        <source>Set Panel</source>
++        <translation>设置任务栏</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="23"/>
+         <source>Show Taskview</source>
+         <translation>显示“任务视图”按钮</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="21"/>
++        <location filename="../contextmenu.cpp" line="30"/>
+         <source>Show Desktop</source>
+         <translation>显示桌面</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="28"/>
++        <location filename="../contextmenu.cpp" line="37"/>
+         <source>Show System Monitor</source>
+         <translation>系统监视器</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="37"/>
++        <location filename="../contextmenu.cpp" line="46"/>
+         <source>Lock This Panel</source>
+         <translation>锁定任务栏</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="46"/>
++        <location filename="../contextmenu.cpp" line="55"/>
+         <source>About Kylin</source>
+         <translation>关于麒麟</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="70"/>
++        <location filename="../contextmenu.cpp" line="79"/>
+         <source>Small</source>
+         <translation>小尺寸</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="72"/>
++        <location filename="../contextmenu.cpp" line="81"/>
+         <source>Medium</source>
+         <translation>中尺寸</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="74"/>
++        <location filename="../contextmenu.cpp" line="83"/>
+         <source>Large</source>
+         <translation>大尺寸</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="79"/>
++        <location filename="../contextmenu.cpp" line="88"/>
+         <source>Adjustment Size</source>
+         <translation>调整大小</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="114"/>
++        <location filename="../contextmenu.cpp" line="123"/>
+         <source>Up</source>
+         <translation>上</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="116"/>
++        <location filename="../contextmenu.cpp" line="125"/>
+         <source>Bottom</source>
+         <translation>下</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="118"/>
++        <location filename="../contextmenu.cpp" line="127"/>
+         <source>Left</source>
+         <translation>左</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="120"/>
++        <location filename="../contextmenu.cpp" line="129"/>
+         <source>Right</source>
+         <translation>右</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="123"/>
++        <location filename="../contextmenu.cpp" line="132"/>
+         <source>Adjustment Position</source>
+         <translation>调整位置</translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="148"/>
++        <location filename="../contextmenu.cpp" line="157"/>
+         <source>Hide Panel</source>
+         <translation>隐藏任务栏</translation>
+     </message>
+diff --git a/panel/translation/panel_zh_HK.ts b/panel/translation/panel_zh_HK.ts
+index 8611d9a..cb0f5a0 100644
+--- a/panel/translation/panel_zh_HK.ts
++++ b/panel/translation/panel_zh_HK.ts
+@@ -2,92 +2,87 @@
+ <!DOCTYPE TS>
+ <TS version="2.1" language="zh_HK">
+ <context>
+-    <name>UKUIPanel</name>
++    <name>ContextMenu</name>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="787"/>
++        <location filename="../contextmenu.cpp" line="16"/>
++        <source>Set Panel</source>
++        <translation>設置任務列</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="23"/>
++        <source>Show Taskview</source>
++        <translation>顯示「任務檢視」 按鈕</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="30"/>
++        <source>Show Desktop</source>
++        <translation>顯示桌面</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="37"/>
++        <source>Show System Monitor</source>
++        <translation>系統監視器</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="46"/>
++        <source>Lock This Panel</source>
++        <translation>鎖定任務列</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="55"/>
++        <source>About Kylin</source>
++        <translation>關於麒麟</translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="79"/>
+         <source>Small</source>
+         <translation>小尺寸</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="789"/>
++        <location filename="../contextmenu.cpp" line="81"/>
+         <source>Medium</source>
+         <translation>中尺寸</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="791"/>
++        <location filename="../contextmenu.cpp" line="83"/>
+         <source>Large</source>
+         <translation>大尺寸</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="796"/>
++        <location filename="../contextmenu.cpp" line="88"/>
+         <source>Adjustment Size</source>
+         <translation>調整大小</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="829"/>
++        <location filename="../contextmenu.cpp" line="123"/>
+         <source>Up</source>
+         <translation>上</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="831"/>
++        <location filename="../contextmenu.cpp" line="125"/>
+         <source>Bottom</source>
+         <translation>下</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="833"/>
++        <location filename="../contextmenu.cpp" line="127"/>
+         <source>Left</source>
+         <translation>左</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="835"/>
++        <location filename="../contextmenu.cpp" line="129"/>
+         <source>Right</source>
+         <translation>右</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="838"/>
++        <location filename="../contextmenu.cpp" line="132"/>
+         <source>Adjustment Position</source>
+         <translation>調整位置</translation>
+     </message>
+     <message>
+-        <location filename="../ukuipanel.cpp" line="864"/>
++        <location filename="../contextmenu.cpp" line="157"/>
+         <source>Hide Panel</source>
+         <translation>隱藏任務列</translation>
+     </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1176"/>
+-        <source>Set Panel</source>
+-        <translation>設置任務列</translation>
+-    </message>
+-    <message>
+-        <source>Set up Panel</source>
+-        <translation type="vanished">设置任务栏</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1184"/>
+-        <source>Show Taskview</source>
+-        <translation>顯示「任務檢視」 按鈕</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1193"/>
+-        <source>Show Desktop</source>
+-        <translation>顯示桌面</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1200"/>
+-        <source>Show System Monitor</source>
+-        <translation>系統監視器</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1209"/>
+-        <source>Lock This Panel</source>
+-        <translation>鎖定任務列</translation>
+-    </message>
+-    <message>
+-        <location filename="../ukuipanel.cpp" line="1221"/>
+-        <location filename="../ukuipanel.cpp" line="1222"/>
+-        <source>About Kylin</source>
+-        <translation>關於麒麟</translation>
+-    </message>
+ </context>
+ <context>
+     <name>main</name>
+diff --git a/plugin-calendar/calendarbutton.cpp b/plugin-calendar/calendarbutton.cpp
+index 1b88bf5..42ca346 100644
+--- a/plugin-calendar/calendarbutton.cpp
++++ b/plugin-calendar/calendarbutton.cpp
+@@ -25,9 +25,6 @@
+ #include "../panel/common/common.h"
+ 
+ 
+-#define ORG_UKUI_STYLE            "org.ukui.style"
+-#define STYLE_NAME                "styleName"
+-
+ #define SYSTEM_FONT_SET  "org.ukui.style"
+ #define SYSTEM_FONT_SIZE "systemFontSize"
+ #define SYSTEM_FONT      "systemFont"
+@@ -59,6 +56,9 @@ CalendarButton::CalendarButton(IUKUIPanelPlugin *plugin, QWidget *parent):
+     //设置按钮样式和属性
+     this->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+     this->setFlat(true);
++    setProperty("useButtonPalette",true);
++    setSystemStyle();
++
+     /*按钮边距固定0px，尽可能多显示日期信息。CalendarButton不继承ToolButton的原因就是
+     主题框架提供的ToolButton的边距是固定值，无法修改*/
+     this->setStyleSheet("padding: 0px;}");
+@@ -66,7 +66,8 @@ CalendarButton::CalendarButton(IUKUIPanelPlugin *plugin, QWidget *parent):
+     if (QGSettings::isSchemaInstalled(id)) {
+         m_styleGsettings = new QGSettings(id);
+         connect(m_styleGsettings, &QGSettings::changed, this, [=] (const QString &key) {
+-            if (key==STYLE_NAME) {
++            if (key == STYLE_NAME) {
++                setSystemStyle();
+                 update();
+             }
+         });
+@@ -203,32 +204,13 @@ void CalendarButton::updateBtnText(QString timerStr)
+     this->setText(btnText.getBtnText());
+ }
+ 
+-void CalendarButton::paintEvent(QPaintEvent* event)
++void CalendarButton::setSystemStyle()
+ {
+-    QStylePainter painter(this);
+-    QStyleOptionButton option;
+-    initStyleOption(&option);
+-    if ((option.state & QStyle::State_Enabled) &&
+-            (option.state & QStyle::State_MouseOver ||
+-             option.state & QStyle::State_HasFocus)) {
+-        painter.save();
+-        painter.setPen(Qt::NoPen);
+-
+-        QPalette pal = qApp->palette();
+-        QColor color = pal.color(QPalette::Active, QPalette::BrightText);
+-        color.setAlphaF(m_btnAlphaF);
+-        painter.setBrush(color);
+-        painter.setRenderHint(QPainter::Antialiasing);
+-
+-        painter.drawRoundedRect(option.rect, 6, 6);
+-        painter.restore();
+-    }
+-
+-    QStyleOptionButton subopt = option;
+-    subopt.rect = painter.style()->subElementRect(QStyle::SE_PushButtonContents, &option, this);
+-    subopt.palette.setBrush(QPalette::BrightText, subopt.palette.brightText());
+-    painter.style()->drawControl(QStyle::CE_PushButtonLabel, &subopt, &painter, this);
+-    return;
++    QPalette pal = this->palette();
++    QColor col = pal.color(QPalette::Active, QPalette::ButtonText);
++    col.setAlphaF(0.05);
++    pal.setColor(QPalette::Button, col);
++    this->setPalette(pal);
+ }
+ 
+ bool CalendarButton::event(QEvent *event)
+diff --git a/plugin-calendar/calendarbutton.h b/plugin-calendar/calendarbutton.h
+index 1af4a6f..539062f 100644
+--- a/plugin-calendar/calendarbutton.h
++++ b/plugin-calendar/calendarbutton.h
+@@ -44,7 +44,6 @@ public:
+ protected:
+     void contextMenuEvent(QContextMenuEvent *event);
+     void mousePressEvent(QMouseEvent *event);
+-    void paintEvent(QPaintEvent* event);
+     bool event(QEvent *event);
+ private:
+     void initTimeGsettings();
+@@ -55,6 +54,8 @@ Q_SIGNALS:
+ private Q_SLOTS:
+     void setControlTime();
+     void updateBtnText(QString timerStr);
++    void setSystemStyle();
++
+ private:
+     IUKUIPanelPlugin * m_plugin;
+     QWidget *m_parent;
+diff --git a/plugin-startbar/CMakeLists.txt b/plugin-startbar/CMakeLists.txt
+index 44b7369..a72461f 100644
+--- a/plugin-startbar/CMakeLists.txt
++++ b/plugin-startbar/CMakeLists.txt
+@@ -4,12 +4,14 @@ set(HEADERS
+     startbar.h
+     startmenu_button.h
+     taskview_button.h
++    divider.h
+ )
+ 
+ set(SOURCES
+     startbar.cpp
+     startmenu_button.cpp
+     taskview_button.cpp
++    divider.cpp
+ )
+ 
+ set(UIS
+diff --git a/plugin-startbar/divider.cpp b/plugin-startbar/divider.cpp
+new file mode 100644
+index 0000000..c3a2e16
+--- /dev/null
++++ b/plugin-startbar/divider.cpp
+@@ -0,0 +1,64 @@
++/* -*- Mode: C; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
++ *
++ * Copyright (C) 2022-2023 KylinSoft Co., Ltd.
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation; either version 2 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program; if not, write to the Free Software
++ * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA.
++ *
++ * This File Copy From Kylin-nm Modify by zhaikangning <zhaikangning@kylinos.cn> 2023.8.1
++ */
++#include "divider.h"
++#include <QPainter>
++#include <QApplication>
++#include <QGSettings>
++#define THEME_SCHAME "org.ukui.style"
++#define COLOR_THEME "styleName"
++
++Divider::Divider(bool useLightPal, QWidget * parent)
++    :m_useLightPal(useLightPal),
++     QFrame(parent)
++{
++    /**修改主题时paletteChanged 信号并未触发，这里注释掉并监听主题GSettings进行palette的更新**/
++    //connect(qApp, &QApplication::paletteChanged, this ,&Divider::onPaletteChanged);
++
++    onPaletteChanged();
++    const QByteArray id("org.ukui.style");
++    if (QGSettings::isSchemaInstalled(id)) {
++        QGSettings *styleGsettings = new QGSettings(id, QByteArray(), this);
++        connect(styleGsettings, &QGSettings::changed, [=](const QString key){
++            if ((key.compare("style-name") == 0) || (key.compare("styleName") == 0)) {
++                onPaletteChanged();
++            }
++        });
++    }
++}
++
++void Divider::onPaletteChanged()
++{
++    QPalette pal = qApp->palette();
++    m_color = pal.color(QPalette::BrightText);
++    m_color.setAlphaF(0.08);
++    update();
++}
++
++void Divider::paintEvent(QPaintEvent * e)
++{
++    QPainter p(this);
++    p.save();
++    p.setBrush(m_color);
++    p.setPen(Qt::transparent);
++    p.drawRoundedRect(this->rect(), 0, 0);
++    p.restore();
++    return QFrame::paintEvent(e);
++}
+diff --git a/plugin-startbar/divider.h b/plugin-startbar/divider.h
+new file mode 100644
+index 0000000..ebd7162
+--- /dev/null
++++ b/plugin-startbar/divider.h
+@@ -0,0 +1,39 @@
++/* -*- Mode: C; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
++ *
++ * Copyright (C) 2022-2023 KylinSoft Co., Ltd.
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation; either version 2 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program; if not, write to the Free Software
++ * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA.
++ *
++ * Modify by zhaikangning<zhaikangning@kylinos> 2023/8/2:修正Copyright公司名称
++ */
++#ifndef DIVIDER_H
++#define DIVIDER_H
++#include <QFrame>
++
++class Divider : public QFrame
++{
++public:
++    Divider(bool useLightPal = false, QWidget * parent = nullptr);
++    ~Divider() = default;
++private:
++    bool m_useLightPal;
++    QColor m_color;
++private Q_SLOTS:
++    void onPaletteChanged();
++protected:
++    void paintEvent(QPaintEvent * e);
++};
++
++#endif // DIVIDER_H
+diff --git a/plugin-startbar/startbar.cpp b/plugin-startbar/startbar.cpp
+index 2ffe52b..be3a261 100644
+--- a/plugin-startbar/startbar.cpp
++++ b/plugin-startbar/startbar.cpp
+@@ -24,7 +24,6 @@
+ #include <QMenu>
+ 
+ #include <QStyle>
+-#include "../panel/customstyle.h"
+ #define THEME_QT_SCHEMA                     "org.ukui.style"
+ #define THEME_Style_Name                    "styleName"
+ #define UKUI_PANEL_SETTINGS                 "org.ukui.panel.settings"
+@@ -56,19 +55,27 @@ void UKUIStartbarPlugin::realign()
+ }
+ 
+ UKUIStartBarWidget::UKUIStartBarWidget( IUKUIPanelPlugin *plugin, QWidget* parent ):
+-    m_plugin(plugin)
++    m_plugin(plugin),
++    m_layout(new QBoxLayout(QBoxLayout::LeftToRight, this)),
++    m_divider(new Divider(false, this)),
++    m_startMenuButton(new StartMenuButton(plugin, this))
+ {
+     translator();
+-    m_startMenuButton=new StartMenuButton(plugin,this);
+-    m_layout=new UKUi::GridLayout(this);
++
++    m_layout->setContentsMargins(0, 0, 0, 0);
++    m_layout->setSpacing(0);
+     m_layout->addWidget(m_startMenuButton);
++    m_layout->addWidget(m_divider);
++    m_layout->setAlignment(m_divider, Qt::AlignCenter);
+     const QByteArray id(UKUI_PANEL_SETTINGS);
+     if(QGSettings::isSchemaInstalled(id)) {
+         m_gsettings = new QGSettings(id);
+     }
++
++    showTaskviewButton();
+     connect(m_gsettings, &QGSettings::changed, this, [=] (const QString &key){
+-        if(key==SHOW_TASKVIEW)
+-            realign();
++        if(key == SHOW_TASKVIEW)
++            showTaskviewButton();
+     });
+ 
+     realign();
+@@ -89,10 +96,31 @@ UKUIStartBarWidget::~UKUIStartBarWidget()
+ 
+ /*plugin-startmenu refresh function*/
+ void UKUIStartBarWidget::realign()
++{
++    if (m_plugin->panel()->isHorizontal()) {
++        m_layout->setDirection(QBoxLayout::LeftToRight);
++
++        m_divider->setFixedWidth(1);
++        m_divider->setFixedHeight(m_plugin->panel()->panelSize()/3);
++    } else {
++        m_layout->setDirection(QBoxLayout::TopToBottom);
++
++        m_divider->setFixedHeight(1);
++        m_divider->setFixedWidth(m_plugin->panel()->panelSize()/3);
++    }
++
++    m_startMenuButton->realign();
++    if (this->findChild<TaskViewButton *>("TaskViewButton")) {
++        m_taskViewButton->realign();
++    }
++}
++
++
++void UKUIStartBarWidget::showTaskviewButton()
+ {
+     if(m_gsettings->get(SHOW_TASKVIEW).toBool()){
+         if (!this->findChild<TaskViewButton *>("TaskViewButton")) {
+-            m_taskViewButton=new TaskViewButton(m_plugin,this);
++            m_taskViewButton = new TaskViewButton(m_plugin,this);
+             m_taskViewButton->setObjectName("TaskViewButton");
+             m_layout->addWidget(m_taskViewButton);
+         }
+@@ -102,20 +130,6 @@ void UKUIStartBarWidget::realign()
+                 m_layout->removeWidget(m_taskViewButton);
+                 m_taskViewButton->deleteLater();
+             }
+-        } else {
+-            m_startMenuButton->realign();
+-            return;
+         }
+     }
+-    if (m_plugin->panel()->isHorizontal()){
+-        m_layout->setColumnCount(m_layout->count());
+-        m_layout->setRowCount(0);
+-//        this->setFixedSize(m_plugin->panel()->panelSize()*2.3,m_plugin->panel()->panelSize());
+-    }else{
+-        m_layout->setRowCount(m_layout->count());
+-        m_layout->setColumnCount(0);
+-//        this->setFixedSize(m_plugin->panel()->panelSize(),m_plugin->panel()->panelSize()*2.3);
+-    }
+-    m_startMenuButton->realign();
+-    m_taskViewButton->realign();
+ }
+diff --git a/plugin-startbar/startbar.h b/plugin-startbar/startbar.h
+index 4b6ff46..e597d26 100644
+--- a/plugin-startbar/startbar.h
++++ b/plugin-startbar/startbar.h
+@@ -38,7 +38,7 @@
+ 
+ #include "startmenu_button.h"
+ #include "taskview_button.h"
+-#include "../panel/common/ukuigridlayout.h"
++#include "divider.h"
+ class UKUIStartBarWidget;
+ class UKUIStartbarPlugin: public QObject, public IUKUIPanelPlugin
+ {
+@@ -89,10 +89,12 @@ private:
+     IUKUIPanelPlugin *m_plugin;
+     StartMenuButton *m_startMenuButton;
+     TaskViewButton *m_taskViewButton;
+-    UKUi::GridLayout *m_layout;
++    Divider *m_divider;
++    QBoxLayout *m_layout;
+     QGSettings *m_gsettings;
+ private:
+     void translator();
++    void showTaskviewButton();
+ 
+ };
+ #endif
+diff --git a/plugin-startbar/startmenu_button.cpp b/plugin-startbar/startmenu_button.cpp
+index 9fc2173..846a675 100644
+--- a/plugin-startbar/startmenu_button.cpp
++++ b/plugin-startbar/startmenu_button.cpp
+@@ -40,7 +40,6 @@ StartMenuButton::StartMenuButton(IUKUIPanelPlugin *plugin, QWidget* parent ):
+         });
+     }
+     this->setIcon(QIcon::fromTheme("kylin-startmenu",QIcon("/usr/share/ukui-panel/panel/img/startmenu.svg")));
+-//    this->setStyle(new CustomStyle());
+     QTimer::singleShot(5000,[this] {this->setToolTip(tr("UKUI Menu")); });
+     this->setIconSize(QSize(m_plugin->panel()->iconSize(),m_plugin->panel()->iconSize()));
+ }
+@@ -62,9 +61,9 @@ void StartMenuButton::setSystemStyle()
+ void StartMenuButton::realign()
+ {
+     if (m_plugin->panel()->isHorizontal())
+-        this->setFixedSize(m_plugin->panel()->panelSize()*1.3,m_plugin->panel()->panelSize());
++        this->setFixedSize(m_plugin->panel()->panelSize(),m_plugin->panel()->panelSize());
+     else
+-        this->setFixedSize(m_plugin->panel()->panelSize(),m_plugin->panel()->panelSize()*1.3);
++        this->setFixedSize(m_plugin->panel()->panelSize(),m_plugin->panel()->panelSize());
+     this->setIconSize(QSize(m_plugin->panel()->iconSize(),m_plugin->panel()->iconSize()));
+ }
+ 
+diff --git a/plugin-startbar/taskview_button.cpp b/plugin-startbar/taskview_button.cpp
+index 4edcf70..b99ff88 100644
+--- a/plugin-startbar/taskview_button.cpp
++++ b/plugin-startbar/taskview_button.cpp
+@@ -44,7 +44,6 @@ TaskViewButton::TaskViewButton(IUKUIPanelPlugin *plugin,QWidget *parent):
+             }
+         });
+     }
+-//    this->setStyle(new CustomStyle());
+     
+     this->setIcon(QIcon::fromTheme("ukui-taskview-black-symbolic",QIcon("/usr/share/ukui-panel/panel/img/taskview-dark.svg")));
+     this->setProperty("useIconHighlightEffect", 0x2);
+diff --git a/plugin-statusnotifier/sniasync.h b/plugin-statusnotifier/sniasync.h
+index 063df3b..546bda7 100644
+--- a/plugin-statusnotifier/sniasync.h
++++ b/plugin-statusnotifier/sniasync.h
+@@ -78,8 +78,8 @@ public:
+                 [this, finished, name] (QDBusPendingCallWatcher * call)
+                 {
+                     QDBusPendingReply<QVariant> reply = *call;
+-                    if (reply.isError())
+-                        qDebug() << "Error on DBus request:" << reply.error();
++//                    if (reply.isError())
++//                        qDebug() << "Error on DBus request:" << reply.error();
+                     finished(qdbus_cast<typename std::function<typename call_signature<F>::type>::argument_type>(reply.value()));
+                     call->deleteLater();
+                 }
+diff --git a/plugin-statusnotifier/statusnotifierbutton.cpp b/plugin-statusnotifier/statusnotifierbutton.cpp
+index 006042e..68dc3ed 100644
+--- a/plugin-statusnotifier/statusnotifierbutton.cpp
++++ b/plugin-statusnotifier/statusnotifierbutton.cpp
+@@ -61,7 +61,7 @@ StatusNotifierButton::StatusNotifierButton(QString service, QString objectPath,
+ 
+     hideAbleStatusNotifierButton();
+     connect(this,&StatusNotifierButton::paramReady,this,[=]() {
+-        qInfo()<<" Itme paramReady:" << "m_id:" << m_id << this->m_iconStatus << !m_paramInit;
++//        qInfo()<<" Itme paramReady:" << "m_id:" << m_id << this->m_iconStatus << !m_paramInit;
+         if(!this->m_id.isEmpty() && this->m_iconStatus && !m_paramInit) {
+             emit layoutReady();
+             m_paramInit = true;
+diff --git a/plugin-taskbar/qml/thumbnailView.qml b/plugin-taskbar/qml/thumbnailView.qml
+index da49e5b..61f6db2 100644
+--- a/plugin-taskbar/qml/thumbnailView.qml
++++ b/plugin-taskbar/qml/thumbnailView.qml
+@@ -30,7 +30,7 @@ import org.ukui.windowThumbnail 1.0
+ Rectangle {
+     id: root
+     anchors.centerIn: parent
+-    radius: 12
++    radius: wThumbnailView.radius
+     width: listview.width
+     height: listview.height
+     color: "transparent"
+@@ -60,7 +60,7 @@ Rectangle {
+                 border.width: 1.0;
+                 width: isList ? 220 : wThumbnailView.windowSize(index).width
+                 height: isList ? 40 : wThumbnailView.windowSize(index).height
+-                radius: isList ? 8 : 12
++                radius: wThumbnailView.radius
+ 
+                 Component.onCompleted: {
+                     if (isList) {
+@@ -164,7 +164,7 @@ Rectangle {
+                                 id: closeButton
+                                 Layout.preferredWidth: 18
+                                 Layout.preferredHeight: 18
+-                                radius: 6
++                                radius: wThumbnailView.radius < 6 ? wThumbnailView.radius : 6
+                                 Layout.alignment: Qt.AlignRight
+                                 visible: false
+                                 color: closeBtnArea.containsPress ? "firebrick" :
+diff --git a/plugin-taskbar/ukuitaskbar.cpp b/plugin-taskbar/ukuitaskbar.cpp
+index d602073..bfdebbd 100644
+--- a/plugin-taskbar/ukuitaskbar.cpp
++++ b/plugin-taskbar/ukuitaskbar.cpp
+@@ -61,12 +61,11 @@ UKUITaskBar::UKUITaskBar(IUKUIPanelPlugin *plugin, QWidget *parent) :
+     const QByteArray id(PANEL_SETTINGS);
+     if (QGSettings::isSchemaInstalled(id)) {
+         m_gsettings.reset(new QGSettings(id));
+-        if (m_gsettings->keys().contains(GROUPING_ENABLE)) {
++        m_gsettingKeys = m_gsettings->keys();
++        if (m_gsettingKeys.contains(GROUPING_ENABLE))
+             m_isGrouping = m_gsettings->get(GROUPING_ENABLE).toBool();
+-        }
+-        if (m_gsettings->keys().contains(TASKBAR_BTN_SPAN)) {
++        if (m_gsettingKeys.contains(TASKBAR_BTN_SPAN))
+             m_buttonSpan = m_gsettings->get((TASKBAR_BTN_SPAN)).toInt();
+-        }
+         connect(m_gsettings.get(), &QGSettings::changed, this, [&] (const QString &key) {
+             if (key == TASKBAR_BTN_SPAN) {
+                 m_buttonSpan = m_gsettings->get((TASKBAR_BTN_SPAN)).toInt();
+@@ -80,11 +79,13 @@ UKUITaskBar::UKUITaskBar(IUKUIPanelPlugin *plugin, QWidget *parent) :
+     }
+ 
+     initQuickLaunchApps();
++    //应用黑白名单功能
+     securityControlWatcher();
+     initExistWindows();
+ 
+     connect(kdk::WindowManager::self(), &WindowManager::windowAdded, this, &UKUITaskBar::onWindowAdded);
+     connect(kdk::WindowManager::self(), &WindowManager::windowRemoved, this, &UKUITaskBar::onWindowRemove);
++    connect(kdk::WindowManager::self(), &WindowManager::currentDesktopChanged, this, &UKUITaskBar::onCurrentDesktopChanged);
+ 
+     QDBusConnection::sessionBus().connect(QString(), QString("/taskbar/quicklaunch"), "org.ukui.panel.taskbar", "AddToTaskbar", this, SLOT(pinToTaskbar(QString)));
+     QDBusConnection::sessionBus().connect(QString(), QString("/taskbar/quicklaunch"), "org.ukui.panel.taskbar", "RemoveFromTaskbar", this, SLOT(unpinFromTaskbar(QString)));
+@@ -116,9 +117,9 @@ void UKUITaskBar::securityControlWatcher()
+     if (m_interface->isValid()) {
+         QDBusReply<QString> replay = m_interface->call("get_application_control_mode");
+         m_mode = replay;
+-
+         QDBusReply<QStringList> list = m_interface->call("get_application_control_list");
+         m_controlAppList = list;
++        securityControlApps(m_mode);
+     }
+     QDBusConnection::systemBus().connect(QString("com.kylin.kydevmonit.hedronclient"),
+                                           QString("/com/kylin/kydevmonit/hedron_single"),
+@@ -233,10 +234,10 @@ void UKUITaskBar::pinToTaskbar(QString desktopFileName)
+     connect(group.get(), &UKUITaskGroup::leaveGroup, this, &UKUITaskBar::leaveGroupSlot);
+     group->pinToTaskbar(desktopFileName);
+     group->realign();
+-    group->setVisible(true);
+     m_layout->addWidget(group.get());
+     m_groupList.append(group);
+     saveSettings();
++    group->setVisible(true);
+     this->realign();
+ 
+     getInitCornerMarkValue(group, desktopFileName);
+@@ -312,22 +313,109 @@ void UKUITaskBar::securityControlApps(QString mode)
+         qDebug() << "Whitelist Control App list is :" << m_controlAppList;
+         addWhiteListApp();
+     } else {
+-//        for (UKUITaskGroup * quicklaunch : qAsConst(m_vBtn)) {
+-//            qDebug() << "normal mode need show all btn" << quicklaunch->m_fileName;
+-//            quicklaunch->setVisible(true);
+-//        }
++        for (std::shared_ptr<UKUITaskGroup> group : qAsConst(m_groupList)) {
++            qDebug() << "Normal mode needs show all btn" << group->getDesktopFileName();
++            group->setVisible(true);
++        }
+     }
+ 
+ }
+ 
+ void UKUITaskBar::removeBlackListApp()
+ {
+-
++    for (std::shared_ptr<UKUITaskGroup> group : qAsConst(m_groupList)) {
++        if (m_controlAppList.contains(group->getDesktopFileName())) {
++            qDebug() << "Blacklist mode needs hide:" << group->getDesktopFileName();
++            group->setVisible(false);
++        } else {
++            group->setVisible(true);
++        }
++    }
+ }
+ 
+ void UKUITaskBar::addWhiteListApp()
+ {
++    for (std::shared_ptr<UKUITaskGroup> group : qAsConst(m_groupList)) {
++        if (m_controlAppList.contains(group->getDesktopFileName())) {
++            qDebug() << "Whitelist mode needs show:" << group->getDesktopFileName();
++            group->setVisible(true);
++        } else {
++            group->setVisible(false);
++        }
++    }
++}
+ 
++void UKUITaskBar::onCurrentDesktopChanged()
++{
++    securityControlApps(m_mode);
++    for (auto i : m_groupList) {
++        i->onCurrentDesktopChanged();
++    }
++    this->realign();
++}
++
++QSize UKUITaskBar::calcContextWidgetSize() {
++    IUKUIPanel *panel = m_plugin->panel();
++    unsigned int inVisiblePinnedButtonCount = 0,
++                 inVisibleOpenedButtonCount = 0,
++                 inVisibleGroupCount = 0,
++                 visiblePinnedButtonCount = 0,
++                 visibleOpenedButtonCount = 0,
++                 visibleGroupCount = 0,
++                 allOpenedButtonCount = 0,
++                 allPinnedButtonCount = 0,
++                 allGroupCount = 0;
++    for (auto i : m_groupList) {
++        ++allGroupCount;
++        if (i->isVisible()) {
++            ++visibleGroupCount;
++            for (auto j : i->getButtonsInfo()) {
++                if (j->isVisible()) {
++                    if (j->windowId().toUInt() == 0) {
++                        ++visiblePinnedButtonCount;
++                        ++allPinnedButtonCount;
++                    } else {
++                        ++visibleOpenedButtonCount;
++                        ++allOpenedButtonCount;
++                    }
++                } else {
++                    if (j->windowId().toUInt() == 0) {
++                        ++inVisiblePinnedButtonCount;
++                        ++allPinnedButtonCount;
++                    } else {
++                        ++inVisibleOpenedButtonCount;
++                        ++allOpenedButtonCount;
++                    }
++                }
++            }
++        } else {
++            ++inVisibleGroupCount;
++            if (i->isPinned()) {
++                ++inVisiblePinnedButtonCount;
++                ++allPinnedButtonCount;
++                inVisibleOpenedButtonCount += i->getButtonsInfo().size() - 1;
++                allOpenedButtonCount += i->getButtonsInfo().size() - 1;
++            } else {
++                inVisibleOpenedButtonCount += i->getButtonsInfo().size();
++                allOpenedButtonCount += i->getButtonsInfo().size();
++            }
++        }
++    }
++
++    if (panel->isHorizontal()) {
++        if (m_isGrouping) {
++            return QSize(visibleGroupCount * panel->panelSize(), panel->panelSize());
++        } else {
++            return QSize(visibleOpenedButtonCount * panel->panelSize() * m_buttonSpan
++                       + visiblePinnedButtonCount * panel->panelSize(), panel->panelSize());
++        }
++    } else {
++        if (m_isGrouping) {
++            return QSize(panel->panelSize(), visibleGroupCount * panel->panelSize());
++        } else {
++            return QSize(panel->panelSize(), (visiblePinnedButtonCount + visibleOpenedButtonCount) * panel->panelSize());
++        }
++    }
+ }
+ 
+ void UKUITaskBar::realign()
+@@ -344,20 +432,7 @@ void UKUITaskBar::realign()
+         this->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+         this->setMinimumHeight(panel->panelSize());
+ 
+-        if (m_isGrouping) {
+-            m_contextWidget->setFixedSize(QSize(m_groupList.size() * panel->panelSize(), panel->panelSize()));
+-        } else {
+-            unsigned int openedWindowCount = 0, pinnedWindowCount = 0;
+-            for (auto i : m_groupList) {
+-                if (i->getButtonsStatus() && (i->getButtonsInfo().size() <= 1)) {
+-                    ++pinnedWindowCount;
+-                    continue;
+-                }
+-                openedWindowCount += i->getButtonsInfo().size() - (i->getButtonsStatus() ? 1 : 0);
+-            }
+-            m_contextWidget->setFixedSize(QSize(openedWindowCount * panel->panelSize() * m_buttonSpan
+-                                             + pinnedWindowCount * panel->panelSize(), panel->panelSize()));
+-        }
++        m_contextWidget->setFixedSize(calcContextWidgetSize());
+ 
+         m_layout->setRowCount(panel->lineCount());
+         m_layout->setColumnCount(0);
+@@ -367,24 +442,11 @@ void UKUITaskBar::realign()
+         this->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+         this->setMinimumWidth(panel->panelSize());
+ 
+-        if (m_isGrouping) {
+-            m_contextWidget->setFixedSize(QSize(panel->panelSize(), m_groupList.size() * panel->panelSize()));
+-        } else {
+-            unsigned int openedWindowCount = 0, pinnedWindowCount = 0;
+-            for (auto i : m_groupList) {
+-                if (i->getButtonsStatus() && (i->getButtonsInfo().size() <= 1)) {
+-                    ++pinnedWindowCount;
+-                    continue;
+-                }
+-                openedWindowCount += i->getButtonsInfo().size() - (i->getButtonsStatus() ? 1 : 0);
+-            }
+-            m_contextWidget->setFixedSize(QSize(panel->panelSize(), (openedWindowCount + pinnedWindowCount) * panel->panelSize()));
+-        }
++        m_contextWidget->setFixedSize(calcContextWidgetSize());
+ 
+         m_layout->setRowCount(0);
+         m_layout->setColumnCount(panel->lineCount());
+         qWarning() << "panel->lineCount()" << panel->lineCount();
+-
+     }
+     m_layout->setCellMinimumSize(btnSize);
+     if (m_isGrouping || !m_plugin->panel()->isHorizontal()) {
+@@ -394,6 +456,46 @@ void UKUITaskBar::realign()
+     }
+ }
+ 
++QString UKUITaskBar::tranWinIdToDesktop(WindowId window)
++{
++    QString desktopName;
++    QDBusInterface *ukuiSearchInterface = new QDBusInterface("com.ukui.search.appdb.service",
++                                          "/org/ukui/search/appDataBase/dbManager",
++                                          "org.ukui.search.appDBManager");
++    if (ukuiSearchInterface->isValid()) {
++        QDBusReply<QString> reply = ukuiSearchInterface->call("tranWinIdToDesktopFilePath", QVariant::fromValue(QDBusVariant(window)));
++            if (reply.isValid()) {
++                desktopName = reply.value();
++            } else {
++                qDebug() << ukuiSearchInterface->lastError();
++            }
++    }
++    if (desktopName.isEmpty()) {
++        desktopName = tranClassNameToDesktop(window);
++    }
++    return desktopName;
++}
++
++QString UKUITaskBar::tranClassNameToDesktop(WindowId window)
++{
++    QDBusInterface iface(UKUI_PANEL_DAEMON,
++                         UKUI_PANEL_DAEMON_PATH,
++                         UKUI_PANEL_DAEMON_INTERFACE,
++                         QDBusConnection::sessionBus());
++    if (!iface.isValid()) {
++        qDebug() << "Invalid Interface:" << iface.lastError();
++        return "";
++    }
++    QDBusReply<QString> reply = iface.call(UKUI_PANEL_DAEMON_METHOD, window.toInt());
++    if (!reply.isValid()) {
++        qDebug() << "Invalid QDBusReply:" << reply.error();
++        return "";
++    }
++    QString processExeName = reply.value();
++    qDebug() << __func__ << processExeName;
++    return processExeName;
++}
++
+ void UKUITaskBar::wheelEvent(QWheelEvent *event)
+ {
+     IUKUIPanel *panel = m_plugin->panel();
+@@ -433,7 +535,7 @@ void UKUITaskBar::mouseMoveEvent(QMouseEvent *event)
+     if (m_contextWidget->geometry().contains(mapToParent(event->pos())) && m_canDragging) {
+ 
+         UKUITaskButton *taskbutton = static_cast<UKUITaskButton*>(childAt(event->pos()));
+-        if (!taskbutton)
++        if (!taskbutton || !taskbutton->objectName().contains("UKUITaskButton"))
+             return;
+         UKUITaskGroup* taskgroup = static_cast<UKUITaskGroup*>(taskbutton->parentWidget());
+ 
+@@ -566,6 +668,7 @@ void UKUITaskBar::onWindowAdded(const WindowId& window)
+ {
+     if (acceptWindow(window)) {
+         const QString groupName = kdk::WindowManager::getWindowGroup(window);
++        const QString desktopFileName = tranWinIdToDesktop(window);
+         qDebug() << "Add window id is :" << window << groupName;
+         m_windowId2GroupName.insert(window, groupName);
+ 
+@@ -574,7 +677,10 @@ void UKUITaskBar::onWindowAdded(const WindowId& window)
+             return;
+         }
+         for (int i = 0; i < m_groupList.size(); i++) {
+-            if (m_groupList.at(i)->getGroupName() == groupName) {
++            if (!m_groupList.at(i)->getGroupName().isEmpty() && m_groupList.at(i)->getGroupName() != groupName) {
++                continue;
++            }
++            if (m_groupList.at(i)->getGroupName() == groupName && groupName != "kylin-kmre-window") {
+                 qDebug() << "this app has been opened";
+                 m_groupList.at(i)->addWindow(window);
+                 if(m_groupList.at(i)->isHaveCornerMark()) {
+@@ -582,8 +688,8 @@ void UKUITaskBar::onWindowAdded(const WindowId& window)
+                 }
+                 this->realign();
+                 return;
+-            } else if (m_groupList.at(i)->getDesktopFileName() == m_groupList.at(i)->tranWinIdToDesktop(window)
+-                       && m_groupList.at(i)->tranWinIdToDesktop(window) != "") {
++            } else if (m_groupList.at(i)->getDesktopFileName() == desktopFileName
++                       && desktopFileName != "" && m_groupList.at(i)->isPinned()) {
+                 m_groupList.at(i)->addWindow(window);
+                 if(m_groupList.at(i)->isHaveCornerMark()) {
+                     m_groupList.at(i)->appsCornerMarkChangedSlot(m_groupList.at(i)->getDesktopFileName(), m_groupList.at(i)->getKbadge()->value());
+@@ -594,43 +700,47 @@ void UKUITaskBar::onWindowAdded(const WindowId& window)
+             }
+         }
+         std::shared_ptr<UKUITaskGroup> group(new UKUITaskGroup(groupName, "", this));
+-        group->setDesktopFileName(group->tranWinIdToDesktop(window));
++        group->setDesktopFileName(desktopFileName);
+         connect(group.get(), &UKUITaskGroup::pinToTaskbarSignal, this, &UKUITaskBar::pinToTaskbar);
+         connect(group.get(), &UKUITaskGroup::unpinFromTaskbarSignal, this, &UKUITaskBar::unpinFromTaskbar, Qt::QueuedConnection);
+         connect(group.get(), &UKUITaskGroup::enterGroup, this, &UKUITaskBar::enterGroupSlot);
+         connect(group.get(), &UKUITaskGroup::leaveGroup, this, &UKUITaskBar::leaveGroupSlot);
+ 
+         group->realign();
+-        group->setVisible(true);
+         group->addWindow(window);
+         m_layout->addWidget(group.get());
+         m_groupList.append(group);
++        group->setVisible(true);
+         this->realign();
+     }
+ }
+ 
+ void UKUITaskBar::onWindowRemove(const WindowId& window)
+ {
+-    qDebug() << "Remove window id is :" << window;
++    qDebug() << "Remove window id is :" << window << m_windowId2GroupName.value(window);
+     const QString groupName = m_windowId2GroupName.value(window);
+ 
+     for (int i = 0; i < m_groupList.size(); i++) {
+-        if (m_groupList.at(i)->getGroupName() == groupName) {
++        if (m_groupList.at(i)->getGroupName() == "kylin-kmre-window"
++                && m_groupList.at(i)->getButtonsInfo().keys().contains(window)) {
++            m_groupList.at(i)->removeWindow(window);
++        }
++        if (m_groupList.at(i)->getGroupName() == groupName && groupName != "kylin-kmre-window") {
+             m_groupList.at(i)->removeWindow(window);
+ 
+-            if(m_groupList.at(i)->getButtonsStatus() && m_groupList.at(i)->isHaveCornerMark()) {
++            if(m_groupList.at(i)->isPinned() && m_groupList.at(i)->isHaveCornerMark()) {
+                 m_groupList.at(i)->appsCornerMarkChangedSlot(m_groupList.at(i)->getDesktopFileName(), m_groupList.at(i)->getKbadge()->value());
+             }
++        }
+ 
+-            if (m_groupList.at(i)->getButtonsInfo().size() == 0) {
+-                m_layout->removeWidget(m_groupList.at(i).get());
+-                m_groupList.removeAt(i);
+-            }
+-            m_windowId2GroupName.remove(window);
+-            this->realign();
+-            return;
++        if (m_groupList.at(i)->getButtonsInfo().size() == 0) {
++            m_layout->removeWidget(m_groupList.at(i).get());
++            m_groupList.removeAt(i);
+         }
+     }
++    m_windowId2GroupName.remove(window);
++    this->realign();
++    return;
+ }
+ 
+ void UKUITaskBar::saveSettings()
+@@ -641,7 +751,7 @@ void UKUITaskBar::saveSettings()
+     int size = m_layout->count();
+     for (int j = 0; j < size; ++j) {
+         UKUITaskGroup *pinBtn = qobject_cast<UKUITaskGroup*>(m_layout->itemAt(j)->widget());
+-        if (!pinBtn || !pinBtn->getButtonsStatus()) {
++        if (!pinBtn || !pinBtn->isPinned()) {
+             continue;
+         }
+         QMap<QString, QVariant> map;
+diff --git a/plugin-taskbar/ukuitaskbar.h b/plugin-taskbar/ukuitaskbar.h
+index 2ac963a..ccd46f4 100644
+--- a/plugin-taskbar/ukuitaskbar.h
++++ b/plugin-taskbar/ukuitaskbar.h
+@@ -55,10 +55,13 @@ public:
+     void removeBlackListApp();
+     void addWhiteListApp();
+     void realign();
++    QString tranWinIdToDesktop(WindowId window);
++    QString tranClassNameToDesktop(WindowId window);
+     bool acceptWindow(const WindowId& window);
+     void saveSettings();
+     void appsUnistallWatcher();
+     void directoryUpdated(const QString &path);
++    QSize calcContextWidgetSize();
+     //固定到任务栏事件埋点
+     void pinToTaskbarEvent(QString applicationName);
+ 
+@@ -79,11 +82,13 @@ public Q_SLOTS:
+     void unpinFromTaskbar(QString desktopFileName);
+     void enterGroupSlot(QList<WindowId> winIdList, QString groupName, int x, int y);
+     void leaveGroupSlot(QString groupName);
++    void onCurrentDesktopChanged();
+ 
+ private:
+     std::unique_ptr<QWidget> m_contextWidget;
+     std::unique_ptr<UKUi::GridLayout> m_layout;
+     std::unique_ptr<QGSettings> m_gsettings;
++    QStringList m_gsettingKeys;
+     QDBusInterface *m_interface;
+     QString m_mode;
+     QStringList m_controlAppList;
+diff --git a/plugin-taskbar/ukuitaskbutton.cpp b/plugin-taskbar/ukuitaskbutton.cpp
+index 72086e5..5b1ea15 100644
+--- a/plugin-taskbar/ukuitaskbutton.cpp
++++ b/plugin-taskbar/ukuitaskbutton.cpp
+@@ -32,6 +32,7 @@ UKUITaskButton::UKUITaskButton(const WindowId window, const QString desktopFile,
+     m_desktopFileName(desktopFile),
+     m_parent(parent)
+ {
++    this->setObjectName("UKUITaskButton-" + desktopFile);
+     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+     setMinimumWidth(1);
+     setMinimumHeight(1);
+@@ -40,7 +41,6 @@ UKUITaskButton::UKUITaskButton(const WindowId window, const QString desktopFile,
+     setProperty("useButtonPalette",true);
+     setAutoRaise(true);
+     setSystemStyle();
+-    setStyle(new CustomStyle());
+     const QByteArray styleId(ORG_UKUI_STYLE);
+     if (QGSettings::isSchemaInstalled(styleId)) {
+         m_styleGsettings.reset(new QGSettings(styleId));
+@@ -282,7 +282,10 @@ void UKUITaskButton::quickLaunchAction()
+ {
+     XdgDesktopFile xdg;
+     if (xdg.load(m_desktopFileName)) {
+-        QString appName = xdg.localizedValue("Name").toString();
++        QString appName = xdg.localizedValue("Name[" + QLocale::system().name() + "]").toString();
++        if (appName.isEmpty()) {
++            appName = xdg.localizedValue("Name").toString();
++        }
+         QIcon appIcon = QIcon::fromTheme(xdg.localizedValue("Icon").toString());
+ 
+         if (appIcon.isNull()) {
+@@ -296,7 +299,9 @@ void UKUITaskButton::quickLaunchAction()
+         m_act->setText(appName);
+         m_act->setIcon(appIcon);
+         m_act->setData(xdg.fileName());
+-        this->setIcon(appIcon);
++        if (this->icon().isNull()) {
++            this->setIcon(appIcon);
++        }
+         this->setIconSize(QSize(m_iconSize, m_iconSize));
+         connect(m_act.get(), &QAction::triggered, this, [this](){
+             execAction();
+@@ -467,12 +472,18 @@ void UKUITaskButton::contextMenuEvent(QContextMenuEvent *e)
+     QMenu *rightMenu = new QMenu(this);
+     rightMenu->setAttribute(Qt::WA_DeleteOnClose);
+ 
+-    //desktop文件无法解析或不存在，右键菜单仅显示退出
++    //desktop文件无法解析,不存在或者NoDisplay值为true，右键菜单仅显示退出
+     XdgDesktopFile xdg;
+     if (!xdg.load(m_desktopFileName) || m_desktopFileName.isEmpty()) {
++        qDebug() << "Can't load desktop:" << m_desktopFileName;
+         rightMenuCloseAction(rightMenu, e->pos());
+         return;
+     }
++    if (xdg.localizedValue("NoDisplay").toBool()) {
++            qDebug() << "NoDisplay:" << xdg.localizedValue("NoDisplay").toBool();
++            rightMenuCloseAction(rightMenu, e->pos());
++            return;
++    }
+     quickLaunchAction();
+ 
+     rightMenu->addAction(m_act.get());
+diff --git a/plugin-taskbar/ukuitaskgroup.cpp b/plugin-taskbar/ukuitaskgroup.cpp
+index 6554276..1d4e7eb 100644
+--- a/plugin-taskbar/ukuitaskgroup.cpp
++++ b/plugin-taskbar/ukuitaskgroup.cpp
+@@ -36,6 +36,7 @@ UKUITaskGroup::UKUITaskGroup(const QString &groupName, const QString & desktopFi
+     m_desktopFileName(desktopFileName),
+     m_parent(parent)
+ {
++    this->setObjectName("UKUITaskGroup-" + desktopFileName);
+     m_layout.reset(new UKUi::GridLayout(this));
+     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+     realign();
+@@ -46,20 +47,15 @@ UKUITaskGroup::UKUITaskGroup(const QString &groupName, const QString & desktopFi
+     const QByteArray id(PANEL_SETTINGS);
+     if (QGSettings::isSchemaInstalled(id)) {
+         m_gsettings.reset(new QGSettings(id));
+-
+-        if (m_gsettings->keys().contains(GROUPING_ENABLE)) {
++        m_gsettingKeys = m_gsettings->keys();
++        if (m_gsettingKeys.contains(GROUPING_ENABLE))
+             m_isGrouping = m_gsettings->get(GROUPING_ENABLE).toBool();
+-        }
+-        if (m_gsettings->keys().contains(PANEL_POSITION_KEY)) {
++        if (m_gsettingKeys.contains(PANEL_POSITION_KEY))
+             m_panelPosition = m_gsettings->get(PANEL_POSITION_KEY).toInt();
+-        }
+-        if (m_gsettings->keys().contains(PANEL_SIZE_KEY)) {
++        if (m_gsettingKeys.contains(PANEL_SIZE_KEY))
+             m_panelSize = m_gsettings->get(PANEL_SIZE_KEY).toInt();
+-        }
+-        if (m_gsettings->keys().contains(TASKBAR_BTN_SPAN)) {
++        if (m_gsettingKeys.contains(TASKBAR_BTN_SPAN))
+             m_buttonsSpan = m_gsettings->get((TASKBAR_BTN_SPAN)).toInt();
+-        }
+-
+         connect(m_gsettings.get(), &QGSettings::changed, this, [&] (const QString &key) {
+             if (key == TASKBAR_BTN_SPAN) {
+                 m_buttonsSpan = m_gsettings->get((TASKBAR_BTN_SPAN)).toInt();
+@@ -86,9 +82,6 @@ UKUITaskGroup::UKUITaskGroup(const QString &groupName, const QString & desktopFi
+ 
+     m_timer->setTimerType(Qt::PreciseTimer);
+     connect(m_timer, &QTimer::timeout, this, &UKUITaskGroup::timeToEmit);
+-
+-    connect(kdk::WindowManager::self(), &WindowManager::currentDesktopChanged, this, &UKUITaskGroup::onCurrentDesktopChanged);
+-
+ }
+ 
+ UKUITaskGroup::~UKUITaskGroup()
+@@ -118,7 +111,7 @@ QMap<WindowId, std::shared_ptr<UKUITaskButton> > UKUITaskGroup::getButtonsInfo()
+     return m_buttonsMap;
+ }
+ 
+-bool UKUITaskGroup::getButtonsStatus()
++bool UKUITaskGroup::isPinned()
+ {
+     return m_isPinned;
+ }
+@@ -142,8 +135,8 @@ void UKUITaskGroup::addWindow(WindowId window)
+         emit leaveGroup(groupName);
+     });
+ 
+-    btn->setDesktopFileName(tranWinIdToDesktop(window));
+-    qDebug() << tranWinIdToDesktop(window);
++    btn->setDesktopFileName(m_desktopFileName);
++    qDebug() << btn->desktopFileName();
+     btn->onButtonsStatusChanged(m_isPinned);
+     m_buttonsMap.insert(window, btn);
+     if (btn->isOnCurrentDesktop()) {
+@@ -171,7 +164,7 @@ void UKUITaskGroup::removeWindow(WindowId window)
+     changeButtonsCount();
+     calculGroupSize();
+     //固定且所有打开窗口已关闭，则显示出固定按钮
+-    if (m_isPinned && m_currentDesktopWindowIdList.size() == 0) {
++    if (isOnlyPinned()) {
+         m_buttonsMap.begin().value()->setVisible(true);
+     } else if (m_currentDesktopWindowIdList.isEmpty()) {
+         this->setVisible(false);
+@@ -183,7 +176,7 @@ void UKUITaskGroup::changeButtonsCount()
+     for (WindowId window : qAsConst(m_currentDesktopWindowIdList)) {
+         m_buttonsMap.value(window)->onButtonsCountChanged(m_currentDesktopWindowIdList.size());
+     }
+-    if (m_isPinned && m_currentDesktopWindowIdList.size() == 0) {
++    if (isOnlyPinned()) {
+         m_buttonsMap.begin().value()->onButtonsCountChanged(0);
+     }
+ }
+@@ -193,10 +186,15 @@ bool UKUITaskGroup::isHorizontalPanel()
+     return m_panelPosition == PanelPosition::Bottom || m_panelPosition == PanelPosition::Top;
+ }
+ 
++bool UKUITaskGroup::isOnlyPinned()
++{
++    return m_isPinned && m_currentDesktopWindowIdList.isEmpty();
++}
++
+ void UKUITaskGroup::refreshButtonsVisible()
+ {
+     //只固定无打开，保持不变；
+-    if (m_isPinned && m_currentDesktopWindowIdList.size() == 0) {
++    if (isOnlyPinned()) {
+         return;
+     }
+ 
+@@ -241,7 +239,7 @@ void UKUITaskGroup::pinToTaskbar(QString desktopFileName)
+     }
+ 
+     std::shared_ptr<UKUITaskButton> pinBtn(new UKUITaskButton(0, desktopFileName));
+-//    connect(pinBtn.get(), &UKUITaskButton::unPinFromTaskbar, this, &UKUITaskGroup::unpinFromTaskbar);
++    connect(pinBtn.get(), &UKUITaskButton::pinToTaskbar, this, [&](){ emit pinToTaskbarSignal(m_desktopFileName);});
+     connect(pinBtn.get(), &UKUITaskButton::unPinFromTaskbar, this, [&](){ emit unpinFromTaskbarSignal(m_desktopFileName);});
+     connect(pinBtn.get(), &UKUITaskButton::clicked, this, [&](){
+         if (pinBtn)
+@@ -401,47 +399,6 @@ void UKUITaskGroup::changeButtonsSize()
+     }
+ }
+ 
+-QString UKUITaskGroup::tranWinIdToDesktop(WindowId window)
+-{
+-    QString desktopName;
+-    QDBusInterface *ukuiSearchInterface = new QDBusInterface("com.ukui.search.appdb.service",
+-                                          "/org/ukui/search/appDataBase/dbManager",
+-                                          "org.ukui.search.appDBManager");
+-    if (ukuiSearchInterface->isValid()) {
+-        QDBusReply<QString> reply = ukuiSearchInterface->call("tranWinIdToDesktopFilePath", QVariant::fromValue(QDBusVariant(window)));
+-            if (reply.isValid()) {
+-                desktopName = reply.value();
+-            } else {
+-                qDebug() << ukuiSearchInterface->lastError();
+-            }
+-    }
+-    if (desktopName.isEmpty()) {
+-        desktopName = tranClassNameToDesktop(window);
+-    }
+-    return desktopName;
+-}
+-
+-QString UKUITaskGroup::tranClassNameToDesktop(WindowId window)
+-{
+-    QDBusInterface iface(UKUI_PANEL_DAEMON,
+-                         UKUI_PANEL_DAEMON_PATH,
+-                         UKUI_PANEL_DAEMON_INTERFACE,
+-                         QDBusConnection::sessionBus());
+-    if (!iface.isValid()) {
+-        qDebug() << "Invalid Interface:" << iface.lastError();
+-        return "";
+-    }
+-    QDBusReply<QString> reply = iface.call(UKUI_PANEL_DAEMON_METHOD, window.toInt());
+-    if (!reply.isValid()) {
+-        qDebug() << "Invalid QDBusReply:" << reply.error();
+-        return "";
+-    }
+-    QString processExeName = reply.value();
+-    qDebug() << processExeName;
+-    return processExeName;
+-
+-}
+-
+ void UKUITaskGroup::realign()
+ {
+     calculGroupSize();
+@@ -501,6 +458,7 @@ void UKUITaskGroup::enterEvent(QEvent *e)
+ 
+     if (m_isGrouping && !m_currentDesktopWindowIdList.isEmpty()) {
+         qDebug() << "all windows' id in this group is :" << m_currentDesktopWindowIdList;
++        this->setToolTip("");
+         m_event = e;
+         if (m_timer->isActive()) {
+             m_timer->stop();
+@@ -571,6 +529,8 @@ void UKUITaskGroup::onCurrentDesktopChanged()
+         if (i.value()->isOnCurrentDesktop()) {
+             m_currentDesktopWindowIdList.append(i.key());
+             i.value()->setVisible(true);
++        } else {
++            i.value()->setVisible(false);
+         }
+     }
+ 
+@@ -598,6 +558,11 @@ void UKUITaskGroup::onCurrentDesktopChanged()
+     if(!m_currentDesktopWindowIdList.isEmpty() && !m_isPinned) {
+         this->setVisible(true);
+     }
++    changeButtonsSize();
++    setCornerMarkSize();
++    for (WindowId window : qAsConst(m_currentDesktopWindowIdList)) {
++        setButtonsStyle(m_buttonsMap.value(window));
++    }
+     realign();
+ }
+ 
+diff --git a/plugin-taskbar/ukuitaskgroup.h b/plugin-taskbar/ukuitaskgroup.h
+index 9f5658a..0205b78 100644
+--- a/plugin-taskbar/ukuitaskgroup.h
++++ b/plugin-taskbar/ukuitaskgroup.h
+@@ -51,19 +51,18 @@ public:
+     QString getDesktopFileName();
+     void setDesktopFileName(QString desktopFileName);
+     QMap<WindowId, std::shared_ptr<UKUITaskButton>> getButtonsInfo();
+-    bool getButtonsStatus();
++    bool isPinned();
+     void addWindow(WindowId window);
+     void removeWindow(WindowId window);
+     void changeButtonsCount();
+     bool isHorizontalPanel();
++    bool isOnlyPinned();
+     void refreshButtonsVisible();
+     void setButtonsStyle(std::shared_ptr<UKUITaskButton> btn);
+     void changeButtonsStatus();
+     void onExpandModeChanged(bool isGrouping);
+     void calculGroupSize();
+     void changeButtonsSize();
+-    QString tranWinIdToDesktop(WindowId window);
+-    QString tranClassNameToDesktop(WindowId window);
+     void realign();
+ 
+     bool isHaveCornerMark();
+@@ -99,6 +98,7 @@ private:
+     QMap<WindowId, std::shared_ptr<UKUITaskButton>> m_buttonsMap;
+     QList<WindowId> m_currentDesktopWindowIdList;
+     std::unique_ptr<QGSettings> m_gsettings;
++    QStringList m_gsettingKeys;
+     std::unique_ptr<UKUi::GridLayout> m_layout;
+     int m_panelPosition;
+     int m_panelSize;
+diff --git a/plugin-taskbar/window-thumbnail/CMakeLists.txt b/plugin-taskbar/window-thumbnail/CMakeLists.txt
+index cdf8120..a85651d 100644
+--- a/plugin-taskbar/window-thumbnail/CMakeLists.txt
++++ b/plugin-taskbar/window-thumbnail/CMakeLists.txt
+@@ -19,6 +19,29 @@ find_package(Qt5WaylandClient)
+ find_package(PlasmaWaylandProtocols 1.6 REQUIRED)
+ 
+ find_package(ECM ${KF5_MIN_VERSION} REQUIRED NO_MODULE)
++find_package(XCB MODULE COMPONENTS XCB COMPOSITE DAMAGE SHAPE XFIXES RENDER)
++message("XCB:"${X11_FOUND}, ${XCB_XCB_FOUND}, ${XCB_COMPOSITE_FOUND}, ${XCB_DAMAGE_FOUND})
++if(X11_FOUND AND XCB_XCB_FOUND)
++    set(HAVE_X11 1)
++endif()
++if(HAVE_X11 AND XCB_COMPOSITE_FOUND AND XCB_DAMAGE_FOUND)
++    set(HAVE_XCB_COMPOSITE 1)
++endif()
++
++find_package(OpenGL)
++find_package(EGL MODULE)
++message("EGL:"${EGL_FOUND})
++if (${EGL_FOUND})
++    set(HAVE_EGL 1)
++endif()
++message("OPENGL:"${OPENGL_FOUND},${Qt5Gui_OPENGL_IMPLEMENTATION})
++if(OPENGL_FOUND AND (${Qt5Gui_OPENGL_IMPLEMENTATION} STREQUAL "GL"))
++    set(HAVE_GLX ${HAVE_X11})
++else()
++    set(HAVE_GLX 0)
++endif()
++message("MACRO:"${HAVE_X11},${HAVE_XCB_COMPOSITE},${HAVE_EGL},${HAVE_GLX})
++
+ set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH} ${CMAKE_SOURCE_DIR}/cmake)
+ include(FindQtWaylandScanner)
+ 
+diff --git a/plugin-taskbar/window-thumbnail/x-window-thumbnail.cpp b/plugin-taskbar/window-thumbnail/x-window-thumbnail.cpp
+index 224ebcf..2d29dd9 100644
+--- a/plugin-taskbar/window-thumbnail/x-window-thumbnail.cpp
++++ b/plugin-taskbar/window-thumbnail/x-window-thumbnail.cpp
+@@ -25,11 +25,9 @@
+ #include <QOpenGLContext>
+ #include <QQuickWindow>
+ #include <QRunnable>
+-
++#include <QSGSimpleRectNode>
+ // X11
+-#if HAVE_XCB_COMPOSITE
+-#include <QX11Info>
+-#include <xcb/composite.h>
++
+ #if HAVE_GLX
+ #include <GL/glx.h>
+ typedef void (*glXBindTexImageEXT_func)(Display *dpy, GLXDrawable drawable,
+@@ -41,7 +39,7 @@ typedef EGLImageKHR(*eglCreateImageKHR_func)(EGLDisplay, EGLContext, EGLenum, EG
+ typedef EGLBoolean(*eglDestroyImageKHR_func)(EGLDisplay, EGLImageKHR);
+ typedef GLvoid(*glEGLImageTargetTexture2DOES_func)(GLenum, GLeglImageOES);
+ #endif // HAVE_EGL
+-#endif
++#include <X11/Xlib.h>
+ 
+ #include <cstdlib>
+ 
+@@ -500,6 +498,75 @@ void XWindowThumbnail::bindEGLTexture()
+     resetDamaged();
+ }
+ #endif // HAVE_EGL
++
++QImage XWindowThumbnail::convertToQImage(XImage* ximage)
++{
++    QImage::Format format = QImage::Format_ARGB32_Premultiplied;
++    if (ximage->depth == 24)
++        format = QImage::Format_RGB32;
++    else if (ximage->depth == 16)
++        format = QImage::Format_RGB16;
++
++    QImage image = QImage(reinterpret_cast<uchar*>(ximage->data),
++                          ximage->width, ximage->height,
++                          ximage->bytes_per_line, format).copy();
++
++    // 大端还是小端?
++    if ((QSysInfo::ByteOrder == QSysInfo::LittleEndian && ximage->byte_order == MSBFirst)
++            || (QSysInfo::ByteOrder == QSysInfo::BigEndian && ximage->byte_order == LSBFirst)) {
++
++        for (int i = 0; i < image.height(); i++) {
++            if (ximage->depth == 16) {
++                ushort* p = reinterpret_cast<ushort*>(image.scanLine(i));
++                ushort* end = p + image.width();
++                while (p < end) {
++                    *p = ((*p << 8) & 0xff00) | ((*p >> 8) & 0x00ff);
++                    p++;
++                }
++            } else {
++                uint* p = reinterpret_cast<uint*>(image.scanLine(i));
++                uint* end = p + image.width();
++                while (p < end) {
++                    *p = ((*p << 24) & 0xff000000) | ((*p << 8) & 0x00ff0000)
++                         | ((*p >> 8) & 0x0000ff00) | ((*p >> 24) & 0x000000ff);
++                    p++;
++                }
++            }
++        }
++    }
++
++    // 修复alpha通道
++    if (format == QImage::Format_RGB32) {
++        QRgb* p = reinterpret_cast<QRgb*>(image.bits());
++        for (int y = 0; y < ximage->height; ++y) {
++            for (int x = 0; x < ximage->width; ++x)
++                p[x] |= 0xff000000;
++            p += ximage->bytes_per_line / 4;
++        }
++    }
++
++    return image;
++}
++bool XWindowThumbnail::xlibWindowToTexture(WindowTextureNode *textureNode)
++{
++    XWindowAttributes attr;
++    Display *display = QX11Info::display();
++
++    XGetWindowAttributes(display, m_winId, &attr);
++    XImage *image = XGetImage(display, m_winId, 0, 0, attr.width, attr.height, 0xffffffff, ZPixmap);
++
++    if (image) {
++        QImage thumbnail = convertToQImage(image);
++        XDestroyImage(image);
++
++        textureNode->reset(window()->createTextureFromImage(thumbnail, QQuickWindow::TextureCanUseAtlas));
++        return true;
++    }
++
++    qDebug() << "[Warning]: No window thumbnails from X.";
++    return false;
++}
++
+ #endif // HAVE_XCB_COMPOSITE
+ 
+ void XWindowThumbnail::windowToTexture(WindowTextureNode *textureNode)
+@@ -532,6 +599,10 @@ void XWindowThumbnail::windowToTexture(WindowTextureNode *textureNode)
+         fallbackToIcon = !xcbWindowToTextureEGL(textureNode);
+     }
+ #endif // HAVE_EGL
++    if (fallbackToIcon) {
++        // incase both GLX and EGL are unavailable or KWin compositor is not opengl.
++        fallbackToIcon = !xlibWindowToTexture(textureNode);
++    }
+     if (fallbackToIcon) {
+         // just for safety to not crash
+         iconToTexture(textureNode);
+diff --git a/plugin-taskbar/window-thumbnail/x-window-thumbnail.h b/plugin-taskbar/window-thumbnail/x-window-thumbnail.h
+index 6851635..680c7fa 100644
+--- a/plugin-taskbar/window-thumbnail/x-window-thumbnail.h
++++ b/plugin-taskbar/window-thumbnail/x-window-thumbnail.h
+@@ -20,9 +20,6 @@
+ #define PLASMA_WINDOWTHUMBNAIL_H
+ 
+ #define HAVE_XCB_COMPOSITE 1
+-#define HAVE_X11 1
+-#define HAVE_EGL 1
+-#define HAVE_GLX 1
+ 
+ #include <cstdint>
+ 
+@@ -34,8 +31,14 @@
+ #include <QWindow>
+ // xcb
+ #if HAVE_XCB_COMPOSITE
++#include <QX11Info>
++#include <xcb/composite.h>
++#include <X11/Xutil.h>
++#include <X11/Xlib.h>
+ #include <xcb/damage.h>
+-
++#ifdef Bool
++#undef Bool
++#endif
+ #if HAVE_EGL
+ #include <EGL/egl.h>
+ #include <EGL/eglext.h>
+@@ -152,6 +155,9 @@ private:
+     QFunctionPointer m_eglDestroyImageKHR;
+     QFunctionPointer m_glEGLImageTargetTexture2DOES;
+ #endif // HAVE_EGL
++    // incase that both GLX and EGL are unavailable.
++    QImage convertToQImage(XImage* ximage);
++    bool xlibWindowToTexture(WindowTextureNode *textureNode);
+ #endif
+ };
+ 
+diff --git a/plugin-taskbar/windowThumbnailView.cpp b/plugin-taskbar/windowThumbnailView.cpp
+index 9da9202..1c5833a 100644
+--- a/plugin-taskbar/windowThumbnailView.cpp
++++ b/plugin-taskbar/windowThumbnailView.cpp
+@@ -35,6 +35,7 @@
+ #include <QMenu>
+ #include <QDebug>
+ #include <QPainterPath>
++#include "../panel/common/common.h"
+ 
+ #define NORMAL_WIDTH 272
+ #define NORMAL_HEIGHT 192
+@@ -59,6 +60,20 @@ ThumbnailView::ThumbnailView(QWindow *parent)
+     setSource(QUrl("qrc:/qml/thumbnailView.qml"));
+ 
+     connect(ThumbnailModel::instance(), &ThumbnailModel::updateWinIdList, this, &ThumbnailView::setViewModel);
++    //预览图监听主题圆角
++    const QByteArray styleId(ORG_UKUI_STYLE);
++    if (QGSettings::isSchemaInstalled(styleId)) {
++        m_styleGsettings.reset(new QGSettings(styleId));
++        if (m_styleGsettings->keys().contains(WINDOW_RADIUS)) {
++            m_windowRadius = m_styleGsettings->get(WINDOW_RADIUS).toInt();
++            connect(m_styleGsettings.get(), &QGSettings::changed, this, [=] (const QString &key) {
++                if (key == WINDOW_RADIUS) {
++                    int radius = m_styleGsettings->get(WINDOW_RADIUS).toInt();
++                    setRadius(radius);
++                }
++            });
++        }
++    }
+ }
+ 
+ bool ThumbnailView::event(QEvent *event)
+@@ -94,7 +109,7 @@ void ThumbnailView::setViewVisible(const bool &viewVisible)
+ {
+     m_viewShow = viewVisible;
+ 
+-    if (!m_menuVisible && !m_viewShow) {
++    if (!m_menuVisible && !m_viewShow && !geometry().contains(QCursor::pos())) {
+         KWindowEffects::enableBlurBehind(this->winId(), false, QRegion());
+         hide();
+         sendCloseSigToKWin();
+@@ -145,6 +160,17 @@ void ThumbnailView::setShowHorizontalView(bool state)
+     Q_EMIT showHorizontalViewChanged(m_isHorizontal);
+ }
+ 
++int ThumbnailView::radius()
++{
++    return m_windowRadius;
++}
++
++void ThumbnailView::setRadius(int radius)
++{
++    m_windowRadius = m_isShowList ? (radius < 8 ? radius : 8) : radius;
++    Q_EMIT radiusChanged(m_windowRadius);
++}
++
+ QSize ThumbnailView::windowSize(const int &index)
+ {
+     QVector<QSize> windowsSize = calculateWindowsSize(m_viewModel);
+diff --git a/plugin-taskbar/windowThumbnailView.h b/plugin-taskbar/windowThumbnailView.h
+index 8784c26..c6c9252 100644
+--- a/plugin-taskbar/windowThumbnailView.h
++++ b/plugin-taskbar/windowThumbnailView.h
+@@ -25,6 +25,7 @@
+ #include <QObject>
+ #include <QQuickView>
+ #include <QWindow>
++#include <QGSettings>
+ 
+ #include "windowThumbnailModel.h"
+ 
+@@ -43,6 +44,7 @@ class ThumbnailView : public QQuickView
+     Q_PROPERTY(QList<QVariant> viewModel READ viewModel WRITE setViewModel NOTIFY viewModelChanged)
+     Q_PROPERTY(bool isShowByList READ isShowByList WRITE setShowByList NOTIFY showByListChanged)
+     Q_PROPERTY(bool isShowHorizontalView READ isShowHorizontalView WRITE setShowHorizontalView NOTIFY showHorizontalViewChanged)
++    Q_PROPERTY(int radius READ radius WRITE setRadius NOTIFY radiusChanged)
+ 
+ public:
+     explicit ThumbnailView(QWindow *parent = nullptr);
+@@ -58,6 +60,8 @@ public:
+     void setShowByList(bool state);
+     bool isShowHorizontalView();
+     void setShowHorizontalView(bool state);
++    int radius();
++    void setRadius(int radius);
+     void setViewPosition(PanelPositionType position, int panelSize, int x, int y);
+     void updataWindowRegion();
+ 
+@@ -85,6 +89,7 @@ private:
+     QList<QVariant> m_viewModel;
+     bool m_isShowList = false;
+     bool m_isHorizontal = true;
++    int m_windowRadius = 12;
+     int m_totalLenth;
+     int m_panelSize = 24;
+     QPoint m_viewPoint;
+@@ -94,12 +99,15 @@ private:
+     QVector<QSize> m_mprisWinSize;
+     bool m_mprisFlag = false;
+ 
++    std::unique_ptr<QGSettings> m_styleGsettings;
++
+ Q_SIGNALS:
+     void viewVisibleChanged(bool viewVisible);
+     void menuVisibleChanged(bool m_menuVisible);
+     void viewModelChanged(QList<QVariant> viewModel);
+     void showByListChanged(bool state);
+     void showHorizontalViewChanged(bool state);
++    void radiusChanged(int radius);
+ };
+ 
+ #endif // THUMBNAILVIEW_H
