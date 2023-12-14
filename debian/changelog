@@ -1,3 +1,10 @@
+ukui-panel (4.10.0.0-ok2.5) nile; urgency=medium
+
+  * no change. rebuild
+  * 
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Thu, 14 Dec 2023 15:45:24 +0800
+
 ukui-panel (4.10.0.0-ok2.4) nile; urgency=medium
 
   * bug:无
