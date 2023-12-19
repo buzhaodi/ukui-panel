@@ -48,7 +48,8 @@ Item {
         anchors.verticalCenter: backgroud.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         useStyleTransparency: false
-        paletteRole: Items.Theme.Highlight
+        paletteRole: hasActiveWindow? Items.Theme.Highlight : Items.Theme.BrightText
+        alpha: hasActiveWindow? 1 : 0.3
         Behavior on width {
             NumberAnimation { duration: 200 }
         }

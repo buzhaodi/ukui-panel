@@ -35,6 +35,14 @@ WaylandWindowManager::WaylandWindowManager(QObject *parent) : AbstractWindowMana
     QObject::connect(m_registry, &KWayland::Client::Registry::plasmaWindowManagementAnnounced, [&](quint32 name, quint32 version){
         m_windowManagement = m_registry->createPlasmaWindowManagement(name, version, this);
         connect(m_windowManagement, &KWayland::Client::PlasmaWindowManagement::windowCreated, this, &WaylandWindowManager::addWindow);
+        connect(m_windowManagement, &KWayland::Client::PlasmaWindowManagement::activeWindowChanged, [&](){
+            auto w = m_windowManagement->activeWindow();
+            if(w) {
+                Q_EMIT activeWindowChanged(w->uuid());
+            } else {
+                Q_EMIT activeWindowChanged("");
+            }
+        });
     });
     connect(m_registry, &KWayland::Client::Registry::plasmaVirtualDesktopManagementAnnounced, [&](quint32 name, quint32 version){
         m_virtualDesktopManagement = m_registry->createPlasmaVirtualDesktopManagement(name, version, this);

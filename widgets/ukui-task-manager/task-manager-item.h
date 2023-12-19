@@ -53,6 +53,8 @@ public:
     void demandsAttentionChanged(const QString& windowId);
     void geometryChanged(const QString& windowId);
 
+    void setHasActiveWindow(bool has);
+    bool hasActiveWindow();
     const QString &group() const;
     void setGroup(const QString &group);
     bool hasLauncher() const;

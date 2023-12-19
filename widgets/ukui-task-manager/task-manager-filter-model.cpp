@@ -5,6 +5,7 @@
 #include "task-manager-filter-model.h"
 #include <QDebug>
 #include "ukui-task-manager.h"
+#include "window-manager.h"
 namespace TaskManager {
 TaskManagerFilterModel::TaskManagerFilterModel(QObject *parent) : QSortFilterProxyModel(parent)
 {
@@ -15,23 +16,19 @@ void TaskManagerFilterModel::setSourceModel(QAbstractItemModel *sourceModel)
 {
     m_sourceModel = qobject_cast<TaskManagerModel*>(sourceModel);
     QSortFilterProxyModel::setSourceModel(sourceModel);
-    connect(sourceModel, &QAbstractItemModel::dataChanged, this, [&](const QModelIndex &topLeft, const QModelIndex &bottomRight, const QVector<int> &roles = QVector<int>()){
-        Q_EMIT dataChanged(mapFromSource(topLeft), mapFromSource(bottomRight), roles);
-    });
+    connect(sourceModel, &QAbstractItemModel::dataChanged, this, &TaskManagerFilterModel::onDataChanged);
     m_sourceModel->sort(0, Qt::AscendingOrder);
 }
 
 QVariant TaskManagerFilterModel::data(const QModelIndex &index, int role) const
 {
-    if(role == UkuiTaskManager::CurrentWinIdList && m_screen)  {
-        QStringList wins;
-        auto winIdOnScreen = mapToSource(index).data(UkuiTaskManager::WinIdsOnScreens).value<QMap<QString, QScreen *>>();
-        for(const QString &wid : mapToSource(index).data(UkuiTaskManager::CurrentDesktopWinIdList).toStringList()) {
-            if(m_screen == winIdOnScreen.value(wid)) {
-                wins.append(wid);
-            }
+    if(role == UkuiTaskManager::CurrentWinIdList && m_screen) {
+        return currentWinIdList(index);
+    } else if(role == UkuiTaskManager::HasActiveWindow) {
+        if(m_screen && mapToSource(index).data(role).toBool()) {
+            return currentWinIdList(index).contains(WindowManager::currentActiveWindow());
         }
-        return wins;
+        return false;
     }
     return sourceModel()->data(mapToSource(index), role);
 }
@@ -100,12 +97,32 @@ void TaskManagerFilterModel::openMenu(const Actions &modelActions, const QModelI
         menu->addAction(action->internalAction());
     }
 
-
     if (menu->actions().isEmpty()) {
         delete menu;
         return;
     }
     m_contextMenu = menu;
     menu->popup(QCursor::pos());
+}
+
+QStringList TaskManagerFilterModel::currentWinIdList(const QModelIndex &index) const
+{
+    QStringList wins;
+    auto winIdOnScreen = mapToSource(index).data(UkuiTaskManager::WinIdsOnScreens).value<QMap<QString, QScreen *>>();
+    for(const QString &wid : mapToSource(index).data(UkuiTaskManager::CurrentDesktopWinIdList).toStringList()) {
+        if(m_screen == winIdOnScreen.value(wid)) {
+            wins.append(wid);
+        }
+    }
+    return wins;
+}
+
+void TaskManagerFilterModel::onDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight,
+                                           const QVector<int> &roles)
+{
+    Q_EMIT dataChanged(mapFromSource(topLeft), mapFromSource(bottomRight), roles);
+    if(roles.contains(UkuiTaskManager::CurrentDesktopWinIdList) || roles.contains(UkuiTaskManager::WinIdsOnScreens)) {
+        Q_EMIT dataChanged(mapFromSource(topLeft), mapFromSource(bottomRight), {UkuiTaskManager::HasActiveWindow});
+    }
 }
 }

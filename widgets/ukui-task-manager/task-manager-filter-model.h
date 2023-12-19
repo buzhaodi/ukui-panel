@@ -38,7 +38,8 @@ protected:
     bool filterAcceptsRow(int source_row, const QModelIndex &source_parent) const override;
 
 private:
-
+    QStringList currentWinIdList(const QModelIndex &index) const;
+    void onDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight, const QVector<int> &roles = QVector<int>());
     TaskManagerModel *m_sourceModel = nullptr;
     QScreen *m_screen = nullptr;
     QPointer<QMenu> m_contextMenu;

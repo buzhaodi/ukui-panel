@@ -36,6 +36,9 @@ XcbWindowManager::XcbWindowManager(QObject *parent): AbstractWindowManager(paren
     connect(KWindowSystem::self(), &KWindowSystem::currentDesktopChanged, this, &AbstractWindowManager::currentDesktopChanged);
     connect(KWindowSystem::self(), QOverload<WId, NET::Properties, NET::Properties2>::of(&KWindowSystem::windowChanged)
             , this, &XcbWindowManager::windowChangedProxy);
+    connect(KWindowSystem::self(), &KWindowSystem::activeWindowChanged, this, [=](WId wid){
+        Q_EMIT activeWindowChanged(QString::number(wid));
+    });
 }
 
 XcbWindowManager::~XcbWindowManager()

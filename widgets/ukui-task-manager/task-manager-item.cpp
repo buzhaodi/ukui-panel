@@ -48,6 +48,7 @@ public:
     uint m_unreadMessagesNum = 0;
     QStringList m_demandsAttentionWinIDs;
     QMap<QString, QScreen *> m_widToScreen;
+    bool m_hasActiveWindow;
 };
 
 TaskManagerItem::TaskManagerItem(QObject *parent) : QObject(parent), d(new TaskManagerItemPrivate)
@@ -59,6 +60,7 @@ TaskManagerItem::TaskManagerItem(const QString &appID, QObject *parent): QObject
     d->m_ID = appID;
     d->m_xdf.load(appID);
 }
+
 TaskManagerItem::TaskManagerItem(const QStringList &winIDs, QObject *parent) : QObject(parent), d(new TaskManagerItemPrivate)
 {
     d->m_winIDs = winIDs;
@@ -197,6 +199,19 @@ void TaskManagerItem::removeWinID(const QString &winID)
     if(winID == d->m_groupLeader) {
         //TODO:如果删除的是leader，重新获取icon,name,group
     }
+}
+
+void TaskManagerItem::setHasActiveWindow(bool has)
+{
+    if(d->m_hasActiveWindow != has) {
+        d->m_hasActiveWindow = has;
+        Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::HasActiveWindow});
+    }
+}
+
+bool TaskManagerItem::hasActiveWindow()
+{
+    return d->m_hasActiveWindow;
 }
 
 const QString &TaskManagerItem::group() const
@@ -441,7 +456,6 @@ const QMap<QString, QScreen *> &TaskManagerItem::winIdOnScreens() const
 {
     return d->m_widToScreen;
 }
-
 
 
 

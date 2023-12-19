@@ -45,6 +45,7 @@ public:
         QuickLauncherIndex,    //快速启动按钮位置（从0开始），-1表示无快速启动按钮
         Actions,               //可执行的action，目前只包含desktop action
         UnreadMessagesNum,     //未读消息数量
+        HasActiveWindow,
         ApplicationMenuServiceName,
         ApplicationMenuObjectPath
     };

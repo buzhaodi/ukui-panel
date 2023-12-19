@@ -60,6 +60,7 @@ public:
     void windowAdded(const QString &windowId);
     void windowRemoved(const QString &windowId);
     void skipTaskbarChanged(const QString& windowId);
+    void activeWindowChanged(const QString& windowId);
     void loadSettings();
     void save() const;
     void loadWindows();
@@ -76,6 +77,7 @@ public:
     QTranslator *m_translator = nullptr;
     QDBusServiceWatcher *m_watcher = nullptr;
     bool m_connectedToNotificationServer = false;
+    QString m_activeWindow;
 
 private:
     UkuiTaskManager *q = nullptr;
@@ -190,6 +192,22 @@ void UkuiTaskManager::Private::skipTaskbarChanged(const QString &windowId)
     }
 }
 
+void UkuiTaskManager::Private::activeWindowChanged(const QString &windowId)
+{
+    if(windowId == m_activeWindow) {
+        return;
+    }
+    for(auto item : m_items) {
+        if(item->currentDesktopWinIDs().contains(m_activeWindow)) {
+            item->setHasActiveWindow(false);
+        }
+        if(item->currentDesktopWinIDs().contains(windowId)) {
+            item->setHasActiveWindow(true);
+        }
+    }
+    m_activeWindow = windowId;
+}
+
 void UkuiTaskManager::Private::loadWindows()
 {
     for (const QString &winID: WindowManager::windows()) {
@@ -290,6 +308,11 @@ UkuiTaskManager::UkuiTaskManager(QObject *parent) : QAbstractListModel(parent), 
     connect(WindowManager::self(), &WindowManager::windowStateChanged, this, [&](const QString &winId) {
         d->skipTaskbarChanged(winId);
     });
+    connect(WindowManager::self(), &WindowManager::activeWindowChanged, this, [&](const QString &winId){
+        d->activeWindowChanged(winId);
+    });
+    d->m_activeWindow = WindowManager::currentActiveWindow();
+
     auto conn = QDBusConnection::sessionBus();
     d->m_watcher = new QDBusServiceWatcher(QStringLiteral("org.freedesktop.Notifications"),
                                            conn,
@@ -358,6 +381,8 @@ QVariant UkuiTaskManager::data(const QModelIndex &index, int role) const
             return QVariant::fromValue(item->actions());
         case UnreadMessagesNum:
             return item->unReadMessagesNum();
+        case HasActiveWindow:
+            return item->hasActiveWindow();
         default:
             return {};
     }

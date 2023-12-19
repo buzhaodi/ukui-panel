@@ -164,6 +164,7 @@ ListView {
                     property var currentWinIdList: model.CurrentWinIdList
                     property var modelIcon: model.Icon
                     property var demandsAttentionWinIdList: model.DemandsAttentionWinIdList
+                    property var hasActiveWindow: model.HasActiveWindow
 
                     sourceComponent: isMergeApp ? appIconComponent : applistComponent
                     onCurrentWinIdListChanged: {
