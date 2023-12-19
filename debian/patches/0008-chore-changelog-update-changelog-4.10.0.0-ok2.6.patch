@@ -1,0 +1,17 @@
+From: Mouse Zhang <mousezhang7@gmail.com>
+Date: Tue, 19 Dec 2023 09:57:09 +0800
+Subject: chore(changelog): update changelog 4.10.0.0-ok2.6
+
+---
+ panel/img/ukui-panel-symbolic.svg | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 panel/img/ukui-panel-symbolic.svg
+
+diff --git a/panel/img/ukui-panel-symbolic.svg b/panel/img/ukui-panel-symbolic.svg
+new file mode 100644
+index 0000000..d1add60
+--- /dev/null
++++ b/panel/img/ukui-panel-symbolic.svg
+@@ -0,0 +1 @@
++<svg id="图层_1" data-name="图层 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M12.67,1H3.33A2.33,2.33,0,0,0,1,3.33v9.34A2.33,2.33,0,0,0,3.33,15h9.34A2.33,2.33,0,0,0,15,12.67V3.33A2.33,2.33,0,0,0,12.67,1ZM2,11V3.33A1.34,1.34,0,0,1,3.33,2h9.34A1.34,1.34,0,0,1,14,3.33V11Z" fill="#262626"/></svg>
+\ No newline at end of file
