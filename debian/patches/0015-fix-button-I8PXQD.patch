@@ -1,0 +1,33 @@
+From: buxiaoqing <buxiaoqing@kylinos.cn>
+Date: Wed, 20 Dec 2023 15:01:31 +0800
+Subject: =?utf-8?b?Zml4KGJ1dHRvbik66Kej5Yaz5b6u5L+h5omT5byA6ZO+5o6l5ZCO5oyJ?=
+ =?utf-8?b?6ZKu5ZKM6aKE6KeI5Zu+5pi+56S65byC5bi46Zeu6aKY77yII0k4UFhRRO+8iQ==?=
+
+---
+ panel/img/ukui-panel-symbolic.svg | 1 +
+ plugin-taskbar/ukuitaskbar.cpp    | 3 +++
+ 2 files changed, 4 insertions(+)
+ create mode 100644 panel/img/ukui-panel-symbolic.svg
+
+diff --git a/panel/img/ukui-panel-symbolic.svg b/panel/img/ukui-panel-symbolic.svg
+new file mode 100644
+index 0000000..d1add60
+--- /dev/null
++++ b/panel/img/ukui-panel-symbolic.svg
+@@ -0,0 +1 @@
++<svg id="图层_1" data-name="图层 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M12.67,1H3.33A2.33,2.33,0,0,0,1,3.33v9.34A2.33,2.33,0,0,0,3.33,15h9.34A2.33,2.33,0,0,0,15,12.67V3.33A2.33,2.33,0,0,0,12.67,1ZM2,11V3.33A1.34,1.34,0,0,1,3.33,2h9.34A1.34,1.34,0,0,1,14,3.33V11Z" fill="#262626"/></svg>
+\ No newline at end of file
+diff --git a/plugin-taskbar/ukuitaskbar.cpp b/plugin-taskbar/ukuitaskbar.cpp
+index e29cdd4..33aad6d 100644
+--- a/plugin-taskbar/ukuitaskbar.cpp
++++ b/plugin-taskbar/ukuitaskbar.cpp
+@@ -571,6 +571,9 @@ void UKUITaskBar::onWindowAdded(const WindowId& window)
+             return;
+         }
+         for (int i = 0; i < m_groupList.size(); i++) {
++            if (!m_groupList.at(i)->getGroupName().isEmpty() && m_groupList.at(i)->getGroupName() != groupName) {
++                continue;
++            }
+             if (m_groupList.at(i)->getGroupName() == groupName) {
+                 qDebug() << "this app has been opened";
+                 m_groupList.at(i)->addWindow(window);
