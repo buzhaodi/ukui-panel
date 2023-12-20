@@ -571,6 +571,9 @@ void UKUITaskBar::onWindowAdded(const WindowId& window)
             return;
         }
         for (int i = 0; i < m_groupList.size(); i++) {
+            if (!m_groupList.at(i)->getGroupName().isEmpty() && m_groupList.at(i)->getGroupName() != groupName) {
+                continue;
+            }
             if (m_groupList.at(i)->getGroupName() == groupName) {
                 qDebug() << "this app has been opened";
                 m_groupList.at(i)->addWindow(window);
