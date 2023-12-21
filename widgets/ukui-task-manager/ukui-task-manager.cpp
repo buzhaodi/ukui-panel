@@ -48,6 +48,12 @@ static const QString &HIGHLIGHT_WINDOW_INTERFACE = HIGHLIGHT_WINDOW_SERVICE;
 static const QString NOTIFICATION_SERVICE = QStringLiteral("org.freedesktop.Notifications");
 static const QString NOTIFICATION_PATH = QStringLiteral("/org/freedesktop/Notifications");
 static const QString NOTIFICATION_INTERFACE = QStringLiteral("org.ukui.NotificationServer");
+static const QStringList DEFAULT_QUICK_LAUNCHERS = {"/usr/share/applications/peony.desktop",
+                                                    "/usr/share/applications/firefox.desktop",
+                                                    "/usr/share/applications/kylin-software-center.desktop",
+                                                    "/usr/share/applications/kylin-screenshot.desktop",
+                                                    "/usr/share/applications/ukui-control-center.desktop",
+                                                    };
 namespace TaskManager
 {
 
@@ -97,6 +103,16 @@ void UkuiTaskManager::Private::loadSettings()
     //TODO：兼容老版本配置文件
     if (!m_settings) {
         m_settings = UkuiPanel::ConfigLoader::getGlobalWidgetConfig("org.ukui.panel.taskManager")->settings();
+    }
+    if(!m_settings->childGroups().contains(QUICK_LAUNCHER)) {
+        m_settings->beginGroup(QUICK_LAUNCHER);
+        for(const QString &desktop : DEFAULT_QUICK_LAUNCHERS) {
+            if(QFile::exists(desktop)) {
+                m_settings->setValue(QString::number(m_settings->allKeys().size()), desktop);
+            }
+        }
+        m_settings->endGroup();
+        m_settings->sync();
     }
     m_settings->beginGroup(QUICK_LAUNCHER);
     for (const QString &index: m_settings->allKeys()) {
