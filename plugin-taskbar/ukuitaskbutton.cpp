@@ -296,7 +296,8 @@ void UKUITaskButton::quickLaunchAction()
             qDebug() << "Can't get icon from desktop";
             appIcon = QIcon::fromTheme("application-x-desktop");;
         }
-        m_act.reset(new QAction());
+        if (!m_act)
+            m_act.reset(new QAction());
         m_act->setText(appName);
         m_act->setIcon(appIcon);
         m_act->setData(xdg.fileName());
@@ -556,7 +557,6 @@ void UKUITaskButton::rightMenuCloseAction(QMenu *menu, QPoint pos)
     }
     menu->setGeometry(caculateMenuPosition(mapToGlobal(pos), menu->sizeHint()));
     menu->show();
-
 }
 
 QRect UKUITaskButton::caculateMenuPosition(const QPoint &absolutePos, const QSize &windowSize)
