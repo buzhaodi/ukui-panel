@@ -40,7 +40,6 @@
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <fixx11h.h> // egl.h could include XLib.h
-
 #endif // HAVE_EGL
 #ifdef Bool
 #undef Bool

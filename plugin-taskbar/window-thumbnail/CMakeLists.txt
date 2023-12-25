@@ -45,7 +45,6 @@ add_compile_definitions(HAVE_X11=${HAVE_X11})
 add_compile_definitions(HAVE_EGL=${HAVE_EGL})
 add_compile_definitions(HAVE_GLX=${HAVE_GLX})
 
-
 set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH} ${CMAKE_SOURCE_DIR}/cmake)
 include(FindQtWaylandScanner)
 
