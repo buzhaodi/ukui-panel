@@ -593,6 +593,20 @@ void UKUITaskBar::dragMoveEvent(QDragMoveEvent *event)
         if (targetSource < 0 || targetDestination < 0 || targetSource == targetDestination)
             return;
 
+        qDebug() << "event->pos(): " << event->pos()
+        << ", taskgroupSource: " << taskgroupSource->geometry()
+        << ", taskgroupDestination: " << taskgroupDestination->geometry();
+
+        int middle = m_plugin->panel()->isHorizontal() ?
+                     taskgroupDestination->geometry().x() - this->horizontalScrollBar()->value() + taskgroupDestination->geometry().width() / 2 :
+                     taskgroupDestination->geometry().y() - this->verticalScrollBar()->value() + taskgroupDestination->geometry().height() / 2;
+
+        int pos = m_plugin->panel()->isHorizontal() ? event->pos().x() : event->pos().y();
+
+        if ((targetSource - targetDestination) * (pos - middle) > 0) {
+            return;
+        }
+
         m_layout->moveItem(targetSource, targetDestination, true);
 
         if (event->source() == this) {
