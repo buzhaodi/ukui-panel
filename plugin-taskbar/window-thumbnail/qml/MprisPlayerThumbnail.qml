@@ -77,8 +77,8 @@ ListView {
     Component {
         id: thumbanilComponent
         Item {
-            width: 256
-            height: 144
+            width: mprisView.width
+            height: mprisView.height
             Loader {
                 id: thumbnailLoader
                 anchors.fill: parent

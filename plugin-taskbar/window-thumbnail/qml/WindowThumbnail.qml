@@ -42,7 +42,10 @@ Item {
          }
         Component {
             id: mprisPlayerComponent
-            MprisPlayerThumbnail { }
+            MprisPlayerThumbnail {
+                width: thumbnailSourceItem.width
+                height:thumbnailSourceItem.height
+            }
         }
     }
 }
