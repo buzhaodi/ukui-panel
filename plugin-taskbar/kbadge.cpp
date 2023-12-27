@@ -179,7 +179,6 @@ void KBadge::paintEvent(QPaintEvent *event)
 void KBadge::resizeEvent(QResizeEvent *event)
 {
     QToolButton::resizeEvent(event);
-    repaint();
 }
 
 #include "kbadge.moc"

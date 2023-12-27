@@ -315,17 +315,14 @@ void UKUITaskGroup::setCornerMarkSize()
 
     if(m_panelSize <= SMALL_PANEL_SIZE) {
         m_badge->setFontSize(8);
-        m_badge->repaint();
         m_badge->move((m_panelSize - m_badge->width() - 4), 4);
 
     } else if (SMALL_PANEL_SIZE < m_panelSize && m_panelSize <= MIDDLE_PANEL_SIZE) {
         m_badge->setFontSize(12);
-        m_badge->repaint();
         m_badge->move((m_panelSize - m_badge->width() - 4), 4);
 
     } else if (MIDDLE_PANEL_SIZE < m_panelSize && m_panelSize <= LARGE_PANEL_SIZE) {
         m_badge->setFontSize(16);
-        m_badge->repaint();
         m_badge->move((m_panelSize - m_badge->width() - 4), 4);
     }
     m_badge->raise();
