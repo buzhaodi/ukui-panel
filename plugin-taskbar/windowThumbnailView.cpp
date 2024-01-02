@@ -274,12 +274,7 @@ void ThumbnailView::updateViewMode()
 void ThumbnailView::setViewModel(const QList<QVariant> &model)
 {
     m_viewModel.clear();
-    if (model.isEmpty()) {
-        Q_EMIT viewModelChanged(m_viewModel);
-        return;
-    }
     m_viewModel = model;
-
     Q_EMIT viewModelChanged(m_viewModel);
 }
 
