@@ -1,0 +1,93 @@
+From: buxiaoqing <buxiaoqing@kylinos.cn>
+Date: Wed, 3 Jan 2024 14:12:56 +0800
+Subject: chore(changelog): update changelog 4.10.0.0-ok2.7
+
+---
+ plugin-taskbar/ukuitaskbar.cpp                       | 4 ++++
+ plugin-taskbar/ukuitaskbutton.cpp                    | 1 +
+ plugin-taskbar/ukuitaskgroup.cpp                     | 4 ++++
+ plugin-taskbar/window-thumbnail/CMakeLists.txt       | 4 ++++
+ plugin-taskbar/window-thumbnail/x-window-thumbnail.h | 7 +++----
+ 5 files changed, 16 insertions(+), 4 deletions(-)
+
+diff --git a/plugin-taskbar/ukuitaskbar.cpp b/plugin-taskbar/ukuitaskbar.cpp
+index bfdebbd..9e4e215 100644
+--- a/plugin-taskbar/ukuitaskbar.cpp
++++ b/plugin-taskbar/ukuitaskbar.cpp
+@@ -610,6 +610,10 @@ void UKUITaskBar::dragMoveEvent(QDragMoveEvent *event)
+ 
+ void UKUITaskBar::dropEvent(QDropEvent *event)
+ {
++    //拖拽放下时更新button的iconGeometry
++    for (std::shared_ptr<UKUITaskGroup> group : qAsConst(m_groupList)) {
++        group->realign();
++    }
+     event->setAccepted(false);
+ }
+ 
+diff --git a/plugin-taskbar/ukuitaskbutton.cpp b/plugin-taskbar/ukuitaskbutton.cpp
+index 5b1ea15..e24cfb3 100644
+--- a/plugin-taskbar/ukuitaskbutton.cpp
++++ b/plugin-taskbar/ukuitaskbutton.cpp
+@@ -266,6 +266,7 @@ void UKUITaskButton::activeWindow()
+         kdk::WindowManager::activateWindow(m_windowId);
+         setUrgencyHint(false);
+     }
++    emit leaveButton(m_windowId.toList(), "", 0, 0);
+ }
+ 
+ void UKUITaskButton::minimizeWindow()
+diff --git a/plugin-taskbar/ukuitaskgroup.cpp b/plugin-taskbar/ukuitaskgroup.cpp
+index 1d4e7eb..b374034 100644
+--- a/plugin-taskbar/ukuitaskgroup.cpp
++++ b/plugin-taskbar/ukuitaskgroup.cpp
+@@ -418,6 +418,10 @@ void UKUITaskGroup::realign()
+     } else {
+         m_layout->setCellMaximumSize(btnSize * m_buttonsSpan);
+     }
++    for (WindowId window : qAsConst(m_currentDesktopWindowIdList)) {
++        m_buttonsMap.value(window)->refreshIconGeometry();
++    }
++
+ }
+ 
+ bool UKUITaskGroup::isHaveCornerMark()
+diff --git a/plugin-taskbar/window-thumbnail/CMakeLists.txt b/plugin-taskbar/window-thumbnail/CMakeLists.txt
+index a85651d..da18d7c 100644
+--- a/plugin-taskbar/window-thumbnail/CMakeLists.txt
++++ b/plugin-taskbar/window-thumbnail/CMakeLists.txt
+@@ -41,6 +41,10 @@ else()
+     set(HAVE_GLX 0)
+ endif()
+ message("MACRO:"${HAVE_X11},${HAVE_XCB_COMPOSITE},${HAVE_EGL},${HAVE_GLX})
++add_compile_definitions(HAVE_X11=${HAVE_X11})
++add_compile_definitions(HAVE_EGL=${HAVE_EGL})
++add_compile_definitions(HAVE_GLX=${HAVE_GLX})
++
+ 
+ set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH} ${CMAKE_SOURCE_DIR}/cmake)
+ include(FindQtWaylandScanner)
+diff --git a/plugin-taskbar/window-thumbnail/x-window-thumbnail.h b/plugin-taskbar/window-thumbnail/x-window-thumbnail.h
+index 680c7fa..ad2164a 100644
+--- a/plugin-taskbar/window-thumbnail/x-window-thumbnail.h
++++ b/plugin-taskbar/window-thumbnail/x-window-thumbnail.h
+@@ -36,16 +36,15 @@
+ #include <X11/Xutil.h>
+ #include <X11/Xlib.h>
+ #include <xcb/damage.h>
+-#ifdef Bool
+-#undef Bool
+-#endif
+ #if HAVE_EGL
+ #include <EGL/egl.h>
+ #include <EGL/eglext.h>
+ #include <fixx11h.h> // egl.h could include XLib.h
+ 
+ #endif // HAVE_EGL
+-
++#ifdef Bool
++#undef Bool
++#endif
+ #endif // HAVE_XCB_COMPOSITE
+ class KWindowInfo;
+ 
