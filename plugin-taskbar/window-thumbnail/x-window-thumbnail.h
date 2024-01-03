@@ -36,16 +36,15 @@
 #include <X11/Xutil.h>
 #include <X11/Xlib.h>
 #include <xcb/damage.h>
-#ifdef Bool
-#undef Bool
-#endif
 #if HAVE_EGL
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <fixx11h.h> // egl.h could include XLib.h
 
 #endif // HAVE_EGL
-
+#ifdef Bool
+#undef Bool
+#endif
 #endif // HAVE_XCB_COMPOSITE
 class KWindowInfo;
 
