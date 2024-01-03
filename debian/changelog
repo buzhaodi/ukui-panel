@@ -1,3 +1,9 @@
+ukui-panel (4.10.0.0-ok2.7) nile; urgency=medium
+
+  * fix(thumbnail):根据硬件环境判断是否支持动态预览
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 03 Jan 2024 14:10:52 +0800
+
 ukui-panel (4.10.0.0-ok2.6) nile; urgency=medium
 
   * fix(plugin-ukcc): add ukui-panel-symbolic.svg
