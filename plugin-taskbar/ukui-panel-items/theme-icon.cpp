@@ -31,6 +31,7 @@
 #include <QtMath>
 #include <QPainterPath>
 #include <QGSettings>
+#include "../../panel/common/common.h"
 
 #define COLOR_DIFFERENCE 10
 
@@ -40,15 +41,21 @@ ThemeIcon::ThemeIcon(QQuickItem *parent) : QQuickPaintedItem(parent)
 {
     QPalette pal = qApp->palette();
     QGSettings * styleGsettings = nullptr;
-    const QByteArray styleId("org.ukui.style");
+    const QByteArray styleId(ORG_UKUI_STYLE);
     if (QGSettings::isSchemaInstalled(styleId)) {
        styleGsettings = new QGSettings(styleId, QByteArray(), this);
-       QString currentTheme = styleGsettings->get("styleName").toString();
-       if(currentTheme == "ukui-light"){
+       QString currentTheme = styleGsettings->get(STYLE_NAME).toString();
+       if(currentTheme == STYLE_NAME_KEY_LIGHT){
            setForceHighLight(false);
        } else {
            setForceHighLight(true);
        }
+       connect(styleGsettings, &QGSettings::changed, this, [=] (const QString &key) {
+           if (key == STYLE_NAME_KEY_ICONTHEME) {
+               updateRawIcon(m_source);
+               update();
+           }
+       });
     }
 }
 
