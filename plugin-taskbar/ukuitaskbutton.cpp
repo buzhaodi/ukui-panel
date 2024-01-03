@@ -266,6 +266,7 @@ void UKUITaskButton::activeWindow()
         kdk::WindowManager::activateWindow(m_windowId);
         setUrgencyHint(false);
     }
+    emit leaveButton(m_windowId.toList(), "", 0, 0);
 }
 
 void UKUITaskButton::minimizeWindow()
