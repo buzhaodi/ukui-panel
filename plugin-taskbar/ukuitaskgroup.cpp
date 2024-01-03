@@ -418,6 +418,10 @@ void UKUITaskGroup::realign()
     } else {
         m_layout->setCellMaximumSize(btnSize * m_buttonsSpan);
     }
+    for (WindowId window : qAsConst(m_currentDesktopWindowIdList)) {
+        m_buttonsMap.value(window)->refreshIconGeometry();
+    }
+
 }
 
 bool UKUITaskGroup::isHaveCornerMark()
