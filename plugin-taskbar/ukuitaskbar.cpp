@@ -610,6 +610,10 @@ void UKUITaskBar::dragMoveEvent(QDragMoveEvent *event)
 
 void UKUITaskBar::dropEvent(QDropEvent *event)
 {
+    //拖拽放下时更新button的iconGeometry
+    for (std::shared_ptr<UKUITaskGroup> group : qAsConst(m_groupList)) {
+        group->realign();
+    }
     event->setAccepted(false);
 }
 
