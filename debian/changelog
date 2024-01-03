@@ -1,3 +1,15 @@
+ukui-panel (4.0.0.0-ok0.16) yangtze; urgency=medium
+
+  * fix(button):解决微信打开链接后按钮和预览图显示异常问题（#I8PXQD)
+  * fix(预览图)：适配主题圆角（#I7WEJ2）
+  * fix(button):按钮三态适配主题（#I7WDZO)
+  * fix(button):修复任务栏图标间距之间参差不齐(#I7GTC6， #I8AYPC)
+  * fix(右键菜单)：无任务栏设置功能（#I8IGUF）
+  * fix(thumbnail):根据硬件环境判断是否使用动态预览
+  * fix(button):拖拽和初始化时更新icongeometry
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 03 Jan 2024 15:23:54 +0800
+
 ukui-panel (4.0.0.0-ok0.15) yangtze; urgency=medium
 
   * 增加libukcc-dev依赖
