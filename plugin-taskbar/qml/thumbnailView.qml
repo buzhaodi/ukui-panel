@@ -67,8 +67,6 @@ Rectangle {
                         windowView.width = 220;
                     } else {
                         if (windowThumbnail.thumbnailMprisModel.count > 0) {
-                            windowView.width = Math.max(windowView.width, 148);
-                            windowView.height = Math.max(windowView.height, 192);
                             wThumbnailView.updateMprisWindowSize(index, windowView.width, windowView.height);
                         }
                     }

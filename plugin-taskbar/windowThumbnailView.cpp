@@ -39,6 +39,8 @@
 
 #define NORMAL_WIDTH 272
 #define NORMAL_HEIGHT 192
+#define MINIMUM_WIDTH 148
+#define MINIMUM_HEIGHT 108
 #define TITLE_HEIGHT 50
 #define LIST_WIDTH 220
 #define LIST_HEIGHT 40
@@ -231,15 +233,21 @@ QVector<QSize> ThumbnailView::calculateWindowsSize(const QList<QVariant> &model)
             if (tmpWidth > NORMAL_WIDTH) {
                 tmpWidth = NORMAL_WIDTH;
             }
+            if (tmpWidth < MINIMUM_WIDTH) {
+                tmpWidth = MINIMUM_WIDTH;
+            }
             tmpHeight = NORMAL_HEIGHT;
-            m_totalLenth += tmpWidth;
+            m_totalLenth += MARGIN + tmpWidth;
         } else {
             tmpWidth = NORMAL_WIDTH;
             tmpHeight = (float)appheight / (float)appwidth * NORMAL_WIDTH + TITLE_HEIGHT;
             if (tmpHeight > NORMAL_HEIGHT) {
                 tmpHeight = NORMAL_HEIGHT;
             }
-            m_totalLenth += tmpHeight;
+            if (tmpHeight < MINIMUM_HEIGHT) {
+                tmpHeight = MINIMUM_HEIGHT;
+            }
+            m_totalLenth += MARGIN + tmpHeight;
         }
         windowsSize.append(QSize(tmpWidth, tmpHeight));
     }
