@@ -5,10 +5,20 @@
             <summary>panelsize</summary>
             <description>the size of UKUI Panel</description>
         </key>
+        <key name="panelcustomsize" type="i">
+            <default>0</default>
+            <summary>panel custom size</summary>
+            <description>the custom size of UKUI Panel</description>
+        </key>
         <key name="iconsize" type="i">
             <default>32</default>
             <summary>IconSize</summary>
             <description>the size of ukui-panel's icon</description>
+        </key>
+        <key name="iconcustomsize" type="i">
+            <default>0</default>
+            <summary>Icon custom size</summary>
+            <description>the custom size of ukui-panel's icon</description>
         </key>
         <key name="panelposition" type="i">
             <default>0</default>

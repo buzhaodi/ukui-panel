@@ -71,88 +71,108 @@ void ContextMenu::adjustPanel()
         m_lockPanel = false;
     }
 
-    QAction *pmenuaction_s;
-    QAction *pmenuaction_m;
-    QAction *pmenuaction_l;
+    QAction *smallSizeAction;
+    QAction *mediumSizeAction;
+    QAction *largeSizeAction;
+    QAction *customSizeAction;
 
-    pmenuaction_s = new QAction(this);
-    pmenuaction_s->setText(tr("Small"));
-    pmenuaction_m = new QAction(this);
-    pmenuaction_m->setText(tr("Medium"));
-    pmenuaction_l = new QAction(this);
-    pmenuaction_l->setText(tr("Large"));
+    smallSizeAction = new QAction(this);
+    smallSizeAction->setText(tr("Small"));
+    mediumSizeAction = new QAction(this);
+    mediumSizeAction->setText(tr("Medium"));
+    largeSizeAction = new QAction(this);
+    largeSizeAction->setText(tr("Large"));
+    customSizeAction = new QAction(this);
+    customSizeAction->setText(tr("Custom"));
 
 
-    QMenu *pmenu_panelsize;
-    pmenu_panelsize = new QMenu(this);
-    pmenu_panelsize->setTitle(tr("Adjustment Size"));
-    pmenu_panelsize->addAction(pmenuaction_s);
-    pmenu_panelsize->addAction(pmenuaction_m);
-    pmenu_panelsize->addAction(pmenuaction_l);
-    pmenu_panelsize->setWindowOpacity(0.9);
-    this->addMenu(pmenu_panelsize);
+    QMenu *panelSizeMenu;
+    panelSizeMenu = new QMenu(this);
+    panelSizeMenu->setTitle(tr("Adjustment Size"));
+    panelSizeMenu->addAction(smallSizeAction);
+    panelSizeMenu->addAction(mediumSizeAction);
+    panelSizeMenu->addAction(largeSizeAction);
+    panelSizeMenu->addAction(customSizeAction);
+    panelSizeMenu->setWindowOpacity(0.9);
+    this->addMenu(panelSizeMenu);
 
-    pmenuaction_s->setCheckable(true);
-    pmenuaction_m->setCheckable(true);
-    pmenuaction_l->setCheckable(true);
+    smallSizeAction->setCheckable(true);
+    mediumSizeAction->setCheckable(true);
+    largeSizeAction->setCheckable(true);
+    customSizeAction->setCheckable(true);
     if (m_gsettingsKeys.contains(PANEL_SIZE_KEY)) {
-        pmenuaction_s->setChecked(m_gsettings->get(PANEL_SIZE_KEY).toInt()==PANEL_SIZE_SMALL);
-        pmenuaction_m->setChecked(m_gsettings->get(PANEL_SIZE_KEY).toInt()==PANEL_SIZE_MEDIUM);
-        pmenuaction_l->setChecked(m_gsettings->get(PANEL_SIZE_KEY).toInt()==PANEL_SIZE_LARGE);
+        smallSizeAction->setChecked(m_gsettings->get(PANEL_SIZE_KEY).toInt() == PANEL_SIZE_SMALL);
+        mediumSizeAction->setChecked(m_gsettings->get(PANEL_SIZE_KEY).toInt() == PANEL_SIZE_MEDIUM);
+        largeSizeAction->setChecked(m_gsettings->get(PANEL_SIZE_KEY).toInt() == PANEL_SIZE_LARGE);
+    }
+    if (m_gsettingsKeys.contains(PANEL_CUSTOM_SIZE_KEY)) {
+        if (m_gsettings->get(PANEL_CUSTOM_SIZE_KEY).toInt() != 0) {
+            customSizeAction->setEnabled(true);
+            customSizeAction->setChecked(!smallSizeAction->isChecked() &&
+                                         !mediumSizeAction->isChecked() &&
+                                         !largeSizeAction->isChecked());
+        } else {
+            customSizeAction->setEnabled(false);
+        }
     }
 
-    connect(pmenuaction_s,&QAction::triggered,[this] {
-        m_gsettings->set(PANEL_SIZE_KEY,PANEL_SIZE_SMALL);
-        m_gsettings->set(ICON_SIZE_KEY,ICON_SIZE_SMALL);
+    connect(smallSizeAction, &QAction::triggered, [this] {
+        m_gsettings->set(PANEL_SIZE_KEY, PANEL_SIZE_SMALL);
+        m_gsettings->set(ICON_SIZE_KEY, ICON_SIZE_SMALL);
     });
-    connect(pmenuaction_m,&QAction::triggered,[this] {
-        m_gsettings->set(PANEL_SIZE_KEY,PANEL_SIZE_MEDIUM);
-        m_gsettings->set(ICON_SIZE_KEY,ICON_SIZE_MEDIUM);
+    connect(mediumSizeAction, &QAction::triggered, [this] {
+        m_gsettings->set(PANEL_SIZE_KEY, PANEL_SIZE_MEDIUM);
+        m_gsettings->set(ICON_SIZE_KEY, ICON_SIZE_MEDIUM);
     });
-    connect(pmenuaction_l,&QAction::triggered,[this] {
-        m_gsettings->set(PANEL_SIZE_KEY,PANEL_SIZE_LARGE);
-        m_gsettings->set(ICON_SIZE_KEY,ICON_SIZE_LARGE);
+    connect(largeSizeAction, &QAction::triggered, [this] {
+        m_gsettings->set(PANEL_SIZE_KEY, PANEL_SIZE_LARGE);
+        m_gsettings->set(ICON_SIZE_KEY, ICON_SIZE_LARGE);
     });
-    pmenu_panelsize->setDisabled(m_lockPanel);
+    connect(customSizeAction, &QAction::triggered, [this] {
+        m_gsettings->set(PANEL_SIZE_KEY, m_gsettings->get(PANEL_CUSTOM_SIZE_KEY).toInt());
+        m_gsettings->set(ICON_SIZE_KEY, m_gsettings->get(ICON_CUSTOM_SIZE_KEY).toInt());
+    });
 
-    QAction *pmenuaction_top;
-    QAction *pmenuaction_bottom;
-    QAction *pmenuaction_left;
-    QAction *pmenuaction_right;
-    pmenuaction_top = new QAction(this);
-    pmenuaction_top->setText(tr("Up"));
-    pmenuaction_bottom = new QAction(this);
-    pmenuaction_bottom->setText(tr("Bottom"));
-    pmenuaction_left = new QAction(this);
-    pmenuaction_left->setText(tr("Left"));
-    pmenuaction_right = new QAction(this);
-    pmenuaction_right->setText(tr("Right"));
-    QMenu *pmenu_positon;
-    pmenu_positon = new QMenu(this);
-    pmenu_positon->setTitle(tr("Adjustment Position"));
-    pmenu_positon->addAction(pmenuaction_top);
-    pmenu_positon->addAction(pmenuaction_bottom);
-    pmenu_positon->addAction(pmenuaction_left);
-    pmenu_positon->addAction(pmenuaction_right);
-    this->addMenu(pmenu_positon);
+    panelSizeMenu->setDisabled(m_lockPanel);
 
-    pmenuaction_top->setCheckable(true);
-    pmenuaction_bottom->setCheckable(true);
-    pmenuaction_left->setCheckable(true);
-    pmenuaction_right->setCheckable(true);
+    QAction *topPositionAction;
+    QAction *bottomPositionAction;
+    QAction *leftPositionAction;
+    QAction *rightPositionAction;
+    topPositionAction = new QAction(this);
+    topPositionAction->setText(tr("Up"));
+    bottomPositionAction = new QAction(this);
+    bottomPositionAction->setText(tr("Bottom"));
+    leftPositionAction = new QAction(this);
+    leftPositionAction->setText(tr("Left"));
+    rightPositionAction = new QAction(this);
+    rightPositionAction->setText(tr("Right"));
+    QMenu *panelPositionMenu;
+    panelPositionMenu = new QMenu(this);
+    panelPositionMenu->setTitle(tr("Adjustment Position"));
+    panelPositionMenu->addAction(topPositionAction);
+    panelPositionMenu->addAction(bottomPositionAction);
+    panelPositionMenu->addAction(leftPositionAction);
+    panelPositionMenu->addAction(rightPositionAction);
+    this->addMenu(panelPositionMenu);
+
+    topPositionAction->setCheckable(true);
+    bottomPositionAction->setCheckable(true);
+    leftPositionAction->setCheckable(true);
+    rightPositionAction->setCheckable(true);
     if (m_gsettingsKeys.contains(PANEL_POSITION_KEY)) {
-        pmenuaction_top->setChecked(m_gsettings->get(PANEL_POSITION_KEY).toInt()==1);
-        pmenuaction_bottom->setChecked(m_gsettings->get(PANEL_POSITION_KEY).toInt()==0);
-        pmenuaction_left->setChecked(m_gsettings->get(PANEL_POSITION_KEY).toInt()==2);
-        pmenuaction_right->setChecked(m_gsettings->get(PANEL_POSITION_KEY).toInt()==3);
+        topPositionAction->setChecked(m_gsettings->get(PANEL_POSITION_KEY).toInt() == 1);
+        bottomPositionAction->setChecked(m_gsettings->get(PANEL_POSITION_KEY).toInt() == 0);
+        leftPositionAction->setChecked(m_gsettings->get(PANEL_POSITION_KEY).toInt() == 2);
+        rightPositionAction->setChecked(m_gsettings->get(PANEL_POSITION_KEY).toInt() == 3);
     }
 
-    connect(pmenuaction_top,&QAction::triggered, [this] { m_gsettings->set(PANEL_POSITION_KEY,1);});
-    connect(pmenuaction_bottom,&QAction::triggered, [this] { m_gsettings->set(PANEL_POSITION_KEY,0);});
-    connect(pmenuaction_left,&QAction::triggered, [this] { m_gsettings->set(PANEL_POSITION_KEY,2);});
-    connect(pmenuaction_right,&QAction::triggered, [this] { m_gsettings->set(PANEL_POSITION_KEY,3);});
-    pmenu_positon->setWindowOpacity(0.9);
-    pmenu_positon->setDisabled(m_lockPanel);
+    connect(topPositionAction, &QAction::triggered, [this] {m_gsettings->set(PANEL_POSITION_KEY, 1);});
+    connect(bottomPositionAction, &QAction::triggered, [this] {m_gsettings->set(PANEL_POSITION_KEY, 0);});
+    connect(leftPositionAction, &QAction::triggered, [this] {m_gsettings->set(PANEL_POSITION_KEY, 2);});
+    connect(rightPositionAction, &QAction::triggered, [this] {m_gsettings->set(PANEL_POSITION_KEY, 3);});
+    panelPositionMenu->setWindowOpacity(0.9);
+    panelPositionMenu->setDisabled(m_lockPanel);
 
     QAction * hidepanel = this->addAction(tr("Hide Panel"));
     hidepanel->setDisabled(m_lockPanel);
@@ -160,7 +180,7 @@ void ContextMenu::adjustPanel()
     if (m_gsettingsKeys.contains(HIDE_PANEL_KEY)) {
         hidepanel->setChecked(m_gsettings->get(HIDE_PANEL_KEY).toBool());
         connect(hidepanel, &QAction::triggered, [this] {
-            m_gsettings->set(HIDE_PANEL_KEY,!m_gsettings->get(HIDE_PANEL_KEY).toBool());
+            m_gsettings->set(HIDE_PANEL_KEY, !m_gsettings->get(HIDE_PANEL_KEY).toBool());
         });
     }
 }

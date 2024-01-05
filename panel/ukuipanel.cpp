@@ -1361,6 +1361,11 @@ void UKUIPanel::mouseMoveEvent(QMouseEvent* event)
 
 void UKUIPanel::mouseReleaseEvent(QMouseEvent* event)
 {
+    if (m_gsettingsKeys.contains(PANEL_SIZE_KEY) && m_gsettingsKeys.contains(ICON_SIZE_KEY)
+     && m_gsettingsKeys.contains(PANEL_CUSTOM_SIZE_KEY) && m_gsettingsKeys.contains(ICON_CUSTOM_SIZE_KEY)) {
+        m_gsettings->set(PANEL_CUSTOM_SIZE_KEY, m_gsettings->get(PANEL_SIZE_KEY).toInt());
+        m_gsettings->set(ICON_CUSTOM_SIZE_KEY, m_gsettings->get(ICON_SIZE_KEY).toInt());
+    }
     setCursor(Qt::ArrowCursor);
     realign();
     emit realigned();

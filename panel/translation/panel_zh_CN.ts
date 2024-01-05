@@ -34,52 +34,57 @@
         <translation>关于麒麟</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="79"/>
+        <location filename="../contextmenu.cpp" line="80"/>
         <source>Small</source>
         <translation>小尺寸</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="81"/>
+        <location filename="../contextmenu.cpp" line="82"/>
         <source>Medium</source>
         <translation>中尺寸</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="83"/>
+        <location filename="../contextmenu.cpp" line="84"/>
         <source>Large</source>
         <translation>大尺寸</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="88"/>
+        <location filename="../contextmenu.cpp" line="86"/>
+        <source>Custom</source>
+        <translation>自定义</translation>
+    </message>
+    <message>
+        <location filename="../contextmenu.cpp" line="91"/>
         <source>Adjustment Size</source>
         <translation>调整大小</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="123"/>
+        <location filename="../contextmenu.cpp" line="143"/>
         <source>Up</source>
         <translation>上</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="125"/>
+        <location filename="../contextmenu.cpp" line="145"/>
         <source>Bottom</source>
         <translation>下</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="127"/>
+        <location filename="../contextmenu.cpp" line="147"/>
         <source>Left</source>
         <translation>左</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="129"/>
+        <location filename="../contextmenu.cpp" line="149"/>
         <source>Right</source>
         <translation>右</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="132"/>
+        <location filename="../contextmenu.cpp" line="152"/>
         <source>Adjustment Position</source>
         <translation>调整位置</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="157"/>
+        <location filename="../contextmenu.cpp" line="177"/>
         <source>Hide Panel</source>
         <translation>隐藏任务栏</translation>
     </message>
