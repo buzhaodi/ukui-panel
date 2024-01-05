@@ -1,3 +1,13 @@
+ukui-panel (4.10.0.0-ok3.0) nile; urgency=medium
+
+  * BUG:
+    #I8M7TP 任务栏无自定义大小设置 
+  * 需求号：24964 新增任务栏尺寸自定义选项
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Fri, 05 Jan 2024 15:38:05 +0800
+
 ukui-panel (4.10.0.0-ok2.7) nile; urgency=medium
 
   * fix(thumbnail):根据硬件环境判断是否支持动态预览
