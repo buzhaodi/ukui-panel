@@ -26,6 +26,7 @@
 #include <QQuickWindow>
 #include <QRunnable>
 #include <QSGSimpleRectNode>
+#include <QDBusInterface>
 // X11
 
 #if HAVE_GLX
@@ -135,6 +136,7 @@ void DiscardEglPixmapRunnable::run()
             , m_redirecting(false)
             , m_damaged(false)
             , m_depth(0)
+            , m_isXrender(false)
 #if HAVE_XCB_COMPOSITE
     , m_openGLFunctionsResolved(false)
     , m_damageEventBase(0)
@@ -156,6 +158,16 @@ void DiscardEglPixmapRunnable::run()
 #endif
     {
         setFlag(ItemHasContents);
+        QDBusInterface *interface = new QDBusInterface("org.ukui.KWin", "/Compositor", "org.ukui.kwin.Compositing",
+                                                       QDBusConnection::sessionBus());
+        if (interface->isValid()) {
+            QString compositingType = interface->property("compositingType").toString();
+            if (compositingType == "gl2") {
+                m_isXrender = false;
+            } else if (compositingType == "xrender") {
+                m_isXrender = true;
+            }
+        }
 
         if (QGuiApplication *gui = dynamic_cast<QGuiApplication *>(QCoreApplication::instance())) {
             m_xcb = (gui->platformName() == QLatin1String("xcb"));
@@ -590,18 +602,23 @@ void XWindowThumbnail::windowToTexture(WindowTextureNode *textureNode)
         return;
     }
     bool fallbackToIcon = true;
+    if (m_isXrender) {
+        fallbackToIcon = !xlibWindowToTexture(textureNode);
+    } else {
+
 #if HAVE_GLX
-    fallbackToIcon = !windowToTextureGLX(textureNode);
+        fallbackToIcon = !windowToTextureGLX(textureNode);
 #endif // HAVE_GLX
 #if HAVE_EGL
-    if (fallbackToIcon) {
-        // if glx succeeded fallbackToIcon is false, thus we shouldn't try egl
-        fallbackToIcon = !xcbWindowToTextureEGL(textureNode);
-    }
+        if (fallbackToIcon) {
+            // if glx succeeded fallbackToIcon is false, thus we shouldn't try egl
+            fallbackToIcon = !xcbWindowToTextureEGL(textureNode);
+        }
 #endif // HAVE_EGL
-    if (fallbackToIcon) {
-        // incase both GLX and EGL are unavailable or KWin compositor is not opengl.
-        fallbackToIcon = !xlibWindowToTexture(textureNode);
+        if (fallbackToIcon) {
+            // incase both GLX and EGL are unavailable or KWin compositor is not opengl.
+            fallbackToIcon = !xlibWindowToTexture(textureNode);
+        }
     }
     if (fallbackToIcon) {
         // just for safety to not crash

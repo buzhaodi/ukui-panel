@@ -124,6 +124,7 @@ private:
     bool m_redirecting;
     bool m_damaged;
     int m_depth;
+    bool m_isXrender;
 #if HAVE_XCB_COMPOSITE
     xcb_pixmap_t pixmapForWindow();
     bool m_openGLFunctionsResolved;
