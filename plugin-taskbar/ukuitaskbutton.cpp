@@ -298,8 +298,12 @@ void UKUITaskButton::quickLaunchAction()
             qDebug() << "Can't get icon from desktop";
             appIcon = QIcon::fromTheme("application-x-desktop");;
         }
-        if (!m_act)
+        if (!m_act) {
             m_act.reset(new QAction());
+            connect(m_act.get(), &QAction::triggered, this, [this](){
+                execAction();
+            });
+        }
         m_act->setText(appName);
         m_act->setIcon(appIcon);
         m_act->setData(xdg.fileName());
@@ -307,9 +311,6 @@ void UKUITaskButton::quickLaunchAction()
             this->setIcon(appIcon);
         }
         this->setIconSize(QSize(m_iconSize, m_iconSize));
-        connect(m_act.get(), &QAction::triggered, this, [this](){
-            execAction();
-        });
     }
 }
 
