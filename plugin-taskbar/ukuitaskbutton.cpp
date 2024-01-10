@@ -90,6 +90,8 @@ UKUITaskButton::UKUITaskButton(const WindowId window, const QString desktopFile,
 
     updateCaption();
     updateIcon();
+    //需要在taskbar和group的布局及窗口大小都设置好之后，才能获取到正确的IconGeometry，故需要放在事件循环末尾执行
+    QTimer::singleShot(0, this, [&](){refreshIconGeometry();});
 
     m_timer->setTimerType(Qt::PreciseTimer);
     connect(m_timer, &QTimer::timeout, this, &UKUITaskButton::timeToEmit);

@@ -1372,7 +1372,6 @@ void UKUIPanel::mouseReleaseEvent(QMouseEvent* event)
     }
     setCursor(Qt::ArrowCursor);
     realign();
-    emit realigned();
     m_moveLock = -1;
 }
 

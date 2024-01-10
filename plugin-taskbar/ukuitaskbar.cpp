@@ -729,6 +729,7 @@ void UKUITaskBar::onWindowAdded(const WindowId& window)
         m_layout->addWidget(group.get());
         m_groupList.append(group);
         group->setVisible(true);
+        group->addWindow(window);
         this->realign();
     }
 }
