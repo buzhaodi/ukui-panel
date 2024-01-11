@@ -1,0 +1,418 @@
+From: buxiaoqing <buxiaoqing@kylinos.cn>
+Date: Thu, 11 Jan 2024 14:56:06 +0800
+Subject: =?utf-8?b?Zml4KHRodW1ibmFpbCk6IHdheWxhbmTnjq/looPkuIvml6DpooTop4g=?=
+ =?utf-8?b?5Zu+6Zeu6aKY77yM5pS555So6Z2Z5oCB6aKE6KeI77yIIzIwOTAxNO+8jCMyMDk0?=
+ =?utf-8?b?MzTvvIk=?=
+
+---
+ panel/ukuipanel.cpp                                |  1 -
+ plugin-taskbar/kbadge.cpp                          |  1 -
+ plugin-taskbar/qml/thumbnailView.qml               |  2 --
+ plugin-taskbar/ukui-panel-items/theme-icon.cpp     | 13 +++++++--
+ plugin-taskbar/ukuitaskbar.cpp                     | 15 ++++++++++
+ plugin-taskbar/ukuitaskbutton.cpp                  | 13 +++++----
+ plugin-taskbar/ukuitaskgroup.cpp                   |  3 --
+ plugin-taskbar/window-thumbnail/CMakeLists.txt     |  9 +++---
+ .../window-thumbnail/qml/MprisPlayerThumbnail.qml  |  4 +--
+ .../window-thumbnail/qml/WindowThumbnail.qml       |  5 +++-
+ .../window-thumbnail/x-window-thumbnail.cpp        | 33 ++++++++++++++++------
+ .../window-thumbnail/x-window-thumbnail.h          |  2 +-
+ plugin-taskbar/windowThumbnailManager.cpp          |  1 +
+ plugin-taskbar/windowThumbnailView.cpp             | 17 ++++++-----
+ 14 files changed, 80 insertions(+), 39 deletions(-)
+
+diff --git a/panel/ukuipanel.cpp b/panel/ukuipanel.cpp
+index 285d16e..50a8185 100644
+--- a/panel/ukuipanel.cpp
++++ b/panel/ukuipanel.cpp
+@@ -1372,7 +1372,6 @@ void UKUIPanel::mouseReleaseEvent(QMouseEvent* event)
+     }
+     setCursor(Qt::ArrowCursor);
+     realign();
+-    emit realigned();
+     m_moveLock = -1;
+ }
+ 
+diff --git a/plugin-taskbar/kbadge.cpp b/plugin-taskbar/kbadge.cpp
+index 2d94f9c..5838bbf 100644
+--- a/plugin-taskbar/kbadge.cpp
++++ b/plugin-taskbar/kbadge.cpp
+@@ -179,7 +179,6 @@ void KBadge::paintEvent(QPaintEvent *event)
+ void KBadge::resizeEvent(QResizeEvent *event)
+ {
+     QToolButton::resizeEvent(event);
+-    repaint();
+ }
+ 
+ #include "kbadge.moc"
+diff --git a/plugin-taskbar/qml/thumbnailView.qml b/plugin-taskbar/qml/thumbnailView.qml
+index 61f6db2..a7e1ce3 100644
+--- a/plugin-taskbar/qml/thumbnailView.qml
++++ b/plugin-taskbar/qml/thumbnailView.qml
+@@ -67,8 +67,6 @@ Rectangle {
+                         windowView.width = 220;
+                     } else {
+                         if (windowThumbnail.thumbnailMprisModel.count > 0) {
+-                            windowView.width = Math.max(windowView.width, 148);
+-                            windowView.height = Math.max(windowView.height, 192);
+                             wThumbnailView.updateMprisWindowSize(index, windowView.width, windowView.height);
+                         }
+                     }
+diff --git a/plugin-taskbar/ukui-panel-items/theme-icon.cpp b/plugin-taskbar/ukui-panel-items/theme-icon.cpp
+index 1119b9a..f51afc9 100644
+--- a/plugin-taskbar/ukui-panel-items/theme-icon.cpp
++++ b/plugin-taskbar/ukui-panel-items/theme-icon.cpp
+@@ -31,6 +31,7 @@
+ #include <QtMath>
+ #include <QPainterPath>
+ #include <QGSettings>
++#include "../../panel/common/common.h"
+ 
+ #define COLOR_DIFFERENCE 10
+ 
+@@ -40,15 +41,21 @@ ThemeIcon::ThemeIcon(QQuickItem *parent) : QQuickPaintedItem(parent)
+ {
+     QPalette pal = qApp->palette();
+     QGSettings * styleGsettings = nullptr;
+-    const QByteArray styleId("org.ukui.style");
++    const QByteArray styleId(ORG_UKUI_STYLE);
+     if (QGSettings::isSchemaInstalled(styleId)) {
+        styleGsettings = new QGSettings(styleId, QByteArray(), this);
+-       QString currentTheme = styleGsettings->get("styleName").toString();
+-       if(currentTheme == "ukui-light"){
++       QString currentTheme = styleGsettings->get(STYLE_NAME).toString();
++       if(currentTheme == STYLE_NAME_KEY_LIGHT){
+            setForceHighLight(false);
+        } else {
+            setForceHighLight(true);
+        }
++       connect(styleGsettings, &QGSettings::changed, this, [=] (const QString &key) {
++           if (key == STYLE_NAME_KEY_ICONTHEME) {
++               updateRawIcon(m_source);
++               update();
++           }
++       });
+     }
+ }
+ 
+diff --git a/plugin-taskbar/ukuitaskbar.cpp b/plugin-taskbar/ukuitaskbar.cpp
+index 9e4e215..fdeee9e 100644
+--- a/plugin-taskbar/ukuitaskbar.cpp
++++ b/plugin-taskbar/ukuitaskbar.cpp
+@@ -593,6 +593,20 @@ void UKUITaskBar::dragMoveEvent(QDragMoveEvent *event)
+         if (targetSource < 0 || targetDestination < 0 || targetSource == targetDestination)
+             return;
+ 
++        qDebug() << "event->pos(): " << event->pos()
++        << ", taskgroupSource: " << taskgroupSource->geometry()
++        << ", taskgroupDestination: " << taskgroupDestination->geometry();
++
++        int middle = m_plugin->panel()->isHorizontal() ?
++                     taskgroupDestination->geometry().x() - this->horizontalScrollBar()->value() + taskgroupDestination->geometry().width() / 2 :
++                     taskgroupDestination->geometry().y() - this->verticalScrollBar()->value() + taskgroupDestination->geometry().height() / 2;
++
++        int pos = m_plugin->panel()->isHorizontal() ? event->pos().x() : event->pos().y();
++
++        if ((targetSource - targetDestination) * (pos - middle) > 0) {
++            return;
++        }
++
+         m_layout->moveItem(targetSource, targetDestination, true);
+ 
+         if (event->source() == this) {
+@@ -715,6 +729,7 @@ void UKUITaskBar::onWindowAdded(const WindowId& window)
+         m_layout->addWidget(group.get());
+         m_groupList.append(group);
+         group->setVisible(true);
++        group->addWindow(window);
+         this->realign();
+     }
+ }
+diff --git a/plugin-taskbar/ukuitaskbutton.cpp b/plugin-taskbar/ukuitaskbutton.cpp
+index e24cfb3..0ebafe0 100644
+--- a/plugin-taskbar/ukuitaskbutton.cpp
++++ b/plugin-taskbar/ukuitaskbutton.cpp
+@@ -90,6 +90,8 @@ UKUITaskButton::UKUITaskButton(const WindowId window, const QString desktopFile,
+ 
+     updateCaption();
+     updateIcon();
++    //需要在taskbar和group的布局及窗口大小都设置好之后，才能获取到正确的IconGeometry，故需要放在事件循环末尾执行
++    QTimer::singleShot(0, this, [&](){refreshIconGeometry();});
+ 
+     m_timer->setTimerType(Qt::PreciseTimer);
+     connect(m_timer, &QTimer::timeout, this, &UKUITaskButton::timeToEmit);
+@@ -296,7 +298,12 @@ void UKUITaskButton::quickLaunchAction()
+             qDebug() << "Can't get icon from desktop";
+             appIcon = QIcon::fromTheme("application-x-desktop");;
+         }
+-        m_act.reset(new QAction());
++        if (!m_act) {
++            m_act.reset(new QAction());
++            connect(m_act.get(), &QAction::triggered, this, [this](){
++                execAction();
++            });
++        }
+         m_act->setText(appName);
+         m_act->setIcon(appIcon);
+         m_act->setData(xdg.fileName());
+@@ -304,9 +311,6 @@ void UKUITaskButton::quickLaunchAction()
+             this->setIcon(appIcon);
+         }
+         this->setIconSize(QSize(m_iconSize, m_iconSize));
+-        connect(m_act.get(), &QAction::triggered, this, [this](){
+-            execAction();
+-        });
+     }
+ }
+ 
+@@ -556,7 +560,6 @@ void UKUITaskButton::rightMenuCloseAction(QMenu *menu, QPoint pos)
+     }
+     menu->setGeometry(caculateMenuPosition(mapToGlobal(pos), menu->sizeHint()));
+     menu->show();
+-
+ }
+ 
+ QRect UKUITaskButton::caculateMenuPosition(const QPoint &absolutePos, const QSize &windowSize)
+diff --git a/plugin-taskbar/ukuitaskgroup.cpp b/plugin-taskbar/ukuitaskgroup.cpp
+index b374034..ad02e4c 100644
+--- a/plugin-taskbar/ukuitaskgroup.cpp
++++ b/plugin-taskbar/ukuitaskgroup.cpp
+@@ -315,17 +315,14 @@ void UKUITaskGroup::setCornerMarkSize()
+ 
+     if(m_panelSize <= SMALL_PANEL_SIZE) {
+         m_badge->setFontSize(8);
+-        m_badge->repaint();
+         m_badge->move((m_panelSize - m_badge->width() - 4), 4);
+ 
+     } else if (SMALL_PANEL_SIZE < m_panelSize && m_panelSize <= MIDDLE_PANEL_SIZE) {
+         m_badge->setFontSize(12);
+-        m_badge->repaint();
+         m_badge->move((m_panelSize - m_badge->width() - 4), 4);
+ 
+     } else if (MIDDLE_PANEL_SIZE < m_panelSize && m_panelSize <= LARGE_PANEL_SIZE) {
+         m_badge->setFontSize(16);
+-        m_badge->repaint();
+         m_badge->move((m_panelSize - m_badge->width() - 4), 4);
+     }
+     m_badge->raise();
+diff --git a/plugin-taskbar/window-thumbnail/CMakeLists.txt b/plugin-taskbar/window-thumbnail/CMakeLists.txt
+index da18d7c..7ddfa05 100644
+--- a/plugin-taskbar/window-thumbnail/CMakeLists.txt
++++ b/plugin-taskbar/window-thumbnail/CMakeLists.txt
+@@ -20,7 +20,7 @@ find_package(PlasmaWaylandProtocols 1.6 REQUIRED)
+ 
+ find_package(ECM ${KF5_MIN_VERSION} REQUIRED NO_MODULE)
+ find_package(XCB MODULE COMPONENTS XCB COMPOSITE DAMAGE SHAPE XFIXES RENDER)
+-message("XCB:"${X11_FOUND}, ${XCB_XCB_FOUND}, ${XCB_COMPOSITE_FOUND}, ${XCB_DAMAGE_FOUND})
++message(XCB: ${X11_FOUND}, ${XCB_XCB_FOUND}, ${XCB_COMPOSITE_FOUND}, ${XCB_DAMAGE_FOUND})
+ if(X11_FOUND AND XCB_XCB_FOUND)
+     set(HAVE_X11 1)
+ endif()
+@@ -30,22 +30,21 @@ endif()
+ 
+ find_package(OpenGL)
+ find_package(EGL MODULE)
+-message("EGL:"${EGL_FOUND})
++message(EGL: ${EGL_FOUND})
+ if (${EGL_FOUND})
+     set(HAVE_EGL 1)
+ endif()
+-message("OPENGL:"${OPENGL_FOUND},${Qt5Gui_OPENGL_IMPLEMENTATION})
++message(OPENGL: ${OPENGL_FOUND},${Qt5Gui_OPENGL_IMPLEMENTATION})
+ if(OPENGL_FOUND AND (${Qt5Gui_OPENGL_IMPLEMENTATION} STREQUAL "GL"))
+     set(HAVE_GLX ${HAVE_X11})
+ else()
+     set(HAVE_GLX 0)
+ endif()
+-message("MACRO:"${HAVE_X11},${HAVE_XCB_COMPOSITE},${HAVE_EGL},${HAVE_GLX})
++message(MACRO: ${HAVE_X11},${HAVE_XCB_COMPOSITE},${HAVE_EGL},${HAVE_GLX})
+ add_compile_definitions(HAVE_X11=${HAVE_X11})
+ add_compile_definitions(HAVE_EGL=${HAVE_EGL})
+ add_compile_definitions(HAVE_GLX=${HAVE_GLX})
+ 
+-
+ set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH} ${CMAKE_SOURCE_DIR}/cmake)
+ include(FindQtWaylandScanner)
+ 
+diff --git a/plugin-taskbar/window-thumbnail/qml/MprisPlayerThumbnail.qml b/plugin-taskbar/window-thumbnail/qml/MprisPlayerThumbnail.qml
+index 9373608..4fce379 100644
+--- a/plugin-taskbar/window-thumbnail/qml/MprisPlayerThumbnail.qml
++++ b/plugin-taskbar/window-thumbnail/qml/MprisPlayerThumbnail.qml
+@@ -77,8 +77,8 @@ ListView {
+     Component {
+         id: thumbanilComponent
+         Item {
+-            width: 256
+-            height: 144
++            width: mprisView.width
++            height: mprisView.height
+             Loader {
+                 id: thumbnailLoader
+                 anchors.fill: parent
+diff --git a/plugin-taskbar/window-thumbnail/qml/WindowThumbnail.qml b/plugin-taskbar/window-thumbnail/qml/WindowThumbnail.qml
+index 53e055c..8387a8b 100644
+--- a/plugin-taskbar/window-thumbnail/qml/WindowThumbnail.qml
++++ b/plugin-taskbar/window-thumbnail/qml/WindowThumbnail.qml
+@@ -42,7 +42,10 @@ Item {
+          }
+         Component {
+             id: mprisPlayerComponent
+-            MprisPlayerThumbnail { }
++            MprisPlayerThumbnail {
++                width: thumbnailSourceItem.width
++                height:thumbnailSourceItem.height
++            }
+         }
+     }
+ }
+diff --git a/plugin-taskbar/window-thumbnail/x-window-thumbnail.cpp b/plugin-taskbar/window-thumbnail/x-window-thumbnail.cpp
+index 2d29dd9..c9a5da4 100644
+--- a/plugin-taskbar/window-thumbnail/x-window-thumbnail.cpp
++++ b/plugin-taskbar/window-thumbnail/x-window-thumbnail.cpp
+@@ -26,6 +26,7 @@
+ #include <QQuickWindow>
+ #include <QRunnable>
+ #include <QSGSimpleRectNode>
++#include <QDBusInterface>
+ // X11
+ 
+ #if HAVE_GLX
+@@ -135,6 +136,7 @@ void DiscardEglPixmapRunnable::run()
+             , m_redirecting(false)
+             , m_damaged(false)
+             , m_depth(0)
++            , m_isXrender(false)
+ #if HAVE_XCB_COMPOSITE
+     , m_openGLFunctionsResolved(false)
+     , m_damageEventBase(0)
+@@ -156,6 +158,16 @@ void DiscardEglPixmapRunnable::run()
+ #endif
+     {
+         setFlag(ItemHasContents);
++        QDBusInterface *interface = new QDBusInterface("org.ukui.KWin", "/Compositor", "org.ukui.kwin.Compositing",
++                                                       QDBusConnection::sessionBus());
++        if (interface->isValid()) {
++            QString compositingType = interface->property("compositingType").toString();
++            if (compositingType == "gl2") {
++                m_isXrender = false;
++            } else if (compositingType == "xrender" || qgetenv("XDG_SESSION_TYPE") == "wayland") {
++                m_isXrender = true;
++            }
++        }
+ 
+         if (QGuiApplication *gui = dynamic_cast<QGuiApplication *>(QCoreApplication::instance())) {
+             m_xcb = (gui->platformName() == QLatin1String("xcb"));
+@@ -590,18 +602,23 @@ void XWindowThumbnail::windowToTexture(WindowTextureNode *textureNode)
+         return;
+     }
+     bool fallbackToIcon = true;
++    if (m_isXrender) {
++        fallbackToIcon = !xlibWindowToTexture(textureNode);
++    } else {
++
+ #if HAVE_GLX
+-    fallbackToIcon = !windowToTextureGLX(textureNode);
++        fallbackToIcon = !windowToTextureGLX(textureNode);
+ #endif // HAVE_GLX
+ #if HAVE_EGL
+-    if (fallbackToIcon) {
+-        // if glx succeeded fallbackToIcon is false, thus we shouldn't try egl
+-        fallbackToIcon = !xcbWindowToTextureEGL(textureNode);
+-    }
++        if (fallbackToIcon) {
++            // if glx succeeded fallbackToIcon is false, thus we shouldn't try egl
++            fallbackToIcon = !xcbWindowToTextureEGL(textureNode);
++        }
+ #endif // HAVE_EGL
+-    if (fallbackToIcon) {
+-        // incase both GLX and EGL are unavailable or KWin compositor is not opengl.
+-        fallbackToIcon = !xlibWindowToTexture(textureNode);
++        if (fallbackToIcon) {
++            // incase both GLX and EGL are unavailable or KWin compositor is not opengl.
++            fallbackToIcon = !xlibWindowToTexture(textureNode);
++        }
+     }
+     if (fallbackToIcon) {
+         // just for safety to not crash
+diff --git a/plugin-taskbar/window-thumbnail/x-window-thumbnail.h b/plugin-taskbar/window-thumbnail/x-window-thumbnail.h
+index ad2164a..0cbf678 100644
+--- a/plugin-taskbar/window-thumbnail/x-window-thumbnail.h
++++ b/plugin-taskbar/window-thumbnail/x-window-thumbnail.h
+@@ -40,7 +40,6 @@
+ #include <EGL/egl.h>
+ #include <EGL/eglext.h>
+ #include <fixx11h.h> // egl.h could include XLib.h
+-
+ #endif // HAVE_EGL
+ #ifdef Bool
+ #undef Bool
+@@ -125,6 +124,7 @@ private:
+     bool m_redirecting;
+     bool m_damaged;
+     int m_depth;
++    bool m_isXrender;
+ #if HAVE_XCB_COMPOSITE
+     xcb_pixmap_t pixmapForWindow();
+     bool m_openGLFunctionsResolved;
+diff --git a/plugin-taskbar/windowThumbnailManager.cpp b/plugin-taskbar/windowThumbnailManager.cpp
+index a3ae635..416889c 100644
+--- a/plugin-taskbar/windowThumbnailManager.cpp
++++ b/plugin-taskbar/windowThumbnailManager.cpp
+@@ -75,6 +75,7 @@ void WindowThumbnailManager::hide(QString groupName)
+ {
+     Q_UNUSED(groupName);
+     if (!m_view->geometry().contains(QCursor::pos())) {
++        m_view->setViewVisible(false);
+         m_view->close();
+     }
+ }
+diff --git a/plugin-taskbar/windowThumbnailView.cpp b/plugin-taskbar/windowThumbnailView.cpp
+index 1c5833a..5482b10 100644
+--- a/plugin-taskbar/windowThumbnailView.cpp
++++ b/plugin-taskbar/windowThumbnailView.cpp
+@@ -39,6 +39,8 @@
+ 
+ #define NORMAL_WIDTH 272
+ #define NORMAL_HEIGHT 192
++#define MINIMUM_WIDTH 148
++#define MINIMUM_HEIGHT 108
+ #define TITLE_HEIGHT 50
+ #define LIST_WIDTH 220
+ #define LIST_HEIGHT 40
+@@ -231,15 +233,21 @@ QVector<QSize> ThumbnailView::calculateWindowsSize(const QList<QVariant> &model)
+             if (tmpWidth > NORMAL_WIDTH) {
+                 tmpWidth = NORMAL_WIDTH;
+             }
++            if (tmpWidth < MINIMUM_WIDTH) {
++                tmpWidth = MINIMUM_WIDTH;
++            }
+             tmpHeight = NORMAL_HEIGHT;
+-            m_totalLenth += tmpWidth;
++            m_totalLenth += MARGIN + tmpWidth;
+         } else {
+             tmpWidth = NORMAL_WIDTH;
+             tmpHeight = (float)appheight / (float)appwidth * NORMAL_WIDTH + TITLE_HEIGHT;
+             if (tmpHeight > NORMAL_HEIGHT) {
+                 tmpHeight = NORMAL_HEIGHT;
+             }
+-            m_totalLenth += tmpHeight;
++            if (tmpHeight < MINIMUM_HEIGHT) {
++                tmpHeight = MINIMUM_HEIGHT;
++            }
++            m_totalLenth += MARGIN + tmpHeight;
+         }
+         windowsSize.append(QSize(tmpWidth, tmpHeight));
+     }
+@@ -274,12 +282,7 @@ void ThumbnailView::updateViewMode()
+ void ThumbnailView::setViewModel(const QList<QVariant> &model)
+ {
+     m_viewModel.clear();
+-    if (model.isEmpty()) {
+-        Q_EMIT viewModelChanged(m_viewModel);
+-        return;
+-    }
+     m_viewModel = model;
+-
+     Q_EMIT viewModelChanged(m_viewModel);
+ }
+ 
