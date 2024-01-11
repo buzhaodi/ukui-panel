@@ -164,7 +164,7 @@ void DiscardEglPixmapRunnable::run()
             QString compositingType = interface->property("compositingType").toString();
             if (compositingType == "gl2") {
                 m_isXrender = false;
-            } else if (compositingType == "xrender") {
+            } else if (compositingType == "xrender" || qgetenv("XDG_SESSION_TYPE") == "wayland") {
                 m_isXrender = true;
             }
         }
