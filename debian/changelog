@@ -1,3 +1,12 @@
+ukui-panel (4.10.0.0-ok3.1) nile; urgency=medium
+
+  * bug:无
+  * 需求号：无
+  * 其他改动说明：新增24年节假日信息
+  * 其他改动影响域：无
+
+ -- shangxiaoyang <shangxiaoyang@kylinos.cn>  Thu, 11 Jan 2024 18:03:00 +0800
+
 ukui-panel (4.10.0.0-ok3.0) nile; urgency=medium
 
   * BUG:
