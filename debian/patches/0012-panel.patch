@@ -1,0 +1,21 @@
+From: yangjianhao <yangjianhao@cvte.com>
+Date: Thu, 11 Jan 2024 09:36:22 +0800
+Subject: =?utf-8?b?5Y676Zmk6YeN5aSN6K6+572ucGFuZWzkvY3nva7nmoTlpITnkIY=?=
+
+---
+ panel/ukuipanel.cpp | 2 --
+ 1 file changed, 2 deletions(-)
+
+diff --git a/panel/ukuipanel.cpp b/panel/ukuipanel.cpp
+index 34e3fb6..285d16e 100644
+--- a/panel/ukuipanel.cpp
++++ b/panel/ukuipanel.cpp
+@@ -911,8 +911,6 @@ void UKUIPanel::setPosition(int screen, IUKUIPanel::Position position, bool save
+ 
+     realign();
+     m_gsettings->set(PANEL_POSITION_KEY,position);
+-    QRect rect = caculPanelGeometry(m_primaryScreenGeometry);
+-    kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+ }
+ 
+ void UKUIPanel::setAlignment(Alignment value, bool save)
