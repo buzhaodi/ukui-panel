@@ -1,3 +1,12 @@
+ukui-panel (4.0.0.0-ok0.17) yangtze; urgency=medium
+
+  * bug:无
+  * 需求号：无
+  * 其他改动说明：新增24年节假日信息
+  * 其他改动影响域：无
+
+ -- shangxiaoyang <shangxiaoyang@kylinos.cn>  Thu, 11 Jan 2024 18:05:02 +0800
+
 ukui-panel (4.0.0.0-ok0.16) yangtze; urgency=medium
 
   * fix(button):解决微信打开链接后按钮和预览图显示异常问题（#I8PXQD)
