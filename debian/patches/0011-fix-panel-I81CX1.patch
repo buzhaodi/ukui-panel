@@ -1,0 +1,61 @@
+From: buxiaoqing <buxiaoqing@kylinos.cn>
+Date: Fri, 12 Jan 2024 16:36:51 +0800
+Subject: =?utf-8?b?Zml4KHBhbmVsKTrplIHlrprku7vliqHmoI/lkI7ov5jog73mi5bmi70=?=
+ =?utf-8?b?5Lu75Yqh55qE5L2N572uKCNJODFDWDEp?=
+
+---
+ panel/plugin.cpp    |  3 +--
+ panel/ukuipanel.cpp | 12 +++++++++---
+ 2 files changed, 10 insertions(+), 5 deletions(-)
+
+diff --git a/panel/plugin.cpp b/panel/plugin.cpp
+index 7306c45..34bd38d 100644
+--- a/panel/plugin.cpp
++++ b/panel/plugin.cpp
+@@ -341,8 +341,7 @@ void Plugin::mouseDoubleClickEvent(QMouseEvent*)
+  ************************************************/
+ void Plugin::showEvent(QShowEvent *)
+ {
+-    if (m_pluginWidget)
+-        m_pluginWidget->adjustSize();
++    realign();
+ }
+ 
+ 
+diff --git a/panel/ukuipanel.cpp b/panel/ukuipanel.cpp
+index 680a5e1..34e3fb6 100644
+--- a/panel/ukuipanel.cpp
++++ b/panel/ukuipanel.cpp
+@@ -252,9 +252,12 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
+         if (m_gsettingsKeys.contains(HIDE_PANEL_KEY)) {
+             m_hidable = m_gsettings->get(HIDE_PANEL_KEY).toBool();
+         }
++        if (m_gsettingsKeys.contains(LOCK_PANEL_KEY)) {
++            m_lockPanel = m_gsettings->get(LOCK_PANEL_KEY).toBool();
++        }
+         connect(m_gsettings, &QGSettings::changed, this, [=] (const QString &key){
+             if (key == ICON_SIZE_KEY) {
+-                setIconSize(m_gsettings->get(ICON_SIZE_KEY).toInt(),true);
++                setIconSize(m_gsettings->get(ICON_SIZE_KEY).toInt(), true);
+             }
+             if (key == PANEL_SIZE_KEY) {
+                 int panelSize = m_gsettings->get(PANEL_SIZE_KEY).toInt();
+@@ -268,13 +271,16 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
+             }
+             if (key == HIDE_PANEL_KEY) {
+                 m_hidable = !m_gsettings->get(HIDE_PANEL_KEY).toBool();
+-                if(m_hidable)
++                if (m_hidable)
+                     m_hideTimer.stop();
+-                setHidable(!m_hidable,true);
++                setHidable(!m_hidable, true);
+                 m_hidden = m_hidable;
+                 m_showDelayTimer.start();
+                 m_time->start(1000);
+             }
++            if (key == LOCK_PANEL_KEY) {
++                m_lockPanel = m_gsettings->get(LOCK_PANEL_KEY).toBool();
++            }
+         });
+     }
+     if (m_gsettingsKeys.contains(PANEL_SIZE_KEY)) {
