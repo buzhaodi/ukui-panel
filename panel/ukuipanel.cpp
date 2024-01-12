@@ -252,24 +252,30 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
         if (m_gsettingsKeys.contains(HIDE_PANEL_KEY)) {
             m_hidable = m_gsettings->get(HIDE_PANEL_KEY).toBool();
         }
+        if (m_gsettingsKeys.contains(LOCK_PANEL_KEY)) {
+            m_lockPanel = m_gsettings->get(LOCK_PANEL_KEY).toBool();
+        }
         connect(m_gsettings, &QGSettings::changed, this, [=] (const QString &key){
-            if(key == ICON_SIZE_KEY) {
-                setIconSize(m_gsettings->get(ICON_SIZE_KEY).toInt(),true);
+            if (key == ICON_SIZE_KEY) {
+                setIconSize(m_gsettings->get(ICON_SIZE_KEY).toInt(), true);
             }
-            if(key == PANEL_SIZE_KEY) {
-                setPanelSize(m_gsettings->get(PANEL_SIZE_KEY).toInt(),true);
+            if (key == PANEL_SIZE_KEY) {
+                setPanelSize(m_gsettings->get(PANEL_SIZE_KEY).toInt(), true);
             }
-            if(key == PANEL_POSITION_KEY) {
-                setPosition(0,intToPosition(m_gsettings->get(PANEL_POSITION_KEY).toInt(),PositionBottom),true);
+            if (key == PANEL_POSITION_KEY) {
+                setPosition(0, intToPosition(m_gsettings->get(PANEL_POSITION_KEY).toInt(), PositionBottom), true);
             }
-            if(key == HIDE_PANEL_KEY) {
+            if (key == HIDE_PANEL_KEY) {
                 m_hidable = !m_gsettings->get(HIDE_PANEL_KEY).toBool();
-                if(m_hidable)
+                if (m_hidable)
                     m_hideTimer.stop();
-                setHidable(!m_hidable,true);
+                setHidable(!m_hidable, true);
                 m_hidden = m_hidable;
                 m_showDelayTimer.start();
                 m_time->start(1000);
+            }
+            if (key == LOCK_PANEL_KEY) {
+                m_lockPanel = m_gsettings->get(LOCK_PANEL_KEY).toBool();
             }
         });
     }
