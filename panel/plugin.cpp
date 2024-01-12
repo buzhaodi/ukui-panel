@@ -341,8 +341,7 @@ void Plugin::mouseDoubleClickEvent(QMouseEvent*)
  ************************************************/
 void Plugin::showEvent(QShowEvent *)
 {
-    if (m_pluginWidget)
-        m_pluginWidget->adjustSize();
+    realign();
 }
 
 
