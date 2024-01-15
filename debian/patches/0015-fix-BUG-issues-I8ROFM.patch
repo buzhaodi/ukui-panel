@@ -1,0 +1,23 @@
+From: cxc <chenxuechao@kylinos.cn>
+Date: Mon, 15 Jan 2024 09:43:33 +0800
+Subject: =?utf-8?b?Zml4KOaJmOebmCnvvJrop6PlhrPmiZjnm5jmi5bliqjlkI7ku7vliqE=?=
+ =?utf-8?b?5qCP56e75Yqo5Yiw5bGP5bmV5LiK5pa555qEQlVH44CCKGlzc3VlczpJOFJPRk0p?=
+
+---
+ plugin-statusnotifier/statusnotifierbutton.cpp | 3 ---
+ 1 file changed, 3 deletions(-)
+
+diff --git a/plugin-statusnotifier/statusnotifierbutton.cpp b/plugin-statusnotifier/statusnotifierbutton.cpp
+index 68dc3ed..9b08430 100644
+--- a/plugin-statusnotifier/statusnotifierbutton.cpp
++++ b/plugin-statusnotifier/statusnotifierbutton.cpp
+@@ -342,9 +342,6 @@ void StatusNotifierButton::mouseMoveEvent(QMouseEvent *e)
+         drag->deleteLater();
+         refetchIcon(ACTIVE);
+     }
+-    QToolButton::mouseMoveEvent(e);
+-
+-    //QAbstractButton::mouseMoveEvent(e);
+ }
+ 
+ void StatusNotifierButton::mouseReleaseEvent(QMouseEvent *event)
