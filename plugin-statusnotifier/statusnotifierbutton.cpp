@@ -342,9 +342,6 @@ void StatusNotifierButton::mouseMoveEvent(QMouseEvent *e)
         drag->deleteLater();
         refetchIcon(ACTIVE);
     }
-    QToolButton::mouseMoveEvent(e);
-
-    //QAbstractButton::mouseMoveEvent(e);
 }
 
 void StatusNotifierButton::mouseReleaseEvent(QMouseEvent *event)
