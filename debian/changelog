@@ -1,11 +1,9 @@
 ukui-panel (4.0.0.0-ok0.17) yangtze; urgency=medium
 
-  * bug:无
-  * 需求号：无
-  * 其他改动说明：新增24年节假日信息
-  * 其他改动影响域：无
+  * fix(plugin):切换到平板模式再切回来快速启动栏有遮挡 (#I7I27A)
+  * fix(panel):锁定任务栏后还能拖拽任务的位置(#I81CX1)
 
- -- shangxiaoyang <shangxiaoyang@kylinos.cn>  Thu, 11 Jan 2024 18:05:02 +0800
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Fri, 12 Jan 2024 16:38:01 +0800
 
 ukui-panel (4.0.0.0-ok0.16) yangtze; urgency=medium
 
