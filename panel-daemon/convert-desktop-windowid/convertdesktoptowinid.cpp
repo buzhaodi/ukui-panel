@@ -37,8 +37,8 @@ QString ConvertDesktopToWinId::tranIdToDesktop(int winId)
 int ConvertDesktopToWinId::getPidFromInfo(int winId)
 {
     //x环境下输入wid转成pid, wayland下windowId转pid
-    KWindowInfo info(winId, 0, NET::WM2AllProperties);
-    if (info.valid()) {
+    KWindowInfo info(winId, NET::WMPid);
+    if (info.valid(/* withdrawn_is_valid = */ true)) {
         m_pid = info.pid();
     } else {
         m_pid = kdk::WindowManager::getPid(winId);
@@ -49,6 +49,10 @@ int ConvertDesktopToWinId::getPidFromInfo(int winId)
 QString ConvertDesktopToWinId::confirmDesktopFile(int id)
 {
     m_pid = getPidFromInfo(id);
+    if (m_pid == 0) {
+        return {};
+    }
+
     m_desktopfilePath = "";
     QDir infoDir(DEKSTOP_FILE_PATH);
     m_list = infoDir.entryInfoList();
