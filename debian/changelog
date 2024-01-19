@@ -1,3 +1,16 @@
+ukui-panel (4.10.0.0-ok3.2) nile; urgency=medium
+
+  * bug:
+    #I8RKRS:【FAQ】任务栏开始菜单异常显示空图标
+    #I8QSWK:点开开始菜单后，在任务栏会出现一个未知图标
+    #I8K2DY:【次要】【任务栏】【wayland】任务栏存在空白格 
+    #I8MJKY:【设计走查】【任务栏】任务栏预览窗预览图被切割 
+  * 需求：无
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Fri, 19 Jan 2024 14:57:19 +0800
+
 ukui-panel (4.10.0.0-ok3.1) nile; urgency=medium
 
   * bug:无
