@@ -86,6 +86,7 @@ UKUITaskBar::UKUITaskBar(IUKUIPanelPlugin *plugin, QWidget *parent) :
     connect(kdk::WindowManager::self(), &WindowManager::windowAdded, this, &UKUITaskBar::onWindowAdded);
     connect(kdk::WindowManager::self(), &WindowManager::windowRemoved, this, &UKUITaskBar::onWindowRemove);
     connect(kdk::WindowManager::self(), &WindowManager::currentDesktopChanged, this, &UKUITaskBar::onCurrentDesktopChanged);
+    connect(kdk::WindowManager::self(), &WindowManager::skipTaskbarChanged, this, &UKUITaskBar::onSkipTaskbarChanged);
 
     QDBusConnection::sessionBus().connect(QString(), QString("/taskbar/quicklaunch"), "org.ukui.panel.taskbar", "AddToTaskbar", this, SLOT(pinToTaskbar(QString)));
     QDBusConnection::sessionBus().connect(QString(), QString("/taskbar/quicklaunch"), "org.ukui.panel.taskbar", "RemoveFromTaskbar", this, SLOT(unpinFromTaskbar(QString)));
@@ -352,6 +353,17 @@ void UKUITaskBar::onCurrentDesktopChanged()
         i->onCurrentDesktopChanged();
     }
     this->realign();
+}
+
+void UKUITaskBar::onSkipTaskbarChanged(const WindowId &window)
+{
+    bool skipTaskBar = kdk::WindowManager::skipTaskBar(window);
+    if (skipTaskBar) {
+        onWindowRemove(window);
+    } else {
+        onWindowAdded(window);
+    }
+
 }
 
 QSize UKUITaskBar::calcContextWidgetSize() {

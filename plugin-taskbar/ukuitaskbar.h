@@ -83,6 +83,7 @@ public Q_SLOTS:
     void enterGroupSlot(QList<WindowId> winIdList, QString groupName, int x, int y);
     void leaveGroupSlot(QString groupName);
     void onCurrentDesktopChanged();
+    void onSkipTaskbarChanged(const WindowId& window);
 
 private:
     std::unique_ptr<QWidget> m_contextWidget;
