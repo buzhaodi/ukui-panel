@@ -1,0 +1,51 @@
+From: buxiaoqing <buxiaoqing@kylinos.cn>
+Date: Fri, 19 Jan 2024 15:49:09 +0800
+Subject: chore(changelog): update changelog 4.10.0.0-ok3.2
+
+---
+ plugin-taskbar/ukuitaskbar.cpp | 12 ++++++++++++
+ plugin-taskbar/ukuitaskbar.h   |  1 +
+ 2 files changed, 13 insertions(+)
+
+diff --git a/plugin-taskbar/ukuitaskbar.cpp b/plugin-taskbar/ukuitaskbar.cpp
+index fdeee9e..a66c2f5 100644
+--- a/plugin-taskbar/ukuitaskbar.cpp
++++ b/plugin-taskbar/ukuitaskbar.cpp
+@@ -86,6 +86,7 @@ UKUITaskBar::UKUITaskBar(IUKUIPanelPlugin *plugin, QWidget *parent) :
+     connect(kdk::WindowManager::self(), &WindowManager::windowAdded, this, &UKUITaskBar::onWindowAdded);
+     connect(kdk::WindowManager::self(), &WindowManager::windowRemoved, this, &UKUITaskBar::onWindowRemove);
+     connect(kdk::WindowManager::self(), &WindowManager::currentDesktopChanged, this, &UKUITaskBar::onCurrentDesktopChanged);
++    connect(kdk::WindowManager::self(), &WindowManager::skipTaskbarChanged, this, &UKUITaskBar::onSkipTaskbarChanged);
+ 
+     QDBusConnection::sessionBus().connect(QString(), QString("/taskbar/quicklaunch"), "org.ukui.panel.taskbar", "AddToTaskbar", this, SLOT(pinToTaskbar(QString)));
+     QDBusConnection::sessionBus().connect(QString(), QString("/taskbar/quicklaunch"), "org.ukui.panel.taskbar", "RemoveFromTaskbar", this, SLOT(unpinFromTaskbar(QString)));
+@@ -354,6 +355,17 @@ void UKUITaskBar::onCurrentDesktopChanged()
+     this->realign();
+ }
+ 
++void UKUITaskBar::onSkipTaskbarChanged(const WindowId &window)
++{
++    bool skipTaskBar = kdk::WindowManager::skipTaskBar(window);
++    if (skipTaskBar) {
++        onWindowRemove(window);
++    } else {
++        onWindowAdded(window);
++    }
++
++}
++
+ QSize UKUITaskBar::calcContextWidgetSize() {
+     IUKUIPanel *panel = m_plugin->panel();
+     unsigned int inVisiblePinnedButtonCount = 0,
+diff --git a/plugin-taskbar/ukuitaskbar.h b/plugin-taskbar/ukuitaskbar.h
+index ccd46f4..1f677d8 100644
+--- a/plugin-taskbar/ukuitaskbar.h
++++ b/plugin-taskbar/ukuitaskbar.h
+@@ -83,6 +83,7 @@ public Q_SLOTS:
+     void enterGroupSlot(QList<WindowId> winIdList, QString groupName, int x, int y);
+     void leaveGroupSlot(QString groupName);
+     void onCurrentDesktopChanged();
++    void onSkipTaskbarChanged(const WindowId& window);
+ 
+ private:
+     std::unique_ptr<QWidget> m_contextWidget;
