@@ -9,6 +9,9 @@ import QtQuick.Window 2.12
 import org.ukui.windowThumbnail 1.0
 
 PipeWireSourceItem {
+    id: pipewiresourceItem
+    property string winUuid
+
     visible: waylandItem.nodeId > 0
     nodeId: waylandItem.nodeId
 
@@ -16,6 +19,6 @@ PipeWireSourceItem {
 
     ScreenCastingRequest {
         id: waylandItem
-        uuid: {thumbnailSourceItem.winUuid}
+        uuid: pipewiresourceItem.winUuid;
     }
 }

@@ -46,7 +46,7 @@ public:
 private:
     bool isHorizontalPanel();
     void initWaylandSource();
-    QMap<QVariant, QVariant> getCurrentWidToUuidMap();
+    QMap<QVariant, QVariant> getCurrentWidToUuidMap() const;
 
     QList<WindowId> m_winIdList;
     QString m_groupName;

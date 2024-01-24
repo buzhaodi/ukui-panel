@@ -27,6 +27,7 @@
 #include <QWindow>
 #include <QGSettings>
 #include <QMap>
+#include <QUuid>
 
 #include "windowThumbnailModel.h"
 
@@ -72,14 +73,15 @@ public:
     Q_INVOKABLE void updateMprisWindowSize(const int index, int width, int height);
     Q_INVOKABLE void sendSigToKwin(const QVariant &winId);
     Q_INVOKABLE void sendCloseSigToKWin();
+    Q_INVOKABLE void hideThumbnail();
     /**
      * @brief 右键菜单
      * @param winId
      */
     Q_INVOKABLE void openMenu(const QVariant &winId);
 
-    void setWidToUuidMap(QMap<QVariant, QVariant> &map);
-    Q_INVOKABLE QVariant getUuidFromWid(QVariant &winId);
+    void setWidToUuidMap(QMap<QVariant, QVariant> map);
+    Q_INVOKABLE QUuid getUuidFromWid(QVariant winId);
 
 protected:
     bool event(QEvent *event);

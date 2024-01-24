@@ -110,7 +110,7 @@ Rectangle {
                             wThumbnailView.openMenu(modelData);
                         } else {
                             thumbnailModel.activateWindow(modelData);
-                            wThumbnailView.viewVisible = false;
+                            wThumbnailView.hideThumbnail();
                         }
                         windowView.paletteRole = PaletteRole.Window
                         closeButton.visible = false;
@@ -201,7 +201,7 @@ Rectangle {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             winId: windowView.isList ? "" : Number.parseInt(modelData)
-                            winUuid: windowView.isList ? "" : Number.parseInt(wThumbnailView.getUuidFromWid(modelData))
+                            winUuid: windowView.isList ? "" : String(wThumbnailView.getUuidFromWid(modelData))
                             visible: !windowView.isList
                         }
                     } //ColumnLayout

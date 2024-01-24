@@ -113,13 +113,11 @@ void ThumbnailView::setViewVisible(const bool &viewVisible)
 
     if (!m_menuVisible && !m_viewShow && !geometry().contains(QCursor::pos())) {
         KWindowEffects::enableBlurBehind(this->winId(), false, QRegion());
-        hide();
-        sendCloseSigToKWin();
-        m_viewModel.clear();
-        setViewModel(m_viewModel);  //clear qml listview.model
+        hideThumbnail();
     } else {
         updataWindowRegion();
         KWindowEffects::enableBlurBehind(this->winId(), true, m_windowRegion);
+        kdk::WindowManager::setGeometry(this, QRect(m_viewPoint, QSize(width(), height())));
         show();
     }
     Q_EMIT viewVisibleChanged(viewVisible);
@@ -181,7 +179,11 @@ QSize ThumbnailView::windowSize(const int &index)
     if (windowsSize.count() == 0) {
         return {QSize(1, 1)};
     }
-    return windowsSize[index];
+    if (index < windowsSize.size()) {
+        return windowsSize[index];
+    } else {
+        return QSize(0, 0);
+    }
 }
 
 void ThumbnailView::updateMprisWindowSize(const int index, int width, int height)
@@ -213,10 +215,32 @@ void ThumbnailView::sendCloseSigToKWin()
     QDBusConnection::sessionBus().send(message);
 }
 
+void ThumbnailView::hideThumbnail()
+{
+    hide();
+    sendCloseSigToKWin();
+    m_viewModel.clear();
+    setViewModel(m_viewModel);  //clear qml listview.model
+}
+
 QVector<QSize> ThumbnailView::calculateWindowsSize(const QList<QVariant> &model)
 {
-    m_totalLenth = 0;
     QVector<QSize> windowsSize;
+    m_totalLenth = 0;
+
+    if (qApp->platformName().contains("wayland")) {
+        for (const QVariant win : model) {
+            if (isShowHorizontalView()) {
+                m_totalLenth += MARGIN + NORMAL_WIDTH;
+            } else {
+                m_totalLenth += MARGIN + NORMAL_HEIGHT;
+            }
+            windowsSize.append(QSize(NORMAL_WIDTH, NORMAL_HEIGHT));
+        }
+        m_winSizeVector = windowsSize;
+        return windowsSize;
+    }
+
 
     for (const QVariant win : model) {
         KWindowInfo info(win.toUInt(), NET::WMGeometry | NET::WMName);
@@ -310,7 +334,7 @@ void ThumbnailView::setViewPosition(PanelPositionType position, int panelSize, i
         viewHeight = m_isShowList ? m_totalLenth : NORMAL_HEIGHT;
         x = x - (float)viewWidth / 2;
         x = x < margin ? margin : x;
-        y = rect.height() - margin - panelSize - viewHeight;
+        y = rect.y() + rect.height() - margin - panelSize - viewHeight;
         break;
     case PanelPositionType::Left:
         x = x + margin + panelSize;
@@ -319,7 +343,7 @@ void ThumbnailView::setViewPosition(PanelPositionType position, int panelSize, i
         break;
     case PanelPositionType::Right:
         viewWidth = m_isShowList ? LIST_WIDTH : NORMAL_WIDTH;
-        x = rect.width() - margin - panelSize - viewWidth;
+        x = rect.x() + rect.width() - margin - panelSize - viewWidth;
         y = y - (float)m_totalLenth / 2;
         y = y < margin ? margin : y;
         break;
@@ -454,21 +478,21 @@ void ThumbnailView::openMenu(const QVariant &winId)
     });
 }
 
-void ThumbnailView::setWidToUuidMap(QMap<QVariant, QVariant> &map)
+void ThumbnailView::setWidToUuidMap(QMap<QVariant, QVariant> map)
 {
     m_widToUuid = map;
 }
 
-QVariant ThumbnailView::getUuidFromWid(QVariant &winId)
+QUuid ThumbnailView::getUuidFromWid(QVariant winId)
 {
     if (m_widToUuid.isEmpty()) {
-        return;
+        return "";
     }
     QVariant uuid = m_widToUuid.value(winId);
     if (uuid != "") {
         qDebug() << __func__ << "Window winId is :" << winId;
         qDebug() << __func__ <<"Window uuid is :" << uuid;
-        return uuid;
+        return uuid.toUuid();
     } else {
         qDebug() << "Can't get window uuid from winId" << winId;
         return "";

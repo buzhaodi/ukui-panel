@@ -6,13 +6,17 @@ Item {
     clip: true
 
     property var winId
-    property var winUuid
+    property string winUuid
     property string desktopEntry: ""
     property alias thumbnailMprisModel: mprisModel
 
     WindowThumbnailMprisModel {
         id: mprisModel
         winID: thumbnailSourceItem.winId
+    }
+
+    Component.onCompleted: {
+        console.debug('===============', thumbnailSourceItem.winUuid)
     }
 
     Loader {
@@ -39,7 +43,9 @@ Item {
         }
          Component {
              id: piperWireThumbnailComponent
-             PipeWireThumbnail { }
+             PipeWireThumbnail {
+                winUuid: thumbnailSourceItem.winUuid
+             }
          }
         Component {
             id: mprisPlayerComponent

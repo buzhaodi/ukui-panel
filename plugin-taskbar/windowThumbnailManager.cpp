@@ -115,10 +115,10 @@ void WindowThumbnailManager::initWaylandSource()
     m_connection->roundtrip();
 }
 
-QMap<QVariant, QVariant> WindowThumbnailManager::getCurrentWidToUuidMap()
+QMap<QVariant, QVariant> WindowThumbnailManager::getCurrentWidToUuidMap() const
 {
     if (m_winIdList.isEmpty()) {
-        return;
+        return QMap<QVariant, QVariant>();
     }
     QMap<QVariant, QVariant> widToUuidMap;
     for(auto const winId : m_winIdList) {
