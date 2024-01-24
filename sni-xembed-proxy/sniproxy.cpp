@@ -100,13 +100,24 @@ SNIProxy::SNIProxy(xcb_window_t wid, QObject* parent):
     qDBusRegisterMetaType<KDbusImageStruct>();
     qRegisterMetaType<KDbusImageVector>("KDbusImageVector");
     qDBusRegisterMetaType<KDbusImageVector>();
-
+    uint pid = getPid(m_windowId);
+    QString serviceName;
+    if(pid > 0) {
+        uint count = 0;
+        if(m_pidToProxyCount.contains(pid)) {
+            count = m_pidToProxyCount.value(pid) + 1;
+            m_pidToProxyCount.insert(pid, count);
+        } else {
+            m_pidToProxyCount.insert(pid, 1);
+        }
+        serviceName = QStringLiteral("org.ukui.proxy.StatusNotifierItem-") + QString::number(pid) + QStringLiteral("-") + QString::number(count);
+        m_dbus.registerService(serviceName);
+    }
     m_dbus.registerObject(QStringLiteral("/StatusNotifierItem"), this,QDBusConnection::ExportAllContents);
-
 
     auto statusNotifierWatcher = new org::kde::StatusNotifierWatcher(QStringLiteral(SNI_WATCHER_SERVICE_NAME), QStringLiteral(SNI_WATCHER_PATH), QDBusConnection::sessionBus(), this);
     qDebug()<<"sni-proxy:RegisterStatusNotifierItem = " <<m_dbus.baseService();
-    auto reply = statusNotifierWatcher->RegisterStatusNotifierItem(m_dbus.baseService());
+    auto reply = statusNotifierWatcher->RegisterStatusNotifierItem(serviceName.isEmpty()? m_dbus.baseService() : serviceName);
     reply.waitForFinished();
     if (reply.isError()) {
         qWarning() << "could not register SNI:" << reply.error().message();
@@ -672,4 +683,18 @@ void SNIProxy::sendClick(uint8_t mouseButton, int x, int y)
 #endif
 
     sendingClickEvent = false;
+}
+
+uint SNIProxy::getPid(const xcb_window_t windowId)
+{
+    xcb_intern_atom_cookie_t cookie1 = xcb_intern_atom(QX11Info::connection(), false, 11, "_NET_WM_PID");
+    xcb_intern_atom_reply_t *reply1 = xcb_intern_atom_reply(QX11Info::connection(), cookie1, nullptr);
+    m_pidAtom = reply1->atom;
+    free(reply1);
+    xcb_get_property_cookie_t cookie2 = xcb_get_property(QX11Info::connection(), false, windowId, m_pidAtom, XCB_ATOM_CARDINAL, 0, 1);
+    xcb_get_property_reply_t *reply2 = xcb_get_property_reply(QX11Info::connection(), cookie2, nullptr);
+    uint pid = 0;
+    pid = *(uint *)xcb_get_property_value(reply2);
+    free(reply2);
+    return pid;
 }

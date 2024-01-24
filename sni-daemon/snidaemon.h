@@ -20,14 +20,21 @@
 #define SNIDAEMON_H
 
 #include <QtDBus/QtDBus>
+#include <QMetaType>
 #include <QStringList>
 #include <QDBusAbstractInterface>
+#include <QList>
+
+typedef QList<quint32> UintList;
+Q_DECLARE_METATYPE(UintList)
+
 class SniDaemon : public QObject, protected QDBusContext
 {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.kde.StatusNotifierWatcher")
 
     Q_PROPERTY(QStringList RegisteredStatusNotifierItems READ RegisteredStatusNotifierItems)
+    Q_PROPERTY(UintList RegisteredStatusNotifierItemPids READ RegisteredStatusNotifierItemPids)
     Q_PROPERTY(bool IsStatusNotifierHostRegistered READ IsStatusNotifierHostRegistered)
     Q_PROPERTY(int ProtocolVersion READ ProtocolVersion)
 public:
@@ -35,7 +42,7 @@ public:
     ~SniDaemon();
 
     QStringList RegisteredStatusNotifierItems() const;
-
+    UintList RegisteredStatusNotifierItemPids() const;
     bool IsStatusNotifierHostRegistered() const;
 
     int ProtocolVersion() const;
@@ -46,7 +53,8 @@ public Q_SLOTS:
 
 private:
     QDBusServiceWatcher *m_serviceWatcher = nullptr;
-    QStringList m_registeredServices;
+//    QStringList m_registeredServices;
+    QMultiMap<QString, QString> m_registeredServices;
     QSet<QString> m_statusNotifierHostServices;
 
 Q_SIGNALS:
@@ -54,6 +62,8 @@ Q_SIGNALS:
     void StatusNotifierItemUnregistered(const QString &service);
     void StatusNotifierHostRegistered();
     void StatusNotifierHostUnregistered();
+    void StatusNotifierItemRegistered(quint32 pid);
+    void StatusNotifierItemUnregistered(quint32 pid);
 
 protected Q_SLOTS:
     void serviceUnregistered(const QString& name);
