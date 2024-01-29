@@ -1,3 +1,13 @@
+ukui-panel (4.0.0.0-ok0.18) yangtze; urgency=medium
+
+  * BUG: 209437 【日历】日历今天的宜忌里边都有“入宅”
+  * 任务号：无
+  * 需求号：无
+  * 其他改动说明：处理2024年宜忌冲突问题
+  * 其他改动影响域：无
+
+ -- jiawei <jiawei@kylinos.cn>  Mon, 29 Jan 2024 17:17:30 +0800
+
 ukui-panel (4.0.0.0-ok0.17) yangtze; urgency=medium
 
   * fix(plugin):切换到平板模式再切回来快速启动栏有遮挡 (#I7I27A)
