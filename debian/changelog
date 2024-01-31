@@ -1,3 +1,12 @@
+ukui-panel (4.0.0.0-ok0.19) yangtze; urgency=medium
+
+  * issues:I8RZ77 右键任务栏时间和日期，弹窗显示异常 
+  * 需求号：无
+  * 其他改动说明：处理2024年宜忌冲突问题
+  * 其他改动影响域：无
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 31 Jan 2024 15:58:14 +0800
+
 ukui-panel (4.0.0.0-ok0.18) yangtze; urgency=medium
 
   * BUG: 209437 【日历】日历今天的宜忌里边都有“入宅”
