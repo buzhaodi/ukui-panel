@@ -1,0 +1,21 @@
+From: buxiaoqing <buxiaoqing@kylinos.cn>
+Date: Wed, 31 Jan 2024 16:00:17 +0800
+Subject: chore(changelog): update changelog 4.0.0.0-ok0.18
+
+---
+ plugin-calendar/calendarbutton.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/plugin-calendar/calendarbutton.cpp b/plugin-calendar/calendarbutton.cpp
+index 42ca346..8454a86 100644
+--- a/plugin-calendar/calendarbutton.cpp
++++ b/plugin-calendar/calendarbutton.cpp
+@@ -131,7 +131,7 @@ CalendarButton::~CalendarButton()
+ 
+ void CalendarButton::contextMenuEvent(QContextMenuEvent *event)
+ {
+-    m_menuCalender = new QMenu();
++    m_menuCalender = new QMenu(this);
+     m_menuCalender->setAttribute(Qt::WA_DeleteOnClose);
+     m_menuCalender->setGeometry(m_plugin->panel()->calculatePopupWindowPos
+                               (mapToGlobal(event->pos()),
