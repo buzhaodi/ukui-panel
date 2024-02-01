@@ -36,7 +36,7 @@
 #include "task-manager-item.h"
 #include "taskmanageradaptor.h"
 #include "utils.h"
-#include "config-loader.h"
+#include <config-loader.h>
 #include "window-manager.h"
 
 static const QString SETTINGS_FILE(QDir::homePath() + "/.config/org.ukui/ukui-task-manager/ukui-task-manager.conf");
@@ -102,7 +102,7 @@ void UkuiTaskManager::Private::loadSettings()
 {
     //TODO：兼容老版本配置文件
     if (!m_settings) {
-        m_settings = UkuiPanel::ConfigLoader::getGlobalWidgetConfig("org.ukui.panel.taskManager")->settings();
+        m_settings = UkuiQuick::ConfigLoader::getGlobalWidgetConfig("org.ukui.panel.taskManager")->settings();
     }
     if(!m_settings->childGroups().contains(QUICK_LAUNCHER)) {
         m_settings->beginGroup(QUICK_LAUNCHER);

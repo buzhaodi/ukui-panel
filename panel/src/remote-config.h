@@ -23,8 +23,8 @@
 #define UKUI_PANEL_REMOTE_CONFIG_H
 
 #include "rep_remote-config_source.h"
-#include "ini-config.h"
-#include "widget-config.h"
+#include <ini-config.h>
+#include <widget-config.h>
 class RemoteConfig : public RemoteConfigSource
 {
     Q_OBJECT
@@ -56,9 +56,9 @@ private:
     QStringList m_panelWidgets;
     QStringList m_trayIconsInhibited;
 
-    UkuiPanel::IniConfig *m_panelConfig = nullptr;
-    UkuiPanel::WidgetConfig *m_taskManagerConfig = nullptr;
-    UkuiPanel::WidgetConfig *m_systemTrayConfig = nullptr;
+    UkuiQuick::IniConfig *m_panelConfig = nullptr;
+    UkuiQuick::WidgetConfig *m_taskManagerConfig = nullptr;
+    UkuiQuick::WidgetConfig *m_systemTrayConfig = nullptr;
 };
 
 

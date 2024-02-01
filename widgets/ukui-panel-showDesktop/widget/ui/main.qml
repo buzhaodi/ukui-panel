@@ -1,7 +1,7 @@
 import QtQuick 2.12
 import QtQuick.Layouts 1.12
 
-import org.ukui.panel.widgets 1.0
+import org.ukui.quick.widgets 1.0
 import org.ukui.panel.showDesktop 1.0
 import org.ukui.quick.items 1.0
 

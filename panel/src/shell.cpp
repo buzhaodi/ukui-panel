@@ -5,7 +5,7 @@
 
 #include <QScreen>
 #include <QGuiApplication>
-#include "config-loader.h"
+#include <config-loader.h>
 
 using namespace UkuiPanel;
 

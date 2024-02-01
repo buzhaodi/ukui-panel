@@ -15,17 +15,13 @@ find_package(QT NAMES Qt6 Qt5 COMPONENTS Core Quick Widgets LinguistTools Remote
 find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Quick Widgets LinguistTools RemoteObjects REQUIRED)
 find_package(KF5WindowSystem REQUIRED)
 find_package(PkgConfig REQUIRED)
-find_package(ukui-quick)
+find_package(ukui-quick COMPONENTS core framework REQUIRED)
 
 add_subdirectory(3rd-parties/qtsingleapplication)
 include_directories(3rd-parties/qtsingleapplication/src)
 
-include_directories(../framework/view)
 include_directories(src)
 include_directories(src/view)
-include_directories(../framework/widget)
-include_directories(../framework/widget-ui)
-include_directories(../framework/view)
 
 set(TS_FILES translations/panel_zh_CN.ts)
 set(QRC_FILES qml/qml.qrc)
@@ -85,8 +81,8 @@ target_link_libraries(${PROJECT_NAME}
         KF5::WindowSystem
         qtsingleapplication
         ${UKUI_PANEL_EXTERNAL_LIBS}
-        ukui-panel-framework
-        ukui-quick
+        ukui-quick::framework
+        ukui-quick::core
 )
 add_subdirectory(src/ukcc-plugin)
 install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION "/usr/bin")

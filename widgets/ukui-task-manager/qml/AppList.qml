@@ -23,6 +23,7 @@ import QtQuick 2.12
 import QtQml.Models 2.15
 import QtQuick.Layouts 1.12
 import org.ukui.quick.items 1.0 as Items
+import org.ukui.quick.platform 1.0 as Platform
 import org.ukui.panel.taskManager 1.0 as UkuiTaskManager
 
 Item {
@@ -70,10 +71,10 @@ Item {
                 height: root.itemSize
 
                 useStyleTransparency: false
-                paletteRole: normalLayout.containsMouse ? Items.Theme.BrightText : Items.Theme.Base
+                paletteRole: normalLayout.containsMouse ? Platform.Theme.BrightText : Platform.Theme.Base
                 alpha: isQuickLauncher ? 0 : (normalLayout.containsMouse ? 0.05 : 0.65)
                 border.width: isQuickLauncher ? 0 : 1
-                borderColor: Items.Theme.BrightText
+                borderColor: Platform.Theme.BrightText
                 borderAlpha: 0.15
                 radius: 8
                 state: root.isDragged ? "dragging" : "normal"

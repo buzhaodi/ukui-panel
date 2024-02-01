@@ -6,10 +6,10 @@
 #include <QQuickView>
 #include <QScreen>
 #include <QRect>
-#include <ukui-quick/shared-engine-view.h>
-#include <ukui-quick/global.h>
-#include "ini-config.h"
-#include "widget-container.h"
+#include <shared-engine-view.h>
+#include <ini-config.h>
+#include <widget-container.h>
+#include <types.h>
 
 namespace UkuiPanel {
 
@@ -22,7 +22,7 @@ public:
 
 private Q_SLOTS:
     void onScreenGeometryChanged(const QRect &geometry);
-    void setPosition(UkuiQuick::Position::Pos position);
+    void setPosition(UkuiQuick::Types::Pos position);
     void setPanelSize(int size);
 
 private:
@@ -35,8 +35,8 @@ private:
 private:
     int m_panelSize {48};
     QString m_id;
-    IniConfig *m_config = nullptr;
-    WidgetContainer* m_container = nullptr;
+    UkuiQuick::IniConfig *m_config = nullptr;
+    UkuiQuick::WidgetContainer* m_container = nullptr;
 };
 
 } // UkuiPanel

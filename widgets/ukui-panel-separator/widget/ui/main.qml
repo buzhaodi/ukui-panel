@@ -1,8 +1,9 @@
 import QtQuick 2.15
 import QtQuick.Layouts 1.15
 
-import org.ukui.panel.widgets 1.0
+import org.ukui.quick.widgets 1.0
 import org.ukui.quick.items 1.0
+import org.ukui.quick.platform 1.0
 
 WidgetItem {
     id: root

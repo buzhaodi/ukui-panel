@@ -9,11 +9,11 @@
 #include <KWindowEffects>
 #include <utility>
 
-#include "widget.h"
-#include "widget-loader.h"
-#include "widget-item.h"
-#include "config-loader.h"
-#include "widget-container-item.h"
+#include <widget.h>
+#include <widget-loader.h>
+#include <widget-item.h>
+#include <config-loader.h>
+#include <widget-container-item.h>
 #include "general-config-define.h"
 
 #define DEFAULT_PANEL_SIZE 48
@@ -44,7 +44,7 @@ public:
 Panel::Panel(QScreen *screen, const QString &id, QWindow *parent)
   : UkuiQuick::SharedEngineView(parent),
     m_id(id),
-    m_container(new WidgetContainer(QStringLiteral("ukui-panel"), id, this))
+    m_container(new UkuiQuick::WidgetContainer(QStringLiteral("ukui-panel"), id, this))
 {
     setColor(Qt::transparent);
     setResizeMode(UkuiQuick::SharedEngineView::SizeRootObjectToView);
@@ -53,7 +53,7 @@ Panel::Panel(QScreen *screen, const QString &id, QWindow *parent)
     KWindowSystem::setType(this->winId(), NET::Dock);
     kdk::WindowManager::setOnAllDesktops(this->winId());
 
-    m_config = ConfigLoader::getGlobalConfig(QStringLiteral("panel"), QStringLiteral("ukui-panel"));
+    m_config = UkuiQuick::ConfigLoader::getGlobalConfig(QStringLiteral("panel"), QStringLiteral("ukui-panel"));
 
     // contents
     setPanelScreen(screen);
@@ -68,9 +68,9 @@ Panel::Panel(QScreen *screen, const QString &id, QWindow *parent)
     kdk::WindowManager::setSkipSwitcher(this, true);
     kdk::WindowManager::setSkipTaskBar(this, true);
 
-    connect(m_config, &IniConfig::configChanged, this, [this] (const QString &key) {
+    connect(m_config, &UkuiQuick::IniConfig::configChanged, this, [this] (const QString &key) {
         if (key == QStringLiteral("position")) {
-            setPosition(UkuiQuick::Position::Pos(m_config->getValue(key).toInt()));
+            setPosition(UkuiQuick::Types::Pos(m_config->getValue(key).toInt()));
         } else if (key == QStringLiteral("panelSizePolicy")) {
             auto policy = m_config->getValue(key).value<GeneralConfigDefine::PanelSizePolicy>();
             switch (policy) {
@@ -127,7 +127,7 @@ void Panel::initContainer()
     list.append({QStringLiteral("rightPadding"), 2, 0, 48});
     list.append({QStringLiteral("bottomPadding"), 2, 0, 48});
     list.append({QStringLiteral("panelSize"), DEFAULT_PANEL_SIZE, DEFAULT_PANEL_SIZE, 128});
-    list.append({QStringLiteral("position"), UkuiQuick::Position::Pos::Bottom, UkuiQuick::Position::Pos::Left, UkuiQuick::Position::Pos::Bottom});
+    list.append({QStringLiteral("position"), UkuiQuick::Types::Pos::Bottom, UkuiQuick::Types::Pos::Left, UkuiQuick::Types::Pos::Bottom});
     list.append({QStringLiteral("panelSizePolicy"), GeneralConfigDefine::Small, GeneralConfigDefine::Small, GeneralConfigDefine::Custom});
 
     QMap<QString, int> map;
@@ -157,22 +157,22 @@ void Panel::initContainer()
     m_container->padding()->setBottom(map.value(QStringLiteral("bottomPadding")));
 
     // position
-    setPosition(UkuiQuick::Position::Pos(map.value(QStringLiteral("position"))));
+    setPosition(UkuiQuick::Types::Pos(map.value(QStringLiteral("position"))));
 }
 
-void Panel::setPosition(UkuiQuick::Position::Pos position)
+void Panel::setPosition(UkuiQuick::Types::Pos position)
 {
-    if (position < UkuiQuick::Position::Pos::Left || position > UkuiQuick::Position::Pos::Bottom) {
-        position = UkuiQuick::Position::Pos::Bottom;
+    if (position < UkuiQuick::Types::Pos::Left || position > UkuiQuick::Types::Pos::Bottom) {
+        position = UkuiQuick::Types::Pos::Bottom;
     }
 
     m_container->setPosition(position);
     updateGeometry();
 
-    if (position == UkuiQuick::Position::Left || position == UkuiQuick::Position::Right) {
-        m_container->setOrientation(ContainerProperty::Vertical);
+    if (position == UkuiQuick::Types::Left || position == UkuiQuick::Types::Right) {
+        m_container->setOrientation(UkuiQuick::ContainerProperty::Vertical);
     } else {
-        m_container->setOrientation(ContainerProperty::Horizontal);
+        m_container->setOrientation(UkuiQuick::ContainerProperty::Horizontal);
     }
 }
 
@@ -195,7 +195,7 @@ void Panel::setPanelSize(int size)
 
 void Panel::loadContainerItem()
 {
-    auto item = UkuiPanel::WidgetContainerItem::loadContainerItem(QUrl("qrc:///Container.qml"), m_container);
+    auto item = UkuiQuick::WidgetContainerItem::loadContainerItem(QUrl("qrc:///Container.qml"), m_container);
     item->setParent(rootObject());
     item->setParentItem(rootObject());
 }
@@ -210,7 +210,7 @@ void Panel::initWidgets()
         loadingWidgets = widgets.toStringList();
     }
 
-    WidgetLoader loader;
+    UkuiQuick::WidgetLoader loader;
     for (const auto &id : loadingWidgets) {
         auto widget = loader.loadWidget(id);
         if (widget) {
@@ -233,7 +233,7 @@ void Panel::refreshRect()
     QRect screenGeometry = m_container->screen()->geometry(), panelRect;
     switch (m_container->position()) {
         default:
-        case UkuiQuick::Position::Pos::Bottom:
+        case UkuiQuick::Types::Pos::Bottom:
             panelSize += (m_container->margin()->top() + m_container->margin()->bottom());
             panelRect = screenGeometry.adjusted(0, screenGeometry.height() - panelSize, 0, 0);
 
@@ -250,7 +250,7 @@ void Panel::refreshRect()
                     /* Bottom */  panelRect.height(), panelRect.left(), panelRect.right()
             );
             break;
-        case UkuiQuick::Position::Pos::Left:
+        case UkuiQuick::Types::Pos::Left:
             panelSize += (m_container->margin()->left() + m_container->margin()->right());
             panelRect = screenGeometry.adjusted(0, 0, panelSize - screenGeometry.width(), 0);
 
@@ -267,7 +267,7 @@ void Panel::refreshRect()
                     /* Bottom */  0, 0, 0
             );
             break;
-        case UkuiQuick::Position::Pos::Top:
+        case UkuiQuick::Types::Pos::Top:
             panelSize += (m_container->margin()->top() + m_container->margin()->bottom());
             panelRect = screenGeometry.adjusted(0, 0, 0, panelSize - screenGeometry.height());
 
@@ -284,7 +284,7 @@ void Panel::refreshRect()
                     /* Bottom */  0, 0, 0
             );
             break;
-        case UkuiQuick::Position::Pos::Right:
+        case UkuiQuick::Types::Pos::Right:
             panelSize += (m_container->margin()->left() + m_container->margin()->right());
             panelRect =  screenGeometry.adjusted(screenGeometry.width() - panelSize, 0, 0, 0);
 

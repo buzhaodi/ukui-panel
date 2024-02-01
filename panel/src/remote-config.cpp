@@ -20,10 +20,8 @@
  */
 
 #include "remote-config.h"
-#include "config-loader.h"
-
-#include <ukui-quick/global.h>
-#include <QVariant>
+#include <config-loader.h>
+#include <types.h>
 
 RemoteConfig::RemoteConfig(QObject *parent) : RemoteConfigSource(parent)
         , m_mergeIcons(GeneralConfigDefine::MergeIcons::Never)
@@ -35,9 +33,9 @@ RemoteConfig::RemoteConfig(QObject *parent) : RemoteConfigSource(parent)
     qRegisterMetaType<GeneralConfigDefine::MergeIcons>("GeneralConfigDefine::MergeIcons");
     qRegisterMetaType<GeneralConfigDefine::PanelLocation>("GeneralConfigDefine::PanelLocation");
     qRegisterMetaType<GeneralConfigDefine::PanelSizePolicy>("GeneralConfigDefine::PanelSizePolicy");
-    m_panelConfig = UkuiPanel::ConfigLoader::getGlobalConfig("panel", "ukui-panel");
-    m_taskManagerConfig = UkuiPanel::ConfigLoader::getGlobalWidgetConfig("org.ukui.panel.taskManager");
-    m_systemTrayConfig = UkuiPanel::ConfigLoader::getGlobalWidgetConfig("org.ukui.systemTray");
+    m_panelConfig = UkuiQuick::ConfigLoader::getGlobalConfig("panel", "ukui-panel");
+    m_taskManagerConfig = UkuiQuick::ConfigLoader::getGlobalWidgetConfig("org.ukui.panel.taskManager");
+    m_systemTrayConfig = UkuiQuick::ConfigLoader::getGlobalWidgetConfig("org.ukui.systemTray");
 
     m_mergeIcons = m_taskManagerConfig->getValue(QStringLiteral("mergeIcons")).value<GeneralConfigDefine::MergeIcons>();
     m_panelSizePolicy = m_panelConfig->getValue(QStringLiteral("panelSizePolicy")).value<GeneralConfigDefine::PanelSizePolicy>();
@@ -46,19 +44,19 @@ RemoteConfig::RemoteConfig(QObject *parent) : RemoteConfigSource(parent)
     m_panelWidgets = m_panelConfig->getValue(QStringLiteral("widgets")).toStringList();
     m_trayIconsInhibited = m_systemTrayConfig->getValue(QStringLiteral("trayIconsInhibited")).toStringList();
 
-    auto pos = m_panelConfig->getValue(QStringLiteral("position")).value<UkuiQuick::Position::Pos>();
+    auto pos = m_panelConfig->getValue(QStringLiteral("position")).value<UkuiQuick::Types::Pos>();
     switch (pos) {
-        case UkuiQuick::Position::Left:
+        case UkuiQuick::Types::Left:
             m_panelLocation = GeneralConfigDefine::PanelLocation::Left;
             break;
-        case UkuiQuick::Position::Top:
+        case UkuiQuick::Types::Top:
             m_panelLocation = GeneralConfigDefine::PanelLocation::Top;
             break;
-        case UkuiQuick::Position::Right:
+        case UkuiQuick::Types::Right:
             m_panelLocation = GeneralConfigDefine::PanelLocation::Right;
             break;
         default:
-        case UkuiQuick::Position::Bottom:
+        case UkuiQuick::Types::Bottom:
             m_panelLocation = GeneralConfigDefine::PanelLocation::Bottom;
             break;
     }
@@ -78,20 +76,20 @@ void RemoteConfig::setPanelLocation(GeneralConfigDefine::PanelLocation panelLoca
     if (panelLocation != m_panelLocation) {
         m_panelLocation = panelLocation;
 
-        UkuiQuick::Position::Pos pos;
+        UkuiQuick::Types::Pos pos;
         switch (m_panelLocation) {
             default:
             case GeneralConfigDefine::Bottom:
-                pos = UkuiQuick::Position::Bottom;
+                pos = UkuiQuick::Types::Bottom;
                 break;
             case GeneralConfigDefine::Left:
-                pos = UkuiQuick::Position::Left;
+                pos = UkuiQuick::Types::Left;
                 break;
             case GeneralConfigDefine::Top:
-                pos = UkuiQuick::Position::Top;
+                pos = UkuiQuick::Types::Top;
                 break;
             case GeneralConfigDefine::Right:
-                pos = UkuiQuick::Position::Right;
+                pos = UkuiQuick::Types::Right;
                 break;
         }
 

@@ -5,8 +5,8 @@
 #include <QObject>
 #include <QMap>
 #include <QtRemoteObjects/qremoteobjectnode.h>
-#include "remote-config.h"
-#include "ini-config.h"
+#include <remote-config.h>
+#include <ini-config.h>
 
 class QScreen;
 

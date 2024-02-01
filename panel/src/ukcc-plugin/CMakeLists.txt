@@ -7,6 +7,7 @@ set(VERSION_MICRO 0)
 set(PANEL_UKCC_PLUGIN_VERSION ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_MICRO})
 
 find_package(PkgConfig REQUIRED)
+find_package(ukui-quick COMPONENTS framework core)
 set(UKCC_PLUGIN_PC_PKGS kysdk-qtwidgets)
 
 foreach(PC_LIB IN ITEMS ${UKCC_PLUGIN_PC_PKGS})
@@ -45,6 +46,8 @@ target_link_libraries(panel-ukcc-plugin PRIVATE
         Qt${QT_VERSION_MAJOR}::RemoteObjects
         ukcc
         ${UKCC_PLUGIN_PC_PKGS}
+        ukui-quick::framework
+        ukui-quick::core
 )
 
 install(TARGETS panel-ukcc-plugin

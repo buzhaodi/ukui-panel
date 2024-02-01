@@ -23,16 +23,15 @@ import QtQuick 2.15
 import QtQuick.Layouts 1.15
 import QtQuick.Controls 2.15
 
-import org.ukui.quick.views 1.0
-import org.ukui.quick.types 1.0
 import org.ukui.quick.items 1.0
+import org.ukui.quick.platform 1.0
 import org.ukui.windowThumbnail 1.0
 import org.ukui.panel.taskManager 1.0 as UkuiTaskManager
 
 ContentWindow {
     id: thumbnailView
     margin.bottom: 8
-    position: Position.BottomLeft
+    position: Types.BottomLeft
 
     property bool viewPrepared: thumbnailPrepared || baseMouseArea.containsMouse
     property int layoutSpacing: 8
