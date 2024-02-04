@@ -29,9 +29,6 @@
 #include <KWindowEffects>
 #include <KWindowSystem>
 #include <ukuistylehelper/ukuistylehelper.h>
-
-#include <libkydate.h>
-
 #define PANEL_CONTROL_IN_CALENDAR "org.ukui.control-center.panel.plugins"
 #define LUNAR_KEY                 "calendar"
 #define FIRST_DAY_KEY "firstday"
@@ -97,10 +94,20 @@ LunarCalendarWidget::LunarCalendarWidget(QWidget *parent) : QWidget(parent)
                 _timeUpdate();
              }
             else if(key == "date") {
+                if(calendar_gsettings->get("date").toString() == "cn"){
+                    dateShowMode = "yyyy/MM/dd  dddd";
+                } else {
+                    dateShowMode = "yyyy-MM-dd  dddd";
+                }
             } else if (key == FIRST_DAY_KEY) {
                 setWeekNameFormat(calendar_gsettings->get(FIRST_DAY_KEY).toString() == "sunday");
             }
         });
+        if(calendar_gsettings->get("date").toString() == "cn"){
+            dateShowMode = "yyyy/MM/dd  dddd";
+        } else {
+            dateShowMode = "yyyy-MM-dd  dddd";
+        }
         m_showLunar = getShowLunar();
         setShowLunar(m_showLunar);
         setWeekNameFormat(calendar_gsettings->get(FIRST_DAY_KEY).toString() == "sunday");
@@ -115,19 +122,6 @@ LunarCalendarWidget::LunarCalendarWidget(QWidget *parent) : QWidget(parent)
         //无设置默认公历
         lunarstate = true;
     }
-
-    //使用系统提供的sdk刷新时间显示
-    QDBusConnection::sessionBus().connect(KYSDK_DATESERVER,
-                                         KYSDK_DATEPATH,
-                                         KYSDK_DATEINTERFACE,
-                                         "ShortDateSignal",
-                                         this,
-                                          SLOT([](QString){
-                                                updateYearMonthString(QDateTime::currentDateTime().date().year(),QDateTime::currentDateTime().date().month());
-                                          }
-                                         )
-                                         );
-
     //判断图形字体是否存在,不存在则加入
     QFontDatabase fontDb;
     if (!fontDb.families().contains("FontAwesome")) {
@@ -189,7 +183,7 @@ LunarCalendarWidget::LunarCalendarWidget(QWidget *parent) : QWidget(parent)
     KWindowEffects::enableBlurBehind(winId(),true);
     KWindowSystem::setState(winId(),NET::SkipPager|NET::SkipTaskbar|NET::SkipSwitcher);
     kdk::UkuiStyleHelper::self()->removeHeader(this);
-    updateYearMonthString(QDateTime::currentDateTime().date().year(),QDateTime::currentDateTime().date().month());
+
     _timeUpdate();
 }
 
@@ -255,7 +249,20 @@ void LunarCalendarWidget::controlDownLine()
 void LunarCalendarWidget::_timeUpdate() {
     QDateTime time = QDateTime::currentDateTime();
     QLocale locale = (QLocale::system().name() == "zh_CN" ? (QLocale::Chinese) : (QLocale::English));
-    QString _time = SDK2CPP(kdk_system_second)();
+    QString _time;
+    if(timemodel == "12") {
+        if(locale.language() == QLocale::English){
+            _time = time.toString("hh:mm:ss A");
+            //_time = locale.toString(time,"hh:mm:ss A");
+        } else {
+            _time = time.toString("A hh:mm:ss");
+            //_time = locale.toString(time,"A hh:mm:ss");
+        }
+    } else {
+        //_time = locale.toString(time,"hh:mm:ss");
+        _time = time.toString("hh:mm:ss");
+    }
+
     QFont font(m_fontName);
     datelabel->setText(_time);
     font.setPointSize(22);
@@ -276,7 +283,9 @@ void LunarCalendarWidget::_timeUpdate() {
                                                         strLunarYear,
                                                         strLunarMonth,
                                                         strLunarDay);
-    QString _date = SDK2CPP(kdk_system_get_longformat_date)() + " " + SDK2CPP(kdk_system_longweek)();
+
+    //QString _date = locale.toString(time,dateShowMode);
+    QString _date = time.toString(dateShowMode);
     if (lunarstate) {
         _date = _date + " "+strLunarMonth + strLunarDay;
     }
@@ -795,9 +804,9 @@ void LunarCalendarWidget::initDate()
 
     cboxYearandMonthLabel->setAlignment(Qt::AlignCenter);
     if(m_currentType != 2){
-        updateYearMonthString(year, month);
+        cboxYearandMonthLabel->setText(QString("%1.%2").arg(year).arg(month));
     } else {
-        updateYearMonthString(m_savedYear, month);
+        cboxYearandMonthLabel->setText(QString("%1.%2").arg(m_savedYear).arg(month));
     }
 
     //首先判断当前月的第一天是星期几
@@ -1093,7 +1102,13 @@ void LunarCalendarWidget::changeDate(const QDate &date)
         oneRun = false;
     }
 
-    updateYearMonthString(year, month);
+    //设置为今天,设置变量防止重复触发
+    btnClick = true;
+    //cboxYearandMonth->setCurrentIndex(cboxYearandMonth->findText(QString("%1.%2").arg(year).arg(month)));
+    btnClick = false;
+
+    cboxYearandMonthLabel->setText(QString("%1.%2").arg(year).arg(month));
+
     //首先判断当前月的第一天是星期几
     int week = LunarCalendarInfo::Instance()->getFirstDayOfWeek(year, month, FirstdayisSun);
     //当前月天数
@@ -1940,29 +1955,3 @@ void LunarCalendarWidget::keyPressEvent(QKeyEvent *ev)
     QWidget::keyPressEvent(ev);
 }
 
-void LunarCalendarWidget::updateYearMonthString(int year, int month)
-{
-    if(cboxYearandMonthLabel==nullptr){
-        qInfo() << "widget is not initialized...";
-        return ;
-    }
-
-    QDate date(year,month,1);
-    QString shortFmt = SDK2CPP(kdk_system_get_shortformat)();
-    shortFmt.replace("d","");
-    if(shortFmt.lastIndexOf(".") != -1){
-        shortFmt.replace("..",".");
-    } else if(shortFmt.lastIndexOf("-") != -1){
-        shortFmt.replace("--","-");
-    } else if(shortFmt.lastIndexOf("/") != -1){
-         shortFmt.replace("//","/");
-    } else {
-        qInfo() <<"Wrong date format...";
-        return ;
-    }
-    if(shortFmt.endsWith(".")||shortFmt.endsWith("/") || shortFmt.endsWith("-")){
-        shortFmt.chop(1);
-    }
-    cboxYearandMonthLabel->setText(date.toString(shortFmt));
-
-}

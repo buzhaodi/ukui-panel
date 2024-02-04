@@ -216,7 +216,8 @@ void CalendarButton::setSystemStyle()
 bool CalendarButton::event(QEvent *event)
 {
     if (event->type() == QEvent::ToolTip) {
-        QString toolTipText = SDK2CPP(kdk_system_get_longformat_date)();
+        CalendarButtonText btnText(m_plugin,this);
+        QString toolTipText = btnText.getToolTipText();
         QHelpEvent *helpEvent = static_cast<QHelpEvent *>(event);
         QToolTip::showText(helpEvent->globalPos(), toolTipText);
         return true;

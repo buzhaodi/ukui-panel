@@ -174,7 +174,7 @@ private:
     bool lunarstate =false;
     bool oneRun = true;
 //    IUKUIPanelPlugin *mPlugin;
-//    QString dateShowMode;
+    QString dateShowMode;
     QMap<QString,QString> worktimeinside;
     QMap<QString,QMap<QString,QString>> worktime;
     void analysisWorktimeJs();       //解析js文件
@@ -269,7 +269,6 @@ private Q_SLOTS:
     void customButtonsClicked(int x);
     void yearWidgetChange();
     void monthWidgetChange();
-    void updateYearMonthString(int year, int month);
 public:
     QDate getCurrentDate(){return date;}
     static QDate getClickedDate(){

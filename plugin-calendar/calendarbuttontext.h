@@ -39,15 +39,29 @@ public:
 
 public:
     QString getBtnText();
+    QString getEnUsBtnText();
+    QString getZhCnBtnText();
+    QString getOtherBtnText();
+    QString getToolTipText();
+    QString getEnUsToolTipText();
+    QString getZhCnToolTipText();
+    QString getBoCnToolTipText();
+    QString getOtherToolTipText();
 
 private:
+    QString getAmPm();
+    QString getTime();
+    QString getWeek();
+    QString getDate(DateStyle dateStyle);
     void updateFontSize(QString btnText);
     void setOptimalFont(QStringList textList, int btnMaxLength);
     QString getFormatsLocale();
 
 public:
+    QDateTime m_dataTime;
     QPushButton *m_parent;
     IUKUIPanelPlugin * m_plugin;
+    QGSettings *m_timeFormat = nullptr;
     QGSettings *m_fontGsettings = nullptr;
     QGSettings *m_panelGsettings = nullptr;
 };

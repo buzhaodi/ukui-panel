@@ -16,6 +16,7 @@ Build-Depends: cmake,
                libkf5screen-dev,
                libkf5wayland-dev,
                libkf5windowsystem-dev,
+               libkysdk-base-dev,
                libkysdk-applications-dev,
                libpipewire-0.3-dev,
                libqt5x11extras5-dev,
@@ -34,7 +35,8 @@ Build-Depends: cmake,
                qtbase5-private-dev,
                qtdeclarative5-dev,
                qttools5-dev,
-               qtwayland5-dev-tools
+               qtwayland5-dev-tools,
+               libukcc-dev
 Standards-Version: 4.6.1.0
 Rules-Requires-Root: no
 Homepage: https://gitee.com/openkylin/ukui-panel
