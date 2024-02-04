@@ -1,236 +1,118 @@
-/* BEGIN_COMMON_COPYRIGHT_HEADER
- * (c)LGPL2+
+/*
  *
- * Copyright: 2011 Razor team
- *            2014 LXQt team
- * Authors:
- *   Alexander Sokoloff <sokoloff.a@gmail.com>
- *   Maciej Płaza <plaza.maciej@gmail.com>
- *   Kuzma Shapran <kuzma.shapran@gmail.com>
+ *  * Copyright (C) 2023, KylinSoft Co., Ltd.
+ *  *
+ *  * This program is free software: you can redistribute it and/or modify
+ *  * it under the terms of the GNU General Public License as published by
+ *  * the Free Software Foundation, either version 3 of the License, or
+ *  * (at your option) any later version.
+ *  *
+ *  * This program is distributed in the hope that it will be useful,
+ *  * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  * GNU General Public License for more details.
+ *  *
+ *  * You should have received a copy of the GNU General Public License
+ *  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *  *
+ *  * Authors: Nicole <buxiaoqing@kylinos.cn>
  *
- * Copyright: 2019 Tianjin KYLIN Information Technology Co., Ltd. *
- *
- * This program or library is free software; you can redistribute it
- * and/or modify it under the terms of the GNU Lesser General Public
- * License as published by the Free Software Foundation; either
- * version 2.1 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Lesser General Public License for more details.
-
- * You should have received a copy of the GNU Lesser General
- * Public License along with this library; if not, write to the
- * Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301 USA
- *
- * END_COMMON_COPYRIGHT_HEADER */
+ */
 
 #ifndef UKUITASKGROUP_H
 #define UKUITASKGROUP_H
 
-
-#include "../panel/iukuipanel.h"
-#include "../panel/iukuipanelplugin.h"
-#include "ukuitaskbar.h"
-#include "ukuigrouppopup.h"
-#include "ukuitaskwidget.h"
+#include <QObject>
+#include <QMap>
+#include <windowmanager/windowmanager.h>
 #include "ukuitaskbutton.h"
-#include <KF5/KWindowSystem/kwindowsystem.h>
-#include <QTimer>
-#include <QScrollArea>
-#include "../panel/pluginsettings.h"
-#include <QAbstractButton>
-//#include <Xlib.h>
+#include "../panel/common/ukuigridlayout.h"
+#include "../panel/common/common.h"
+#include "kbadge.h"
 
-#define PREVIEW_WIDTH		468
-#define PREVIEW_HEIGHT		428
-#define SPACE_WIDTH			8
-#define SPACE_HEIGHT		8
-#define THUMBNAIL_WIDTH		(PREVIEW_WIDTH - SPACE_WIDTH)
-#define THUMBNAIL_HEIGHT	(PREVIEW_HEIGHT - SPACE_HEIGHT)
-#define ICON_WIDTH			48
-#define ICON_HEIGHT			48
-#define MAX_SIZE_OF_Thumb   16777215
-
-#define SCREEN_MAX_WIDTH_SIZE     1400
-#define SCREEN_MAX_HEIGHT_SIZE    1050
-
-#define SCREEN_MIN_WIDTH_SIZE    800
-#define SCREEN_MIN_HEIGHT_SIZE   600
-
-#define SCREEN_MID_WIDTH_SIZE    1600
-
-#define PREVIEW_WIDGET_MAX_WIDTH            352
-#define PREVIEW_WIDGET_MAX_HEIGHT           264
-
-#define PREVIEW_WIDGET_MIN_WIDTH            276
-#define PREVIEW_WIDGET_MIN_HEIGHT           200
-
-#define DEKSTOP_FILE_PATH                   "/usr/share/applications/"
-#define GET_DESKTOP_EXEC_NAME_MAIN          "cat %s | awk '{if($1~\"Exec=\")if($2~\"\%\"){print $1} else print}' | cut -d '=' -f 2"
-#define GET_DESKTOP_EXEC_NAME_BACK          "cat %s | awk '{if($1~\"StartupWMClass=\")print $1}' | cut -d '=' -f 2"
-#define GET_DESKTOP_ICON                    "cat %s | awk '{if($1~\"Icon=\")print $1}' | cut -d '=' -f 2"
-#define GET_PROCESS_EXEC_NAME_MAIN          "ps -aux | sed 's/ \\+/ /g' |awk '{if($2~\"%d\")print}'| cut -d ' ' -f 11-"
-
-#define USR_SHARE_APP_CURRENT   "/usr/share/applications/."
-#define USR_SHARE_APP_UPER      "/usr/share/applications/.."
-#define PEONY_TRASH             "/usr/share/applications/peony-trash.desktop"
-#define PEONY_COMUTER           "/usr/share/applications/peony-computer.desktop"
-#define PEONY_HOME              "/usr/share/applications/peony-home.desktop"
-#define PEONY_MAIN              "/usr/share/applications/peony.desktop"
-
-
-class QVBoxLayout;
-class IUKUIPanelPlugin;
-
-class UKUIGroupPopup;
-class UKUiMasterPopup;
-
-class UKUITaskGroup: public UKUITaskButton
+class UKUi::GridLayout;
+class UKUITaskButton;
+class UKUITaskGroup: public QWidget
 {
     Q_OBJECT
 
 public:
-    bool m_statFlag = true;
-    bool m_existSameQckBtn = false;
-    UKUITaskGroup(const QString & groupName, const WindowId& window, UKUITaskBar * parent);
-    UKUITaskGroup(QuickLaunchAction * act, IUKUIPanelPlugin * plugin, UKUITaskBar *parent);
+    UKUITaskGroup(const QString & groupName, const QString & desktopFileName, QWidget *parent);
     virtual ~UKUITaskGroup();
-    QString groupName() const { return m_groupName; }
 
-    int buttonsCount() const;
-    int visibleButtonsCount() const;
-    int visibleSdkButtonsCount() const;
-    void initVisibleHash();
-    UKUITaskGroup* getOwnQckBtn() { return this->m_qckLchBtn; }
+    enum PanelPosition {
+        Bottom = 0, //!< The bottom side of the screen.
+        Top,    //!< The top side of the screen.
+        Left,   //!< The left side of the screen.
+        Right   //!< The right side of the screen.
+    };
 
-    QWidget * addWindow(const WindowId& id);
+    QString getGroupName();
+    QString getDesktopFileName();
+    void setDesktopFileName(QString desktopFileName);
+    QMap<WindowId, std::shared_ptr<UKUITaskButton>> getButtonsInfo();
+    bool isPinned();
+    void addWindow(WindowId window);
+    void removeWindow(WindowId window);
+    void changeButtonsCount();
+    bool isHorizontalPanel();
+    bool isOnlyPinned();
+    void refreshButtonsVisible();
+    void setButtonsStyle(std::shared_ptr<UKUITaskButton> btn);
+    void changeButtonsStatus();
+    void onExpandModeChanged(bool isGrouping);
+    void calculGroupSize();
+    void changeButtonsSize();
+    void realign();
 
-    bool onWindowChanged(const WindowId& window);
-    Qt::ToolButtonStyle popupButtonStyle() const;
-    void setToolButtonsStyle(Qt::ToolButtonStyle style);
+    bool isHaveCornerMark();
+    void setHaveCornerMark(bool isHave);
+    KBadge *getKbadge();
+    void newKbage();
 
-    void setPopupVisible(bool visible = true, bool fast = false);
+public Q_SLOTS:
+    void pinToTaskbar(QString desktopFileName);
+    void unpinFromTaskbar(QString desktopFileName);
+    void closeAllWindowInGroup();
+    void appsCornerMarkChangedSlot(QString arg, int value);
+    void setCornerMarkSize();
+    void timeToEmit();
+    void onCurrentDesktopChanged();
 
-    void removeWidget();
-    void removeSrollWidget();
-    bool isSetMaxWindow();
-    void showPreview();
-    int calcAverageWidth();
-    int calcAverageHeight();
-    void showAllWindowByList();//when number of window is more than 30,need show all window of app by a list
-    void showAllWindowByThumbnail();//when number of window is no more than 30,need show all window of app by a thumbnail
-    void singleWindowClick();
-    void singleSdkWindowClick();
-    void VisibleWndRemoved(WId window);
-    void setAutoRotation(bool value, IUKUIPanel::Position position);
-    void setQckLchBtn(UKUITaskGroup *utgp) { if(m_statFlag) m_qckLchBtn = utgp; }
-    UKUITaskGroup* getQckLchBtn() { return m_qckLchBtn; }
-
-    void setActivateState_wl(bool _state);
-    void wl_widgetUpdateTitle(QString caption);
-    bool CheckifWaylandGroup() {return m_isWaylandGroup;}
-
-
-public slots:
-    void onWindowRemoved(WId window);
-    void onWindowRemoved(const WindowId& window);
-    void timeout();
-    void toDothis_customContextMenuRequested(const QPoint &pos);
-    void onDesktopChanged();
+Q_SIGNALS:
+    void pinToTaskbarSignal(QString desktopFileName);
+    void unpinFromTaskbarSignal(QString desktopFileName);
+    void enterGroup(QList<WindowId>, QString groupName, int x, int y);
+    void leaveGroup(QString groupName);
 
 protected:
-    QMimeData * mimeData();
+    void enterEvent(QEvent *e);
+    void leaveEvent(QEvent *e) override;
 
-    void leaveEvent(QEvent * event);
-    void enterEvent(QEvent * event);
-    void dragEnterEvent(QDragEnterEvent * event);
-    void dragLeaveEvent(QDragLeaveEvent * event);
-    void contextMenuEvent(QContextMenuEvent * event);
-    void mouseMoveEvent(QMouseEvent * event);
-    void mouseReleaseEvent(QMouseEvent *event);
-    int recalculateFrameWidth() const;
-    void setLayOutForPostion();
-
-    void draggingTimerTimeout();
-
-private slots:
-    void onClicked(bool checked);
-    void onChildButtonClicked();
-    void onActiveWindowChanged(const WindowId& window);
-
-    void closeGroup();
-    void refreshIconsGeometry();
-    void refreshVisibility();
-    void refreshSdkVisibility();
-    void groupPopupShown(UKUITaskGroup* sender);
-    void handleSavedEvent();
-    void AddtoTaskBar();
-    void RemovefromTaskBar();
-
-signals:
-    void groupBecomeEmpty(QString name);
-    void groupHidden(QString name);
-    void groupVisible(QString name, bool will);
-    void visibilityChanged(bool visible);
-    void popupShown(UKUITaskGroup* sender);
-    void t_saveSettings();
-    void WindowAddtoTaskBar(QString arg);
-    void WindowRemovefromTaskBar(QString arg);
+    void mousePressEvent(QMouseEvent *event) override;
 
 private:
-    //bool isDesktopFile(QString urlName);
-    UKUITaskBar * m_parent;
-    UKUITaskGroup *m_qckLchBtn;
-    void changeTaskButtonStyle();
-    void changeSdkTaskButtonStyle();
     QString m_groupName;
-    UKUIGroupPopup * m_popup;
-    UKUITaskButtonHash m_buttonHash;
-    UKUITaskButtonHash m_visibleHash;
-    UKUISdkTaskButtonHash m_sdkButtonHash;
-    UKUISdkTaskButtonHash m_sdkVisibleHash;
-    bool m_preventPopup;
-    bool m_singleButton; //!< flag if this group should act as a "standard" button (no groupping or only one "shown" window in group)
-    enum TaskGroupStatus{NORMAL, HOVER, PRESS};
-    enum TaskGroupEvent{ENTEREVENT, LEAVEEVENT, OTHEREVENT};
-    TaskGroupStatus m_taskGroupStatus;
+    QString m_desktopFileName;
+    QWidget *m_parent;
+    QMap<WindowId, std::shared_ptr<UKUITaskButton>> m_buttonsMap;
+    QList<WindowId> m_currentDesktopWindowIdList;
+    std::unique_ptr<QGSettings> m_gsettings;
+    QStringList m_gsettingKeys;
+    std::unique_ptr<UKUi::GridLayout> m_layout;
+    int m_panelPosition;
+    int m_panelSize;
+    int m_buttonsSpan = 3;
+    bool m_isGrouping = true;
+    bool m_isPinned = false;
+    enum TaskGroupEvent {ENTEREVENT, LEAVEEVENT, OTHEREVENT};
     TaskGroupEvent  m_taskGroupEvent;
-    QWidget *m_widget;
-    QScrollArea *m_scrollArea;
     QEvent * m_event;
-    QVector<UKUITaskWidget*> m_showInTurn;
     QTimer *m_timer;
-    QSize recalculateFrameSize();
-    QPoint recalculateFramePosition();
-    void recalculateFrameIfVisible();
-    void adjustPopWindowSize(int width, int height);
-    void v_adjustPopWindowSize(int width, int height, int v_all);
-    void regroup();
-    void regroupSdk();
-    QString isComputerOrTrash(QString urlName);
-    void initDesktopFileName(int window);
-    void initSdkDesktopFileName(const WindowId& window);
-    void initActionsInRightButtonMenu();
-    void badBackFunctionToFindDesktop();
-    void setBackIcon();
 
-    ///////////////////////////////
-    // quicklaunch button
-    QuickLaunchAction *m_act;
-    IUKUIPanelPlugin * m_plugin;
-    QAction *m_deleteAct;
-    QuicklaunchMenu *m_menu;
-    TaskGroupStatus m_quickLanuchStatus;
-    CustomStyle m_toolButtonStyle;
-    QGSettings *m_gsettings;
-
-    bool m_isWaylandGroup;
-
-    void winClickActivate_wl(bool _getActive);
-    void closeGroup_wl();
+    //Corner mark
+    KBadge *m_badge = nullptr;
+    bool m_isHaveCornerMark = false;
 
 };
 

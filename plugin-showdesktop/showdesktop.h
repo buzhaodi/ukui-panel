@@ -56,7 +56,6 @@ private:
 
     int m_xEndPoint;
     int m_yEndPoint;
-    QTranslator *m_translator;
 private:
     void translator();
 };

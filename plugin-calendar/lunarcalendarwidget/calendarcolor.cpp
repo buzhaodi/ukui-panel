@@ -16,7 +16,6 @@
 *
 */
 
-
 #include "calendarcolor.h"
 #include <QApplication>
 #include <QPalette>
@@ -47,7 +46,7 @@ QColor CalendarColor::getThemeColor(Color c)
         color = pal.highlightedText().color();
     }break;
     case OTHER_TEXT:{
-        color = pal.midlight().color();
+        color = pal.placeholderText().color();
     }break;
     case WORK:{
         color = QColor(255, 129, 6);
@@ -62,5 +61,28 @@ QColor CalendarColor::getThemeColor(Color c)
     }
 //    qDebug() << (int)c << color;
     return color;
+}
+
+static inline qreal mixQreal(qreal a, qreal b, qreal bias)
+{
+    return a + (b-a)*bias;
+}
+
+QColor CalendarColor::mixColor(const QColor& in,qreal mix)
+{
+    if (mix <= 0.0){
+        return in;
+    } else if(mix >= 1.0){
+        return in;
+    } else if(qIsNaN(mix)) {
+        return in;
+    }
+
+    QColor brightTextColor = QApplication::palette().brightText().color();
+    qreal r = mixQreal(in.redF(),brightTextColor.redF(),mix);
+    qreal g = mixQreal(in.greenF(),brightTextColor.greenF(),mix);
+    qreal b = mixQreal(in.blueF(),brightTextColor.blueF(),mix);
+    qreal a = mixQreal(in.alphaF(),brightTextColor.alphaF(),mix);
+    return QColor::fromRgbF(r, g, b, a);
 }
 }

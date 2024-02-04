@@ -73,7 +73,7 @@ namespace
             animation->setStartValue(item->geometry());
             animation->setEndValue(geometry);
             ++layout->mAnimatedItems;
-            connect(animation, &QAbstractAnimation::finished, [layout] { --layout->mAnimatedItems; Q_ASSERT(0 <= layout->mAnimatedItems); });
+            connect(animation, &QAbstractAnimation::finished, [=] { --layout->mAnimatedItems; Q_ASSERT(0 <= layout->mAnimatedItems); animation->deleteLater();});
             animation->start(DeleteWhenStopped);
         }
 
@@ -635,11 +635,9 @@ void GridLayout::setGeometry(const QRect &geometry)
     qDebug() << "Item:" << "h:" << itemHeight << " w:" << itemWidth;
 #endif
 
-    int remain_height = heightRemain;
-    int remain_width = widthRemain;
     if (d->mDirection == LeftToRight)
     {
-        int height = itemHeight + (0 < remain_height-- ? 1 : 0);
+        int height = itemHeight, lastHeight = height;
 #if (QT_VERSION < QT_VERSION_CHECK(5,7,0))
         for(int i=0;i<d->mItems.size();i++){
         QLayoutItem *item=d->mItems[i];
@@ -649,25 +647,28 @@ void GridLayout::setGeometry(const QRect &geometry)
 #endif
             if (!item->widget() || item->widget()->isHidden())
                 continue;
-            int width = itemWidth + (0 < remain_width-- ? 1 : 0);
+            int width = itemWidth;
+            if(item->widget())
+            {
+                width = item->widget()->width();
+                height = item->widget()->height();
+            }
 
             if (x + width > maxX)
             {
                 x = geometry.left();
-                y += height;
-
-                height = itemHeight + (0 < remain_height-- ? 1 : 0);
-                remain_width = widthRemain;
+                y += lastHeight;
             }
 
             const int left = visual_h_reversed ? geometry.left() + geometry.right() - x - width + 1 : x;
             d->setItemGeometry(item, QRect(left, y, width, height));
             x += width;
+            lastHeight = height;
         }
     }
     else
     {
-        int width = itemWidth + (0 < remain_width-- ? 1 : 0);
+        int width = itemWidth;
 #if (QT_VERSION < QT_VERSION_CHECK(5,7,0))
         for(int i=0;i<d->mItems.size();i++)
         {
@@ -679,15 +680,18 @@ void GridLayout::setGeometry(const QRect &geometry)
 #endif
             if (!item->widget() || item->widget()->isHidden())
                 continue;
-            int height = itemHeight + (0 < remain_height-- ? 1 : 0);
+            int height = itemHeight;
+            if (item->widget())
+            {
+                height = item->widget()->height();
+            }
 
             if (y + height > maxY)
             {
                 y = geometry.top();
                 x += width;
 
-                width = itemWidth + (0 < remain_width-- ? 1 : 0);
-                remain_height = heightRemain;
+                width = itemWidth;
             }
             const int left = visual_h_reversed ? geometry.left() + geometry.right() - x - width + 1 : x;
             d->setItemGeometry(item, QRect(left, y, width, height));

@@ -23,7 +23,6 @@
  *
  * END_COMMON_COPYRIGHT_HEADER */
 
-
 #include "ukuipanelapplication.h"
 #include <QTranslator>
 #include <sys/types.h>
@@ -37,55 +36,6 @@
 #include <QDir>
 #include <X11/Xlib.h>
 #include <ukui-log4qt.h>
-/*! The ukui-panel is the panel of UKUI.
-  Usage: ukui-panel [CONFIG_ID]
-    CONFIG_ID      Section name in config file ~/.config/ukui/panel.conf
-                   (default main)
- */
-void messageOutput(QtMsgType type, const QMessageLogContext &context, const QString &msg)
-{
-    QByteArray localMsg = msg.toLocal8Bit();
-    QByteArray currentTime = QTime::currentTime().toString().toLocal8Bit();
-
-    QString logFilePath = QStandardPaths::writableLocation(QStandardPaths::TempLocation) + "/ukui-panel.log";
-
-    bool showDebug = true;
-    if (!QFile::exists(logFilePath)) {
-        showDebug = false;
-    }
-    FILE *log_file = nullptr;
-
-    if (showDebug) {
-        log_file = fopen(logFilePath.toLocal8Bit().constData(), "a+");
-    }
-
-    const char *file = context.file ? context.file : "";
-    const char *function = context.function ? context.function : "";
-    switch (type) {
-    case QtDebugMsg:
-        if (!log_file) {
-            break;
-        }
-        fprintf(log_file, "Debug: %s: %s (%s:%u, %s)\n", currentTime.constData(), localMsg.constData(), file, context.line, function);
-        break;
-    case QtInfoMsg:
-        fprintf(log_file? log_file: stdout, "Info: %s: %s (%s:%u, %s)\n", currentTime.constData(), localMsg.constData(), file, context.line, function);
-        break;
-    case QtWarningMsg:
-        fprintf(log_file? log_file: stderr, "Warning: %s: %s (%s:%u, %s)\n", currentTime.constData(), localMsg.constData(), file, context.line, function);
-        break;
-    case QtCriticalMsg:
-        fprintf(log_file? log_file: stderr, "Critical: %s: %s (%s:%u, %s)\n", currentTime.constData(), localMsg.constData(), file, context.line, function);
-        break;
-    case QtFatalMsg:
-        fprintf(log_file? log_file: stderr, "Fatal: %s: %s (%s:%u, %s)\n", currentTime.constData(), localMsg.constData(), file, context.line, function);
-        break;
-    }
-
-    if (log_file)
-        fclose(log_file);
-}
-
 
 int main(int argc, char *argv[])
 {
@@ -111,24 +61,5 @@ int main(int argc, char *argv[])
         syslog(LOG_ERR, "Can't lock single file, ukui-panel is already running!");
         exit(0);
     }
-
-    //tanslate
-//    QString locale = QLocale::system().name();
-//    QTranslator translator;
-//    if (locale == "zh_CN"){
-//        if (translator.load("ukui-panel_zh_CN.qm", "/usr/share/ukui-panel/panel/resources/")){
-//            app.installTranslator(&translator);
-//        }
-//        else{
-//            qDebug() << "Load translations file" << locale << "failed!";
-//        }
-//    }
-//    if (locale == "tr_TR"){
-//        if (translator.load("ukui-panel_tr.qm", "/usr/share/ukui-panel/panel/resources/"))
-//            app.installTranslator(&translator);
-//        else
-//            qDebug() << "Load translations file" << locale << "failed!";
-//    }
-
     return app.exec();
 }

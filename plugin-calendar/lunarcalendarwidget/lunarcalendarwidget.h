@@ -54,11 +54,12 @@
 #include <QLocale>
 #include <QProcess>
 
-#include <QtDBus/QDBusInterface>
-#include <QtDBus/QDBusReply>
-#include <unistd.h>
+#include <kysdk/applications/kborderlessbutton.h>
 
-//#include <kysdk/applications/kborderlessbutton.h>
+class QGestureEvent;
+class QPanGesture;
+class QPinchGesture;
+class QSwipeGesture;
 
 class QLabel;
 class statelabel;
@@ -67,7 +68,7 @@ class LunarCalendarYearItem;
 class LunarCalendarMonthItem;
 class LunarCalendarItem;
 
-class m_PartLineWidget;
+class PartLineWidget;
 
 #ifdef quc
 #if (QT_VERSION < QT_VERSION_CHECK(5,7,0))
@@ -93,7 +94,6 @@ class LunarCalendarWidget : public QWidget
     Q_PROPERTY(QColor weekTextColor READ getWeekTextColor WRITE setWeekTextColor)
     Q_PROPERTY(QColor weekBgColor READ getWeekBgColor WRITE setWeekBgColor)
 
-    Q_PROPERTY(bool showLunar READ getShowLunar WRITE setShowLunar)
     Q_PROPERTY(QString bgImage READ getBgImage WRITE setBgImage)
     Q_PROPERTY(SelectType selectType READ getSelectType WRITE setSelectType)
 
@@ -139,49 +139,50 @@ public:
     explicit LunarCalendarWidget(QWidget *parent = 0);
     ~LunarCalendarWidget();
     void getFontInfo(QString &fontName, int &fontSize);
+    bool getShowLunar();
 private:
-    QLabel *datelabel;
-    QLabel *timelabel;
-    QLabel *lunarlabel;
-    QTimer *timer;
-    QVBoxLayout *timeShow;
-    QWidget *widgetTime;
-    QPushButton *btnYear;
-    QPushButton *btnMonth;
-    QPushButton *btnToday;
-    QWidget *labWidget;
-    QLabel *labBottom;
-    QHBoxLayout *labLayout;
-    m_PartLineWidget *lineUp;
-    m_PartLineWidget *lineDown;
-    //kdk::KBorderlessButton *btnPrevYear;
-    //kdk::KBorderlessButton *btnNextYear;
-    QLabel *yijichooseLabel;
-    QCheckBox *yijichoose;
-    QVBoxLayout *yijiLayout;
-    QWidget *yijiWidget;
-    QLabel *yiLabel;
-    QLabel *jiLabel;
-    QWidget *widgetWeek;
-    QWidget *widgetDayBody;
-    QWidget *widgetYearBody;
-    QWidget *widgetmonthBody;
-    QProcess *myProcess;
+    QLabel *datelabel = nullptr;
+    QLabel *timelabel = nullptr;
+    QLabel *lunarlabel = nullptr;
+    QTimer *timer = nullptr;
+    QVBoxLayout *timeShow = nullptr;
+    QWidget *widgetTime = nullptr;
+    QPushButton *btnYear = nullptr;
+    QPushButton *btnMonth = nullptr;
+    QPushButton *btnToday = nullptr;
+    QWidget *labWidget = nullptr;
+    QLabel *labBottom = nullptr;
+    QHBoxLayout *labLayout = nullptr;
+    PartLineWidget *lineUp = nullptr;
+    PartLineWidget *lineDown = nullptr;
+    kdk::KBorderlessButton *btnPrevYear;
+    kdk::KBorderlessButton *btnNextYear;
+    QLabel *yijichooseLabel = nullptr;
+    QCheckBox *yijichoose = nullptr;
+    QVBoxLayout *yijiLayout = nullptr;
+    QWidget *yijiWidget = nullptr;
+    QLabel *yiLabel = nullptr;
+    QLabel *jiLabel = nullptr;
+    QWidget *widgetWeek = nullptr;
+    QWidget *m_widgetDayBody = nullptr;
+    QWidget *widgetYearBody = nullptr;
+    QWidget *widgetmonthBody = nullptr;
+    QProcess *myProcess = nullptr;
     QWidget *m_widgetTop = nullptr;
     QString timemodel = 0;
     bool yijistate = false;
     bool lunarstate =false;
     bool oneRun = true;
 //    IUKUIPanelPlugin *mPlugin;
-    QString dateShowMode;
+//    QString dateShowMode;
     QMap<QString,QString> worktimeinside;
     QMap<QString,QMap<QString,QString>> worktime;
     void analysisWorktimeJs();       //解析js文件
     void downLabelHandle(const QDate &date);
     QFont iconFont;                     //图形字体
     bool btnClick;                      //按钮单击,避开下拉选择重复触发
-    QComboBox *cboxYearandMonth;        //年份下拉框
-    QLabel *cboxYearandMonthLabel;
+    QComboBox *cboxYearandMonth = nullptr;        //年份下拉框
+    QLabel *cboxYearandMonthLabel = nullptr;
     QList<QLabel *> labWeeks;           //顶部星期名称
     QList<LunarCalendarItem *> dayItems;            //日期元素
     QList<LunarCalendarYearItem *> yearItems;       //年份元素
@@ -191,15 +192,11 @@ private:
     CalendarStyle calendarStyle;        //整体样式
     bool FirstdayisSun;                 //首日期为周日
     QDate date;                         //当前日期
-    QDate clickDate;                    //保存点击日期
-
+    static QDate s_clickDate;                    //保存点击日期
     QColor weekTextColor;               //星期名称文字颜色
     QColor weekBgColor;                 //星期名称背景色
-
-    bool showLunar;                     //显示农历
     QString bgImage;                    //背景图片
     SelectType selectType;              //选中模式
-
     QColor borderColor;                 //边框颜色
     QColor weekColor;                   //周末颜色
     QColor superColor;                  //角标颜色
@@ -220,14 +217,14 @@ private:
     QColor selectBgColor;               //选中日期背景颜色
     QColor hoverBgColor;                //悬停日期背景颜色
 
-    QGSettings *calendar_gsettings;
+    QGSettings *calendar_gsettings = nullptr;
 
     void setColor(bool mdark_style);
     void _timeUpdate();
     void yijihandle(const QDate &date);
     QString getSettings();
     void setSettings(QString arg);
-    QGSettings *style_settings;
+    QGSettings *style_settings = nullptr;
     bool dark_style;
 
     QStringList getLocale(QString &language, QString &locale);
@@ -235,12 +232,28 @@ private:
     void changeMonth(bool forward);
     void changeYear(bool forward);
 
+    //控制农历、黄历、假期显示功能
+    bool m_showLunar = false;
+    //设置子控件是否显示农历信息
+    void setShowLunar(bool showLunar);
+    //根据gsetting和语言获取show lunar的值
+
     int m_currentType = 0;//0:日，1:月, 2:年
     void changeMode(int mode);
     QString m_fontName;
     int m_fontSize = 0;
+    int m_start_y = -1;
+    QWidget *m_clickedWidget = nullptr;
+    int m_savedYear = 0;
+    void initTransparency();
+    QGSettings *m_transparencySetting = nullptr;
+    int m_trans = 75;
+    void controlDownLine();
 protected :
     void wheelEvent(QWheelEvent *event)override;
+    bool eventFilter(QObject *watched, QEvent *event)override;
+    void paintEvent(QPaintEvent*)override;
+    void keyPressEvent(QKeyEvent *ev)override;
 
 private Q_SLOTS:
     void initWidget();
@@ -249,21 +262,27 @@ private Q_SLOTS:
     void changeDate(const QDate &date);
     void yearChanged(const QString &arg1);
     void monthChanged(const QString &arg1);
-    void clicked(const QDate &date, const LunarCalendarItem::DayType &dayType);
+    void labClicked(const QDate &date, const LunarCalendarItem::DayType &dayType);
     void dayChanged(const QDate &date,const QDate &m_date);
     void dateChanged(int year, int month, int day);
     void timerUpdate();
     void customButtonsClicked(int x);
     void yearWidgetChange();
     void monthWidgetChange();
+    void updateYearMonthString(int year, int month);
 public:
+    QDate getCurrentDate(){return date;}
+    static QDate getClickedDate(){
+        qDebug () << s_clickDate;
+        return s_clickDate;
+    }
+
     CalendarStyle getCalendarStyle()    const;
     QDate getDate()                     const;
 
     QColor getWeekTextColor()           const;
     QColor getWeekBgColor()             const;
 
-    bool getShowLunar()                 const;
     QString getBgImage()                const;
     SelectType getSelectType()          const;
 
@@ -290,7 +309,7 @@ public:
     QSize sizeHint()                    const;
     QSize minimumSizeHint()             const;
     QString locale                     ;
-
+    void showCalendar(bool showToday);
 public Q_SLOTS:
 
     void updateYearClicked(const QDate &date, const LunarCalendarYearItem::DayType &dayType);
@@ -318,8 +337,7 @@ public Q_SLOTS:
     void setWeekTextColor(const QColor &weekTextColor);
     void setWeekBgColor(const QColor &weekBgColor);
 
-    //设置是否显示农历信息
-    void setShowLunar(bool showLunar);
+
     //设置背景图片
     void setBgImage(const QString &bgImage);
     //设置选中背景样式
@@ -366,14 +384,16 @@ Q_SIGNALS:
     void selectionChanged();
     void yijiChangeUp();
     void yijiChangeDown();
+    //  true：显示农历、黄历 , false：不显示农历、黄历
+    void almanacChanged(bool);
 };
 
 
-class m_PartLineWidget : public QWidget
+class PartLineWidget : public QWidget
 {
     Q_OBJECT
 public:
-    explicit m_PartLineWidget(QWidget *parent = nullptr);
+    explicit PartLineWidget(QWidget *parent = nullptr);
     void paintEvent(QPaintEvent *event);
 
 };

@@ -88,12 +88,7 @@ public:
     explicit LunarCalendarItem(QString font, QWidget *parent = 0);
     QMap<QString,QMap<QString,QString>> worktime;
     QString handleJsMap(QString year,QString month2day);              //处理js解析出的数据
-
 protected:
-    void enterEvent(QEvent *);
-    void leaveEvent(QEvent *);
-    void mousePressEvent(QMouseEvent *);
-    void mouseReleaseEvent(QMouseEvent *);
     void paintEvent(QPaintEvent *);
     void drawBg(QPainter *painter);
     void drawBgCurrent(QPainter *painter, const QColor &color);
@@ -106,12 +101,11 @@ private:
     bool pressed;                   //鼠标是否按下
 
     bool select;                    //是否选中
-    bool showLunar;                 //显示农历
+    bool showLunar = false;                 //显示农历
     QString bgImage;                //背景图片
     SelectType selectType;          //选中模式
 
     QDate date;                     //当前日期
-    QDate m_clickDate;              //选中日期
     QString lunar;                  //农历信息
     DayType dayType;                //当前日类型
 
@@ -174,10 +168,9 @@ public:
         m_font = font;
         repaint();
     }
-    void setClickedDate(QDate date){
-        m_clickDate = date;
-        repaint();
-    }
+    void onEnter();
+    void onLeave();
+    void onSelected();
 public Q_SLOTS:
     //设置是否选中
     void setSelect(bool select);

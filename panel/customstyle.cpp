@@ -54,32 +54,42 @@ static void drawArrow(const QStyle *style, const QStyleOptionToolButton *toolbut
 
 CustomStyle::CustomStyle(const QString &proxyStyleName, bool multileWins, QObject *parent) : QProxyStyle (proxyStyleName)
 {
-    m_pluginName=proxyStyleName;
-    m_multileWindow=multileWins;
+    m_pluginName = proxyStyleName;
+    m_multileWindow = multileWins;
 
     const QByteArray id(ORG_UKUI_STYLE);
-        QStringList stylelist;
-        stylelist<<STYLE_NAME_KEY_DARK<<STYLE_NAME_KEY_BLACK<<STYLE_NAME_KEY_DEFAULT;
-        if (QGSettings::isSchemaInstalled(id)) {
-            m_gsettings = new QGSettings(id);
-            if (stylelist.contains(m_gsettings->get(STYLE_NAME).toString()))
-                m_isDarkStyle=true;
-            else
-                m_isDarkStyle=false;
+    QStringList stylelist;
+    stylelist << STYLE_NAME_KEY_DARK << STYLE_NAME_KEY_BLACK << STYLE_NAME_KEY_DEFAULT;
+    if (QGSettings::isSchemaInstalled(id)) {
+        m_gsettings = new QGSettings(id);
+        if (stylelist.contains(m_gsettings->get(STYLE_NAME).toString())) {
+            m_isDarkStyle = true;
+        } else {
+            m_isDarkStyle = false;
         }
-        connect(m_gsettings, &QGSettings::changed, this, [=] (const QString &key) {
-            if (key==STYLE_NAME) {
-                if (stylelist.contains(m_gsettings->get(STYLE_NAME).toString())) {
-                    m_isDarkStyle=true;
-                }
-                else
-                    m_isDarkStyle=false;
+    }
+    connect(m_gsettings, &QGSettings::changed, this, [=] (const QString &key) {
+        if (key == STYLE_NAME) {
+            if (stylelist.contains(m_gsettings->get(STYLE_NAME).toString())) {
+                m_isDarkStyle = true;
+            } else {
+                m_isDarkStyle = false;
             }
-        });
+        }
+    });
 }
 CustomStyle::~CustomStyle()
 {
+    if (NULL != m_gsettings) {
+        delete m_gsettings;
+        m_gsettings = NULL;
+    }
 };
+
+void CustomStyle::setOpacity(int alpha)
+{
+    m_alpha = alpha;
+}
 
 /*Draws the given control using the provided painter with the style options specified by option.*/
 void CustomStyle::drawComplexControl(QStyle::ComplexControl cc, const QStyleOptionComplex *opt, QPainter *p, const QWidget *widget) const
@@ -116,6 +126,9 @@ void CustomStyle::drawComplexControl(QStyle::ComplexControl cc, const QStyleOpti
 
             QStyleOption tool = *toolbutton;
             if (toolbutton->subControls & SC_ToolButton) {
+                if(QString::compare(m_pluginName,"attentionbutton") == 0) {
+                    proxy()->drawPrimitive(PE_PanelButtonTool, &tool, p, widget);
+                }
                 if (bflags & (State_Sunken | State_On | State_Raised)) {
                     tool.rect = button;
                     tool.state = bflags;
@@ -319,6 +332,17 @@ void CustomStyle::drawPrimitive(QStyle::PrimitiveElement element, const QStyleOp
      * 在同一个PE中有两个toolbutton 的样式
     */
     case PE_PanelButtonTool:{
+        if(QString::compare(m_pluginName,"attentionbutton") == 0) {
+            painter->save();
+            painter->setRenderHint(QPainter::Antialiasing,true);
+            QBrush brush = QBrush(QColor(0x23,0x24,0x26,0x14));
+            painter->setPen(QPen(brush, 1, Qt::SolidLine, Qt::RoundCap));
+            painter->setBrush(QColor(0xff,0x91,0x00, m_alpha));
+            painter->drawRoundedRect(option->rect.adjusted(2,2,-2,-2),6,6);
+            painter->restore();
+            return;
+        }
+
         if (m_isDarkStyle) {
             if(QString::compare(m_pluginName,"taskbutton")==0) {
                 painter->save();
@@ -335,40 +359,6 @@ void CustomStyle::drawPrimitive(QStyle::PrimitiveElement element, const QStyleOp
                 painter->drawRoundedRect(option->rect.adjusted(2,2,-2,-2),6,6);
                 painter->restore();
 
-                /*buttom center x:22.5  y:42*/
-                if(m_multileWindow) {
-                    painter->save();
-                    painter->setRenderHint(QPainter::Antialiasing, true);
-                    painter->setPen(Qt::NoPen);
-                    painter->setBrush(option->palette.color(QPalette::Highlight));
-                    painter->drawEllipse(option->rect.topLeft() + QPointF(8.5, 4.5), 2.5, 2.5);
-                    painter->setBrush(option->palette.color(QPalette::Highlight).light(125));
-                    painter->drawEllipse(option->rect.topLeft() + QPointF(4.5, 4.5), 2.5, 2.5);
-                    painter->restore();
-                }
-
-                return;
-            }
-
-            else if(QString::compare(m_pluginName,"closebutton")==0) {
-                painter->save();
-                painter->setRenderHint(QPainter::Antialiasing,true);
-                painter->setPen(Qt::NoPen);
-                painter->drawRoundedRect(option->rect,6,6);
-                if (option->state & State_MouseOver) {
-                    if (option->state & State_Sunken) {
-                        painter->setRenderHint(QPainter::Antialiasing,true);
-                        painter->setPen(Qt::NoPen);
-                        painter->setBrush(QColor(0xd7,0x34,0x35));
-                        painter->drawRoundedRect(option->rect,6,6);
-                    } else {
-                        painter->setRenderHint(QPainter::Antialiasing,true);
-                        painter->setPen(Qt::NoPen);
-                        painter->setBrush(QColor(0xf0,0x41,0x34));
-                        painter->drawRoundedRect(option->rect,4,4);
-                    }
-                }
-                painter->restore();
                 return;
             } else {
                 painter->save();
@@ -380,7 +370,7 @@ void CustomStyle::drawPrimitive(QStyle::PrimitiveElement element, const QStyleOp
                         painter->setRenderHint(QPainter::Antialiasing,true);
                         painter->setPen(Qt::NoPen);
                         painter->setBrush(QColor(0xff,0xff,0xff,0x0f));
-                        painter->drawRoundedRect(option->rect,6,6);
+                        painter->drawRoundedRect(option->rect.adjusted(2,2,-2,-2),6,6);
                     } else {
                         painter->setRenderHint(QPainter::Antialiasing,true);
                         painter->setPen(Qt::NoPen);
@@ -391,6 +381,7 @@ void CustomStyle::drawPrimitive(QStyle::PrimitiveElement element, const QStyleOp
                 painter->restore();
                 return;
             }
+        //浅色主题
         } else {
             if(QString::compare(m_pluginName,"taskbutton")==0) {
                 painter->save();
@@ -407,38 +398,6 @@ void CustomStyle::drawPrimitive(QStyle::PrimitiveElement element, const QStyleOp
                 painter->drawRoundedRect(option->rect.adjusted(2,2,-2,-2),6,6);
                 painter->restore();
 
-                if(m_multileWindow) {
-                    painter->save();
-                    painter->setRenderHint(QPainter::Antialiasing, true);
-                    painter->setPen(Qt::NoPen);
-                    painter->setBrush(option->palette.color(QPalette::Highlight));
-                    painter->drawEllipse(option->rect.topLeft() + QPointF(8.5, 4.5), 2.5, 2.5);
-                    painter->setBrush(option->palette.color(QPalette::Highlight).light(125));
-                    painter->drawEllipse(option->rect.topLeft() + QPointF(4.5, 4.5), 2.5, 2.5);
-                    painter->restore();
-                }
-                return;
-            }
-
-            else if(QString::compare(m_pluginName,"closebutton")==0) {
-                painter->save();
-                painter->setRenderHint(QPainter::Antialiasing,true);
-                painter->setPen(Qt::NoPen);
-                painter->drawRoundedRect(option->rect,6,6);
-                if (option->state & State_MouseOver) {
-                    if (option->state & State_Sunken) {
-                        painter->setRenderHint(QPainter::Antialiasing,true);
-                        painter->setPen(Qt::NoPen);
-                        painter->setBrush(QColor(0xd7,0x34,0x35));
-                        painter->drawRoundedRect(option->rect,6,6);
-                    } else {
-                        painter->setRenderHint(QPainter::Antialiasing,true);
-                        painter->setPen(Qt::NoPen);
-                        painter->setBrush(QColor(0xf0,0x41,0x34));
-                        painter->drawRoundedRect(option->rect,4,4);
-                    }
-                }
-                painter->restore();
                 return;
             } else {
                 painter->save();
@@ -450,7 +409,7 @@ void CustomStyle::drawPrimitive(QStyle::PrimitiveElement element, const QStyleOp
                         painter->setRenderHint(QPainter::Antialiasing,true);
                         painter->setPen(Qt::NoPen);
                         painter->setBrush(QColor(0x00,0x00,0x00,0x0f));
-                        painter->drawRoundedRect(option->rect,6,6);
+                        painter->drawRoundedRect(option->rect.adjusted(2,2,-2,-2),6,6);
                     } else {
                         painter->setRenderHint(QPainter::Antialiasing,true);
                         painter->setPen(Qt::NoPen);

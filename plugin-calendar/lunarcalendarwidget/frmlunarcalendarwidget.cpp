@@ -18,6 +18,7 @@
 #include "frmlunarcalendarwidget.h"
 #include "ui_frmlunarcalendarwidget.h"
 #include <QPainter>
+#include <KWindowEffects>
 
 #define TRANSPARENCY_SETTINGS       "org.ukui.control-center.personalise"
 #define TRANSPARENCY_KEY            "transparency"
@@ -25,20 +26,24 @@
 #define LUNAR_KEY "calendar"
 #define FIRST_DAY_KEY "firstday"
 
+const int CALENDAR_WIDTH = 440;
+const int CALENDAR_HEIGHT = 500;
+const int CALENDAR_LUNAR_HEIGHT = 75;
+const int CALENDAR_LUNAR_HEIGHT_PLUSE = 77;
+
 frmLunarCalendarWidget::frmLunarCalendarWidget(QWidget *parent) : QWidget(parent), ui(new Ui::frmLunarCalendarWidget)
 {
     installEventFilter(this);
     ui->setupUi(this);
-    connect(ui->lunarCalendarWidget,&LunarCalendarWidget::yijiChangeUp,this,&frmLunarCalendarWidget::changeUpSize);
-    connect(ui->lunarCalendarWidget,&LunarCalendarWidget::yijiChangeDown,this,&frmLunarCalendarWidget::changeDownSize);
+    connect(ui->lunarCalendarWidget,&LunarCalendarWidget::almanacChanged,this,&frmLunarCalendarWidget::showAlmanac);
     connect(this, &frmLunarCalendarWidget::onShowToday,ui->lunarCalendarWidget,&LunarCalendarWidget::showToday);
     this->initForm();
-    this->setWindowFlags(Qt::FramelessWindowHint | Qt::X11BypassWindowManagerHint);//去掉标题栏
-//    this->setWindowFlags(Qt::Popup);
-    setAttribute(Qt::WA_TranslucentBackground);//设置窗口背景透明
-    setProperty("useSystemStyleBlur", true);
-
-    this->setFixedSize(440, 600);
+    //默认展开状态
+    bool showLunar = ui->lunarCalendarWidget->getShowLunar();
+    if(showLunar)
+        this->setFixedSize(CALENDAR_WIDTH, CALENDAR_HEIGHT+CALENDAR_LUNAR_HEIGHT+CALENDAR_LUNAR_HEIGHT_PLUSE);
+    else
+        this->setFixedSize(CALENDAR_WIDTH,CALENDAR_HEIGHT);
 
     const QByteArray transparency_id(TRANSPARENCY_SETTINGS);
     if(QGSettings::isSchemaInstalled(transparency_id)){
@@ -68,16 +73,28 @@ frmLunarCalendarWidget::~frmLunarCalendarWidget()
     delete ui;
 }
 
+void frmLunarCalendarWidget::showAlmanac(bool big)
+{
+    qDebug() << __FILE__ <<__LINE__<<__FUNCTION__<<big;
+    if(big){
+        setFixedHeight(CALENDAR_HEIGHT+CALENDAR_LUNAR_HEIGHT+CALENDAR_LUNAR_HEIGHT_PLUSE);
+    }else{
+        setFixedHeight(CALENDAR_HEIGHT);
+    }
+}
+
 void frmLunarCalendarWidget::changeUpSize()
 {
-    this->setFixedSize(440, 652);
-    Q_EMIT yijiChangeUp();
+    yijiIsUp = true;
+    this->setFixedSize(CALENDAR_WIDTH, CALENDAR_HEIGHT+CALENDAR_LUNAR_HEIGHT+CALENDAR_LUNAR_HEIGHT_PLUSE);
+    Q_EMIT yijiFChangeUp();
 }
 
 void frmLunarCalendarWidget::changeDownSize()
 {
-    this->setFixedSize(440, 600);
-    Q_EMIT yijiChangeDown();
+    yijiIsUp = false;
+    this->setFixedSize(CALENDAR_WIDTH, CALENDAR_HEIGHT+CALENDAR_LUNAR_HEIGHT);
+    Q_EMIT yijiFChangeDown();
 }
 
 void frmLunarCalendarWidget::initForm()
@@ -102,7 +119,15 @@ void frmLunarCalendarWidget::cboxWeekNameFormat_currentIndexChanged(bool FirstDa
 
 void frmLunarCalendarWidget::ckShowLunar_stateChanged(bool arg1)
 {
-    ui->lunarCalendarWidget->setShowLunar(arg1);
+    if (arg1) {
+        if (yijiIsUp) {
+            this->setFixedSize(CALENDAR_WIDTH,CALENDAR_HEIGHT+CALENDAR_LUNAR_HEIGHT+CALENDAR_LUNAR_HEIGHT_PLUSE);
+        } else {
+            this->setFixedSize(CALENDAR_WIDTH,CALENDAR_HEIGHT+CALENDAR_LUNAR_HEIGHT);
+        }
+    } else {
+        this->setFixedSize(CALENDAR_WIDTH,CALENDAR_HEIGHT);
+    }
 }
 
 void frmLunarCalendarWidget::paintEvent(QPaintEvent *)

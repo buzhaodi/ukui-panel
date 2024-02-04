@@ -1,0 +1,4 @@
+module org.ukui.panel.items
+plugin ukui-panel-items
+StyleText 1.0 qml/StyleText.qml
+StyleBackground 1.0 qml/StyleBackground.qml

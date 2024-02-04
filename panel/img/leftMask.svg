@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 25.3.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="图层_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 52 64" style="enable-background:new 0 0 52 64;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill-rule:evenodd;clip-rule:evenodd;fill:url(#左遮罩_1_);}
+</style>
+<g id="桌面">
+	<g id="桌面-dock栏状态一览-竖屏" transform="translate(-40.000000, -367.000000)">
+		<g id="编组-3备份-2" transform="translate(20.000000, 303.000000)">
+			<g id="Dock栏备份" transform="translate(0.000000, 48.000000)">
+				<g id="应用区" transform="translate(20.000000, 16.000000)">
+					
+						<linearGradient id="左遮罩_1_" gradientUnits="userSpaceOnUse" x1="-266.75" y1="475.9844" x2="-267.75" y2="475.9844" gradientTransform="matrix(52 0 0 -64 13923 30495)">
+						<stop  offset="0" style="stop-color:#F5F5F5;stop-opacity:0"/>
+						<stop  offset="1" style="stop-color:#F5F5F5"/>
+					</linearGradient>
+					<path id="左遮罩" class="st0" d="M52,0L52,0v64H0V0H52z"/>
+				</g>
+			</g>
+		</g>
+	</g>
+</g>
+</svg>

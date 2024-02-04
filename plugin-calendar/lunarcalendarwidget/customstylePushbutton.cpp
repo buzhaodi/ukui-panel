@@ -68,37 +68,6 @@ void CustomStyle_pushbutton::drawItemText(QPainter *painter, const QRect &rectan
 /// 如果你需要自己实现一个主题，这同样是你需要注意和考虑的点
 void CustomStyle_pushbutton::drawPrimitive(QStyle::PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget) const
 {
-//    if (element == PE_PanelButtonCommand) {
-//        qDebug()<<"draw pe button";
-//        if (widget) {
-//            bool isPressed = false;
-//            bool isHover = false;
-//            if (!option->state.testFlag(State_Sunken)) {
-//                if (option->state.testFlag(State_MouseOver)) {
-//                    isHover = true;
-//                }
-//            } else {
-//                isPressed = true;
-//            }
-
-//            QStyleOption opt = *option;
-//            if (isHover) {
-//                QColor color(255,255,255,51);
-//                opt.palette.setColor(QPalette::Highlight, color);
-
-//            }
-//            if (isPressed) {
-//                QColor color(255,255,255,21);
-//                opt.palette.setColor(QPalette::Highlight, color);
-//            }
-//            if (!isHover && !isPressed) {
-//                QColor color(255,255,255,31);
-//                opt.palette.setColor(QPalette::Button,color);
-//            }
-//            return QProxyStyle::drawPrimitive(element, &opt, painter, widget);
-//        }
-//    }
-//    return QProxyStyle::drawPrimitive(element, option, painter, widget);
     if (element == PE_PanelButtonCommand) {
         if (widget) {
             if (option->state & State_MouseOver) {

@@ -44,7 +44,6 @@ TaskViewButton::TaskViewButton(IUKUIPanelPlugin *plugin,QWidget *parent):
             }
         });
     }
-//    this->setStyle(new CustomStyle());
     
     this->setIcon(QIcon::fromTheme("ukui-taskview-black-symbolic",QIcon("/usr/share/ukui-panel/panel/img/taskview-dark.svg")));
     this->setProperty("useIconHighlightEffect", 0x2);

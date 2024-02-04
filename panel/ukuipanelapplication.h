@@ -120,26 +120,11 @@ private:
      * so session manager can restart the panel.
      * \param caight signal number (15).
      */
-    QTranslator *m_translator;
      static void sigtermHandler(int signo);
      void translator();
      bool copyFileToPath(QString sourceDir ,QString toDir, QString copyFileToPath, bool coverFileIfExist);
 
 private slots:
-
-    /*!
-     * \brief Connects the QScreen::destroyed signal of a new screen to
-     * the screenDestroyed() slot so that we can handle this screens'
-     * destruction as soon as it happens.
-     * \param newScreen The QScreen that was created and added.
-     */
-    void handleScreenAdded(QScreen* newScreen);
-    /*!
-     * \brief Handles screen destruction. This is a workaround for a Qt bug.
-     * For further information, see the implementation notes.
-     * \param screenObj The QScreen that was destroyed.
-     */
-    void screenDestroyed(QObject* screenObj);
     /*!
      * \brief Deletes all UKUIPanel instances that are stored in mPanels.
      */

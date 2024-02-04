@@ -20,18 +20,17 @@
             <summary>show TsskView</summary>
             <description>control taskview show or hide</description>
         </key>
-	<key name="shownightmode" type="b">
+        <key name="aboutkylin-display" type="b">
             <default>true</default>
-            <summary>show TsskView</summary>
-            <description>control taskview show or hide</description>
+            <summary>about kylin display</summary>
+            <description>show or hide About Kylin</description>
         </key>
-
         <key name="quicklaunchlines" type="i">
             <default>1</default>
             <summary>show Quicklaunch Lines</summary>
             <description>show Quicklaunch Lines</description>
         </key>
-		<key name="quicklaunchappsnumber" type="i">
+	<key name="quicklaunchappsnumber" type="i">
             <default>8</default>
             <summary>show Apps Number</summary>
             <description>the size of apps number in quicklaunch</description>
@@ -71,6 +70,28 @@
             <summary>show Statusnotifier button</summary>
             <description>show Statusnotifier button</description>
          </key>
+         <key name="groupingenable" type="b">
+             <default>true</default>
+             <summary>If taskbar needs to group</summary>
+             <description>If taskbar needs to group</description>
+         </key>
+         <key name="lockpanel" type="b">
+             <default>false</default>
+             <summary>If taskbar needs to lock</summary>
+             <description>If taskbar needs to lock</description>
+         </key>
+         <key name="hidepanel" type="b">
+             <default>false</default>
+             <summary>If taskbar needs to hide</summary>
+             <description>If taskbar needs to hide</description>
+         </key>
+         <key name="taskbarbtnspan" type="i">
+             <default>3</default>
+             <summary>Taskbar button width</summary>
+             <description>Taskbar button width</description>
+         </key>
+
+
     </schema>
 </schemalist>
 

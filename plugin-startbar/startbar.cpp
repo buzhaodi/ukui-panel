@@ -24,7 +24,6 @@
 #include <QMenu>
 
 #include <QStyle>
-#include "../panel/customstyle.h"
 #define THEME_QT_SCHEMA                     "org.ukui.style"
 #define THEME_Style_Name                    "styleName"
 #define UKUI_PANEL_SETTINGS                 "org.ukui.panel.settings"
@@ -56,39 +55,37 @@ void UKUIStartbarPlugin::realign()
 }
 
 UKUIStartBarWidget::UKUIStartBarWidget( IUKUIPanelPlugin *plugin, QWidget* parent ):
-    m_plugin(plugin)
+    m_plugin(plugin),
+    m_layout(new QBoxLayout(QBoxLayout::LeftToRight, this)),
+    m_divider(new Divider(false, this)),
+    m_startMenuButton(new StartMenuButton(plugin, this))
 {
     translator();
-    m_startMenuButton=new StartMenuButton(plugin,this);
-    m_layout=new UKUi::GridLayout(this);
+
+    m_layout->setContentsMargins(0, 0, 0, 0);
+    m_layout->setSpacing(0);
     m_layout->addWidget(m_startMenuButton);
+    m_layout->addWidget(m_divider);
+    m_layout->setAlignment(m_divider, Qt::AlignCenter);
     const QByteArray id(UKUI_PANEL_SETTINGS);
     if(QGSettings::isSchemaInstalled(id)) {
         m_gsettings = new QGSettings(id);
     }
+
+    showTaskviewButton();
     connect(m_gsettings, &QGSettings::changed, this, [=] (const QString &key){
-        if(key==SHOW_TASKVIEW)
-            realign();
+        if(key == SHOW_TASKVIEW)
+            showTaskviewButton();
     });
 
     realign();
 }
 
-void UKUIStartBarWidget::translator(){
-    m_translator = new QTranslator(this);
-     QString locale = QLocale::system().name();
-     if (locale == "zh_CN"){
-         if (m_translator->load(QM_INSTALL))
-             qApp->installTranslator(m_translator);
-         else
-             qDebug() <<PLUGINNAME<<"Load translations file" << locale << "failed!";
-     } else if (locale == "bo_CN") {
-         if (m_translator->load(BO_QM_INSTALL)) {
-             qApp->installTranslator(m_translator);
-         } else {
-             qDebug() <<PLUGINNAME<<"Load translations file" << locale << "failed!";
-         }
-     }
+void UKUIStartBarWidget::translator()
+{
+    QTranslator *translator = new QTranslator(this);
+    translator->load(QLocale(), "startbar", "_", STARTBAR_TRANSLATION_DIR);
+    QCoreApplication::installTranslator(translator);
 }
 
 UKUIStartBarWidget::~UKUIStartBarWidget()
@@ -100,9 +97,30 @@ UKUIStartBarWidget::~UKUIStartBarWidget()
 /*plugin-startmenu refresh function*/
 void UKUIStartBarWidget::realign()
 {
+    if (m_plugin->panel()->isHorizontal()) {
+        m_layout->setDirection(QBoxLayout::LeftToRight);
+
+        m_divider->setFixedWidth(1);
+        m_divider->setFixedHeight(m_plugin->panel()->panelSize()/3);
+    } else {
+        m_layout->setDirection(QBoxLayout::TopToBottom);
+
+        m_divider->setFixedHeight(1);
+        m_divider->setFixedWidth(m_plugin->panel()->panelSize()/3);
+    }
+
+    m_startMenuButton->realign();
+    if (this->findChild<TaskViewButton *>("TaskViewButton")) {
+        m_taskViewButton->realign();
+    }
+}
+
+
+void UKUIStartBarWidget::showTaskviewButton()
+{
     if(m_gsettings->get(SHOW_TASKVIEW).toBool()){
         if (!this->findChild<TaskViewButton *>("TaskViewButton")) {
-            m_taskViewButton=new TaskViewButton(m_plugin,this);
+            m_taskViewButton = new TaskViewButton(m_plugin,this);
             m_taskViewButton->setObjectName("TaskViewButton");
             m_layout->addWidget(m_taskViewButton);
         }
@@ -112,20 +130,6 @@ void UKUIStartBarWidget::realign()
                 m_layout->removeWidget(m_taskViewButton);
                 m_taskViewButton->deleteLater();
             }
-        } else {
-            m_startMenuButton->realign();
-            return;
         }
     }
-    if (m_plugin->panel()->isHorizontal()){
-        m_layout->setColumnCount(m_layout->count());
-        m_layout->setRowCount(0);
-//        this->setFixedSize(m_plugin->panel()->panelSize()*2.3,m_plugin->panel()->panelSize());
-    }else{
-        m_layout->setRowCount(m_layout->count());
-        m_layout->setColumnCount(0);
-//        this->setFixedSize(m_plugin->panel()->panelSize(),m_plugin->panel()->panelSize()*2.3);
-    }
-    m_startMenuButton->realign();
-    m_taskViewButton->realign();
 }

@@ -10,7 +10,7 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 TARGET          = lunarcalendarwidget
 TEMPLATE        = app
-QMAKE_CXXFLAGS += -std=c++11
+QMAKE_CXXFLAGS += -std=c++14
 MOC_DIR         = temp/moc
 RCC_DIR         = temp/rcc
 UI_DIR          = temp/ui

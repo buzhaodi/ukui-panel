@@ -38,7 +38,7 @@
 
 #include "startmenu_button.h"
 #include "taskview_button.h"
-#include "../panel/common/ukuigridlayout.h"
+#include "divider.h"
 class UKUIStartBarWidget;
 class UKUIStartbarPlugin: public QObject, public IUKUIPanelPlugin
 {
@@ -89,11 +89,12 @@ private:
     IUKUIPanelPlugin *m_plugin;
     StartMenuButton *m_startMenuButton;
     TaskViewButton *m_taskViewButton;
-    UKUi::GridLayout *m_layout;
-    QTranslator *m_translator;
+    Divider *m_divider;
+    QBoxLayout *m_layout;
     QGSettings *m_gsettings;
 private:
     void translator();
+    void showTaskviewButton();
 
 };
 #endif

@@ -61,7 +61,6 @@ MACRO (BUILD_UKUI_PLUGIN NAME)
             ${${PROJECT_NAME}_DESKTOP_FILES_IN}
     )
 
-    ukui_plugin_translation_loader(QM_LOADER ${NAME} "ukui-panel")
     #************************************************
 
     file (GLOB CONFIG_FILES resources/*.conf)
@@ -79,7 +78,7 @@ MACRO (BUILD_UKUI_PLUGIN NAME)
     endif()
 
     list(FIND STATIC_PLUGINS ${NAME} IS_STATIC)
-    set(SRC ${HEADERS} ${SOURCES} ${QM_LOADER} ${MOC_SOURCES} ${${PROJECT_NAME}_QM_FILES} ${RESOURCES} ${UIS} ${DESKTOP_FILES})
+    set(SRC ${HEADERS} ${SOURCES} ${QM_LOADER} ${MOC_SOURCES} ${${NAME}_QM_FILES} ${RESOURCES} ${UIS} ${DESKTOP_FILES})
     if (${IS_STATIC} EQUAL -1) # not static
         add_library(${NAME} MODULE ${SRC}) # build dynamically loadable modules
         install(TARGETS ${NAME} DESTINATION ${PLUGIN_DIR}) # install the *.so file

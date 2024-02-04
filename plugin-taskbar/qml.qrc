@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/">
+        <file>qml/thumbnailView.qml</file>
+        <file>qml/StyleScrollBar.qml</file>
+    </qresource>
+</RCC>

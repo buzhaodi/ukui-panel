@@ -23,6 +23,7 @@
 #include <QGSettings>
 #include <QDrag>
 #include "statusnotifierwidget.h"
+#include "statusnotifierbuttonabstract.h"
 
 #define UKUI_PANEL_SETTINGS              "org.ukui.panel.settings"
 #define SHOW_STATUSNOTIFIER_BUTTON       "statusnotifierbutton"
@@ -32,15 +33,17 @@
 
 class StatusNotifierWidget;
 
-class StatusNotifierStorageArrow : public QToolButton
+class StatusNotifierStorageArrow : public StatusNotifierButtonAbstract
 {
     Q_OBJECT
 public:
-    StatusNotifierStorageArrow(IUKUIPanelPlugin* plugin, StatusNotifierWidget *parent = nullptr);
+    StatusNotifierStorageArrow(IUKUIPanelPlugin* plugin, QWidget *parent = nullptr);
     ~StatusNotifierStorageArrow();
+    QString getTypeName() override {return QString("StorageArrow");}
 protected:
-    void mousePressEvent(QMouseEvent *e);
-    void mouseMoveEvent(QMouseEvent *e);
+    void mousePressEvent(QMouseEvent *event);
+    void mouseReleaseEvent(QMouseEvent *event);
+    void mouseMoveEvent(QMouseEvent *event);
     void dropEvent(QDropEvent *event);
     void dragEnterEvent(QDragEnterEvent *event);
     void dragLeaveEvent(QDragLeaveEvent *event);
@@ -49,17 +52,22 @@ protected:
 private:
     void setArrowIcon();
     void systemThemeChanges();
+    void setHoverBtnProperty();
+    void setPressBtnProperty();
 
 private:
-    QGSettings *mGsettings;
-    StatusNotifierWidget *mParent;
-    int mPanelPosition;
-    IUKUIPanelPlugin* mPlugin;
-    QGSettings *mThemeSettings;
-    const qreal mBtnAlphaF = 0.13; //按钮背景透明度暂时使用UKUI3.1版本的透明度
-
+    QGSettings *m_gsettings = nullptr;
+    QWidget *m_parent;
+    int m_panelPosition;
+    IUKUIPanelPlugin* m_plugin;
+    QGSettings *m_themeSettings = nullptr;
+    const qreal m_blackHoverBtnAlphaF = 0.1;  //深色主题下按钮悬停和按下透明度
+    const qreal m_blackPressBtnAlphaF = 0.05;
+    const qreal m_lightHoverBtnAlphaF = 0.05;  //浅色主题下按钮悬停和按下透明度
+    const qreal m_lightPressBtnAlphaF = 0.1;
 signals:
-    void addButton(QString button);
+    void addButton(StatusNotifierButtonAbstract *from, StatusNotifierButtonAbstract *to);
+    void switchButtons(StatusNotifierButtonAbstract *from, StatusNotifierButtonAbstract *to);
 };
 
 #endif // STATUSNOTIFIERSTORAGEARROW_H

@@ -1,101 +1,191 @@
-ukui-panel (3.14.0.1-ok3.4) unstable; urgency=medium
+ukui-panel (4.0.0.0-1) unstable; urgency=medium
 
-  * BUG:#130885 触摸长安容易同时出现日历和右键菜单
-    需求：无
-    其他改动：
-    其他改动说明：
+  * New upstream release.
 
- -- zhangyinjie <zhangyinjie@kylinos.cn>  Mon, 16 Jan 2023 16:53:40 +0800
+ -- xibowen <xibowen@kylinos.cn>  Wed, 31 Jan 2024 15:58:14 +0800
 
-ukui-panel (3.14.0.1-ok3.3) yangtze; urgency=medium
+ukui-panel (3.0.6.4-2) unstable; urgency=medium
 
-  * fix position error bug
+  * d/control: switch build-depends from libsensors4-dev to
+    libsensors-dev. (Closes: #980733)
 
- -- buxiaoqing <buxiaoqing@kylinos.cn>  Fri, 06 Jan 2023 11:34:29 +0800
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Mon, 21 Aug 2023 16:10:45 +0800
 
-ukui-panel (3.14.0.1-ok3.2) yangtze; urgency=medium
+ukui-panel (3.0.6.4-1) unstable; urgency=medium
 
-  * fix two screens bug
-  * showdesktop button use SDK interface instead
+  * New upstream bugfix release. (LP: #1966864)
 
- -- kylin <kylin@klyin>  Thu, 05 Jan 2023 10:34:09 +0800
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Tue, 29 Mar 2022 14:56:10 +0800
 
-ukui-panel (3.14.0.1-ok3.1) yangtze; urgency=medium
+ukui-panel (3.0.6.3-1) unstable; urgency=medium
 
-  * TASK #I67H4F : 新增2023年节假日信息
+  * New upstream release.
 
- -- Xin Li <lixin@kylinos.cn>  Tue, 03 Jan 2023 17:06:27 +0800
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Mon, 21 Feb 2022 15:24:34 +0800
 
-ukui-panel (3.14.0.1-ok3) yangtze; urgency=medium
+ukui-panel (3.0.6-1) focal; urgency=medium
 
-  * 任务栏双屏适配，改用KScreen监听屏幕的改变信号
+  * New upstream release.
 
- -- buxiaoqing <buxiaoqing@kylinos.cn>  Thu, 15 Dec 2022 17:06:27 +0800
+ -- Allen <zouchang@kylinos.cn>  Thu, 04 Nov 2021 17:19:50 +0800
 
+ukui-panel (3.0.5-1) unstable; urgency=medium
 
-ukui-panel (3.14.0.1-ok2~0822) yangtze; urgency=medium
+  * New upstream bugfix release.
 
-  * 更新debian/control文件
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Mon, 27 Sep 2021 14:51:15 +0800
 
- -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 03 Aug 2022 20:38:48 +0800
+ukui-panel (3.0.4-1) unstable; urgency=medium
 
+  * New upstream release.
 
-ukui-panel (3.14.0.1-ok2~0805) yangtze; urgency=medium
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Thu, 05 Aug 2021 14:32:40 +0800
 
-  * BUG:132829 使用过程中任务栏偏移到屏幕中间
-  * BUG:130980 125404 任务栏无法调整位置为上
-    其他改动：增加多任务试图需要屏蔽的中文名的窗口
-    其他改动影响域：对任务栏无影响，多任务视图多屏蔽了两个窗口
+ukui-panel (3.0.3.1-1) unstable; urgency=medium
 
- -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 03 Aug 2022 20:38:48 +0800
+  * Fix the error caused by ukuitaskbaricon.
 
-ukui-panel (3.14.0.1-ok2~0726.1) yangtze; urgency=medium
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Fri, 19 Mar 2021 08:52:41 +0000
 
-  * BUG:无
-    需求：无
-    其他改动：修改版本号,删除ukui-flash-disk代码
-    其他改动说明：对代码无影响
+ukui-panel (3.0.3-1) unstable; urgency=medium
 
- -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 20 Jul 2022 17:55:39 +0800
+  * New upstream bugfix release.
 
-ukui-panel (3.14.0.1-ok2~0720.4) yangtze; urgency=medium
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Mon, 28 Sep 2020 10:31:19 +0800
 
-ukui-panel (3.14.0.1-ok2~0720.2) yangtze; urgency=medium
+ukui-panel (3.0.2-1) unstable; urgency=medium
 
-  * BUG #130312 切换平板再切回PC，已经打开的应用窗口消失
-  * 其他改动：taskbar刷新逻辑优化；屏蔽窗口的逻辑优化
+  * New upstream bugfix release.
 
- -- buxiaoqing <buxiaoqing@kylinos.cn>  Wed, 20 Jul 2022 17:55:39 +0800
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Sun, 27 Sep 2020 18:50:43 +0800
 
-ukui-panel (3.14.0.1-ok2~0720.1) yangtze; urgency=medium
+ukui-panel (3.0.1-1) unstable; urgency=medium
 
-  * Bug #130143 : wayland 下日历窗口可以挪动
-  * BUG #125354：修复多次点击侧边栏，侧边栏显示偏离正确位置过多
-  * BUG #128674: 插入移动U盘或硬盘或光驱后，未在右下角显示设备信息
-  * BUG #130322 【任务栏】已打开应用在任务栏的图标显示异常
-  * BUG #127640 【任务栏】右键任务栏应用图标，关闭界面弹出位置错误
-  * BUG #127646 【任务栏】右键任务栏图标应用，选择关闭，关不掉应用，所有应用均有此情况
-  * BUG #126857 【wayland】【任务栏】右键点击任务栏任意图标显示的右键菜单均显示在任务栏上（右键菜单应该显示在任务栏上方）
-  * BUG #127691 【搜狗输入法】右键点击任务栏输入法窗口后，弹出的菜单显示位置不在任务栏
-  * BUG #130312 切换平板再切回PC，已经打开的应用图标消失
-  * 需求：无
-  * 其他改动：新增x下跳过任务栏的属性;新增黑名单屏蔽窗口功能；适配跳过任务栏接口；逻辑优化
-  * 影响域：无
+  * New upstream release.
 
- -- handsome_feng <jianfengli@ubuntukylin.com>  Tue, 19 Jul 2022 15:47:57 +0800
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Sat, 01 Aug 2020 03:11:43 +0000
 
-ukui-panel (3.14.0.1-ok2~0715) yangtze; urgency=medium
-  * 修改为quilt格式
-  * 通过AppManager判断是否具有平板特性
-  * wayland适配desktop文件修改
-  * 修复wayland下日历位置错误问题
-  * 修复任务栏日期右键菜单位置错误问题
-  * 使用图标代替窗口预览
-  * 任务栏隐藏不使用动画，直接设置位置
-  * bug修复
-    - #125312 托盘图标颜色未反白
-    - #126789 托盘日历同步商业版代码，修复显示错误问题
-    - #127655 【托盘】选择隐藏任务栏后任务栏还在
-    - #129638 【任务栏】任务栏右键菜单"关于麒麟"需要改为"关于开放麒麟"
+ukui-panel (3.0.0-1) unstable; urgency=medium
 
- -- Xie Wei <xiewei@kylinos.cn>  Fri, 20 May 2022 16:38:45 +0800
+  * New upstream release.
+  * debian:
+    - Update ukui-panel.postinst.
+    - Update copyright.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Mon, 27 Jul 2020 01:05:06 +0000
+
+ukui-panel (2.0.7-1) unstable; urgency=medium
+
+  * New upstream bugfix release:
+    - Fix that panel stuck after invoke ukui-control-center.
+    - Fix that night mode causes the screen flicker.
+    - Don't exit if ukui-window-switch does not exist.
+  * debian/control:
+    - Add ukui-window-switch to suggests.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Thu, 16 Apr 2020 16:33:48 +0800
+
+ukui-panel (2.0.6-1) unstable; urgency=medium
+
+  * New upstream bugfix release:
+    - Fix that the applet window not autohide.
+    - Fix the i18n issue in night mode and calendar.
+    - Fix the coffliction between preview window and warkspace.
+    - Fix the wrong position of right-click menu.
+    - Fix the missing icon of disk.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Thu, 09 Apr 2020 17:35:53 +0800
+
+ukui-panel (2.0.5-1) unstable; urgency=medium
+
+  * New upstream bugfix release.
+    - Fix that disk popup window don't disappear.
+    - Fix calendar i18n issue.
+    - Fix the sorting issue of applets.
+    - Fix that sometimes applets disappear.
+    - Fix the wrong time of calendar.
+    - Fix the error when select holiday.
+    - Fix that panel doesn't follow the primary screen.
+    - Fix the wrong position of preview windows.
+    - Fix the error when adding application to quick launch area.
+    - Fix the wrong gsettings key.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Mon, 06 Apr 2020 19:53:00 +0800
+
+ukui-panel (2.0.4-1) unstable; urgency=medium
+
+  * New upstream bugfix-only release.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Mon, 30 Mar 2020 21:34:53 +0800
+
+ukui-panel (2.0.3-1) unstable; urgency=medium
+
+  * New upstream bugfix-only release.
+  * debian/control:
+    - Update the vcs location.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Mon, 23 Mar 2020 12:35:10 +0800
+
+ukui-panel (2.0.2-1) unstable; urgency=medium
+
+  * New upstream release:
+    - Update the UI of calendar by new design.
+    - Update the UI of plugin ukui-flash-disk.
+    - Fix the wrong position when panel changed direction.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Sat, 21 Mar 2020 16:52:54 +0800
+
+ukui-panel (2.0.1-1) unstable; urgency=medium
+
+  * New upstream release:
+    - Fix build under Arch.
+    - Fix the error when click calendar.
+    - Fix the error when show preview.
+    - Adjust the style.
+    - Add dbus interface.
+    - Add disk plugin.
+    - Add close button to preview.
+    - Add tray storage area.
+  * debian/control:
+    - Add libpoppler-dev, libpopplet-qt5-dev and libpeony-dev to
+      build-depends.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Thu, 12 Mar 2020 10:45:13 +0800
+
+ukui-panel (2.0.0-1) unstable; urgency=medium
+
+  * New upstream release.
+    - Migrate from gtk to qt.
+  * Debian/{control,compat}:
+    - Use debhelper-compat notation.
+    - Bump standards-version to 4.5.0.
+    - Set Rules-Requires-Root to no.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Sun, 02 Feb 2020 14:07:37 +0800
+
+ukui-panel (1.1.6-1) unstable; urgency=medium
+
+  * Change the default grouping type of window-list.
+  * Fix that window-list disappears after multi restart.
+  * Update the copyright.
+  * debian/control:
+    - Bump standards-version to 4.4.0.
+    - Drop mate-polkit.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Wed, 07 Aug 2019 11:25:09 +0800
+
+ukui-panel (1.1.5-1) unstable; urgency=medium
+
+  * Update es.po, fr.po, pt.po, ru.po.
+  * Update the theme when system theme changes.
+  * Fix the bug that window-list disappears accidentally.
+  * Fix the bug that the icon stuck after multiple clicks.
+  * Fix the bug that can't move the applet to the right of window-list.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Thu, 27 Dec 2018 20:12:06 +0800
+
+ukui-panel (1.1.4-1) unstable; urgency=medium
+
+  * Initial release. (Closes: #903943)
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Tue, 17 Jul 2018 11:15:52 +0800
