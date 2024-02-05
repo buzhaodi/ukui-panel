@@ -309,9 +309,8 @@ QStringList TaskManagerItem::demandsAttentionWinIDs() const
 void TaskManagerItem::iconChanged(const QString &windowId)
 {
     if(d->m_winIDs.contains(windowId) && !hasLauncher()) {
-        d->m_icon = WindowManager::windowIcon(winIDs().at(0));
         if(d->m_icon.isNull()) {
-            d->m_icon = d->m_xdf.icon();
+            d->m_icon = WindowManager::windowIcon(winIDs().at(0));
         }
         Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::Icon});
     }
