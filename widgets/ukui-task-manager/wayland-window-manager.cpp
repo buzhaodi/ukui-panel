@@ -195,7 +195,13 @@ QString WaylandWindowManager::currentActiveWindow()
     if(!m_windowManagement) {
         return {};
     }
-    return m_windowManagement->activeWindow()->uuid();
+
+    m_connection->roundtrip();
+    auto window =  m_windowManagement->activeWindow();
+    if(window) {
+        return window->uuid();
+    }
+    return {};
 }
 
 void WaylandWindowManager::closeWindow(const QString &wid)
