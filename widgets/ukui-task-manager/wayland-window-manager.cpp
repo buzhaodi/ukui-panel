@@ -81,7 +81,7 @@ void WaylandWindowManager::addWindow(KWayland::Client::PlasmaWindow *window)
     connect(window, &KWayland::Client::PlasmaWindow::plasmaVirtualDesktopEntered, this, [&, window](){Q_EMIT windowDesktopChanged(window->uuid());});
     connect(window, &KWayland::Client::PlasmaWindow::plasmaVirtualDesktopLeft, this, [&, window](){Q_EMIT windowDesktopChanged(window->uuid());});
     connect(window, &KWayland::Client::PlasmaWindow::demandsAttentionChanged, this, [&, window](){Q_EMIT demandsAttentionChanged(window->uuid());});
-    connect(window, &KWayland::Client::PlasmaWindow::geometryChanged, this, [&, window](){Q_EMIT geometry(window->uuid());});
+    connect(window, &KWayland::Client::PlasmaWindow::geometryChanged, this, [&, window](){Q_EMIT geometryChanged(window->uuid());});
     Q_EMIT windowAdded(window->uuid());
 }
 
