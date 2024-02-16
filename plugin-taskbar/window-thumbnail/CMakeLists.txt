@@ -120,7 +120,7 @@ target_link_libraries(${PROJECT_NAME}
         Qt${QT_VERSION_MAJOR}::X11Extras
         Qt${QT_VERSION_MAJOR}::DBus
         ${WINDOW_THUMBNAIL_PLUGIN_EXTERNAL_LIBS}
-#        KF5::WaylandClient
+        KF5::WaylandClient
         KF5::WindowSystem
     )
 

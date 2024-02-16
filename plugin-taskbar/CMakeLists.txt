@@ -58,6 +58,12 @@ if (KDKINFO_FOUND)
     list(APPEND EXTERNAL_LIBS ${KDKINFO_LIBRARIES})
 endif()
 
+pkg_check_modules(GIO-UNIX REQUIRED gio-unix-2.0)
+if (GIO-UNIX_FOUND)
+	include_directories(${GIO-UNIX_INCLUDE_DIRS})
+	link_directories(${GIO-UNIX_LIBRARY_DIRS})
+endif()
+
 #qt5_add_resources(qrc_FILES qmlItems.qrc)
 
 set(LIBRARIES

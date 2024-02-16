@@ -344,17 +344,17 @@ void UKUIPanel::configWatch(KScreen::ConfigOperation *op)
 
     KScreen::ConfigMonitor::instance()->addConfig(m_config);
 
-    connect(m_config.data(), &KScreen::Config::primaryOutputChanged,
-        this, [=](const KScreen::OutputPtr &output){
-        if (!output.isNull()) {
-            qDebug() << "primaryOutputChanged:" << output->name() << output->geometry();
-            m_primaryScreenGeometry = output->geometry();
-            QRect rect = caculPanelGeometry(output->geometry());
-            qDebug()<<"primaryOutputChanged  panel rect is"<<rect;
-            kdk::WindowManager::setGeometry(this->windowHandle(), rect);
-            realign();
-        }
-    });
+//    connect(m_config.data(), &KScreen::Config::primaryOutputChanged,
+//        this, [=](const KScreen::OutputPtr &output){
+//        if (!output.isNull()) {
+//            qDebug() << "primaryOutputChanged:" << output->name() << output->geometry();
+//            m_primaryScreenGeometry = output->geometry();
+//            QRect rect = caculPanelGeometry(output->geometry());
+//            qDebug()<<"primaryOutputChanged  panel rect is"<<rect;
+//            kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+//            realign();
+//        }
+//    });
     connect(m_config.data(), &KScreen::Config::outputAdded,
             this, [=](const KScreen::OutputPtr &output){
         if (!output.isNull()) {
