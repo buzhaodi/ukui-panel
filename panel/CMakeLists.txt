@@ -62,8 +62,9 @@ set(UKUI_PANEL_MAN ../man/ukui-panel.1)
 set(DESKTOP_FILE resources/ukui-panel.desktop)
 set(IMAGE_DIR ./img/)
 set(GSETTINGS_FILE resources/org.ukui.panel.settings.gschema.xml)
-set(PANEL_GLOBAL_CONFIG_FILES resources/panel-commission.sh  resources/panel-commission.ini
-                              resources/ukui-panel-reset.sh resources/ukui-panel-config.sh)
+set(PANEL_GLOBAL_CONFIG_FILES resources/panel-commission.ini)
+set(PANEL_GLOBAL_CONFIG_EXEC_FILES resources/panel-commission.sh
+                            resources/ukui-panel-reset.sh resources/ukui-panel-config.sh)
 file(GLOB UKUI_PANEL_CONFIG_FILES resources/*.conf)
 
 add_definitions(-DCOMPILE_UKUI_PANEL)
@@ -139,9 +140,9 @@ install(FILES ${PUB_HEADERS} DESTINATION include/ukui)
 install(FILES ${UKUI_PANEL_MAN} DESTINATION "${CMAKE_INSTALL_MANDIR}/man1" COMPONENT Runtime)
 install(FILES ${GSETTINGS_FILE} DESTINATION "/usr/share/glib-2.0/schemas" COMPONENT Runtime)
 install(FILES ${PANEL_GLOBAL_CONFIG_FILES} DESTINATION "/usr/share/ukui/ukui-panel" COMPONENT Runtime
-    PERMISSIONS OWNER_EXECUTE OWNER_WRITE OWNER_READ GROUP_EXECUTE GROUP_READ GROUP_WRITE WORLD_READ WORLD_WRITE WORLD_EXECUTE
-    GROUP_EXECUTE GROUP_READ
-)
+    PERMISSIONS OWNER_WRITE OWNER_READ GROUP_READ GROUP_WRITE WORLD_READ WORLD_WRITE)
+install(FILES ${PANEL_GLOBAL_CONFIG_EXEC_FILES} DESTINATION "/usr/share/ukui/ukui-panel" COMPONENT Runtime
+    PERMISSIONS OWNER_EXECUTE OWNER_WRITE OWNER_READ GROUP_EXECUTE GROUP_READ GROUP_WRITE WORLD_READ WORLD_WRITE WORLD_EXECUTE)
 install(DIRECTORY ${IMAGE_DIR} DESTINATION "${PACKAGE_DATA_DIR}/panel/img")
 
 set(PLUGIN panel)
