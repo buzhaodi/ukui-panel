@@ -47,7 +47,7 @@ ShowDesktop::ShowDesktop(const IUKUIPanelPluginStartupInfo &startupInfo) :
     IUKUIPanelPlugin(startupInfo)
 {
     translator();
-    m_state=NORMAL;
+    m_state = NORMAL;
     this->setToolTip(tr("Show Desktop"));
     realign();
     this->setContextMenuPolicy(Qt::PreventContextMenu);
@@ -79,40 +79,54 @@ void ShowDesktop::realign()
 
 void ShowDesktop::mousePressEvent(QMouseEvent *)
 {
+    m_state = CLICK;
+    update();
     KWindowSystem::setShowingDesktop(!KWindowSystem::showingDesktop());
 }
 
-void ShowDesktop::paintEvent(QPaintEvent *)
+void ShowDesktop::paintEvent(QPaintEvent *e)
 {
     QStyleOption opt;
     opt.init(this);
     QPainter p(this);
     /*设置画笔的颜色，此处画笔作用与Line，所以必须在drawLine　之前调用*/
-    p.setPen(QColor(0x62,0x6C,0x6E,0x2f));
+    QColor backcolor = palette().color(QPalette::BrightText);
+
     switch (m_state) {
     case NORMAL:
-
-        p.drawLine(0,0,m_xEndPoint,m_yEndPoint);
+        backcolor.setAlphaF(0.05);
+        p.setPen(backcolor);
+        p.drawLine(0, 0, m_xEndPoint, m_yEndPoint);
         break;
     case HOVER:
-        p.setBrush(QBrush(QColor(0xff,0xff,0xff,0x0f)));
-        p.drawLine(0,0,m_xEndPoint,m_yEndPoint);
+        backcolor.setAlphaF(0.1);
+        p.setPen(backcolor);
+        p.drawLine(0, 0, m_xEndPoint, m_yEndPoint);
+        break;
+    case CLICK:
+        backcolor.setAlphaF(0.15);
+        p.setPen(backcolor);
+        p.drawLine(0, 0, m_xEndPoint, m_yEndPoint);
         break;
     default:
         break;
     }
+    QBrush brush = QBrush(backcolor);
+    p.setBrush(brush);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.drawRoundedRect(opt.rect, 0, 0);
     style()->drawPrimitive(QStyle::PE_Widget, &opt, &p, this);
 }
 
 void ShowDesktop::enterEvent(QEvent *event)
 {
-    m_state=HOVER;
+    m_state = HOVER;
     update();
 }
 
 void ShowDesktop::leaveEvent(QEvent *event)
 {
-    m_state=NORMAL;
+    m_state = NORMAL;
     update();
 }
 #undef DEFAULT_SHORTCUT

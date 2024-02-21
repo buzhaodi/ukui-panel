@@ -51,7 +51,11 @@ protected:
     void mousePressEvent(QMouseEvent *);
 
 private:
-    enum showDeskTopState{NORMAL,HOVER};
+    enum showDeskTopState{
+        NORMAL,
+        HOVER,
+        CLICK
+    };
     showDeskTopState m_state;
 
     int m_xEndPoint;
