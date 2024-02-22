@@ -1,3 +1,9 @@
+ukui-panel (4.0.0.2-1) noble; urgency=medium
+
+  * fix manpages and file permission.
+
+ -- Mouse Zhang <sendbypython@foxmail.com>  Thu, 22 Feb 2024 16:54:39 +0800
+
 ukui-panel (4.0.0.0-1) unstable; urgency=medium
 
   * New upstream release.
