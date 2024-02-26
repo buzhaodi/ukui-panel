@@ -159,8 +159,6 @@ private:
     void stackContainerWindow(const uint32_t stackMode) const;
     QString winidtoDesktopFileName(const WId& wid) const;
 
-    uint getPid(const xcb_window_t windowId);
-
     QDBusConnection m_dbus;
     xcb_window_t m_windowId;
     xcb_window_t m_containerWid;
@@ -168,8 +166,6 @@ private:
     QPixmap m_pixmap;
     bool sendingClickEvent;
     InjectMode m_injectMode;
-    xcb_atom_t m_pidAtom;
-    QMap<uint, uint> m_pidToProxyCount;
 };
 
 #endif // SNIPROXY_H

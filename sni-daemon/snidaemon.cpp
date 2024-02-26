@@ -20,7 +20,6 @@
 #include "statusnotifieritem_interface.h"
 SniDaemon::SniDaemon()
 {
-    qDBusRegisterMetaType<UintList>();
     QDBusConnection dbus = QDBusConnection::sessionBus();
     dbus.registerObject(QStringLiteral("/StatusNotifierWatcher"),"org.kde.StatusNotifierWatcher",this,QDBusConnection::ExportAllContents);
     dbus.registerService(QStringLiteral("org.kde.StatusNotifierWatcher"));
@@ -39,70 +38,59 @@ SniDaemon::~SniDaemon()
     dbus.unregisterService(QStringLiteral("org.kde.StatusNotifierWatcher"));
 }
 
+
 void SniDaemon::serviceUnregistered(const QString& name)
 {
     qDebug()<<"Service "<< name << "unregistered";
     m_serviceWatcher->removeWatchedService(name);
 
     QString match = name + QLatin1Char('/');
-    for(const QString &servicePath : m_registeredServices.keys()) {
-        if(servicePath.startsWith(match)) {
-            QString pid = m_registeredServices.take(servicePath);
-            Q_EMIT StatusNotifierItemUnregistered(servicePath);
-            if(!m_registeredServices.values().contains(pid) && pid.toUInt() > 0) {
-                Q_EMIT StatusNotifierItemUnregistered(pid.toUInt());
-            }
+    QStringList::Iterator it = m_registeredServices.begin();
+    qDebug()<<m_registeredServices;
+    while (it != m_registeredServices.end()) {
+        if (it->startsWith(match)) {
+            QString name = *it;
+            it = m_registeredServices.erase(it);
+            emit StatusNotifierItemUnregistered(name);
+        } else {
+            ++it;
         }
     }
 
     if (m_statusNotifierHostServices.contains(name)) {
         m_statusNotifierHostServices.remove(name);
-        Q_EMIT StatusNotifierHostUnregistered();
+        emit StatusNotifierHostUnregistered();
     }
 }
 
-void SniDaemon::RegisterStatusNotifierItem(const QString &service)
+void SniDaemon::RegisterStatusNotifierItem(const QString &serviceOrPath)
 {
-    QString realService;
+    QString service;
     QString path;
-    int slash = service.indexOf('/');
-    if (slash == 0) {
-        realService = message().service();
-        path = service;
-    } else if (slash > 0){
-        realService = service.left(slash);
-        path = service.mid(slash);
+    if (serviceOrPath.startsWith(QLatin1Char('/'))) {
+        service = message().service();
+        path = serviceOrPath;
     } else {
-        realService = service;
+        service = serviceOrPath;
         path = QStringLiteral("/StatusNotifierItem");
     }
-    QString notifierItemId = realService + path;
+    QString notifierItemId = service + path;
     if (m_registeredServices.contains(notifierItemId)) {
         return;
     }
-    if (QDBusConnection::sessionBus().interface()->isServiceRegistered(realService).value()) {
-        org::kde::StatusNotifierItem item(realService, path, QDBusConnection::sessionBus());
-        if (item.isValid()) {
+    m_serviceWatcher->addWatchedService(service);
+    if (QDBusConnection::sessionBus().interface()->isServiceRegistered(service).value()) {
+        //check if the service has registered a SystemTray object
+        org::kde::StatusNotifierItem trayclient(service, path, QDBusConnection::sessionBus());
+        if (trayclient.isValid()) {
             qDebug() << "Registering" << notifierItemId << "to system tray";
-            m_serviceWatcher->addWatchedService(service);
-            QString pid = "0";
-            if (realService.contains(QStringLiteral("org.ukui.proxy.StatusNotifierItem"))) {
-                QString pidStr = realService.section("-", 1, 1);
-                if (!pidStr.isEmpty()) {
-                    pid = pidStr;
-                }
-            } else {
-                QDBusReply<uint> pidReply = connection().interface()->servicePid(message().service());
-                if (pidReply.isValid()) {
-                    pid = QString::number(pidReply.value());
-                }
-            }
-            m_registeredServices.insert(notifierItemId, pid);
-            Q_EMIT StatusNotifierItemRegistered(notifierItemId);
-            if (pid.toUInt() > 0) {
-                Q_EMIT StatusNotifierItemRegistered(pid.toUInt());
-            }
+            m_registeredServices.append(notifierItemId);
+            emit StatusNotifierItemRegistered(notifierItemId);
+        } else {
+            m_serviceWatcher->removeWatchedService(service);
         }
+    } else {
+        m_serviceWatcher->removeWatchedService(service);
     }
 }
 
@@ -115,25 +103,13 @@ void SniDaemon::RegisterStatusNotifierHost(const QString &service)
 
         m_statusNotifierHostServices.insert(service);
         m_serviceWatcher->addWatchedService(service);
-        Q_EMIT StatusNotifierHostRegistered();
+        emit StatusNotifierHostRegistered();
     }
 }
 
 QStringList SniDaemon::RegisteredStatusNotifierItems() const
 {
-    return m_registeredServices.keys();
-}
-
-UintList SniDaemon::RegisteredStatusNotifierItemPids() const
-{
-    QStringList pidList = m_registeredServices.values();
-    pidList.removeDuplicates();
-    pidList.removeAll("0");
-    UintList pids;
-    for (const QString &pid : pidList) {
-        pids.append(pid.toInt());
-    }
-    return pids;
+    return m_registeredServices;
 }
 
 bool SniDaemon::IsStatusNotifierHostRegistered() const
