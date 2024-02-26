@@ -1,0 +1,239 @@
+From: hewenfei <hewenfei@kylinos.cn>
+Date: Mon, 26 Feb 2024 11:50:48 +0800
+Subject: =?utf-8?b?ZmVhdDog5Zyo5pel5Y6G5oyJ6ZKu5peB5re75Yqg5L6n6L655qCP6YCa?=
+ =?utf-8?b?55+l5oyJ6ZKu?=
+
+---
+ plugin-calendar/CMakeLists.txt         |  3 +-
+ plugin-calendar/sidebarButton.cpp      | 57 ++++++++++++++++++++++++++++++++++
+ plugin-calendar/sidebarButton.h        | 38 +++++++++++++++++++++++
+ plugin-calendar/ukuicalendarwidget.cpp | 19 ++++++++++--
+ plugin-calendar/ukuicalendarwidget.h   |  9 ++++--
+ 5 files changed, 121 insertions(+), 5 deletions(-)
+ create mode 100644 plugin-calendar/sidebarButton.cpp
+ create mode 100644 plugin-calendar/sidebarButton.h
+
+diff --git a/plugin-calendar/CMakeLists.txt b/plugin-calendar/CMakeLists.txt
+index 0564cd5..c155ed8 100644
+--- a/plugin-calendar/CMakeLists.txt
++++ b/plugin-calendar/CMakeLists.txt
+@@ -15,6 +15,7 @@ set(HEADERS
+     lunarcalendarwidget/picturetowhite.h
+     lunarcalendarwidget/customstylePushbutton.h
+     lunarcalendarwidget/calendarcolor.h
++    sidebarButton.h
+ )
+ 
+ set(SOURCES
+@@ -32,6 +33,7 @@ set(SOURCES
+     lunarcalendarwidget/picturetowhite.cpp
+     lunarcalendarwidget/customstylePushbutton.cpp
+     lunarcalendarwidget/calendarcolor.cpp
++    sidebarButton.cpp
+ )
+ 
+ set(UIS
+@@ -82,4 +84,3 @@ BUILD_UKUI_PLUGIN(${PLUGIN})
+ set(CALENDAR_TRANSLATION_DIR "${PACKAGE_DATA_DIR}/plugin-calendar/translation")
+ add_compile_definitions(CALENDAR_TRANSLATION_DIR="${CALENDAR_TRANSLATION_DIR}")
+ install(FILES ${QM_FILES} DESTINATION ${CALENDAR_TRANSLATION_DIR})
+-
+diff --git a/plugin-calendar/sidebarButton.cpp b/plugin-calendar/sidebarButton.cpp
+new file mode 100644
+index 0000000..b1f70de
+--- /dev/null
++++ b/plugin-calendar/sidebarButton.cpp
+@@ -0,0 +1,57 @@
++/*
++* Copyright (C) 2024, KylinSoft Co., Ltd.
++*
++* This program is free software; you can redistribute it and/or modify
++* it under the terms of the GNU General Public License as published by
++* the Free Software Foundation; either version 3, or (at your option)
++* any later version.
++*
++* This program is distributed in the hope that it will be useful,
++* but WITHOUT ANY WARRANTY; without even the implied warranty of
++* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
++* GNU General Public License for more details.
++*
++* You should have received a copy of the GNU General Public License
++* along with this program; if not, see <http://www.gnu.org/licenses/&gt;.
++*
++*/
++
++#include "sidebarButton.h"
++
++#include <QtDBus/QDBusInterface>
++#include <QtDBus/QDBusConnection>
++
++SidebarButton::SidebarButton(QWidget *parent) : QToolButton(parent)
++{
++    const QString service = "org.ukui.Sidebar";
++    const QString path = "/org/ukui/Sidebar";
++    const QString interface = "org.ukui.Sidebar";
++
++    this->setIcon(QIcon::fromTheme("ukui-tool-symbolic"));
++    this->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
++    this->setProperty("useButtonPalette", true);
++    this->setAutoRaise(true);
++
++    connect(this, &SidebarButton::clicked, this, [=] () {
++        QDBusInterface sidebarIFace(service, path, interface, QDBusConnection::sessionBus(), this);
++        sidebarIFace.asyncCallWithArgumentList("active", (QVariantList() << "sidebar"));
++    });
++
++    QDBusConnection::sessionBus().connect(service, path, interface, "stateChange", this,
++                                          SLOT(updateSidebarIcon(QString,QVariantMap)));
++}
++
++void SidebarButton::updateSidebarIcon(const QString &module, const QVariantMap &data)
++{
++    if (module == QStringLiteral("sidebar")) {
++        if (data.contains(QStringLiteral("unreadMsg"))) {
++            int count = data.value(QStringLiteral("unreadMsg")).toInt();
++            setIcon(QIcon::fromTheme(count > 0 ? "ukui-tool-box-null-symbolic" : "ukui-tool-symbolic"));
++        }
++    }
++}
++
++bool SidebarButton::event(QEvent *e)
++{
++    return QToolButton::event(e);
++}
+diff --git a/plugin-calendar/sidebarButton.h b/plugin-calendar/sidebarButton.h
+new file mode 100644
+index 0000000..5402fcb
+--- /dev/null
++++ b/plugin-calendar/sidebarButton.h
+@@ -0,0 +1,38 @@
++/*
++* Copyright (C) 2024, KylinSoft Co., Ltd.
++*
++* This program is free software; you can redistribute it and/or modify
++* it under the terms of the GNU General Public License as published by
++* the Free Software Foundation; either version 3, or (at your option)
++* any later version.
++*
++* This program is distributed in the hope that it will be useful,
++* but WITHOUT ANY WARRANTY; without even the implied warranty of
++* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
++* GNU General Public License for more details.
++*
++* You should have received a copy of the GNU General Public License
++* along with this program; if not, see <http://www.gnu.org/licenses/&gt;.
++*
++*/
++
++#ifndef UKUI_PANEL_SIDEBARBUTTON_H
++#define UKUI_PANEL_SIDEBARBUTTON_H
++
++#include <QToolButton>
++
++class SidebarButton : public QToolButton
++{
++    Q_OBJECT
++public:
++    explicit SidebarButton(QWidget *parent = nullptr);
++
++protected:
++    bool event(QEvent *e) override;
++
++private Q_SLOTS:
++    void updateSidebarIcon(const QString &module, const QVariantMap &data);
++};
++
++
++#endif //UKUI_PANEL_SIDEBARBUTTON_H
+diff --git a/plugin-calendar/ukuicalendarwidget.cpp b/plugin-calendar/ukuicalendarwidget.cpp
+index 43aa3a3..a7c092a 100644
+--- a/plugin-calendar/ukuicalendarwidget.cpp
++++ b/plugin-calendar/ukuicalendarwidget.cpp
+@@ -19,6 +19,7 @@
+ #include "ukuicalendarwidget.h"
+ #include "../panel/iukuipanelplugin.h"
+ #include "kysdk/applications/windowmanager/windowmanager.h"
++#include "sidebarButton.h"
+ #include <QApplication>
+ #include <QDesktopWidget>
+ #include <QScreen>
+@@ -28,7 +29,7 @@
+ #define WEBVIEW_MIN_HEIGHT (600)
+ #define POPUP_BORDER_SPACING 4
+ 
+-#define CALENDAR_BUTTON_WIDTH  120
++#define CALENDAR_BUTTON_WIDTH  150
+ 
+ #define HOUR_SYSTEM_CONTROL "org.ukui.control-center.panel.plugins"
+ #define DATA_FORMAT     "date"          //日期格式：yyyy/MM/dd、yyyy-MM-dd
+@@ -70,10 +71,17 @@ UKUICalendarWidget::UKUICalendarWidget(IUKUIPanelPlugin *plugin, QWidget *parent
+     });
+ 
+     //按钮布局
+-    m_layout=new QHBoxLayout(this);
++    m_layout=new QBoxLayout(QBoxLayout::LeftToRight, this);
+     m_layout->addWidget(m_calendarButton);
+     m_layout->setAlignment(Qt::AlignCenter);
+     m_layout->setContentsMargins(0, 0, 0, 0);
++    m_layout->setSpacing(0);
++
++    // 打开侧边栏通知中心的按钮
++    m_sidebarButton = new SidebarButton(this);
++    m_layout->addWidget(m_sidebarButton);
++
++    realign();
+ }
+ 
+ UKUICalendarWidget::~UKUICalendarWidget()
+@@ -85,9 +93,16 @@ void UKUICalendarWidget::realign()
+ {
+     if (m_plugin->panel()->isHorizontal()) {
+         this->setFixedSize(CALENDAR_BUTTON_WIDTH,m_plugin->panel()->panelSize()-5);
++        m_layout->setDirection(QBoxLayout::LeftToRight);
++        m_sidebarButton->setMaximumSize({40, QWIDGETSIZE_MAX});
++
+     } else {
+         this->setFixedSize(m_plugin->panel()->panelSize()-5,CALENDAR_BUTTON_WIDTH);
++        m_layout->setDirection(QBoxLayout::TopToBottom);
++        m_sidebarButton->setMaximumSize({QWIDGETSIZE_MAX, 40});
+     }
++
++    m_sidebarButton->setIconSize(QSize(m_plugin->panel()->panelSize()*0.348, m_plugin->panel()->panelSize()*0.348));
+ }
+ 
+ void UKUICalendarWidget::translator()
+diff --git a/plugin-calendar/ukuicalendarwidget.h b/plugin-calendar/ukuicalendarwidget.h
+index ffeb03a..9cb0ce9 100644
+--- a/plugin-calendar/ukuicalendarwidget.h
++++ b/plugin-calendar/ukuicalendarwidget.h
+@@ -34,6 +34,8 @@
+ #include "ukuiwebviewdialog.h"
+ #include "lunarcalendarwidget/lunarcalendarwidget.h"
+ 
++class SidebarButton;
++
+ extern UkuiWebviewDialogStatus status;
+ class UKUICalendarWidget:public QWidget
+ {
+@@ -43,16 +45,19 @@ public:
+     ~UKUICalendarWidget();
+     void realign();
+     void changeWidowpos(bool restore = false);
++
+ private:
+     void translator();
+ protected:
+ private:
+-    IUKUIPanelPlugin *m_plugin;
++    IUKUIPanelPlugin *m_plugin = nullptr;
+     QWidget *m_parent;
+-    QHBoxLayout *m_layout;
++    QBoxLayout *m_layout = nullptr;
+     frmLunarCalendarWidget *m_frmLunarWidget;
+     CalendarButton *m_calendarButton;
+     LunarCalendarWidget *m_widget;
++
++    SidebarButton *m_sidebarButton = nullptr;
+ };
+ 
+ #endif // CALENDARWIDGET_H
