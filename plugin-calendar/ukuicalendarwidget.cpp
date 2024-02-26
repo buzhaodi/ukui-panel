@@ -19,6 +19,7 @@
 #include "ukuicalendarwidget.h"
 #include "../panel/iukuipanelplugin.h"
 #include "kysdk/applications/windowmanager/windowmanager.h"
+#include "sidebarButton.h"
 #include <QApplication>
 #include <QDesktopWidget>
 #include <QScreen>
@@ -28,7 +29,7 @@
 #define WEBVIEW_MIN_HEIGHT (600)
 #define POPUP_BORDER_SPACING 4
 
-#define CALENDAR_BUTTON_WIDTH  120
+#define CALENDAR_BUTTON_WIDTH  150
 
 #define HOUR_SYSTEM_CONTROL "org.ukui.control-center.panel.plugins"
 #define DATA_FORMAT     "date"          //日期格式：yyyy/MM/dd、yyyy-MM-dd
@@ -70,10 +71,17 @@ UKUICalendarWidget::UKUICalendarWidget(IUKUIPanelPlugin *plugin, QWidget *parent
     });
 
     //按钮布局
-    m_layout=new QHBoxLayout(this);
+    m_layout=new QBoxLayout(QBoxLayout::LeftToRight, this);
     m_layout->addWidget(m_calendarButton);
     m_layout->setAlignment(Qt::AlignCenter);
     m_layout->setContentsMargins(0, 0, 0, 0);
+    m_layout->setSpacing(0);
+
+    // 打开侧边栏通知中心的按钮
+    m_sidebarButton = new SidebarButton(this);
+    m_layout->addWidget(m_sidebarButton);
+
+    realign();
 }
 
 UKUICalendarWidget::~UKUICalendarWidget()
@@ -85,9 +93,16 @@ void UKUICalendarWidget::realign()
 {
     if (m_plugin->panel()->isHorizontal()) {
         this->setFixedSize(CALENDAR_BUTTON_WIDTH,m_plugin->panel()->panelSize()-5);
+        m_layout->setDirection(QBoxLayout::LeftToRight);
+        m_sidebarButton->setMaximumSize({40, QWIDGETSIZE_MAX});
+
     } else {
         this->setFixedSize(m_plugin->panel()->panelSize()-5,CALENDAR_BUTTON_WIDTH);
+        m_layout->setDirection(QBoxLayout::TopToBottom);
+        m_sidebarButton->setMaximumSize({QWIDGETSIZE_MAX, 40});
     }
+
+    m_sidebarButton->setIconSize(QSize(m_plugin->panel()->panelSize()*0.348, m_plugin->panel()->panelSize()*0.348));
 }
 
 void UKUICalendarWidget::translator()

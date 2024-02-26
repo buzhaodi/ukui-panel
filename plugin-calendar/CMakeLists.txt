@@ -15,6 +15,7 @@ set(HEADERS
     lunarcalendarwidget/picturetowhite.h
     lunarcalendarwidget/customstylePushbutton.h
     lunarcalendarwidget/calendarcolor.h
+    sidebarButton.h
 )
 
 set(SOURCES
@@ -32,6 +33,7 @@ set(SOURCES
     lunarcalendarwidget/picturetowhite.cpp
     lunarcalendarwidget/customstylePushbutton.cpp
     lunarcalendarwidget/calendarcolor.cpp
+    sidebarButton.cpp
 )
 
 set(UIS
@@ -82,4 +84,3 @@ BUILD_UKUI_PLUGIN(${PLUGIN})
 set(CALENDAR_TRANSLATION_DIR "${PACKAGE_DATA_DIR}/plugin-calendar/translation")
 add_compile_definitions(CALENDAR_TRANSLATION_DIR="${CALENDAR_TRANSLATION_DIR}")
 install(FILES ${QM_FILES} DESTINATION ${CALENDAR_TRANSLATION_DIR})
-

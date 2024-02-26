@@ -34,6 +34,8 @@
 #include "ukuiwebviewdialog.h"
 #include "lunarcalendarwidget/lunarcalendarwidget.h"
 
+class SidebarButton;
+
 extern UkuiWebviewDialogStatus status;
 class UKUICalendarWidget:public QWidget
 {
@@ -43,16 +45,19 @@ public:
     ~UKUICalendarWidget();
     void realign();
     void changeWidowpos(bool restore = false);
+
 private:
     void translator();
 protected:
 private:
-    IUKUIPanelPlugin *m_plugin;
+    IUKUIPanelPlugin *m_plugin = nullptr;
     QWidget *m_parent;
-    QHBoxLayout *m_layout;
+    QBoxLayout *m_layout = nullptr;
     frmLunarCalendarWidget *m_frmLunarWidget;
     CalendarButton *m_calendarButton;
     LunarCalendarWidget *m_widget;
+
+    SidebarButton *m_sidebarButton = nullptr;
 };
 
 #endif // CALENDARWIDGET_H
