@@ -1,3 +1,13 @@
+ukui-panel (4.10.0.0-ok3.4) nile; urgency=medium
+
+  * BUG: 无
+  * 任务号：无
+  * 需求号：无
+  * 其他改动说明：在日历按钮旁添加侧边栏通知按钮, 新增显示桌面按钮三态
+  * 其他改动影响域：无
+
+ -- hewenfei <hewenfei@kylinos.cn>  Tue, 27 Feb 2024 16:30:30 +0800
+
 ukui-panel (4.10.0.0-ok3.3) nile; urgency=medium
 
   * BUG: 209437 【日历】日历今天的宜忌里边都有“入宅”
