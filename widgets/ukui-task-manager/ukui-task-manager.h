@@ -40,6 +40,8 @@ public:
         WinIdList,               //winID列表
         CurrentDesktopWinIdList, //当前工作区的窗口
         WinIdsOnScreens,
+        WindowTitles,
+        WindowIcons,
         CurrentWinIdList,
         DemandsAttentionWinIdList,  //处于demandsAttention状态的窗口列表
         QuickLauncherIndex,    //快速启动按钮位置（从0开始），-1表示无快速启动按钮

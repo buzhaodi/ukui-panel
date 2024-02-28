@@ -44,7 +44,9 @@ public:
     const QIcon &icon() const;
     const QStringList &winIDs() const;
     const QStringList &currentDesktopWinIDs();
-    const QMap<QString, QScreen *> & winIdOnScreens() const;
+    const QMap<QString, QScreen *> &winIdOnScreens() const;
+    const QMap<QString, QString> &windowTitles() const;
+    const QMap<QString, QIcon> &windowIcons() const;
     void addWinID(const QString &winId);
     void removeWinID(const QString &winID);
     void iconChanged(const QString& windowId);
@@ -72,11 +74,12 @@ public Q_SLOTS:
 private Q_SLOTS:
     void refreshWinIdsOnCurrentDesktop();
     void refreshWinIdsOnScreens();
+    void refreshWindowTitlesAndIcons();
     void newInstanceActionActive();
     void desktopActionActive(const QString &name);
     void removeQuickLauncherActionActive();
     void addQuickLauncherActionActive(int index);
-    void exitActionActive();
+    void exitActionActive(const QStringList &winIds);
 
 Q_SIGNALS:
     void dataUpdated(QVector<int> roles);

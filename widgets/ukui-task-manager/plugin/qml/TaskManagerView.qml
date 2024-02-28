@@ -23,7 +23,6 @@ import QtQuick 2.12
 import QtQml.Models 2.12
 import QtQuick.Layouts 1.12
 
-import org.ukui.quick.types 1.0
 import org.ukui.quick.widgets 1.0
 import org.ukui.panel.taskManager 1.0 as UkuiTaskManager
 import org.ukui.quick.items 1.0 as Items

@@ -29,7 +29,19 @@ QVariant TaskManagerFilterModel::data(const QModelIndex &index, int role) const
             return currentWinIdList(index).contains(WindowManager::currentActiveWindow());
         }
         return false;
+    } else if (role == UkuiTaskManager::Actions) {
+        Actions actions = mapToSource(index).data(role).value<Actions>();
+        for(auto action : actions) {
+            if(action->type() == Action::Type::Exit) {
+                QStringList wids = currentWinIdList(index);
+                action->setEnabled(!wids.isEmpty());
+                action->setParam(wids);
+                break;
+            }
+        }
+        return QVariant::fromValue(actions);
     }
+
     return sourceModel()->data(mapToSource(index), role);
 }
 
@@ -94,7 +106,9 @@ void TaskManagerFilterModel::openMenu(const Actions &modelActions, const QModelI
     menu->setAttribute(Qt::WA_DeleteOnClose);
 
     for(const TaskManager::Action* action : modelActions) {
-        menu->addAction(action->internalAction());
+        if(action->enabled()) {
+            menu->addAction(action->internalAction());
+        }
     }
 
     if (menu->actions().isEmpty()) {

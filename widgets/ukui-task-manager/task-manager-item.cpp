@@ -33,6 +33,7 @@ using namespace TaskManager;
 class TaskManager::TaskManagerItemPrivate
 {
 public:
+    ~TaskManagerItemPrivate();
     QString m_ID;
     QString m_name;
     QString m_genericName;
@@ -48,8 +49,15 @@ public:
     uint m_unreadMessagesNum = 0;
     QStringList m_demandsAttentionWinIDs;
     QMap<QString, QScreen *> m_widToScreen;
-    bool m_hasActiveWindow;
+    QMap<QString, QString> m_widToTitle;
+    QMap<QString, QIcon> m_widToIcon;
+    bool m_hasActiveWindow = false;
 };
+
+TaskManagerItemPrivate::~TaskManagerItemPrivate()
+{
+    qDeleteAll(m_actions);
+}
 
 TaskManagerItem::TaskManagerItem(QObject *parent) : QObject(parent), d(new TaskManagerItemPrivate)
 {
@@ -92,37 +100,30 @@ bool TaskManagerItem::hasLauncher() const
 
 void TaskManagerItem::setQuickLauncherIndex(int index)
 {
+    if(d->m_quickLauncherIndex == index) {
+        return;
+    }
     if(index < 0 && d->m_quickLauncherIndex >= 0) {
         for(Action *action : d->m_actions) {
             if(action->type() == Action::Type::RemoveQuickLauncher) {
-                action->disconnect(this);
-                action->setType(Action::Type::AddQuickLauncher);
-                action->setText(tr("Add launcher to panel"));
-                action->setIcon(QIcon::fromTheme("ukui-fixed-symbolic"));
-                action->setName("Add launcher");
-                connect(action, &Action::actionTriggered, this, [&](const QVariant& param){
-                    addQuickLauncherActionActive(param.toInt());
-                });
-                Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::Actions});
-                break;
+                action->setEnabled(false);
+            }
+            if(action->type() == Action::Type::AddQuickLauncher) {
+                action->setEnabled(true);
             }
         }
     } else if(index >= 0 && d->m_quickLauncherIndex < 0) {
         for(Action *action : d->m_actions) {
+            if(action->type() == Action::Type::RemoveQuickLauncher) {
+                action->setEnabled(true);
+            }
             if(action->type() == Action::Type::AddQuickLauncher) {
-                action->disconnect(this);
-                action->setType(Action::Type::RemoveQuickLauncher);
-                action->setText(tr("Remove launcher from panel"));
-                action->setIcon(QIcon::fromTheme("ukui-unfixed-symbolic"));
-                action->setName("Remove launcher");
-                connect(action, &Action::actionTriggered, this, &TaskManagerItem::removeQuickLauncherActionActive);
-                Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::Actions});
-                break;
+                action->setEnabled(false);
             }
         }
     }
     d->m_quickLauncherIndex = index;
-    Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::QuickLauncherIndex});
+    Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::QuickLauncherIndex, UkuiTaskManager::Actions});
 }
 
 int TaskManagerItem::quickLauncherIndex() const
@@ -163,41 +164,34 @@ void TaskManagerItem::addWinID(const QString &winId)
     d->m_winIDs.append(winId);
     Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WinIdList});
     if(WindowManager::isOnCurrentDesktop(winId) || WindowManager::isOnAllDesktops(winId)) {
-        if(d->m_winIDsOnCurrentDesktop.isEmpty()) {
-            d->m_actions.append(new Action("Exit", tr("Exit"), QIcon::fromTheme("application-exit-symbolic"), Action::Type::Exit));
-            connect(d->m_actions.last(), &Action::actionTriggered, this, &TaskManagerItem::exitActionActive);
-            Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::Actions});
-        }
         d->m_winIDsOnCurrentDesktop.append(winId);
         Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::CurrentDesktopWinIdList, UkuiTaskManager::CurrentWinIdList});
     }
     geometryChanged(winId);
+    d->m_widToTitle.insert(winId, WindowManager::windowTitle(winId));
+    d->m_widToIcon.insert(winId, WindowManager::windowIcon(winId));
+    Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WindowTitles, UkuiTaskManager::WindowIcons});
 }
 
 void TaskManagerItem::removeWinID(const QString &winID)
 {
-    if(d->m_winIDs.removeAll(winID)) {
-        Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WinIdList});
+    if(!d->m_winIDs.isEmpty() && d->m_winIDs.first() == winID) {
+        d->m_winIDs.removeAll(winID);
+        d->m_widToTitle.remove(winID);
+        d->m_widToIcon.remove(winID);
+        Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WinIdList, UkuiTaskManager::WindowTitles, UkuiTaskManager::WindowIcons});
+        if(!hasLauncher() && d->m_xdf.name().isEmpty() && !d->m_winIDs.isEmpty()) {
+            d->m_name = WindowManager::windowTitle(d->m_winIDs.first());
+            d->m_icon = WindowManager::windowIcon(d->m_winIDs.first());
+            Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::Name, UkuiTaskManager::Icon});
+        }
     }
+
     if(d->m_winIDsOnCurrentDesktop.removeAll(winID)) {
         Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::CurrentDesktopWinIdList, UkuiTaskManager::CurrentWinIdList});
-        if(d->m_winIDsOnCurrentDesktop.isEmpty()) {
-            for(Action *a : d->m_actions) {
-                if(a->type() == Action::Type::Exit) {
-                    d->m_actions.removeAll(a);
-                    delete a;
-                    break;
-                }
-            }
-            Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::Actions});
-        }
     }
     if(d->m_widToScreen.remove(winID)) {
         Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WinIdsOnScreens, UkuiTaskManager::CurrentWinIdList});
-    }
-
-    if(winID == d->m_groupLeader) {
-        //TODO:如果删除的是leader，重新获取icon,name,group
     }
 }
 
@@ -251,14 +245,17 @@ void TaskManagerItem::init()
         d->m_group =  WindowManager::windowGroup(winIDs().at(0));
         refreshWinIdsOnCurrentDesktop();
         refreshWinIdsOnScreens();
+        refreshWindowTitlesAndIcons();
     }
 
     //添加Action
+    //打开应用
     if(d->m_xdf.isValid()) {
         d->m_actions.append(new Action(d->m_xdf.name(), d->m_xdf.name(), d->m_xdf.icon(), Action::Type::NewInstance));
         connect(d->m_actions.last(), &Action::actionTriggered, this, &TaskManagerItem::newInstanceActionActive);
 
     }
+    //desktop中的action
     for(const QString &action : d->m_xdf.actions()) {
         auto a = new Action(action, d->m_xdf.actionName(action), d->m_xdf.actionIcon(action), Action::Type::DesktopAction, action);
         connect(a, &Action::actionTriggered, this, [&](const QVariant& param){
@@ -266,30 +263,26 @@ void TaskManagerItem::init()
         });
         d->m_actions.append(a);
     }
-//    auto *launcher = new Action(this);
-    auto *launcher = new Action;
-    if(hasLauncher()) {
-        launcher->setName("Remove launcher");
-        launcher->setText(tr("Remove launcher from panel"));
-        launcher->setIcon(QIcon::fromTheme("ukui-unfixed-symbolic"));
-        launcher->setType(Action::Type::RemoveQuickLauncher);
-        connect(launcher, &Action::actionTriggered, this, &TaskManagerItem::removeQuickLauncherActionActive);
-    } else {
-        launcher->setName("Add launcher");
-        launcher->setText(tr("Add launcher to panel"));
-        launcher->setIcon(QIcon::fromTheme("ukui-fixed-symbolic"));
-        launcher->setType(Action::Type::AddQuickLauncher);
-        connect(launcher, &Action::actionTriggered, this, [&](const QVariant& param){
-            addQuickLauncherActionActive(param.toInt());
-        });
-    }
-    d->m_actions.append(launcher);
+    //添加到任务栏和从任务栏移除
+    auto removeLauncher = new Action("Remove launcher", tr("Remove launcher from panel"), QIcon::fromTheme("ukui-unfixed-symbolic"), Action::Type::RemoveQuickLauncher);
+    connect(removeLauncher, &Action::actionTriggered, this, &TaskManagerItem::removeQuickLauncherActionActive);
 
-    if(!currentDesktopWinIDs().isEmpty()) {
-        auto a = new Action("Exit", tr("Exit"), QIcon::fromTheme("application-exit-symbolic"), Action::Type::Exit);
-        connect(a, &Action::actionTriggered, this, &TaskManagerItem::exitActionActive);
-        d->m_actions.append(a);
-    }
+    auto addLauncher = new Action("Add launcher", tr("Add launcher to panel"), QIcon::fromTheme("ukui-fixed-symbolic"), Action::Type::AddQuickLauncher);
+    connect(addLauncher, &Action::actionTriggered, this, [&](const QVariant& param){
+        addQuickLauncherActionActive(param.toInt());
+    });
+    removeLauncher->setEnabled(hasLauncher());
+    addLauncher->setEnabled(!hasLauncher());
+    d->m_actions.append(removeLauncher);
+    d->m_actions.append(addLauncher);
+
+    //退出
+    auto exit = new Action("Exit", tr("Exit"), QIcon::fromTheme("application-exit-symbolic"), Action::Type::Exit);
+    connect(exit, &Action::actionTriggered, this, [&](const QVariant& param){
+        exitActionActive(param.toStringList());
+    });
+    d->m_actions.append(exit);
+
     Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::Actions,
                                     UkuiTaskManager::Id,
                                     UkuiTaskManager::Icon,
@@ -309,7 +302,9 @@ QStringList TaskManagerItem::demandsAttentionWinIDs() const
 void TaskManagerItem::iconChanged(const QString &windowId)
 {
     if(d->m_winIDs.contains(windowId) && !hasLauncher()) {
-        if(d->m_icon.isNull()) {
+        d->m_widToIcon.insert(windowId, WindowManager::windowIcon(windowId));
+        Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WindowIcons});
+        if(d->m_icon.isNull() && windowId == winIDs().first()) {
             d->m_icon = WindowManager::windowIcon(winIDs().at(0));
         }
         Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::Icon});
@@ -319,10 +314,12 @@ void TaskManagerItem::iconChanged(const QString &windowId)
 void TaskManagerItem::titleChanged(const QString &windowId)
 {
     if(d->m_winIDs.contains(windowId) && !hasLauncher()) {
-        if (d->m_name.isEmpty()) {
+        d->m_widToTitle.insert(windowId, WindowManager::windowTitle(windowId));
+        Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WindowTitles});
+        if (d->m_name.isEmpty() && windowId == winIDs().first()) {
             d->m_name = WindowManager::windowTitle(winIDs().at(0));
+            Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::Name});
         }
-        Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::Name});
     }
 }
 
@@ -405,6 +402,15 @@ void TaskManagerItem::refreshWinIdsOnScreens()
     Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WinIdsOnScreens, UkuiTaskManager::CurrentWinIdList});
 }
 
+void TaskManagerItem::refreshWindowTitlesAndIcons()
+{
+    d->m_widToTitle.clear();
+    for(const QString &wid : d->m_winIDs) {
+        d->m_widToTitle.insert(wid, WindowManager::windowTitle(wid));
+        d->m_widToIcon.insert(wid, WindowManager::windowIcon(wid));
+    }
+}
+
 const QStringList &TaskManagerItem::currentDesktopWinIDs()
 {
     return d->m_winIDsOnCurrentDesktop;
@@ -444,9 +450,9 @@ void TaskManagerItem::addQuickLauncherActionActive(int index)
     UkuiTaskManager::self().AddQuickLauncher(d->m_ID, index);
 }
 
-void TaskManagerItem::exitActionActive()
+void TaskManagerItem::exitActionActive(const QStringList &winIds)
 {
-    for(const QString &wid : d->m_winIDsOnCurrentDesktop) {
+    for(const QString &wid : winIds) {
         WindowManager::closeWindow(wid);
     }
 }
@@ -454,6 +460,16 @@ void TaskManagerItem::exitActionActive()
 const QMap<QString, QScreen *> &TaskManagerItem::winIdOnScreens() const
 {
     return d->m_widToScreen;
+}
+
+const QMap<QString, QString> &TaskManagerItem::windowTitles() const
+{
+    return d->m_widToTitle;
+}
+
+const QMap<QString, QIcon> &TaskManagerItem::windowIcons() const
+{
+    return d->m_widToIcon;
 }
 
 

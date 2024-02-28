@@ -386,6 +386,10 @@ QVariant UkuiTaskManager::data(const QModelIndex &index, int role) const
             return item->currentDesktopWinIDs();
         case WinIdsOnScreens:
             return QVariant::fromValue(item->winIdOnScreens());
+        case WindowTitles:
+            return QVariant::fromValue(item->windowTitles());
+        case WindowIcons:
+            return QVariant::fromValue(item->windowIcons());
         case DemandsAttentionWinIdList:
             return item->demandsAttentionWinIDs();
         case ApplicationMenuServiceName:
