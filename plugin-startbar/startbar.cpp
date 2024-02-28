@@ -57,16 +57,21 @@ void UKUIStartbarPlugin::realign()
 UKUIStartBarWidget::UKUIStartBarWidget( IUKUIPanelPlugin *plugin, QWidget* parent ):
     m_plugin(plugin),
     m_layout(new QBoxLayout(QBoxLayout::LeftToRight, this)),
-    m_divider(new Divider(false, this)),
-    m_startMenuButton(new StartMenuButton(plugin, this))
+    m_divider(new Divider(false, this))
 {
     translator();
 
+    m_startMenuButton = new StartMenuButton(plugin, this);
+    m_searchButton = new SearchButton(this);
+
     m_layout->setContentsMargins(0, 0, 0, 0);
-    m_layout->setSpacing(0);
+    m_layout->setSpacing(2);
     m_layout->addWidget(m_startMenuButton);
     m_layout->addWidget(m_divider);
     m_layout->setAlignment(m_divider, Qt::AlignCenter);
+    m_layout->addWidget(m_searchButton);
+    m_layout->setAlignment(m_searchButton, Qt::AlignCenter);
+
     const QByteArray id(UKUI_PANEL_SETTINGS);
     if(QGSettings::isSchemaInstalled(id)) {
         m_gsettings = new QGSettings(id);
@@ -90,8 +95,18 @@ void UKUIStartBarWidget::translator()
 
 UKUIStartBarWidget::~UKUIStartBarWidget()
 {
-    m_startMenuButton->deleteLater();
-    m_taskViewButton->deleteLater();
+    if (m_startMenuButton) {
+        delete m_startMenuButton;
+        m_startMenuButton = nullptr;
+    }
+    if (m_taskViewButton) {
+        delete m_taskViewButton;
+        m_taskViewButton = nullptr;
+    }
+    if (m_searchButton) {
+        delete m_searchButton;
+        m_searchButton = nullptr;
+    }
 }
 
 /*plugin-startmenu refresh function*/

@@ -2,76 +2,109 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="kk">
 <context>
+    <name>SearchButton</name>
+    <message>
+        <location filename="../ukuisearch_button.cpp" line="92"/>
+        <source>Search</source>
+        <translation>Іздеу</translation>
+    </message>
+    <message>
+        <location filename="../ukuisearch_button.cpp" line="159"/>
+        <source>Search Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>StartMenuButton</name>
     <message>
         <source>UKui Menu</source>
         <translation type="vanished">开始菜单</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="29"/>
+        <location filename="../startmenu_button.cpp" line="43"/>
         <source>UKUI Menu</source>
         <translation>UKUI мәзірі</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="69"/>
+        <location filename="../startmenu_button.cpp" line="90"/>
         <source>User Action</source>
         <translation>Пайдаланушы әрекеті</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="70"/>
         <source>Sleep or Hibernate</source>
-        <translation>Ұйқы немесе хибернат</translation>
+        <translation type="vanished">Ұйқы немесе хибернат</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="71"/>
+        <location filename="../startmenu_button.cpp" line="91"/>
+        <source>Suspend or Hibernate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../startmenu_button.cpp" line="92"/>
         <source>Power Supply</source>
         <translation>Электрмен жабдықтау</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="77"/>
+        <location filename="../startmenu_button.cpp" line="101"/>
         <source>Lock Screen</source>
         <translation>Экранды құлыптау</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="82"/>
+        <location filename="../startmenu_button.cpp" line="106"/>
         <source>Switch User</source>
         <translation>Пайдаланушыны ауыстыру</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="87"/>
+        <location filename="../startmenu_button.cpp" line="111"/>
+        <source>Log Out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../startmenu_button.cpp" line="117"/>
+        <source>Hibernate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../startmenu_button.cpp" line="124"/>
+        <source>Suspend</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../startmenu_button.cpp" line="139"/>
+        <source>Shut Down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Logout</source>
-        <translation>Logout</translation>
+        <translation type="vanished">Logout</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="93"/>
         <source>Hibernate Mode</source>
-        <translation>Хибернат режімі</translation>
+        <translation type="vanished">Хибернат режімі</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="100"/>
         <source>Sleep Mode</source>
-        <translation>Ұйқы режимі</translation>
+        <translation type="vanished">Ұйқы режимі</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="105"/>
+        <location filename="../startmenu_button.cpp" line="129"/>
         <source>Restart</source>
         <translation>Қайта іске қосу</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="111"/>
+        <location filename="../startmenu_button.cpp" line="135"/>
         <source>TimeShutdown</source>
         <translation>TimeShutdown</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="115"/>
         <source>Power Off</source>
-        <translation>Power Off</translation>
+        <translation type="vanished">Power Off</translation>
     </message>
 </context>
 <context>
     <name>TaskViewButton</name>
     <message>
-        <location filename="../taskview_button.cpp" line="38"/>
+        <location filename="../taskview_button.cpp" line="34"/>
         <source>Show Taskview</source>
         <translation>Тапсырма көрінісін көрсету</translation>
     </message>

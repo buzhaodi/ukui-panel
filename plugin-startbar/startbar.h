@@ -39,6 +39,7 @@
 #include "startmenu_button.h"
 #include "taskview_button.h"
 #include "divider.h"
+#include "ukuisearch_button.h"
 class UKUIStartBarWidget;
 class UKUIStartbarPlugin: public QObject, public IUKUIPanelPlugin
 {
@@ -86,15 +87,17 @@ protected:
 
 
 private:
-    IUKUIPanelPlugin *m_plugin;
-    StartMenuButton *m_startMenuButton;
-    TaskViewButton *m_taskViewButton;
-    Divider *m_divider;
-    QBoxLayout *m_layout;
-    QGSettings *m_gsettings;
-private:
     void translator();
     void showTaskviewButton();
+
+private:
+    IUKUIPanelPlugin *m_plugin = nullptr;
+    StartMenuButton *m_startMenuButton = nullptr;
+    TaskViewButton *m_taskViewButton = nullptr;
+    SearchButton *m_searchButton = nullptr;
+    Divider *m_divider = nullptr ;
+    QBoxLayout *m_layout = nullptr;
+    QGSettings *m_gsettings = nullptr;
 
 };
 #endif

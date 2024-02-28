@@ -2,80 +2,91 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="es">
 <context>
+    <name>SearchButton</name>
+    <message>
+        <location filename="../ukuisearch_button.cpp" line="92"/>
+        <source>Search</source>
+        <translation>Buscar</translation>
+    </message>
+    <message>
+        <location filename="../ukuisearch_button.cpp" line="159"/>
+        <source>Search Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>StartMenuButton</name>
     <message>
         <source>UKui Menu</source>
         <translation type="vanished">开始菜单</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="40"/>
+        <location filename="../startmenu_button.cpp" line="43"/>
         <source>UKUI Menu</source>
         <translation>Menú UKUI</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="87"/>
+        <location filename="../startmenu_button.cpp" line="90"/>
         <source>User Action</source>
         <translation>Acción del usuario</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="88"/>
+        <location filename="../startmenu_button.cpp" line="91"/>
         <source>Suspend or Hibernate</source>
         <translation>Suspender o hibernar</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="89"/>
+        <location filename="../startmenu_button.cpp" line="92"/>
         <source>Power Supply</source>
         <translation>Fuente de alimentación</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="98"/>
+        <location filename="../startmenu_button.cpp" line="101"/>
         <source>Lock Screen</source>
         <translation>Pantalla de bloqueo</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="103"/>
+        <location filename="../startmenu_button.cpp" line="106"/>
         <source>Switch User</source>
         <translation>Cambiar de usuario</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="108"/>
+        <location filename="../startmenu_button.cpp" line="111"/>
         <source>Log Out</source>
         <translation>Cerrar sesión</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="114"/>
+        <location filename="../startmenu_button.cpp" line="117"/>
         <source>Hibernate</source>
         <translation>Hibernar</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="120"/>
+        <location filename="../startmenu_button.cpp" line="124"/>
         <source>Suspend</source>
         <translation>Suspender</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="126"/>
+        <location filename="../startmenu_button.cpp" line="129"/>
         <source>Restart</source>
         <translation>Reanudar</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="132"/>
+        <location filename="../startmenu_button.cpp" line="135"/>
         <source>TimeShutdown</source>
         <translation>TimeShutdown (Apagado por tiempo)</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="137"/>
+        <location filename="../startmenu_button.cpp" line="139"/>
         <source>Shut Down</source>
         <translation>Apaga</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="143"/>
         <source>Upgrade and Restart</source>
-        <translation>Actualizar y reiniciar</translation>
+        <translation type="vanished">Actualizar y reiniciar</translation>
     </message>
     <message>
-        <location filename="../startmenu_button.cpp" line="148"/>
         <source>Upgrade and Shut Down</source>
-        <translation>Actualizar y apagar</translation>
+        <translation type="vanished">Actualizar y apagar</translation>
     </message>
 </context>
 <context>

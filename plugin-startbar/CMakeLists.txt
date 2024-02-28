@@ -5,6 +5,7 @@ set(HEADERS
     startmenu_button.h
     taskview_button.h
     divider.h
+    ukuisearch_button.h
 )
 
 set(SOURCES
@@ -12,6 +13,7 @@ set(SOURCES
     startmenu_button.cpp
     taskview_button.cpp
     divider.cpp
+    ukuisearch_button.cpp
 )
 
 set(UIS
