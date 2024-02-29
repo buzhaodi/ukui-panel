@@ -1,3 +1,15 @@
+ukui-panel (4.10.0.0-ok4.0) nile; urgency=medium
+
+  * BUG:无 
+  * 需求：
+    # 198569 增加任务栏搜索按钮
+    # 198580 显示桌面按钮三态优化
+    # 198575 增加任务栏通知中心插件
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Thu, 29 Feb 2024 09:51:25 +0800
+
 ukui-panel (4.10.0.0-ok3.4) nile; urgency=medium
 
   * BUG: 无

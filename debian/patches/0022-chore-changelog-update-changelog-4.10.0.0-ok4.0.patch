@@ -1,0 +1,1709 @@
+From: buxiaoqing <buxiaoqing@kylinos.cn>
+Date: Thu, 29 Feb 2024 11:11:24 +0800
+Subject: chore(changelog): update changelog 4.10.0.0-ok4.0
+
+---
+ panel/img/ukui-search.svg                     |  11 +
+ plugin-startbar/CMakeLists.txt                |   2 +
+ plugin-startbar/startbar.cpp                  |  25 +-
+ plugin-startbar/startbar.h                    |  17 +-
+ plugin-startbar/translation/startbar_bo_CN.ts |  37 ++-
+ plugin-startbar/translation/startbar_de.ts    |  43 ++--
+ plugin-startbar/translation/startbar_es.ts    |  43 ++--
+ plugin-startbar/translation/startbar_fr.ts    |  43 ++--
+ plugin-startbar/translation/startbar_kk.ts    |  69 ++++--
+ plugin-startbar/translation/startbar_ky.ts    |  69 ++++--
+ plugin-startbar/translation/startbar_mn.ts    |  39 ++--
+ plugin-startbar/translation/startbar_ug.ts    |  69 ++++--
+ plugin-startbar/translation/startbar_zh_CN.ts |  37 ++-
+ plugin-startbar/translation/startbar_zh_HK.ts |  69 ++++--
+ plugin-startbar/ukuisearch_button.cpp         | 315 ++++++++++++++++++++++++++
+ plugin-startbar/ukuisearch_button.h           |  58 +++++
+ 16 files changed, 777 insertions(+), 169 deletions(-)
+ create mode 100755 panel/img/ukui-search.svg
+ create mode 100644 plugin-startbar/ukuisearch_button.cpp
+ create mode 100644 plugin-startbar/ukuisearch_button.h
+
+diff --git a/panel/img/ukui-search.svg b/panel/img/ukui-search.svg
+new file mode 100755
+index 0000000..b0b8c52
+--- /dev/null
++++ b/panel/img/ukui-search.svg
+@@ -0,0 +1,11 @@
++<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
++<path id="&#229;&#189;&#162;&#231;&#138;&#182;&#231;&#187;&#147;&#229;&#144;&#136;" fill-rule="evenodd" clip-rule="evenodd" d="M7 0C10.866 0 14 3.13401 14 7C14 10.866 10.866 14 7 14C3.13401 14 0 10.866 0 7C0 3.13401 3.13401 0 7 0ZM7 3C4.79086 3 3 4.79086 3 7C3 9.20914 4.79086 11 7 11C9.20914 11 11 9.20914 11 7C11 4.79086 9.20914 3 7 3ZM15.5724 13.4791L13.8519 11.7387L11.7874 13.8272L13.5079 15.5676C14.078 16.1443 15.0023 16.1443 15.5724 15.5676C16.1425 14.9909 16.1425 14.0558 15.5724 13.4791Z" fill="url(#paint0_radial_3708_28987)"/>
++<defs>
++<radialGradient id="paint0_radial_3708_28987" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(2.74266 1.68369) rotate(47.2535) scale(18.7075 26.0231)">
++<stop offset="0.000275725" stop-color="#FFC118"/>
++<stop offset="0.299664" stop-color="#FF5469"/>
++<stop offset="0.676441" stop-color="#CC3DCD"/>
++<stop offset="1" stop-color="#732AF4"/>
++</radialGradient>
++</defs>
++</svg>
+diff --git a/plugin-startbar/CMakeLists.txt b/plugin-startbar/CMakeLists.txt
+index a72461f..e200fe2 100644
+--- a/plugin-startbar/CMakeLists.txt
++++ b/plugin-startbar/CMakeLists.txt
+@@ -5,6 +5,7 @@ set(HEADERS
+     startmenu_button.h
+     taskview_button.h
+     divider.h
++    ukuisearch_button.h
+ )
+ 
+ set(SOURCES
+@@ -12,6 +13,7 @@ set(SOURCES
+     startmenu_button.cpp
+     taskview_button.cpp
+     divider.cpp
++    ukuisearch_button.cpp
+ )
+ 
+ set(UIS
+diff --git a/plugin-startbar/startbar.cpp b/plugin-startbar/startbar.cpp
+index be3a261..4b9956a 100644
+--- a/plugin-startbar/startbar.cpp
++++ b/plugin-startbar/startbar.cpp
+@@ -57,16 +57,21 @@ void UKUIStartbarPlugin::realign()
+ UKUIStartBarWidget::UKUIStartBarWidget( IUKUIPanelPlugin *plugin, QWidget* parent ):
+     m_plugin(plugin),
+     m_layout(new QBoxLayout(QBoxLayout::LeftToRight, this)),
+-    m_divider(new Divider(false, this)),
+-    m_startMenuButton(new StartMenuButton(plugin, this))
++    m_divider(new Divider(false, this))
+ {
+     translator();
+ 
++    m_startMenuButton = new StartMenuButton(plugin, this);
++    m_searchButton = new SearchButton(this);
++
+     m_layout->setContentsMargins(0, 0, 0, 0);
+-    m_layout->setSpacing(0);
++    m_layout->setSpacing(2);
+     m_layout->addWidget(m_startMenuButton);
+     m_layout->addWidget(m_divider);
+     m_layout->setAlignment(m_divider, Qt::AlignCenter);
++    m_layout->addWidget(m_searchButton);
++    m_layout->setAlignment(m_searchButton, Qt::AlignCenter);
++
+     const QByteArray id(UKUI_PANEL_SETTINGS);
+     if(QGSettings::isSchemaInstalled(id)) {
+         m_gsettings = new QGSettings(id);
+@@ -90,8 +95,18 @@ void UKUIStartBarWidget::translator()
+ 
+ UKUIStartBarWidget::~UKUIStartBarWidget()
+ {
+-    m_startMenuButton->deleteLater();
+-    m_taskViewButton->deleteLater();
++    if (m_startMenuButton) {
++        delete m_startMenuButton;
++        m_startMenuButton = nullptr;
++    }
++    if (m_taskViewButton) {
++        delete m_taskViewButton;
++        m_taskViewButton = nullptr;
++    }
++    if (m_searchButton) {
++        delete m_searchButton;
++        m_searchButton = nullptr;
++    }
+ }
+ 
+ /*plugin-startmenu refresh function*/
+diff --git a/plugin-startbar/startbar.h b/plugin-startbar/startbar.h
+index e597d26..319b227 100644
+--- a/plugin-startbar/startbar.h
++++ b/plugin-startbar/startbar.h
+@@ -39,6 +39,7 @@
+ #include "startmenu_button.h"
+ #include "taskview_button.h"
+ #include "divider.h"
++#include "ukuisearch_button.h"
+ class UKUIStartBarWidget;
+ class UKUIStartbarPlugin: public QObject, public IUKUIPanelPlugin
+ {
+@@ -85,16 +86,18 @@ public:
+ protected:
+ 
+ 
+-private:
+-    IUKUIPanelPlugin *m_plugin;
+-    StartMenuButton *m_startMenuButton;
+-    TaskViewButton *m_taskViewButton;
+-    Divider *m_divider;
+-    QBoxLayout *m_layout;
+-    QGSettings *m_gsettings;
+ private:
+     void translator();
+     void showTaskviewButton();
+ 
++private:
++    IUKUIPanelPlugin *m_plugin = nullptr;
++    StartMenuButton *m_startMenuButton = nullptr;
++    TaskViewButton *m_taskViewButton = nullptr;
++    SearchButton *m_searchButton = nullptr;
++    Divider *m_divider = nullptr ;
++    QBoxLayout *m_layout = nullptr;
++    QGSettings *m_gsettings = nullptr;
++
+ };
+ #endif
+diff --git a/plugin-startbar/translation/startbar_bo_CN.ts b/plugin-startbar/translation/startbar_bo_CN.ts
+index a993d89..7a4979c 100644
+--- a/plugin-startbar/translation/startbar_bo_CN.ts
++++ b/plugin-startbar/translation/startbar_bo_CN.ts
+@@ -1,65 +1,78 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <!DOCTYPE TS>
+ <TS version="2.1" language="bo_CN">
++<context>
++    <name>SearchButton</name>
++    <message>
++        <location filename="../ukuisearch_button.cpp" line="92"/>
++        <source>Search</source>
++        <translation>འཚོལ་ཞིབ།</translation>
++    </message>
++    <message>
++        <location filename="../ukuisearch_button.cpp" line="159"/>
++        <source>Search Settings</source>
++        <translation>འཚོལ་ཞིབ་ཀྱི་རྣམ་གྲངས་བཟོ་དགོས།</translation>
++    </message>
++</context>
+ <context>
+     <name>StartMenuButton</name>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="44"/>
++        <location filename="../startmenu_button.cpp" line="43"/>
+         <source>UKUI Menu</source>
+         <translation>འགོ་རྩོམ་འདེམས་བྱང་།</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="91"/>
++        <location filename="../startmenu_button.cpp" line="90"/>
+         <source>User Action</source>
+         <translation>འགུལ་སྟངས་གཏན་རང་འཁེལ།</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="92"/>
++        <location filename="../startmenu_button.cpp" line="91"/>
+         <source>Suspend or Hibernate</source>
+         <translation>ངལ་གསོ།</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="93"/>
++        <location filename="../startmenu_button.cpp" line="92"/>
+         <source>Power Supply</source>
+         <translation>གློག་ཁུངས།</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="102"/>
++        <location filename="../startmenu_button.cpp" line="101"/>
+         <source>Lock Screen</source>
+         <translation>སྒྲོག་ཡོལ།</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="107"/>
++        <location filename="../startmenu_button.cpp" line="106"/>
+         <source>Switch User</source>
+         <translation>སྤྱོད་མཁན་བརྗེ་བ།</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="112"/>
++        <location filename="../startmenu_button.cpp" line="111"/>
+         <source>Log Out</source>
+         <translation>ཐོ་ཁོངས་ནས་འདོར་བ།</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="118"/>
++        <location filename="../startmenu_button.cpp" line="117"/>
+         <source>Hibernate</source>
+         <translation>མལ་གསོ།</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="125"/>
++        <location filename="../startmenu_button.cpp" line="124"/>
+         <source>Suspend</source>
+         <translation>མལ་གསོ་བ་།</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="130"/>
++        <location filename="../startmenu_button.cpp" line="129"/>
+         <source>Restart</source>
+         <translation>བསྐྱར་སློང་།</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="136"/>
++        <location filename="../startmenu_button.cpp" line="135"/>
+         <source>TimeShutdown</source>
+         <translation>དུས་ཆད་སྒོ་རྒྱག་སྒྲིག་འགོད།</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="140"/>
++        <location filename="../startmenu_button.cpp" line="139"/>
+         <source>Shut Down</source>
+         <translation>འཁོར་ཁ་རྒྱག་པ།</translation>
+     </message>
+diff --git a/plugin-startbar/translation/startbar_de.ts b/plugin-startbar/translation/startbar_de.ts
+index 7238da9..9d6091c 100644
+--- a/plugin-startbar/translation/startbar_de.ts
++++ b/plugin-startbar/translation/startbar_de.ts
+@@ -1,6 +1,19 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <!DOCTYPE TS>
+ <TS version="2.1" language="de">
++<context>
++    <name>SearchButton</name>
++    <message>
++        <location filename="../ukuisearch_button.cpp" line="92"/>
++        <source>Search</source>
++        <translation>Suchen</translation>
++    </message>
++    <message>
++        <location filename="../ukuisearch_button.cpp" line="159"/>
++        <source>Search Settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
+ <context>
+     <name>StartMenuButton</name>
+     <message>
+@@ -8,74 +21,72 @@
+         <translation type="vanished">开始菜单</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="40"/>
++        <location filename="../startmenu_button.cpp" line="43"/>
+         <source>UKUI Menu</source>
+         <translation>UKUI Menü</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="87"/>
++        <location filename="../startmenu_button.cpp" line="90"/>
+         <source>User Action</source>
+         <translation>Benutzer-Aktion</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="88"/>
++        <location filename="../startmenu_button.cpp" line="91"/>
+         <source>Suspend or Hibernate</source>
+         <translation>Anhalten oder in den Ruhezustand versetzen</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="89"/>
++        <location filename="../startmenu_button.cpp" line="92"/>
+         <source>Power Supply</source>
+         <translation>Stromversorgung</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="98"/>
++        <location filename="../startmenu_button.cpp" line="101"/>
+         <source>Lock Screen</source>
+         <translation>Sperrbildschirm</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="103"/>
++        <location filename="../startmenu_button.cpp" line="106"/>
+         <source>Switch User</source>
+         <translation>Benutzer wechseln</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="108"/>
++        <location filename="../startmenu_button.cpp" line="111"/>
+         <source>Log Out</source>
+         <translation>Ausloggen</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="114"/>
++        <location filename="../startmenu_button.cpp" line="117"/>
+         <source>Hibernate</source>
+         <translation>Überwintern</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="120"/>
++        <location filename="../startmenu_button.cpp" line="124"/>
+         <source>Suspend</source>
+         <translation>Aufhängen</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="126"/>
++        <location filename="../startmenu_button.cpp" line="129"/>
+         <source>Restart</source>
+         <translation>Neustarten</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="132"/>
++        <location filename="../startmenu_button.cpp" line="135"/>
+         <source>TimeShutdown</source>
+         <translation>TimeShutdown</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="137"/>
++        <location filename="../startmenu_button.cpp" line="139"/>
+         <source>Shut Down</source>
+         <translation>Herunterfahren</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="143"/>
+         <source>Upgrade and Restart</source>
+-        <translation>Upgrade und Neustart</translation>
++        <translation type="vanished">Upgrade und Neustart</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="148"/>
+         <source>Upgrade and Shut Down</source>
+-        <translation>Upgrade und Herunterfahren</translation>
++        <translation type="vanished">Upgrade und Herunterfahren</translation>
+     </message>
+ </context>
+ <context>
+diff --git a/plugin-startbar/translation/startbar_es.ts b/plugin-startbar/translation/startbar_es.ts
+index b0035ff..1018f5d 100644
+--- a/plugin-startbar/translation/startbar_es.ts
++++ b/plugin-startbar/translation/startbar_es.ts
+@@ -1,6 +1,19 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <!DOCTYPE TS>
+ <TS version="2.1" language="es">
++<context>
++    <name>SearchButton</name>
++    <message>
++        <location filename="../ukuisearch_button.cpp" line="92"/>
++        <source>Search</source>
++        <translation>Buscar</translation>
++    </message>
++    <message>
++        <location filename="../ukuisearch_button.cpp" line="159"/>
++        <source>Search Settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
+ <context>
+     <name>StartMenuButton</name>
+     <message>
+@@ -8,74 +21,72 @@
+         <translation type="vanished">开始菜单</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="40"/>
++        <location filename="../startmenu_button.cpp" line="43"/>
+         <source>UKUI Menu</source>
+         <translation>Menú UKUI</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="87"/>
++        <location filename="../startmenu_button.cpp" line="90"/>
+         <source>User Action</source>
+         <translation>Acción del usuario</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="88"/>
++        <location filename="../startmenu_button.cpp" line="91"/>
+         <source>Suspend or Hibernate</source>
+         <translation>Suspender o hibernar</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="89"/>
++        <location filename="../startmenu_button.cpp" line="92"/>
+         <source>Power Supply</source>
+         <translation>Fuente de alimentación</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="98"/>
++        <location filename="../startmenu_button.cpp" line="101"/>
+         <source>Lock Screen</source>
+         <translation>Pantalla de bloqueo</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="103"/>
++        <location filename="../startmenu_button.cpp" line="106"/>
+         <source>Switch User</source>
+         <translation>Cambiar de usuario</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="108"/>
++        <location filename="../startmenu_button.cpp" line="111"/>
+         <source>Log Out</source>
+         <translation>Cerrar sesión</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="114"/>
++        <location filename="../startmenu_button.cpp" line="117"/>
+         <source>Hibernate</source>
+         <translation>Hibernar</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="120"/>
++        <location filename="../startmenu_button.cpp" line="124"/>
+         <source>Suspend</source>
+         <translation>Suspender</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="126"/>
++        <location filename="../startmenu_button.cpp" line="129"/>
+         <source>Restart</source>
+         <translation>Reanudar</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="132"/>
++        <location filename="../startmenu_button.cpp" line="135"/>
+         <source>TimeShutdown</source>
+         <translation>TimeShutdown (Apagado por tiempo)</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="137"/>
++        <location filename="../startmenu_button.cpp" line="139"/>
+         <source>Shut Down</source>
+         <translation>Apaga</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="143"/>
+         <source>Upgrade and Restart</source>
+-        <translation>Actualizar y reiniciar</translation>
++        <translation type="vanished">Actualizar y reiniciar</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="148"/>
+         <source>Upgrade and Shut Down</source>
+-        <translation>Actualizar y apagar</translation>
++        <translation type="vanished">Actualizar y apagar</translation>
+     </message>
+ </context>
+ <context>
+diff --git a/plugin-startbar/translation/startbar_fr.ts b/plugin-startbar/translation/startbar_fr.ts
+index 49eff1e..2c14b2a 100644
+--- a/plugin-startbar/translation/startbar_fr.ts
++++ b/plugin-startbar/translation/startbar_fr.ts
+@@ -1,6 +1,19 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <!DOCTYPE TS>
+ <TS version="2.1" language="fr">
++<context>
++    <name>SearchButton</name>
++    <message>
++        <location filename="../ukuisearch_button.cpp" line="92"/>
++        <source>Search</source>
++        <translation>Rechercher</translation>
++    </message>
++    <message>
++        <location filename="../ukuisearch_button.cpp" line="159"/>
++        <source>Search Settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
+ <context>
+     <name>StartMenuButton</name>
+     <message>
+@@ -8,74 +21,72 @@
+         <translation type="vanished">开始菜单</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="40"/>
++        <location filename="../startmenu_button.cpp" line="43"/>
+         <source>UKUI Menu</source>
+         <translation>UKUI Menu</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="87"/>
++        <location filename="../startmenu_button.cpp" line="90"/>
+         <source>User Action</source>
+         <translation>Action de l’utilisateur</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="88"/>
++        <location filename="../startmenu_button.cpp" line="91"/>
+         <source>Suspend or Hibernate</source>
+         <translation>Suspendre ou mettre en veille prolongée</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="89"/>
++        <location filename="../startmenu_button.cpp" line="92"/>
+         <source>Power Supply</source>
+         <translation>Alimentation</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="98"/>
++        <location filename="../startmenu_button.cpp" line="101"/>
+         <source>Lock Screen</source>
+         <translation>Écran de verrouillage</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="103"/>
++        <location filename="../startmenu_button.cpp" line="106"/>
+         <source>Switch User</source>
+         <translation>Changer d’utilisateur</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="108"/>
++        <location filename="../startmenu_button.cpp" line="111"/>
+         <source>Log Out</source>
+         <translation>Se déconnecter</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="114"/>
++        <location filename="../startmenu_button.cpp" line="117"/>
+         <source>Hibernate</source>
+         <translation>Hiberner</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="120"/>
++        <location filename="../startmenu_button.cpp" line="124"/>
+         <source>Suspend</source>
+         <translation>Suspendre</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="126"/>
++        <location filename="../startmenu_button.cpp" line="129"/>
+         <source>Restart</source>
+         <translation>Redémarrer</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="132"/>
++        <location filename="../startmenu_button.cpp" line="135"/>
+         <source>TimeShutdown</source>
+         <translation>TimeShutdown (Arrêt du temps)</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="137"/>
++        <location filename="../startmenu_button.cpp" line="139"/>
+         <source>Shut Down</source>
+         <translation>Arrêter</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="143"/>
+         <source>Upgrade and Restart</source>
+-        <translation>Mise à niveau et redémarrage</translation>
++        <translation type="vanished">Mise à niveau et redémarrage</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="148"/>
+         <source>Upgrade and Shut Down</source>
+-        <translation>Mise à niveau et arrêt</translation>
++        <translation type="vanished">Mise à niveau et arrêt</translation>
+     </message>
+ </context>
+ <context>
+diff --git a/plugin-startbar/translation/startbar_kk.ts b/plugin-startbar/translation/startbar_kk.ts
+index c80818c..fe4fd1a 100644
+--- a/plugin-startbar/translation/startbar_kk.ts
++++ b/plugin-startbar/translation/startbar_kk.ts
+@@ -1,6 +1,19 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <!DOCTYPE TS>
+ <TS version="2.1" language="kk">
++<context>
++    <name>SearchButton</name>
++    <message>
++        <location filename="../ukuisearch_button.cpp" line="92"/>
++        <source>Search</source>
++        <translation>Іздеу</translation>
++    </message>
++    <message>
++        <location filename="../ukuisearch_button.cpp" line="159"/>
++        <source>Search Settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
+ <context>
+     <name>StartMenuButton</name>
+     <message>
+@@ -8,70 +21,90 @@
+         <translation type="vanished">开始菜单</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="29"/>
++        <location filename="../startmenu_button.cpp" line="43"/>
+         <source>UKUI Menu</source>
+         <translation>UKUI мәзірі</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="69"/>
++        <location filename="../startmenu_button.cpp" line="90"/>
+         <source>User Action</source>
+         <translation>Пайдаланушы әрекеті</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="70"/>
+         <source>Sleep or Hibernate</source>
+-        <translation>Ұйқы немесе хибернат</translation>
++        <translation type="vanished">Ұйқы немесе хибернат</translation>
++    </message>
++    <message>
++        <location filename="../startmenu_button.cpp" line="91"/>
++        <source>Suspend or Hibernate</source>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="71"/>
++        <location filename="../startmenu_button.cpp" line="92"/>
+         <source>Power Supply</source>
+         <translation>Электрмен жабдықтау</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="77"/>
++        <location filename="../startmenu_button.cpp" line="101"/>
+         <source>Lock Screen</source>
+         <translation>Экранды құлыптау</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="82"/>
++        <location filename="../startmenu_button.cpp" line="106"/>
+         <source>Switch User</source>
+         <translation>Пайдаланушыны ауыстыру</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="87"/>
++        <location filename="../startmenu_button.cpp" line="111"/>
++        <source>Log Out</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../startmenu_button.cpp" line="117"/>
++        <source>Hibernate</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../startmenu_button.cpp" line="124"/>
++        <source>Suspend</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../startmenu_button.cpp" line="139"/>
++        <source>Shut Down</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
+         <source>Logout</source>
+-        <translation>Logout</translation>
++        <translation type="vanished">Logout</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="93"/>
+         <source>Hibernate Mode</source>
+-        <translation>Хибернат режімі</translation>
++        <translation type="vanished">Хибернат режімі</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="100"/>
+         <source>Sleep Mode</source>
+-        <translation>Ұйқы режимі</translation>
++        <translation type="vanished">Ұйқы режимі</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="105"/>
++        <location filename="../startmenu_button.cpp" line="129"/>
+         <source>Restart</source>
+         <translation>Қайта іске қосу</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="111"/>
++        <location filename="../startmenu_button.cpp" line="135"/>
+         <source>TimeShutdown</source>
+         <translation>TimeShutdown</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="115"/>
+         <source>Power Off</source>
+-        <translation>Power Off</translation>
++        <translation type="vanished">Power Off</translation>
+     </message>
+ </context>
+ <context>
+     <name>TaskViewButton</name>
+     <message>
+-        <location filename="../taskview_button.cpp" line="38"/>
++        <location filename="../taskview_button.cpp" line="34"/>
+         <source>Show Taskview</source>
+         <translation>Тапсырма көрінісін көрсету</translation>
+     </message>
+diff --git a/plugin-startbar/translation/startbar_ky.ts b/plugin-startbar/translation/startbar_ky.ts
+index 0ca98cd..3825df7 100644
+--- a/plugin-startbar/translation/startbar_ky.ts
++++ b/plugin-startbar/translation/startbar_ky.ts
+@@ -1,6 +1,19 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <!DOCTYPE TS>
+ <TS version="2.1" language="ky">
++<context>
++    <name>SearchButton</name>
++    <message>
++        <location filename="../ukuisearch_button.cpp" line="92"/>
++        <source>Search</source>
++        <translation>Издөө</translation>
++    </message>
++    <message>
++        <location filename="../ukuisearch_button.cpp" line="159"/>
++        <source>Search Settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
+ <context>
+     <name>StartMenuButton</name>
+     <message>
+@@ -8,70 +21,90 @@
+         <translation type="vanished">开始菜单</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="29"/>
++        <location filename="../startmenu_button.cpp" line="43"/>
+         <source>UKUI Menu</source>
+         <translation>УКУИ менюсу</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="69"/>
++        <location filename="../startmenu_button.cpp" line="90"/>
+         <source>User Action</source>
+         <translation>Колдонуучулардын иш-аракеттери</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="70"/>
+         <source>Sleep or Hibernate</source>
+-        <translation>Уйку же хибернат</translation>
++        <translation type="vanished">Уйку же хибернат</translation>
++    </message>
++    <message>
++        <location filename="../startmenu_button.cpp" line="91"/>
++        <source>Suspend or Hibernate</source>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="71"/>
++        <location filename="../startmenu_button.cpp" line="92"/>
+         <source>Power Supply</source>
+         <translation>Электр менен камсыз кылуу</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="77"/>
++        <location filename="../startmenu_button.cpp" line="101"/>
+         <source>Lock Screen</source>
+         <translation>Экранды кулпулоо</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="82"/>
++        <location filename="../startmenu_button.cpp" line="106"/>
+         <source>Switch User</source>
+         <translation>Колдонуучуну алмаштыруу</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="87"/>
++        <location filename="../startmenu_button.cpp" line="111"/>
++        <source>Log Out</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../startmenu_button.cpp" line="117"/>
++        <source>Hibernate</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../startmenu_button.cpp" line="124"/>
++        <source>Suspend</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../startmenu_button.cpp" line="139"/>
++        <source>Shut Down</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
+         <source>Logout</source>
+-        <translation>Кирүү</translation>
++        <translation type="vanished">Кирүү</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="93"/>
+         <source>Hibernate Mode</source>
+-        <translation>Уктоо режими</translation>
++        <translation type="vanished">Уктоо режими</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="100"/>
+         <source>Sleep Mode</source>
+-        <translation>Уйку режими</translation>
++        <translation type="vanished">Уйку режими</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="105"/>
++        <location filename="../startmenu_button.cpp" line="129"/>
+         <source>Restart</source>
+         <translation>Кайра иштетүү</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="111"/>
++        <location filename="../startmenu_button.cpp" line="135"/>
+         <source>TimeShutdown</source>
+         <translation>TimeShutdown</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="115"/>
+         <source>Power Off</source>
+-        <translation>Электр энергиясын өчүрүү</translation>
++        <translation type="vanished">Электр энергиясын өчүрүү</translation>
+     </message>
+ </context>
+ <context>
+     <name>TaskViewButton</name>
+     <message>
+-        <location filename="../taskview_button.cpp" line="38"/>
++        <location filename="../taskview_button.cpp" line="34"/>
+         <source>Show Taskview</source>
+         <translation>Taskview көрсөтүү</translation>
+     </message>
+diff --git a/plugin-startbar/translation/startbar_mn.ts b/plugin-startbar/translation/startbar_mn.ts
+index a64db16..7feecc2 100644
+--- a/plugin-startbar/translation/startbar_mn.ts
++++ b/plugin-startbar/translation/startbar_mn.ts
+@@ -1,6 +1,19 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <!DOCTYPE TS>
+ <TS version="2.1" language="mn">
++<context>
++    <name>SearchButton</name>
++    <message>
++        <location filename="../ukuisearch_button.cpp" line="92"/>
++        <source>Search</source>
++        <translation>ᠬᠠᠢᠯᠳᠠ</translation>
++    </message>
++    <message>
++        <location filename="../ukuisearch_button.cpp" line="159"/>
++        <source>Search Settings</source>
++        <translation>ᠡᠷᠢᠬᠦ ᠵᠦᠢᠯ ᠲᠣᠬᠢᠷᠠᠭᠤᠯᠤᠨ᠎ᠠ ᠃</translation>
++    </message>
++</context>
+ <context>
+     <name>StartMenuButton</name>
+     <message>
+@@ -8,62 +21,62 @@
+         <translation type="vanished">开始菜单</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="29"/>
++        <location filename="../startmenu_button.cpp" line="43"/>
+         <source>UKUI Menu</source>
+         <translation>ᠡᠬᠢᠯᠡᠯᠳᠡ᠎ᠶᠢᠨ ᠲᠤᠪᠶᠤᠭ</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="69"/>
++        <location filename="../startmenu_button.cpp" line="90"/>
+         <source>User Action</source>
+         <translation>ᠬᠡᠷᠡᠭᠯᠡᠭᠴᠢ᠎ᠶᠢᠨ ᠠᠵᠢᠯᠯᠠᠬᠤᠢ</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="70"/>
++        <location filename="../startmenu_button.cpp" line="91"/>
+         <source>Suspend or Hibernate</source>
+         <translation>ᠢᠴᠡᠬᠡᠯᠡᠬᠦ᠌ ᠪᠤᠶᠤ ᠤᠨᠳᠠᠬᠤ</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="71"/>
++        <location filename="../startmenu_button.cpp" line="92"/>
+         <source>Power Supply</source>
+         <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠬᠦᠰᠭᠡᠬᠦᠷ</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="77"/>
++        <location filename="../startmenu_button.cpp" line="101"/>
+         <source>Lock Screen</source>
+         <translation>ᠳᠡᠯᠭᠡᠴᠡ ᠤᠨᠢᠰᠤᠯᠠᠬᠤ</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="82"/>
++        <location filename="../startmenu_button.cpp" line="106"/>
+         <source>Switch User</source>
+         <translation>ᠬᠡᠷᠡᠭᠯᠡᠭᠴᠢ ᠵᠢ ᠰᠤᠯᠢᠬᠤ</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="87"/>
++        <location filename="../startmenu_button.cpp" line="111"/>
+         <source>Log Out</source>
+         <translation>ᠬᠦᠴᠦᠨ ᠦᠬᠡᠢ ᠪᠤᠯᠭᠠᠬᠤ</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="93"/>
++        <location filename="../startmenu_button.cpp" line="117"/>
+         <source>Hibernate</source>
+         <translation>ᠢᠴᠡᠭᠡᠯᠡᠬᠦ᠌</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="100"/>
++        <location filename="../startmenu_button.cpp" line="124"/>
+         <source>Suspend</source>
+         <translation>ᠤᠨᠳᠠᠬᠤ</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="105"/>
++        <location filename="../startmenu_button.cpp" line="129"/>
+         <source>Restart</source>
+         <translation>ᠳᠠᠬᠢᠵᠤ ᠡᠬᠢᠯᠡᠬᠦᠯᠬᠦ</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="111"/>
++        <location filename="../startmenu_button.cpp" line="135"/>
+         <source>TimeShutdown</source>
+         <translation>ᠳᠤᠭᠳᠠᠭᠰᠠᠨ ᠴᠠᠭ᠎ᠲᠤ ᠬᠠᠭᠠᠬᠤ</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="115"/>
++        <location filename="../startmenu_button.cpp" line="139"/>
+         <source>Shut Down</source>
+         <translation>ᠬᠠᠭᠠᠬᠤ</translation>
+     </message>
+@@ -71,7 +84,7 @@
+ <context>
+     <name>TaskViewButton</name>
+     <message>
+-        <location filename="../taskview_button.cpp" line="38"/>
++        <location filename="../taskview_button.cpp" line="34"/>
+         <source>Show Taskview</source>
+         <translation>ᠡᠬᠦᠷᠭᠡ ᠵᠢᠨ ᠬᠠᠷᠠᠭᠠᠨ ᠵᠢᠷᠤᠭ ᠢ᠋ ᠢᠯᠡᠷᠡᠬᠦᠯᠬᠦ</translation>
+     </message>
+diff --git a/plugin-startbar/translation/startbar_ug.ts b/plugin-startbar/translation/startbar_ug.ts
+index b843e9b..ddc2243 100644
+--- a/plugin-startbar/translation/startbar_ug.ts
++++ b/plugin-startbar/translation/startbar_ug.ts
+@@ -1,6 +1,19 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <!DOCTYPE TS>
+ <TS version="2.1" language="ug">
++<context>
++    <name>SearchButton</name>
++    <message>
++        <location filename="../ukuisearch_button.cpp" line="92"/>
++        <source>Search</source>
++        <translation>ئىزدە</translation>
++    </message>
++    <message>
++        <location filename="../ukuisearch_button.cpp" line="159"/>
++        <source>Search Settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
+ <context>
+     <name>StartMenuButton</name>
+     <message>
+@@ -8,70 +21,90 @@
+         <translation type="vanished">开始菜单</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="29"/>
++        <location filename="../startmenu_button.cpp" line="43"/>
+         <source>UKUI Menu</source>
+         <translation>UKUI تىزىملىكى</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="69"/>
++        <location filename="../startmenu_button.cpp" line="90"/>
+         <source>User Action</source>
+         <translation>ئىشلەتكۈچى مەشغۇلاتى</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="70"/>
+         <source>Sleep or Hibernate</source>
+-        <translation>ئۇيقۇ ياكى خىراجىتى</translation>
++        <translation type="vanished">ئۇيقۇ ياكى خىراجىتى</translation>
++    </message>
++    <message>
++        <location filename="../startmenu_button.cpp" line="91"/>
++        <source>Suspend or Hibernate</source>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="71"/>
++        <location filename="../startmenu_button.cpp" line="92"/>
+         <source>Power Supply</source>
+         <translation>توك بىلەن تەمىنلەش</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="77"/>
++        <location filename="../startmenu_button.cpp" line="101"/>
+         <source>Lock Screen</source>
+         <translation>قۇلۇپ ئېكرانى</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="82"/>
++        <location filename="../startmenu_button.cpp" line="106"/>
+         <source>Switch User</source>
+         <translation>ئىشلەتكۈچىنى ئالماشتۇرۇش</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="87"/>
++        <location filename="../startmenu_button.cpp" line="111"/>
++        <source>Log Out</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../startmenu_button.cpp" line="117"/>
++        <source>Hibernate</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../startmenu_button.cpp" line="124"/>
++        <source>Suspend</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../startmenu_button.cpp" line="139"/>
++        <source>Shut Down</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
+         <source>Logout</source>
+-        <translation>چېكىنىش</translation>
++        <translation type="vanished">چېكىنىش</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="93"/>
+         <source>Hibernate Mode</source>
+-        <translation>خىتاجىللىق ھالىتى</translation>
++        <translation type="vanished">خىتاجىللىق ھالىتى</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="100"/>
+         <source>Sleep Mode</source>
+-        <translation>ئۇيقۇ ھالىتى</translation>
++        <translation type="vanished">ئۇيقۇ ھالىتى</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="105"/>
++        <location filename="../startmenu_button.cpp" line="129"/>
+         <source>Restart</source>
+         <translation>قايتا قوزغىتىش</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="111"/>
++        <location filename="../startmenu_button.cpp" line="135"/>
+         <source>TimeShutdown</source>
+         <translation>TimeShutdown</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="115"/>
+         <source>Power Off</source>
+-        <translation>توكسىز</translation>
++        <translation type="vanished">توكسىز</translation>
+     </message>
+ </context>
+ <context>
+     <name>TaskViewButton</name>
+     <message>
+-        <location filename="../taskview_button.cpp" line="38"/>
++        <location filename="../taskview_button.cpp" line="34"/>
+         <source>Show Taskview</source>
+         <translation>ۋەزىپە چۈشەندۈرۈشىنى كۆرسەت</translation>
+     </message>
+diff --git a/plugin-startbar/translation/startbar_zh_CN.ts b/plugin-startbar/translation/startbar_zh_CN.ts
+index 5fcea5b..32c21d3 100644
+--- a/plugin-startbar/translation/startbar_zh_CN.ts
++++ b/plugin-startbar/translation/startbar_zh_CN.ts
+@@ -1,6 +1,19 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <!DOCTYPE TS>
+ <TS version="2.1" language="zh_CN">
++<context>
++    <name>SearchButton</name>
++    <message>
++        <location filename="../ukuisearch_button.cpp" line="92"/>
++        <source>Search</source>
++        <translation>搜索</translation>
++    </message>
++    <message>
++        <location filename="../ukuisearch_button.cpp" line="159"/>
++        <source>Search Settings</source>
++        <translation>设置搜索项</translation>
++    </message>
++</context>
+ <context>
+     <name>StartMenuButton</name>
+     <message>
+@@ -8,62 +21,62 @@
+         <translation type="vanished">开始菜单</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="44"/>
++        <location filename="../startmenu_button.cpp" line="43"/>
+         <source>UKUI Menu</source>
+         <translation>开始菜单</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="91"/>
++        <location filename="../startmenu_button.cpp" line="90"/>
+         <source>User Action</source>
+         <translation>用户操作</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="92"/>
++        <location filename="../startmenu_button.cpp" line="91"/>
+         <source>Suspend or Hibernate</source>
+         <translation>休眠或睡眠</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="93"/>
++        <location filename="../startmenu_button.cpp" line="92"/>
+         <source>Power Supply</source>
+         <translation>电源</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="102"/>
++        <location filename="../startmenu_button.cpp" line="101"/>
+         <source>Lock Screen</source>
+         <translation>锁定屏幕</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="107"/>
++        <location filename="../startmenu_button.cpp" line="106"/>
+         <source>Switch User</source>
+         <translation>切换用户</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="112"/>
++        <location filename="../startmenu_button.cpp" line="111"/>
+         <source>Log Out</source>
+         <translation>注销</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="118"/>
++        <location filename="../startmenu_button.cpp" line="117"/>
+         <source>Hibernate</source>
+         <translation>休眠</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="125"/>
++        <location filename="../startmenu_button.cpp" line="124"/>
+         <source>Suspend</source>
+         <translation>睡眠</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="130"/>
++        <location filename="../startmenu_button.cpp" line="129"/>
+         <source>Restart</source>
+         <translation>重启</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="136"/>
++        <location filename="../startmenu_button.cpp" line="135"/>
+         <source>TimeShutdown</source>
+         <translation>定时关机</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="140"/>
++        <location filename="../startmenu_button.cpp" line="139"/>
+         <source>Shut Down</source>
+         <translation>关机</translation>
+     </message>
+diff --git a/plugin-startbar/translation/startbar_zh_HK.ts b/plugin-startbar/translation/startbar_zh_HK.ts
+index 3356191..314d17b 100644
+--- a/plugin-startbar/translation/startbar_zh_HK.ts
++++ b/plugin-startbar/translation/startbar_zh_HK.ts
+@@ -1,6 +1,19 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <!DOCTYPE TS>
+ <TS version="2.1" language="zh_HK">
++<context>
++    <name>SearchButton</name>
++    <message>
++        <location filename="../ukuisearch_button.cpp" line="92"/>
++        <source>Search</source>
++        <translation>搜索</translation>
++    </message>
++    <message>
++        <location filename="../ukuisearch_button.cpp" line="159"/>
++        <source>Search Settings</source>
++        <translation>設置搜索項</translation>
++    </message>
++</context>
+ <context>
+     <name>StartMenuButton</name>
+     <message>
+@@ -8,70 +21,90 @@
+         <translation type="vanished">开始菜单</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="29"/>
++        <location filename="../startmenu_button.cpp" line="43"/>
+         <source>UKUI Menu</source>
+         <translation>開始功能表</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="69"/>
++        <location filename="../startmenu_button.cpp" line="90"/>
+         <source>User Action</source>
+         <translation>使用者操作</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="70"/>
+         <source>Sleep or Hibernate</source>
+-        <translation>休眠或睡眠</translation>
++        <translation type="vanished">休眠或睡眠</translation>
++    </message>
++    <message>
++        <location filename="../startmenu_button.cpp" line="91"/>
++        <source>Suspend or Hibernate</source>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="71"/>
++        <location filename="../startmenu_button.cpp" line="92"/>
+         <source>Power Supply</source>
+         <translation>電源</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="77"/>
++        <location filename="../startmenu_button.cpp" line="101"/>
+         <source>Lock Screen</source>
+         <translation>鎖定螢幕</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="82"/>
++        <location filename="../startmenu_button.cpp" line="106"/>
+         <source>Switch User</source>
+         <translation>切換使用者</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="87"/>
++        <location filename="../startmenu_button.cpp" line="111"/>
++        <source>Log Out</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../startmenu_button.cpp" line="117"/>
++        <source>Hibernate</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../startmenu_button.cpp" line="124"/>
++        <source>Suspend</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../startmenu_button.cpp" line="139"/>
++        <source>Shut Down</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
+         <source>Logout</source>
+-        <translation>註銷</translation>
++        <translation type="vanished">註銷</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="93"/>
+         <source>Hibernate Mode</source>
+-        <translation>休眠</translation>
++        <translation type="vanished">休眠</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="100"/>
+         <source>Sleep Mode</source>
+-        <translation>睡眠</translation>
++        <translation type="vanished">睡眠</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="105"/>
++        <location filename="../startmenu_button.cpp" line="129"/>
+         <source>Restart</source>
+         <translation>重啟</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="111"/>
++        <location filename="../startmenu_button.cpp" line="135"/>
+         <source>TimeShutdown</source>
+         <translation>定時關機</translation>
+     </message>
+     <message>
+-        <location filename="../startmenu_button.cpp" line="115"/>
+         <source>Power Off</source>
+-        <translation>關機</translation>
++        <translation type="vanished">關機</translation>
+     </message>
+ </context>
+ <context>
+     <name>TaskViewButton</name>
+     <message>
+-        <location filename="../taskview_button.cpp" line="38"/>
++        <location filename="../taskview_button.cpp" line="34"/>
+         <source>Show Taskview</source>
+         <translation>顯示任務檢視</translation>
+     </message>
+diff --git a/plugin-startbar/ukuisearch_button.cpp b/plugin-startbar/ukuisearch_button.cpp
+new file mode 100644
+index 0000000..571b5cc
+--- /dev/null
++++ b/plugin-startbar/ukuisearch_button.cpp
+@@ -0,0 +1,315 @@
++#include "ukuisearch_button.h"
++#include <QMenu>
++#include <QDebug>
++#include <QStyleOption>
++#include <QPainter>
++#include <QtDBus/QDBusInterface>
++#include <QtDBus/QDBusConnection>
++#include <QtDBus/QDBusReply>
++#include <QFontMetrics>
++#include <QFont>
++#include <QProcess>
++
++#define MARGIN 8
++#define SPACING 4
++
++static inline qreal mixQreal(qreal a, qreal b, qreal bias)
++{
++    return a + (b - a) * bias;
++}
++
++
++QColor mixColor(const QColor &c1, const QColor &c2, qreal bias)
++{
++    if (bias <= 0.0) {
++        return c1;
++    }
++    if (bias >= 1.0) {
++        return c2;
++    }
++    if (qIsNaN(bias)) {
++        return c1;
++    }
++
++    qreal r = mixQreal(c1.redF(),   c2.redF(),   bias);
++    qreal g = mixQreal(c1.greenF(), c2.greenF(), bias);
++    qreal b = mixQreal(c1.blueF(),  c2.blueF(),  bias);
++    qreal a = mixQreal(c1.alphaF(), c2.alphaF(), bias);
++
++    return QColor::fromRgbF(r, g, b, a);
++}
++
++SearchButton::SearchButton(QWidget* parent) :
++    QToolButton(parent)
++{
++    const QByteArray panelId(PANEL_SETTINGS);
++    if (QGSettings::isSchemaInstalled(panelId)) {
++        m_panelGSettings = new QGSettings(panelId);
++        if (m_panelGSettings->keys().contains(ICON_SIZE_KEY))
++            m_iconSize = m_panelGSettings->get(ICON_SIZE_KEY).toInt();
++        if (m_panelGSettings->keys().contains(PANEL_SIZE_KEY))
++            m_panelSize = m_panelGSettings->get(PANEL_SIZE_KEY).toInt();
++        if  (m_panelGSettings->keys().contains(PANEL_POSITION_KEY))
++            m_panelPosition = m_panelGSettings->get(PANEL_POSITION_KEY).toInt();
++        connect(m_panelGSettings, &QGSettings::changed, this, [&] (const QString &key){
++            if (key == PANEL_SIZE_KEY) {
++                m_iconSize = m_panelGSettings->get(ICON_SIZE_KEY).toInt();
++                m_panelSize = m_panelGSettings->get(PANEL_SIZE_KEY).toInt();
++                updateSize();
++            }
++            if (key == PANEL_POSITION_KEY) {
++                m_panelPosition = m_panelGSettings->get(PANEL_POSITION_KEY).toInt();
++                updateStyle();
++                updateSize();
++            }
++        });
++    }
++    const QByteArray themeId(ORG_UKUI_STYLE);
++    if (QGSettings::isSchemaInstalled(themeId)) {
++        m_themeGSettings = new QGSettings(themeId);
++        connect(m_themeGSettings, &QGSettings::changed, this, [=] (const QString &key) {
++            if (key == STYLE_NAME) {
++                setNormalColor();
++                update();
++            }
++        });
++    }
++
++
++    m_layout = new QHBoxLayout(this);
++    m_layout->setContentsMargins(0, 0, 0, 0);
++    m_layout->setSpacing(MARGIN);
++
++    m_icon = new QLabel(this);
++    m_icon->setAttribute(Qt::WA_TransparentForMouseEvents, true);
++    m_icon->setAttribute(Qt::WA_TranslucentBackground);
++    m_icon->setFixedSize(m_iconSize / 2 , m_iconSize / 2);
++    m_icon->setPixmap(QIcon::fromTheme("kylin-search", QIcon("/usr/share/ukui-panel/panel/img/ukui-search.svg")).pixmap(m_iconSize / 2, m_iconSize / 2));
++
++    m_text = new QLabel(this);
++    m_text->setAttribute(Qt::WA_TransparentForMouseEvents, true);
++    m_text->setAttribute(Qt::WA_TranslucentBackground);
++    m_text->setText(tr("Search"));
++
++    m_layout->addWidget(m_icon);
++    m_layout->addWidget(m_text);
++    m_layout->setAlignment(Qt::AlignCenter);
++
++    if (!isHorizontalPanel()) {
++        m_text->setVisible(false);
++    }
++    updateSize();
++    updateStyle();
++    setNormalColor();
++}
++
++SearchButton::~SearchButton()
++{
++    if (m_panelGSettings) {
++        delete m_panelGSettings;
++        m_panelGSettings = nullptr;
++    }
++    if (m_themeGSettings) {
++        delete m_themeGSettings;
++        m_themeGSettings = nullptr;
++    }
++    if (m_icon) {
++        delete m_icon;
++        m_icon = nullptr;
++    }
++    if (m_text) {
++        delete m_text;
++        m_text = nullptr;
++    }
++
++}
++
++bool SearchButton::isHorizontalPanel()
++{
++    return m_panelPosition == PanelPosition::Bottom || m_panelPosition == PanelPosition::Top;
++}
++
++void SearchButton::mousePressEvent(QMouseEvent *e)
++{
++    setPressColor();
++    update();
++    if (Qt::LeftButton == e->button()) {
++        QDBusInterface iface("com.ukui.search.service",
++                             "/",
++                             "org.ukui.search.service",
++                             QDBusConnection::sessionBus());
++        if (iface.isValid()) {
++            iface.call("mainWindowSwitch");
++        } else {
++            qDebug() << " UKUI Search interface is invalid!";
++        }
++    }
++}
++
++void SearchButton::mouseReleaseEvent(QMouseEvent *e)
++{
++    setNormalColor();
++    update();
++}
++
++void SearchButton::contextMenuEvent(QContextMenuEvent *e)
++{
++    QMenu *rightMenu = new QMenu(this);
++    rightMenu->setAttribute(Qt::WA_DeleteOnClose);
++    QAction *setting = rightMenu->addAction(QIcon::fromTheme("document-page-setup-symbolic"), tr("Search Settings"));
++    connect(setting, &QAction::triggered, [this](){
++        openSearchSettings();
++    });
++
++    QObject::connect(rightMenu, &QMenu::destroyed, this, [&](){
++        this->setAttribute(Qt::WA_UnderMouse, false);
++        this->setDown(false);
++        this->update();
++    });
++    rightMenu->setGeometry(caculateMenuPosition(mapToGlobal(e->pos()), rightMenu->sizeHint()));
++    rightMenu->show();
++}
++
++void SearchButton::paintEvent(QPaintEvent *e)
++{
++    QStyleOption opt;
++    opt.initFrom(this);
++    QPainter p(this);
++
++    QColor col= palette().color(QPalette::BrightText);
++    col.setAlphaF(0.15);
++    p.setPen(col);
++
++    QBrush brush = QBrush(m_backgroundColor);
++    p.setBrush(brush);
++
++    p.setRenderHint(QPainter::Antialiasing);
++    p.drawRoundedRect(opt.rect, height()/2, height()/2);
++    style()->drawPrimitive(QStyle::PE_Widget, &opt, &p, this);
++}
++
++void SearchButton::enterEvent(QEvent *e)
++{
++    setHoverColor();
++    update();
++}
++
++void SearchButton::leaveEvent(QEvent *e)
++{
++    setNormalColor();
++    update();
++}
++
++QRect SearchButton::caculateMenuPosition(const QPoint &absolutePos, const QSize &windowSize)
++{
++    int x = absolutePos.x(), y = absolutePos.y();
++    QRect screen = QApplication::desktop()->screenGeometry(this);
++
++    switch (m_panelPosition)
++    {
++    case PanelPosition::Top:
++        y = m_panelSize;
++        break;
++    case PanelPosition::Bottom:
++        y = screen.height() - m_panelSize - windowSize.height();
++        break;
++    case PanelPosition::Left:
++        x = m_panelSize;
++        break;
++    case PanelPosition::Right:
++        x = screen.width() - m_panelSize - windowSize.width();
++        break;
++    }
++
++    QRect res(QPoint(x, y), windowSize);
++    if (res.right() > screen.right())
++        res.moveRight(screen.right());
++    if (res.bottom() > screen.bottom())
++        res.moveBottom(screen.bottom());
++    if (res.left() < screen.left())
++        res.moveLeft(screen.left());
++    if (res.top() < screen.top())
++        res.moveTop(screen.top());
++
++    return res;
++}
++
++void SearchButton::setPressColor()
++{
++    QColor base = this->palette().color(QPalette::Active, QPalette::Base);
++    base.setAlphaF(0.95);
++    QColor mix = this->palette().color(QPalette::Active, QPalette::BrightText);
++    m_backgroundColor = mixColor(base, mix, 0.15);
++}
++
++void SearchButton::setHoverColor()
++{
++    QColor base = this->palette().color(QPalette::Active, QPalette::Base);
++    base.setAlphaF(0.95);
++    QColor mix = this->palette().color(QPalette::Active, QPalette::BrightText);
++    m_backgroundColor = mixColor(base, mix, 0.05);
++}
++
++void SearchButton::setNormalColor()
++{
++    QColor base = this->palette().color(QPalette::Active, QPalette::Base);
++    base.setAlphaF(0.95);
++    QColor mix = this->palette().color(QPalette::Active, QPalette::BrightText);
++    m_backgroundColor = mixColor(base, mix, 0);
++}
++
++void SearchButton::updateSize()
++{
++    m_icon->setFixedSize(m_iconSize / 2 , m_iconSize / 2);
++    m_icon->setPixmap(QIcon::fromTheme("", QIcon("/usr/share/ukui-panel/panel/img/ukui-search.svg")).pixmap(m_iconSize / 2, m_iconSize / 2));
++
++    QFont font(QApplication::font());
++    QFontMetrics fm(font);
++    int width = fm.width(m_text->text()) + m_icon->width() + 3 * MARGIN;
++    if (isHorizontalPanel()) {
++        setFixedSize(width, m_iconSize);
++    } else {
++        setFixedSize(m_iconSize, m_iconSize);
++    }
++}
++
++void SearchButton::updateStyle()
++{
++    if (isHorizontalPanel()) {
++        m_text->setVisible(true);
++    } else {
++        m_text->setVisible(false);
++    }
++}
++
++void SearchButton::openSearchSettings()
++{
++    bool res(false);
++    QDBusInterface* appLaunchInterface = new QDBusInterface(QStringLiteral("com.kylin.ProcessManager"),
++                                                            QStringLiteral("/com/kylin/ProcessManager/AppLauncher"),
++                                                            QStringLiteral("com.kylin.ProcessManager.AppLauncher"),
++                                                            QDBusConnection::sessionBus());
++    if(!appLaunchInterface->isValid()) {
++        qWarning() << qPrintable(QDBusConnection::sessionBus().lastError().message());
++        res = false;
++    } else {
++        appLaunchInterface->setTimeout(10000);
++        QDBusReply<void> reply = appLaunchInterface->call("LaunchAppWithArguments", "/usr/share/applications/ukui-control-center.desktop", QStringList{"-m", "search"});
++        if(reply.isValid()) {
++            res = true;
++        } else {
++            qWarning() << "ProcessManager dbus called failed!" << reply.error();
++            res = false;
++        }
++    }
++    if (appLaunchInterface) {
++        delete appLaunchInterface;
++        appLaunchInterface = nullptr;
++    }
++
++    if (!res) {
++        //打开控制面板对应页面
++        QProcess::startDetached("ukui-control-center", {"-m", "search"});
++    }
++
++}
+diff --git a/plugin-startbar/ukuisearch_button.h b/plugin-startbar/ukuisearch_button.h
+new file mode 100644
+index 0000000..4fc8b44
+--- /dev/null
++++ b/plugin-startbar/ukuisearch_button.h
+@@ -0,0 +1,58 @@
++#ifndef SEARCHBUTTON_H
++#define SEARCHBUTTON_H
++
++#include <QToolButton>
++#include <QMouseEvent>
++#include <QGSettings>
++#include <QApplication>
++#include <QDesktopWidget>
++#include <QHBoxLayout>
++#include <QLabel>
++#include "../panel/common/common.h"
++
++
++class SearchButton : public QToolButton
++{
++    Q_OBJECT
++public:
++    SearchButton(QWidget *parent = nullptr);
++    ~SearchButton();
++
++    enum PanelPosition{
++        Bottom = 0, //!< The bottom side of the screen.
++        Top,    //!< The top side of the screen.
++        Left,   //!< The left side of the screen.
++        Right   //!< The right side of the screen.
++    };
++
++
++    bool isHorizontalPanel();
++    QRect caculateMenuPosition(const QPoint &absolutePos, const QSize &windowSize);
++    void setPressColor();
++    void setHoverColor();
++    void setNormalColor();
++    void updateSize();
++    void updateStyle();
++    void openSearchSettings();
++
++protected:
++    void mousePressEvent(QMouseEvent* e) override;
++    void mouseReleaseEvent(QMouseEvent* e) override;
++    void contextMenuEvent(QContextMenuEvent *e) override;
++    void paintEvent(QPaintEvent *e) override;
++    void enterEvent(QEvent *e) override;
++    void leaveEvent(QEvent *e) override;
++
++private:
++    QGSettings *m_panelGSettings = nullptr;
++    QGSettings *m_themeGSettings = nullptr;
++    QHBoxLayout *m_layout = nullptr;
++    QLabel *m_icon = nullptr;
++    QLabel *m_text = nullptr;
++    QColor m_backgroundColor;
++    int m_panelSize = 46;
++    int m_iconSize = 16;
++    int m_panelPosition = 0;
++};
++
++#endif // SEARCHBUTTON_H
