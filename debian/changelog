@@ -1,3 +1,14 @@
+ukui-panel (4.10.0.0-ok4.1) ; urgency=medium
+
+  * BUG:
+    #I8X7GF 鼠标每悬浮一次“时间与日期”，任务会增加一个关不掉的程序
+    #I8XHKM 【Wayland】打开多个文件管理器，最后一个图标显示为“文件管理器
+  * 需求：无
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Mon, 04 Mar 2024 17:49:58 +0800
+
 ukui-panel (4.10.0.0-ok4.0) nile; urgency=medium
 
   * BUG:无 
