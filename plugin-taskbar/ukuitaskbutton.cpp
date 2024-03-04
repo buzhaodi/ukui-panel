@@ -97,6 +97,8 @@ UKUITaskButton::UKUITaskButton(const WindowId window, const QString desktopFile,
     connect(m_timer, &QTimer::timeout, this, &UKUITaskButton::timeToEmit);
 
     connect(KWindowSystem::self(), static_cast<void (KWindowSystem::*)(WId, NET::Properties, NET::Properties2)>(&KWindowSystem::windowChanged), this, &UKUITaskButton::onWindowChanged);
+    connect(kdk::WindowManager::self(), &WindowManager::titleChanged, this, &UKUITaskButton::updateCaption);
+    connect(kdk::WindowManager::self(), &WindowManager::iconChanged, this, &UKUITaskButton::updateIcon);
 
     m_hightlightAnimation = new QPropertyAnimation(this, "opacity");
     m_hightlightAnimation->setDuration(2000);
