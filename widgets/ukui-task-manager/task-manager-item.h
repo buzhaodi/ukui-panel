@@ -70,12 +70,12 @@ public:
 
 public Q_SLOTS:
     void updateUnreadMessagesNum(const QString &desktopFile, uint num);
+    void newInstanceActionActive();
 
 private Q_SLOTS:
     void refreshWinIdsOnCurrentDesktop();
     void refreshWinIdsOnScreens();
     void refreshWindowTitlesAndIcons();
-    void newInstanceActionActive();
     void desktopActionActive(const QString &name);
     void removeQuickLauncherActionActive();
     void addQuickLauncherActionActive(int index);

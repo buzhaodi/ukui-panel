@@ -26,6 +26,9 @@
 #include <QMap>
 #include <QScreen>
 #include <QGuiApplication>
+#include <QDBusMessage>
+#include <QDBusPendingCallWatcher>
+#include <QDBusConnection>
 #include "window-manager.h"
 #include "ukui-task-manager.h"
 #include "utils.h"
@@ -432,7 +435,23 @@ uint TaskManagerItem::unReadMessagesNum()
 
 void TaskManagerItem::newInstanceActionActive()
 {
-    d->m_xdf.startDetached();
+    if(d->m_ID.isEmpty()) {
+        return;
+    }
+    QDBusMessage message = QDBusMessage::createMethodCall(QStringLiteral("com.kylin.ProcessManager"),
+                                                          QStringLiteral("/com/kylin/ProcessManager/AppLauncher"),
+                                                          QStringLiteral("com.kylin.ProcessManager.AppLauncher"),
+                                                          QStringLiteral("LaunchApp"));
+    message << d->m_ID;
+
+    auto watcher = new QDBusPendingCallWatcher(QDBusPendingCall(QDBusConnection::sessionBus().asyncCall(message)));
+    QObject::connect(watcher, &QDBusPendingCallWatcher::finished, this, [&] (QDBusPendingCallWatcher *self) {
+        if (self->isError()) {
+            d->m_xdf.startDetached();
+        }
+        self->deleteLater();
+    });
+
 }
 
 void TaskManagerItem::desktopActionActive(const QString &name)

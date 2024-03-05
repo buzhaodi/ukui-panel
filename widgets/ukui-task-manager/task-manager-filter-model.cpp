@@ -139,4 +139,9 @@ void TaskManagerFilterModel::onDataChanged(const QModelIndex &topLeft, const QMo
         Q_EMIT dataChanged(mapFromSource(topLeft), mapFromSource(bottomRight), {UkuiTaskManager::HasActiveWindow});
     }
 }
+
+void TaskManagerFilterModel::launch(const QModelIndex &index)
+{
+    m_sourceModel->launch(mapToSource(index));
+}
 }

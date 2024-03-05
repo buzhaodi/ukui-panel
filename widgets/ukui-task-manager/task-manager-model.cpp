@@ -176,4 +176,9 @@ int TaskManagerModel::quickLauncherCountBeforeRow(int row) const
     }
     return launcherCount;
 }
+
+void TaskManagerModel::launch(const QModelIndex &index)
+{
+    m_sourceModel->launch(m_sourceModel->index(index.row(), 0, {}));
+}
 } // UkuiTaskManager

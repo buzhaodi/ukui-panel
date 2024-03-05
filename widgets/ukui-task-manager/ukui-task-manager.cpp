@@ -665,5 +665,13 @@ void UkuiTaskManager::unsetKeepAbove(const QVariant &wid)
 {
     WindowManager::keepAboveWindow(wid.toString());
 }
+
+void UkuiTaskManager::launch(const QModelIndex &index)
+{
+    if (!index.isValid() || index.row() >= d->m_items.count()) {
+        return;
+    }
+     d->m_items.at(index.row())->newInstanceActionActive();
+}
 }
 #include "moc_ukui-task-manager.cpp"

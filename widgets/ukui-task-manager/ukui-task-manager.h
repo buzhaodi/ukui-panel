@@ -102,6 +102,7 @@ public:
     * @param winId
     */
     Q_INVOKABLE static void execSpecifiedAction(const TaskManager::Action::Type &type, const QString &wid);
+    void launch(const QModelIndex &index);
 
 Q_SIGNALS:
     void unReadMessagesNumberUpdate(const QString &desktopFile, uint num);

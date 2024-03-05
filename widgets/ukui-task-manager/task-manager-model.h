@@ -54,6 +54,7 @@ public:
      */
     void addQuickLauncher(const QString &desktopFile, const QModelIndex &newIndex);
     void  removeQuickLauncher(const QString &desktopFile);
+    void launch(const QModelIndex &index);
 
 private Q_SLOTS:
     void onRowInserted(const QModelIndex &parent, int first, int last);

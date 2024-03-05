@@ -30,6 +30,7 @@ public:
      */
     Q_INVOKABLE void openMenu(const TaskManager::Actions &modelActions, const QModelIndex &index);
     Q_INVOKABLE void addQuickLauncher(const QString &desktopFile, int order);
+    Q_INVOKABLE void launch(const QModelIndex &index);
 
     QScreen *screen() const;
     void setScreen(QScreen *screen);

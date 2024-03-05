@@ -137,8 +137,12 @@ ListView {
 
                 onClicked: {
                     if (mouse.button === Qt.RightButton) {
-                        proxyModel.openMenu(model.Actions, visualModel.model.index(index, 0));
+                        proxyModel.openMenu(model.Actions, visualModel.model.index(model.index, 0));
                     } else {
+                        if (CurrentWinIdList.length === 0) {
+                            visualModel.model.launch(visualModel.model.index(model.index, 0));
+                            return;
+                        }
                         var index = -1;
                         if (CurrentWinIdList.length === 1) {
                             index = 0;
