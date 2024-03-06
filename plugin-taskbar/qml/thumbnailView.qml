@@ -25,7 +25,7 @@ import QtQml 2.12
 import QtQuick.Window 2.12
 import QtQuick.Controls 2.5
 import org.ukui.panel.items 1.0
-import org.ukui.windowThumbnail 1.0
+import org.ukui.panel.windowThumbnail 1.0
 
 Rectangle {
     id: root

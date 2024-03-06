@@ -105,7 +105,7 @@ endif()
 add_library(${PROJECT_NAME} SHARED ${PLUGIN_SRCS})
 
 
-set(PLUGIN_IMPORT_URI "org.ukui.windowThumbnail")
+set(PLUGIN_IMPORT_URI "org.ukui.panel.windowThumbnail")
 target_compile_definitions(${PROJECT_NAME} PRIVATE PLUGIN_IMPORT_URI="${PLUGIN_IMPORT_URI}")
 
 target_link_libraries(${PROJECT_NAME}
@@ -123,7 +123,7 @@ target_link_libraries(${PROJECT_NAME}
         KF5::WindowSystem
     )
 
-set(PLUGIN_INSTALL_PATH "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt5/qml/org/ukui/windowThumbnail")
+set(PLUGIN_INSTALL_PATH "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt5/qml/org/ukui/panel/windowThumbnail")
 install(DIRECTORY "qml" DESTINATION "${PLUGIN_INSTALL_PATH}")
 install(FILES qmldir DESTINATION ${PLUGIN_INSTALL_PATH})
 install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION ${PLUGIN_INSTALL_PATH})

@@ -1,5 +1,5 @@
 import QtQuick 2.12
-import org.ukui.windowThumbnail 1.0
+import org.ukui.panel.windowThumbnail 1.0
 
 Item {
     id: thumbnailSourceItem
@@ -13,10 +13,6 @@ Item {
     WindowThumbnailMprisModel {
         id: mprisModel
         winID: thumbnailSourceItem.winId
-    }
-
-    Component.onCompleted: {
-        console.debug('===============', thumbnailSourceItem.winUuid)
     }
 
     Loader {

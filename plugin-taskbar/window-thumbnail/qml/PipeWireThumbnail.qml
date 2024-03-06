@@ -6,7 +6,7 @@
 */
 
 import QtQuick.Window 2.12
-import org.ukui.windowThumbnail 1.0
+import org.ukui.panel.windowThumbnail 1.0
 
 PipeWireSourceItem {
     id: pipewiresourceItem

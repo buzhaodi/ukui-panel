@@ -2,7 +2,7 @@ import QtQuick 2.12
 import QtQuick.Layouts 1.12
 import QtQuick.Controls 2.12
 import org.ukui.panel.items 1.0
-import org.ukui.windowThumbnail 1.0
+import org.ukui.panel.windowThumbnail 1.0
 
 ListView {
     id: mprisView
