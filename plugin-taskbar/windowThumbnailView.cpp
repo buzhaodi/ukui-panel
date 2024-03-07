@@ -110,17 +110,22 @@ bool ThumbnailView::viewVisible() const
 void ThumbnailView::setViewVisible(const bool &viewVisible)
 {
     m_viewShow = viewVisible;
+    Q_EMIT viewVisibleChanged(viewVisible);
 
     if (!m_menuVisible && !m_viewShow && !geometry().contains(QCursor::pos())) {
         KWindowEffects::enableBlurBehind(this->winId(), false, QRegion());
+        if (!m_widToUuid.isEmpty()) {
+            m_widToUuid.clear();
+        }
         hideThumbnail();
     } else {
         updataWindowRegion();
         KWindowEffects::enableBlurBehind(this->winId(), true, m_windowRegion);
         kdk::WindowManager::setGeometry(this, QRect(m_viewPoint, QSize(width(), height())));
+        kdk::WindowManager::setSkipTaskBar(this, true);
+        kdk::WindowManager::setSkipSwitcher(this, true);
         show();
     }
-    Q_EMIT viewVisibleChanged(viewVisible);
 }
 
 bool ThumbnailView::menuVisible() const
@@ -480,6 +485,9 @@ void ThumbnailView::openMenu(const QVariant &winId)
 
 void ThumbnailView::setWidToUuidMap(QMap<QVariant, QVariant> map)
 {
+    if (!m_widToUuid.isEmpty()) {
+        m_widToUuid.clear();
+    }
     m_widToUuid = map;
 }
 
