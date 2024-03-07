@@ -79,9 +79,9 @@ void DiscardGlxPixmapRunnable::run()
 #endif //HAVE_GLX
 
 #if HAVE_EGL
-class DiscardEglPixmapRunnable : public QRunnable {
+class XDiscardEglPixmapRunnable : public QRunnable {
 public:
-    DiscardEglPixmapRunnable(
+    XDiscardEglPixmapRunnable(
         uint,
         QFunctionPointer,
         EGLImageKHR
@@ -93,14 +93,14 @@ private:
     EGLImageKHR m_image;
 };
 
-DiscardEglPixmapRunnable::DiscardEglPixmapRunnable(uint texture, QFunctionPointer deleteFunction, EGLImageKHR image)
+XDiscardEglPixmapRunnable::XDiscardEglPixmapRunnable(uint texture, QFunctionPointer deleteFunction, EGLImageKHR image)
     : QRunnable(),
     m_texture(texture),
     m_eglDestroyImageKHR(deleteFunction),
     m_image(image)
 {}
 
-void DiscardEglPixmapRunnable::run()
+void XDiscardEglPixmapRunnable::run()
 {
     if (m_image != EGL_NO_IMAGE_KHR) {
         ((eglDestroyImageKHR_func)(m_eglDestroyImageKHR))(eglGetCurrentDisplay(), m_image);
@@ -262,7 +262,7 @@ void DiscardEglPixmapRunnable::run()
 #endif
 #if HAVE_EGL
     if (m_image != EGL_NO_IMAGE_KHR) {
-        window()->scheduleRenderJob(new DiscardEglPixmapRunnable(m_texture,
+        window()->scheduleRenderJob(new XDiscardEglPixmapRunnable(m_texture,
                                                         m_eglDestroyImageKHR,
                                                         m_image),
                                                         m_renderStage);
