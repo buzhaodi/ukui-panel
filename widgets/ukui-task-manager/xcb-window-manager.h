@@ -23,11 +23,24 @@
 #include "abstract-window-manager.h"
 #include <netwm_def.h>
 #include <QIcon>
+#include <QHash>
+
 class XcbWindowManager: public AbstractWindowManager
 {
     Q_OBJECT
 public:
-    XcbWindowManager(QObject *parent = nullptr);
+    /**
+     * 需要缓存的窗口属性
+     */
+    enum WindowProperty{
+        SkipTaskbar,
+        DemandsAttention,
+        OnAllDesktops,
+        OnCurrentDesktop
+    };
+
+    Q_ENUM(WindowProperty)
+    explicit XcbWindowManager(QObject *parent = nullptr);
     ~XcbWindowManager();
 
     QStringList windows() override;
@@ -59,7 +72,10 @@ public:
     QRect geometry(const QString& wid) override;
 
 private:
+    void windowAddedProxy(WId wid);
     void windowChangedProxy(WId wid, NET::Properties prop1, NET::Properties2 prop2);
+    QHash<WId, QHash<WindowProperty, QVariant>> m_windowProperties;
+
 };
 
 

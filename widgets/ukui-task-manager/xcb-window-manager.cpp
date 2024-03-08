@@ -26,11 +26,10 @@
 
 XcbWindowManager::XcbWindowManager(QObject *parent): AbstractWindowManager(parent)
 {
-    connect(KWindowSystem::self(), &KWindowSystem::windowAdded, this, [=](WId wid){
-        Q_EMIT windowAdded(QString::number(wid));
-    });
+    connect(KWindowSystem::self(), &KWindowSystem::windowAdded, this, &XcbWindowManager::windowAddedProxy);
 
     connect(KWindowSystem::self(), &KWindowSystem::windowRemoved, this, [=](WId wid){
+        m_windowProperties.remove(wid);
         Q_EMIT windowRemoved(QString::number(wid));
     });
     connect(KWindowSystem::self(), &KWindowSystem::currentDesktopChanged, this, &AbstractWindowManager::currentDesktopChanged);
@@ -180,10 +179,17 @@ void XcbWindowManager::windowChangedProxy(WId wid, NET::Properties prop1, NET::P
     if (prop1 == 0 && !(prop2 & (NET::WM2Activities | NET::WM2TransientFor))) {
         return;
     }
-
-    if(prop1.testFlag(NET::WMState)) {
+    const KWindowInfo info(wid,prop1,prop2);
+    if(prop1.testFlag(NET::WMState) && info.valid()) {
+        if(!info.hasState(NET::State::SkipTaskbar) && m_windowProperties.value(wid).value(SkipTaskbar).toBool()) {
+            Q_EMIT skipTaskbarChanged(QString::number(wid));
+        }
+        if(!info.hasState(NET::State::DemandsAttention) && m_windowProperties.value(wid).value(DemandsAttention).toBool()) {
+            Q_EMIT demandsAttentionChanged(QString::number(wid));
+        }
         Q_EMIT windowStateChanged(QString::number(wid));
     }
+
 
     if(prop1.testFlag(NET::WMIcon)) {
         Q_EMIT iconChanged(QString::number(wid));
@@ -193,8 +199,12 @@ void XcbWindowManager::windowChangedProxy(WId wid, NET::Properties prop1, NET::P
         Q_EMIT titleChanged(QString::number(wid));
     }
     if(prop1.testFlag(NET::WMDesktop)) {
-        Q_EMIT windowDesktopChanged(QString::number(wid));
-        Q_EMIT onAllDesktopsChanged(QString::number(wid));
+        if(!info.isOnCurrentDesktop() && m_windowProperties.value(wid).value(OnCurrentDesktop).toBool()) {
+            Q_EMIT windowDesktopChanged(QString::number(wid));
+        }
+        if(!info.onAllDesktops() && m_windowProperties.value(wid).value(OnAllDesktops).toBool()) {
+            Q_EMIT onAllDesktopsChanged(QString::number(wid));
+        }
     }
     if(prop1.testFlag(NET::WMGeometry)) {
         Q_EMIT geometryChanged(QString::number(wid));
@@ -235,6 +245,17 @@ QRect XcbWindowManager::geometry(const QString &wid)
         return winfo.geometry();
     }
     return {};
+}
+
+void XcbWindowManager::windowAddedProxy(WId wid)
+{
+    QHash<WindowProperty, QVariant> properties;
+    const KWindowInfo winfo(wid, NET::WMState | NET::WMDesktop);
+    properties.insert(WindowProperty::SkipTaskbar, winfo.valid() && winfo.hasState(NET::SkipTaskbar));
+    properties.insert(WindowProperty::DemandsAttention, winfo.valid() && winfo.hasState(NET::DemandsAttention));
+    properties.insert(WindowProperty::OnAllDesktops, winfo.valid() && winfo.onAllDesktops());
+    properties.insert(WindowProperty::OnCurrentDesktop, winfo.valid() && winfo.isOnCurrentDesktop());
+    Q_EMIT windowAdded(QString::number(wid));
 }
 
 

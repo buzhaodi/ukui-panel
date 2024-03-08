@@ -248,6 +248,7 @@ void UkuiTaskManager::Private::newItem(const QString &wid)
     auto newItem = new TaskManagerItem(QStringList{wid});
     newItem->setID(desktopFile);
     newItem->init();
+
     connect(q, &UkuiTaskManager::unReadMessagesNumberUpdate, newItem, &TaskManagerItem::updateUnreadMessagesNum);
 
     QObject::connect(newItem, &TaskManagerItem::dataUpdated, q, [&, newItem](const QVector<int> &roles){
@@ -321,9 +322,6 @@ UkuiTaskManager::UkuiTaskManager(QObject *parent) : QAbstractListModel(parent), 
         d->windowRemoved(winId);
     });
     connect(WindowManager::self(), &WindowManager::skipTaskbarChanged, this, [&](const QString &winId) {
-        d->skipTaskbarChanged(winId);
-    });
-    connect(WindowManager::self(), &WindowManager::windowStateChanged, this, [&](const QString &winId) {
         d->skipTaskbarChanged(winId);
     });
     connect(WindowManager::self(), &WindowManager::activeWindowChanged, this, [&](const QString &winId){
