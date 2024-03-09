@@ -1,5 +1,16 @@
-ukui-panel (4.10.0.0-ok4.1) ; urgency=medium
+ukui-panel (4.10.0.0-ok4.2) nile; urgency=medium
 
+  * BUG:
+    #I7VKCU:【高】【wayland】【任务栏】【窗口列表】点击任务栏处已打开应用的窗口缩略图无法关闭窗口(鼠标往上移动至缩略图中、缩略图会消失 或 点击缩略图关闭按钮无法关闭)
+    #I8MGXH:【高】【窗管】【窗口标题】打开窗口A的子窗口及窗口B，点任务栏中A的图标，A无法置顶
+    #I8X533:【次要】【任务栏】【Wayland】鼠标悬浮任务栏图标，上方出现一道模糊虚线
+  * 需求：无
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Sat, 09 Mar 2024 15:41:20 +0800
+
+ukui-panel (4.10.0.0-ok4.1) nile; urgency=medium
   * BUG:
     #I8X7GF 鼠标每悬浮一次“时间与日期”，任务会增加一个关不掉的程序
     #I8XHKM 【Wayland】打开多个文件管理器，最后一个图标显示为“文件管理器
