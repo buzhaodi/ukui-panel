@@ -77,7 +77,7 @@ void StartMenuButton::mouseReleaseEvent(QMouseEvent* event)
                              "/org/ukui/menu",
                              "org.ukui.menu",
                              QDBusConnection::sessionBus());
-        iface.call("WinKeyResponse");
+        iface.asyncCall("WinKeyResponse");
     }
     QToolButton::mouseReleaseEvent(event);
 }
