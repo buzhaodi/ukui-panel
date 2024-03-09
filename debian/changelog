@@ -1,14 +1,14 @@
-ukui-panel (4.0.0.2-1) noble; urgency=medium
+ukui-panel (4.0.0.3-1) unstable; urgency=medium
 
-  * fix manpages and file permission.
+  * New upstream bugfix release.
 
- -- Mouse Zhang <sendbypython@foxmail.com>  Thu, 22 Feb 2024 16:54:39 +0800
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Sat, 09 Mar 2024 14:03:32 +0800
 
-ukui-panel (4.0.0.0-1) unstable; urgency=medium
+ukui-panel (4.0.0.2-1) unstable; urgency=medium
 
   * New upstream release.
 
- -- xibowen <xibowen@kylinos.cn>  Wed, 31 Jan 2024 15:58:14 +0800
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Sun, 25 Feb 2024 11:36:22 +0800
 
 ukui-panel (3.0.6.4-2) unstable; urgency=medium
 
