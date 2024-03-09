@@ -1,0 +1,488 @@
+From: buxiaoqing <buxiaoqing@kylinos.cn>
+Date: Sat, 9 Mar 2024 15:44:19 +0800
+Subject: chore(changelog): update changelog 4.10.0.0-ok4.2
+
+---
+ plugin-calendar/calendarbutton.cpp                 |  2 +-
+ plugin-taskbar/qml/thumbnailView.qml               |  5 +-
+ plugin-taskbar/ukuitaskbutton.cpp                  |  2 +
+ plugin-taskbar/window-thumbnail/CMakeLists.txt     |  4 +-
+ .../window-thumbnail/qml/MprisPlayerThumbnail.qml  |  2 +-
+ .../window-thumbnail/qml/PipeWireThumbnail.qml     |  7 ++-
+ .../window-thumbnail/qml/WindowThumbnail.qml       |  7 ++-
+ plugin-taskbar/window-thumbnail/qmldir             |  2 +-
+ .../window-thumbnail/x-window-thumbnail.cpp        | 10 +--
+ plugin-taskbar/windowThumbnailManager.cpp          | 42 +++++++++++++
+ plugin-taskbar/windowThumbnailManager.h            | 12 ++++
+ plugin-taskbar/windowThumbnailView.cpp             | 71 +++++++++++++++++++---
+ plugin-taskbar/windowThumbnailView.h               |  7 +++
+ 13 files changed, 149 insertions(+), 24 deletions(-)
+
+diff --git a/plugin-calendar/calendarbutton.cpp b/plugin-calendar/calendarbutton.cpp
+index 42ca346..7476950 100644
+--- a/plugin-calendar/calendarbutton.cpp
++++ b/plugin-calendar/calendarbutton.cpp
+@@ -218,7 +218,7 @@ bool CalendarButton::event(QEvent *event)
+     if (event->type() == QEvent::ToolTip) {
+         QString toolTipText = SDK2CPP(kdk_system_get_longformat_date)();
+         QHelpEvent *helpEvent = static_cast<QHelpEvent *>(event);
+-        QToolTip::showText(helpEvent->globalPos(), toolTipText);
++        QToolTip::showText(helpEvent->globalPos(), toolTipText, this);
+         return true;
+     }
+     return QWidget::event(event);
+diff --git a/plugin-taskbar/qml/thumbnailView.qml b/plugin-taskbar/qml/thumbnailView.qml
+index a7e1ce3..0b0176e 100644
+--- a/plugin-taskbar/qml/thumbnailView.qml
++++ b/plugin-taskbar/qml/thumbnailView.qml
+@@ -25,7 +25,7 @@ import QtQml 2.12
+ import QtQuick.Window 2.12
+ import QtQuick.Controls 2.5
+ import org.ukui.panel.items 1.0
+-import org.ukui.windowThumbnail 1.0
++import org.ukui.panel.windowThumbnail 1.0
+ 
+ Rectangle {
+     id: root
+@@ -45,6 +45,7 @@ Rectangle {
+ 
+         onExited: {
+             wThumbnailView.viewVisible = false;
++            wThumbnailView.hideThumbnail();
+         }
+ 
+         Component {
+@@ -111,6 +112,7 @@ Rectangle {
+                         } else {
+                             thumbnailModel.activateWindow(modelData);
+                             wThumbnailView.viewVisible = false;
++                            wThumbnailView.hideThumbnail();
+                         }
+                         windowView.paletteRole = PaletteRole.Window
+                         closeButton.visible = false;
+@@ -201,6 +203,7 @@ Rectangle {
+                             Layout.fillWidth: true
+                             Layout.fillHeight: true
+                             winId: windowView.isList ? "" : Number.parseInt(modelData)
++                            winUuid: wThumbnailView.viewVisible ? (windowView.isList ? "" : String(wThumbnailView.getUuidFromWid(modelData))) : ""
+                             visible: !windowView.isList
+                         }
+                     } //ColumnLayout
+diff --git a/plugin-taskbar/ukuitaskbutton.cpp b/plugin-taskbar/ukuitaskbutton.cpp
+index 0ebafe0..c4f7038 100644
+--- a/plugin-taskbar/ukuitaskbutton.cpp
++++ b/plugin-taskbar/ukuitaskbutton.cpp
+@@ -97,6 +97,8 @@ UKUITaskButton::UKUITaskButton(const WindowId window, const QString desktopFile,
+     connect(m_timer, &QTimer::timeout, this, &UKUITaskButton::timeToEmit);
+ 
+     connect(KWindowSystem::self(), static_cast<void (KWindowSystem::*)(WId, NET::Properties, NET::Properties2)>(&KWindowSystem::windowChanged), this, &UKUITaskButton::onWindowChanged);
++    connect(kdk::WindowManager::self(), &WindowManager::titleChanged, this, &UKUITaskButton::updateCaption);
++    connect(kdk::WindowManager::self(), &WindowManager::iconChanged, this, &UKUITaskButton::updateIcon);
+ 
+     m_hightlightAnimation = new QPropertyAnimation(this, "opacity");
+     m_hightlightAnimation->setDuration(2000);
+diff --git a/plugin-taskbar/window-thumbnail/CMakeLists.txt b/plugin-taskbar/window-thumbnail/CMakeLists.txt
+index 7ddfa05..ce9893a 100644
+--- a/plugin-taskbar/window-thumbnail/CMakeLists.txt
++++ b/plugin-taskbar/window-thumbnail/CMakeLists.txt
+@@ -105,7 +105,7 @@ endif()
+ add_library(${PROJECT_NAME} SHARED ${PLUGIN_SRCS})
+ 
+ 
+-set(PLUGIN_IMPORT_URI "org.ukui.windowThumbnail")
++set(PLUGIN_IMPORT_URI "org.ukui.panel.windowThumbnail")
+ target_compile_definitions(${PROJECT_NAME} PRIVATE PLUGIN_IMPORT_URI="${PLUGIN_IMPORT_URI}")
+ 
+ target_link_libraries(${PROJECT_NAME}
+@@ -123,7 +123,7 @@ target_link_libraries(${PROJECT_NAME}
+         KF5::WindowSystem
+     )
+ 
+-set(PLUGIN_INSTALL_PATH "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt5/qml/org/ukui/windowThumbnail")
++set(PLUGIN_INSTALL_PATH "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt5/qml/org/ukui/panel/windowThumbnail")
+ install(DIRECTORY "qml" DESTINATION "${PLUGIN_INSTALL_PATH}")
+ install(FILES qmldir DESTINATION ${PLUGIN_INSTALL_PATH})
+ install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION ${PLUGIN_INSTALL_PATH})
+diff --git a/plugin-taskbar/window-thumbnail/qml/MprisPlayerThumbnail.qml b/plugin-taskbar/window-thumbnail/qml/MprisPlayerThumbnail.qml
+index 4fce379..962619d 100644
+--- a/plugin-taskbar/window-thumbnail/qml/MprisPlayerThumbnail.qml
++++ b/plugin-taskbar/window-thumbnail/qml/MprisPlayerThumbnail.qml
+@@ -2,7 +2,7 @@ import QtQuick 2.12
+ import QtQuick.Layouts 1.12
+ import QtQuick.Controls 2.12
+ import org.ukui.panel.items 1.0
+-import org.ukui.windowThumbnail 1.0
++import org.ukui.panel.windowThumbnail 1.0
+ 
+ ListView {
+     id: mprisView
+diff --git a/plugin-taskbar/window-thumbnail/qml/PipeWireThumbnail.qml b/plugin-taskbar/window-thumbnail/qml/PipeWireThumbnail.qml
+index edb221c..6026130 100644
+--- a/plugin-taskbar/window-thumbnail/qml/PipeWireThumbnail.qml
++++ b/plugin-taskbar/window-thumbnail/qml/PipeWireThumbnail.qml
+@@ -6,9 +6,12 @@
+ */
+ 
+ import QtQuick.Window 2.12
+-import org.ukui.windowThumbnail 1.0
++import org.ukui.panel.windowThumbnail 1.0
+ 
+ PipeWireSourceItem {
++    id: pipewiresourceItem
++    property string winUuid
++
+     visible: waylandItem.nodeId > 0
+     nodeId: waylandItem.nodeId
+ 
+@@ -16,6 +19,6 @@ PipeWireSourceItem {
+ 
+     ScreenCastingRequest {
+         id: waylandItem
+-        uuid: {thumbnailSourceItem.winId}
++        uuid: pipewiresourceItem.winUuid;
+     }
+ }
+diff --git a/plugin-taskbar/window-thumbnail/qml/WindowThumbnail.qml b/plugin-taskbar/window-thumbnail/qml/WindowThumbnail.qml
+index 8387a8b..663d52e 100644
+--- a/plugin-taskbar/window-thumbnail/qml/WindowThumbnail.qml
++++ b/plugin-taskbar/window-thumbnail/qml/WindowThumbnail.qml
+@@ -1,11 +1,12 @@
+ import QtQuick 2.12
+-import org.ukui.windowThumbnail 1.0
++import org.ukui.panel.windowThumbnail 1.0
+ 
+ Item {
+     id: thumbnailSourceItem
+     clip: true
+ 
+     property var winId
++    property string winUuid
+     property string desktopEntry: ""
+     property alias thumbnailMprisModel: mprisModel
+ 
+@@ -38,7 +39,9 @@ Item {
+         }
+          Component {
+              id: piperWireThumbnailComponent
+-             PipeWireThumbnail { }
++             PipeWireThumbnail {
++                winUuid: thumbnailSourceItem.winUuid
++             }
+          }
+         Component {
+             id: mprisPlayerComponent
+diff --git a/plugin-taskbar/window-thumbnail/qmldir b/plugin-taskbar/window-thumbnail/qmldir
+index 53e3d7f..a804204 100644
+--- a/plugin-taskbar/window-thumbnail/qmldir
++++ b/plugin-taskbar/window-thumbnail/qmldir
+@@ -1,3 +1,3 @@
+-module org.ukui.windowThumbnail
++module org.ukui.panel.windowThumbnail
+ plugin ukui-window-thumbnail
+ WindowThumbnail 1.0 qml/WindowThumbnail.qml
+diff --git a/plugin-taskbar/window-thumbnail/x-window-thumbnail.cpp b/plugin-taskbar/window-thumbnail/x-window-thumbnail.cpp
+index c9a5da4..df45ab1 100644
+--- a/plugin-taskbar/window-thumbnail/x-window-thumbnail.cpp
++++ b/plugin-taskbar/window-thumbnail/x-window-thumbnail.cpp
+@@ -79,9 +79,9 @@ void DiscardGlxPixmapRunnable::run()
+ #endif //HAVE_GLX
+ 
+ #if HAVE_EGL
+-class DiscardEglPixmapRunnable : public QRunnable {
++class XDiscardEglPixmapRunnable : public QRunnable {
+ public:
+-    DiscardEglPixmapRunnable(
++    XDiscardEglPixmapRunnable(
+         uint,
+         QFunctionPointer,
+         EGLImageKHR
+@@ -93,14 +93,14 @@ private:
+     EGLImageKHR m_image;
+ };
+ 
+-DiscardEglPixmapRunnable::DiscardEglPixmapRunnable(uint texture, QFunctionPointer deleteFunction, EGLImageKHR image)
++XDiscardEglPixmapRunnable::XDiscardEglPixmapRunnable(uint texture, QFunctionPointer deleteFunction, EGLImageKHR image)
+     : QRunnable(),
+     m_texture(texture),
+     m_eglDestroyImageKHR(deleteFunction),
+     m_image(image)
+ {}
+ 
+-void DiscardEglPixmapRunnable::run()
++void XDiscardEglPixmapRunnable::run()
+ {
+     if (m_image != EGL_NO_IMAGE_KHR) {
+         ((eglDestroyImageKHR_func)(m_eglDestroyImageKHR))(eglGetCurrentDisplay(), m_image);
+@@ -262,7 +262,7 @@ void DiscardEglPixmapRunnable::run()
+ #endif
+ #if HAVE_EGL
+     if (m_image != EGL_NO_IMAGE_KHR) {
+-        window()->scheduleRenderJob(new DiscardEglPixmapRunnable(m_texture,
++        window()->scheduleRenderJob(new XDiscardEglPixmapRunnable(m_texture,
+                                                         m_eglDestroyImageKHR,
+                                                         m_image),
+                                                         m_renderStage);
+diff --git a/plugin-taskbar/windowThumbnailManager.cpp b/plugin-taskbar/windowThumbnailManager.cpp
+index 416889c..202bb92 100644
+--- a/plugin-taskbar/windowThumbnailManager.cpp
++++ b/plugin-taskbar/windowThumbnailManager.cpp
+@@ -36,6 +36,8 @@ WindowThumbnailManager::WindowThumbnailManager(QObject *parent)
+     connect(kdk::WindowManager::self(), &WindowManager::currentDesktopChanged, this, [&](){
+         hide("");
+     });
++
++    initWaylandSource();
+ }
+ 
+ WindowThumbnailManager::~WindowThumbnailManager()
+@@ -64,6 +66,7 @@ void WindowThumbnailManager::show(QList<WindowId> winIdList, QString groupName,
+     ThumbnailModel::instance()->clear();
+     ThumbnailModel::instance()->setModelData(winIdList, groupName);
+ 
++    m_view->setWidToUuidMap(getCurrentWidToUuidMap());
+     m_view->setShowHorizontalView(isHorizontalPanel());
+     m_view->setViewModel(winIdList);
+     m_view->setViewPosition(m_panelPosition, m_panelSize, m_x, m_y);
+@@ -84,3 +87,42 @@ bool WindowThumbnailManager::isHorizontalPanel()
+ {
+     return m_panelPosition == PanelPositionType::Bottom || m_panelPosition == PanelPositionType::Top;
+ }
++
++void WindowThumbnailManager::initWaylandSource()
++{
++    m_widToUuid.clear();
++    m_connection = KWayland::Client::ConnectionThread::fromApplication(this);
++
++    if (!m_connection) {
++        return;
++    }
++
++    m_registry = new KWayland::Client::Registry(this);
++    m_registry->create(m_connection);
++    QObject::connect(m_registry, &KWayland::Client::Registry::plasmaWindowManagementAnnounced,
++                     [this](quint32 name, quint32 version) {
++        m_windowManagement = m_registry->createPlasmaWindowManagement(name, version, this);
++        connect(m_windowManagement, &KWayland::Client::PlasmaWindowManagement::windowCreated, this, [this](KWayland::Client::PlasmaWindow *w) {
++            m_widToUuid.insert(w->internalId(), w->uuid());
++        });
++    });
++
++    connect(kdk::WindowManager::self(), &WindowManager::windowRemoved, this, [=](QVariant winId) {
++        m_widToUuid.remove(winId);
++    });
++
++    m_registry->setup();
++    m_connection->roundtrip();
++}
++
++QMap<QVariant, QVariant> WindowThumbnailManager::getCurrentWidToUuidMap() const
++{
++    if (m_winIdList.isEmpty()) {
++        return QMap<QVariant, QVariant>();
++    }
++    QMap<QVariant, QVariant> widToUuidMap;
++    for(auto const winId : m_winIdList) {
++        widToUuidMap.insert(winId, m_widToUuid[winId]);
++    }
++    return widToUuidMap;
++}
+diff --git a/plugin-taskbar/windowThumbnailManager.h b/plugin-taskbar/windowThumbnailManager.h
+index 991488a..51aa342 100644
+--- a/plugin-taskbar/windowThumbnailManager.h
++++ b/plugin-taskbar/windowThumbnailManager.h
+@@ -22,6 +22,10 @@
+ 
+ #ifndef WINDOWTHUMBNAILMANAGER_H
+ #define WINDOWTHUMBNAILMANAGER_H
++
++#include <KWayland/Client/plasmawindowmanagement.h>
++#include <KWayland/Client/registry.h>
++#include <KWayland/Client/connection_thread.h>
+ #include "ukuitaskgroup.h"
+ #include <windowmanager/windowmanager.h>
+ #include "windowThumbnailView.h"
+@@ -41,6 +45,9 @@ public:
+ 
+ private:
+     bool isHorizontalPanel();
++    void initWaylandSource();
++    QMap<QVariant, QVariant> getCurrentWidToUuidMap() const;
++
+     QList<WindowId> m_winIdList;
+     QString m_groupName;
+     ThumbnailView *m_view;
+@@ -48,6 +55,11 @@ private:
+     int m_panelSize = 24;
+     int m_x = 0;
+     int m_y = 0;
++
++    KWayland::Client::Registry *m_registry = nullptr;
++    KWayland::Client::PlasmaWindowManagement *m_windowManagement = nullptr;
++    KWayland::Client::ConnectionThread *m_connection = nullptr;
++    QMap<QVariant, QVariant> m_widToUuid;
+ };
+ 
+ #endif //WINDOWTHUMBNAILMANAGER_H
+diff --git a/plugin-taskbar/windowThumbnailView.cpp b/plugin-taskbar/windowThumbnailView.cpp
+index 5482b10..0cb4f0d 100644
+--- a/plugin-taskbar/windowThumbnailView.cpp
++++ b/plugin-taskbar/windowThumbnailView.cpp
+@@ -110,19 +110,22 @@ bool ThumbnailView::viewVisible() const
+ void ThumbnailView::setViewVisible(const bool &viewVisible)
+ {
+     m_viewShow = viewVisible;
++    Q_EMIT viewVisibleChanged(viewVisible);
+ 
+     if (!m_menuVisible && !m_viewShow && !geometry().contains(QCursor::pos())) {
+         KWindowEffects::enableBlurBehind(this->winId(), false, QRegion());
+-        hide();
+-        sendCloseSigToKWin();
+-        m_viewModel.clear();
+-        setViewModel(m_viewModel);  //clear qml listview.model
++        if (!m_widToUuid.isEmpty()) {
++            m_widToUuid.clear();
++        }
++        hideThumbnail();
+     } else {
+         updataWindowRegion();
+         KWindowEffects::enableBlurBehind(this->winId(), true, m_windowRegion);
++        kdk::WindowManager::setGeometry(this, QRect(m_viewPoint, QSize(width(), height())));
++        kdk::WindowManager::setSkipTaskBar(this, true);
++        kdk::WindowManager::setSkipSwitcher(this, true);
+         show();
+     }
+-    Q_EMIT viewVisibleChanged(viewVisible);
+ }
+ 
+ bool ThumbnailView::menuVisible() const
+@@ -181,7 +184,11 @@ QSize ThumbnailView::windowSize(const int &index)
+     if (windowsSize.count() == 0) {
+         return {QSize(1, 1)};
+     }
+-    return windowsSize[index];
++    if (index < windowsSize.size()) {
++        return windowsSize[index];
++    } else {
++        return QSize(0, 0);
++    }
+ }
+ 
+ void ThumbnailView::updateMprisWindowSize(const int index, int width, int height)
+@@ -213,10 +220,32 @@ void ThumbnailView::sendCloseSigToKWin()
+     QDBusConnection::sessionBus().send(message);
+ }
+ 
++void ThumbnailView::hideThumbnail()
++{
++    hide();
++    sendCloseSigToKWin();
++    m_viewModel.clear();
++    setViewModel(m_viewModel);  //clear qml listview.model
++}
++
+ QVector<QSize> ThumbnailView::calculateWindowsSize(const QList<QVariant> &model)
+ {
+-    m_totalLenth = 0;
+     QVector<QSize> windowsSize;
++    m_totalLenth = 0;
++
++    if (qApp->platformName().contains("wayland")) {
++        for (const QVariant win : model) {
++            if (isShowHorizontalView()) {
++                m_totalLenth += MARGIN + NORMAL_WIDTH;
++            } else {
++                m_totalLenth += MARGIN + NORMAL_HEIGHT;
++            }
++            windowsSize.append(QSize(NORMAL_WIDTH, NORMAL_HEIGHT));
++        }
++        m_winSizeVector = windowsSize;
++        return windowsSize;
++    }
++
+ 
+     for (const QVariant win : model) {
+         KWindowInfo info(win.toUInt(), NET::WMGeometry | NET::WMName);
+@@ -310,7 +339,7 @@ void ThumbnailView::setViewPosition(PanelPositionType position, int panelSize, i
+         viewHeight = m_isShowList ? m_totalLenth : NORMAL_HEIGHT;
+         x = x - (float)viewWidth / 2;
+         x = x < margin ? margin : x;
+-        y = rect.height() - margin - panelSize - viewHeight;
++        y = rect.y() + rect.height() - margin - panelSize - viewHeight;
+         break;
+     case PanelPositionType::Left:
+         x = x + margin + panelSize;
+@@ -319,7 +348,7 @@ void ThumbnailView::setViewPosition(PanelPositionType position, int panelSize, i
+         break;
+     case PanelPositionType::Right:
+         viewWidth = m_isShowList ? LIST_WIDTH : NORMAL_WIDTH;
+-        x = rect.width() - margin - panelSize - viewWidth;
++        x = rect.x() + rect.width() - margin - panelSize - viewWidth;
+         y = y - (float)m_totalLenth / 2;
+         y = y < margin ? margin : y;
+         break;
+@@ -453,3 +482,27 @@ void ThumbnailView::openMenu(const QVariant &winId)
+         setViewVisible(geometry().contains(QCursor::pos()));
+     });
+ }
++
++void ThumbnailView::setWidToUuidMap(QMap<QVariant, QVariant> map)
++{
++    if (!m_widToUuid.isEmpty()) {
++        m_widToUuid.clear();
++    }
++    m_widToUuid = map;
++}
++
++QUuid ThumbnailView::getUuidFromWid(QVariant winId)
++{
++    if (m_widToUuid.isEmpty()) {
++        return "";
++    }
++    QVariant uuid = m_widToUuid.value(winId);
++    if (uuid != "") {
++        qDebug() << __func__ << "Window winId is :" << winId;
++        qDebug() << __func__ <<"Window uuid is :" << uuid;
++        return uuid.toUuid();
++    } else {
++        qDebug() << "Can't get window uuid from winId" << winId;
++        return "";
++    }
++}
+diff --git a/plugin-taskbar/windowThumbnailView.h b/plugin-taskbar/windowThumbnailView.h
+index c6c9252..8648520 100644
+--- a/plugin-taskbar/windowThumbnailView.h
++++ b/plugin-taskbar/windowThumbnailView.h
+@@ -26,6 +26,8 @@
+ #include <QQuickView>
+ #include <QWindow>
+ #include <QGSettings>
++#include <QMap>
++#include <QUuid>
+ 
+ #include "windowThumbnailModel.h"
+ 
+@@ -71,12 +73,16 @@ public:
+     Q_INVOKABLE void updateMprisWindowSize(const int index, int width, int height);
+     Q_INVOKABLE void sendSigToKwin(const QVariant &winId);
+     Q_INVOKABLE void sendCloseSigToKWin();
++    Q_INVOKABLE void hideThumbnail();
+     /**
+      * @brief 右键菜单
+      * @param winId
+      */
+     Q_INVOKABLE void openMenu(const QVariant &winId);
+ 
++    void setWidToUuidMap(QMap<QVariant, QVariant> map);
++    Q_INVOKABLE QUuid getUuidFromWid(QVariant winId);
++
+ protected:
+     bool event(QEvent *event);
+ 
+@@ -100,6 +106,7 @@ private:
+     bool m_mprisFlag = false;
+ 
+     std::unique_ptr<QGSettings> m_styleGsettings;
++    QMap<QVariant, QVariant> m_widToUuid;
+ 
+ Q_SIGNALS:
+     void viewVisibleChanged(bool viewVisible);
