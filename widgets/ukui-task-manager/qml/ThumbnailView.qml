@@ -81,7 +81,7 @@ MouseArea {
                     Layout.maximumHeight: 32
                     visible: windowThumbnail.thumbnailMprisModel.count <= 0
 
-                    ThemeIcon {
+                    Icon {
                         Layout.preferredHeight: 32
                         Layout.preferredWidth: 32
                         source: taskModel.windowIcon(modelData)

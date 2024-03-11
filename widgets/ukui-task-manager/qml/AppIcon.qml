@@ -1,17 +1,18 @@
 import QtQuick 2.12
 import QtQuick.Layouts 1.12
-import org.ukui.quick.items 1.0 as Items
+import org.ukui.quick.items 1.0 as UkuiItems
+import org.ukui.quick.platform 1.0 as Platform
 
 Item {
     property alias appIcon: icon
     property alias appBackgroud: backgroud
 
-    Items.StyleBackground {
+    UkuiItems.StyleBackground {
         id: backgroud
         anchors.fill: parent
         anchors.margins: 2
         useStyleTransparency: false
-        paletteRole: Items.Theme.BrightText
+        paletteRole: Platform.Theme.BrightText
         radius: 8
 
         Rectangle {
@@ -31,7 +32,7 @@ Item {
             }
         }
 
-        Items.ThemeIcon {
+        UkuiItems.Icon {
             id: icon
             anchors.margins: 4
             anchors.fill: parent
@@ -40,7 +41,7 @@ Item {
             }
         }
     }
-    Items.StyleBackground {
+    UkuiItems.StyleBackground {
         height: 4
         width: Math.min(currentWinIdList.length * 8, 16)
         radius: 2
@@ -48,7 +49,7 @@ Item {
         anchors.verticalCenter: backgroud.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         useStyleTransparency: false
-        paletteRole: hasActiveWindow? Items.Theme.Highlight : Items.Theme.BrightText
+        paletteRole: hasActiveWindow? Platform.Theme.Highlight : Platform.Theme.BrightText
         alpha: hasActiveWindow? 1 : 0.3
         Behavior on width {
             NumberAnimation { duration: 200 }

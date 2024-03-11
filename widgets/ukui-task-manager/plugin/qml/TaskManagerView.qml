@@ -35,7 +35,7 @@ ListView {
     property bool isBusy: false
     property int itemSize: (orientation == ListView.Horizontal) ? height : width
     property var screen
-    spacing: 8
+    spacing: 4
 
     interactive: false
 

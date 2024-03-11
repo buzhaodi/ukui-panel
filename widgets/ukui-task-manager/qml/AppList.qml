@@ -22,7 +22,7 @@
 import QtQuick 2.12
 import QtQml.Models 2.15
 import QtQuick.Layouts 1.12
-import org.ukui.quick.items 1.0 as Items
+import org.ukui.quick.items 1.0 as UkuiItems
 import org.ukui.quick.platform 1.0 as Platform
 import org.ukui.panel.taskManager 1.0 as UkuiTaskManager
 
@@ -65,7 +65,7 @@ Item {
                acceptedButtons: Qt.NoButton
                 hoverEnabled: true
             }
-            Items.StyleBackground {
+            UkuiItems.StyleBackground {
                 id: visualDelegate
                 width: viewLayout.width
                 height: root.itemSize
@@ -149,7 +149,7 @@ Item {
                     onChildrenRectChanged: width = childrenRect.width
                     z: 1
 
-                    Items.ThemeIcon {
+                    UkuiItems.Icon {
                         id: themeicon
                         Layout.margins: 4
                         Layout.preferredWidth: height
@@ -162,7 +162,7 @@ Item {
                         }
                     }
 
-                    Items.StyleText {
+                    UkuiItems.StyleText {
                         id: text
                         Layout.preferredWidth: implicitWidth
                         Layout.maximumWidth: 192

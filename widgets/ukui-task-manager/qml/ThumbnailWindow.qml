@@ -1,4 +1,4 @@
-/*
+﻿/*
  *
  *  Copyright (C) 2023, KylinSoft Co., Ltd.
  *
@@ -24,8 +24,8 @@ import QtQuick.Layouts 1.15
 import QtQuick.Controls 2.15
 
 import org.ukui.quick.items 1.0
-import org.ukui.quick.platform 1.0
 import org.ukui.windowThumbnail 1.0
+import org.ukui.quick.platform 1.0 as Platform
 import org.ukui.panel.taskManager 1.0 as UkuiTaskManager
 
 ContentWindow {
@@ -49,7 +49,7 @@ ContentWindow {
             onTriggered: {
                 itemVisible = true;
                 thumbnailView.show()
-                baseMouseArea.determineHeight();
+                listViewBase.determineHeight();
             }
         }
         Timer {
@@ -62,47 +62,51 @@ ContentWindow {
             }
         }
 
-
-        function determineHeight() {
-            var totalWidth = 0;
-            var thumbnailHeight = 144;
-            for (var i = 0; i < currentWinIdList.length; i ++) {
-                var itemGeometry = UkuiTaskManager.WindowManager.geometry(currentWinIdList[i]);
-                totalWidth = totalWidth + (itemGeometry.width * (thumbnailHeight / itemGeometry.height));
-            }
-
-            if ((thumbnailView.screen.geometry.width - 16 - layoutSpacing*2*listView.count - 6*(listView.count-1)) < totalWidth) {
-                thumbnailHeight = thumbnailHeight * (thumbnailView.screen.geometry.width - 16 - layoutSpacing*2*listView.count - 6*(listView.count-1)) / totalWidth;
-            }
-
-            var listPreHeight = thumbnailHeight + 48;
-            if (listPreHeight < 124) {
-                listView.state = "list";
-                listView.isList = true;
-                return;
-            } else {
-                listView.preChildrenHeight = listPreHeight;
-                listView.state = "thumbnail";
-                listView.isList = false;
-            }
-        }
-
         StyleBackground {
             id: listViewBase
-            paletteRole: Theme.Base
+            paletteRole: Platform.Theme.Base
             useStyleTransparency: false
+
+            function determineHeight() {
+                var totalWidth = 0;
+                var thumbnailHeight = 144;
+                if (!currentWinIdList) {
+                    return;
+                }
+
+                for (var i = 0; i < currentWinIdList.length; i++) {
+                    var itemGeometry = UkuiTaskManager.WindowManager.geometry(currentWinIdList[i]);
+                    totalWidth = totalWidth + (itemGeometry.width * (thumbnailHeight / itemGeometry.height));
+                }
+
+                if ((thumbnailView.screen.geometry.width - 16 - layoutSpacing * 2 * listView.count - 6 * (listView.count - 1)) < totalWidth) {
+                    thumbnailHeight = thumbnailHeight * (thumbnailView.screen.geometry.width - 16 - layoutSpacing * 2 * listView.count - 6 * (listView.count - 1)) / totalWidth;
+                }
+
+                var listPreHeight = thumbnailHeight + 48;
+                if (listPreHeight < 124) {
+                    listView.state = "list";
+                    listView.isList = true;
+                    return;
+                } else {
+                    listView.preChildrenHeight = listPreHeight;
+                    listView.state = "thumbnail";
+                    listView.isList = false;
+                }
+            }
 
             ListView {
                 id: listView
                 property bool isList
                 property int preChildrenHeight
                 state: ""
-                onCountChanged:  baseMouseArea.determineHeight()
                 ScrollBar.vertical: scrollBarControl
                 boundsBehavior: Flickable.StopAtBounds
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
 
+                width: contentWidth
+                height: contentItem.childrenRect.height
                 states: [
                     State {
                         name: "list"
@@ -128,7 +132,7 @@ ContentWindow {
                         PropertyChanges {
                             target: listView
                             width: contentWidth
-                            height: preChildrenHeight
+                            height: contentItem.childrenRect.height
                             interactive: false
                             orientation: ListView.Horizontal
                             spacing: 6
@@ -142,169 +146,61 @@ ContentWindow {
                         }
                     }
                 ]
+
+                onCountChanged: {
+                    listViewBase.determineHeight()
+                }
+
                 model: currentWinIdList
-                delegate: StyleBackground {
-                    // height跟随外部listView, width跟随内部thumbnail
-                    width: layoutLoader.width
-                    height: listView.isList ? 36 : listView.height
-                    paletteRole: (listView.isList && itemMouseArea.containsMouse) ? Theme.BrightText : Theme.Base
-                    useStyleTransparency: false
-                    // 列表视图下，listview底部有一个铺满窗口的0.75 Base
-                    alpha: !listView.isList ? 0.75 : itemMouseArea.containsPress ? 0.10 : itemMouseArea.containsMouse ? 0.05 : 0
-                    radius: listView.isList ? 4 : 12
+                delegate: MouseArea {
+                    id: itemMouseArea
+                    width: childrenRect.width
+                    height: childrenRect.height
+                    hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
 
-                    MouseArea {
-                        id: itemMouseArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton
-
-                        Timer {
-                            id: activeTimer
-                            property var activeWinIds: []
-                            onTriggered: {
-                                UkuiTaskManager.TaskManager.activateWindowView(activeTimer.activeWinIds)
-                            }
+                    Timer {
+                        id: activeTimer
+                        property var activeWinIds: []
+                        onTriggered: {
+                            UkuiTaskManager.TaskManager.activateWindowView(activeTimer.activeWinIds)
                         }
+                    }
 
-                        function activateWindowView() {
-                            var winIds = [modelData, String(thumbnailView.getWinId())];
-                            if (thumbnailView.menuVisible || containsMouse) {
-                                activeTimer.interval = 500;
-                                activeTimer.activeWinIds = winIds;
-                                activeTimer.start();
-                            } else {
-                                activeTimer.interval = 0;
-                                activeTimer.activeWinIds = "";
-                                activeTimer.start();
-                            }
+                    function activateWindowView() {
+                        var winIds = [modelData, String(thumbnailView.getWinId())];
+                        if (thumbnailView.menuVisible || containsMouse) {
+                            activeTimer.interval = 500;
+                            activeTimer.activeWinIds = winIds;
+                            activeTimer.start();
+                        } else {
+                            activeTimer.interval = 0;
+                            activeTimer.activeWinIds = "";
+                            activeTimer.start();
                         }
-                        onContainsMouseChanged: activateWindowView()
+                    }
 
-                        onClicked: {
-                            if (mouse.button === Qt.RightButton) {
-                                // thumbnailView.openMenu(modelData);
-                            } else {
-                                UkuiTaskManager.TaskManager.activateWindow(modelData);
-                            }
+                    onContainsMouseChanged: activateWindowView()
+
+                    onClicked: {
+                        if (mouse.button === Qt.RightButton) {
+                            // thumbnailView.openMenu(modelData);
+                        } else {
+                            UkuiTaskManager.TaskManager.activateWindow(modelData);
                         }
-
-                        Loader {
-                            id: layoutLoader
-                            height: parent.height
-                            width: item.width
-                            sourceComponent: listView.isList ? listLayout : thumbnailLayout
+                    }
+                    Loader {
+                        WindowThumbnailMprisModel {
+                            id: mprisModel
+                            winID: modelData
                         }
+                        property int modelData: model.modelData
+                        property var windowThumbnailMprisModel: mprisModel
+                        property bool mouseAreaContainsMouse: itemMouseArea.containsMouse
+                        property bool mouseAreaContainsPress: itemMouseArea.containsPress
 
-                        Component {
-                            id: thumbnailLayout
-                            ColumnLayout {
-                                id: baseLayout
-                                width: windowThumbnail.width + layoutSpacing*2
-                                spacing: 0
-
-                                RowLayout {
-                                    Layout.fillWidth: true
-                                    Layout.preferredHeight: 24
-                                    Layout.maximumHeight: 24
-                                    Layout.margins: layoutSpacing
-                                    Layout.bottomMargin: 0
-                                    visible: windowThumbnail.thumbnailMprisModel.count <= 0
-
-                                    ThemeIcon {
-                                        Layout.preferredHeight: 24
-                                        Layout.preferredWidth: 24
-                                        Layout.rightMargin: layoutSpacing
-                                        source: UkuiTaskManager.TaskManager.windowIcon(modelData)
-                                    }
-                                    StyleText {
-                                        Layout.fillHeight: true
-                                        Layout.fillWidth: true
-                                        text: UkuiTaskManager.TaskManager.windowTitle(modelData)
-                                        elide: Text.ElideRight
-                                        verticalAlignment: Text.AlignVCenter
-                                    }
-                                    MouseArea {
-                                        Layout.preferredHeight: 16
-                                        Layout.preferredWidth: 16
-                                        Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-                                        hoverEnabled: true
-                                        visible: itemMouseArea.containsMouse
-
-                                        Rectangle {
-                                            color: "red"
-                                            radius: 4
-                                            anchors.fill: parent
-                                            visible: parent.containsMouse
-                                        }
-                                        ThemeIcon {
-                                            anchors.fill: parent
-                                            source: "file:///usr/share/icons/ukui-icon-theme-fashion/scalable/actions/window-close-symbolic.svg"
-                                        }
-                                        onClicked: {
-                                            UkuiTaskManager.TaskManager.activateWindowView("");
-                                            UkuiTaskManager.TaskManager.execSpecifiedAction(UkuiTaskManager.Action.Close, modelData);
-                                        }
-                                    }
-                                }
-
-                                WindowThumbnail {
-                                    id: windowThumbnail
-                                    Layout.fillHeight: true
-                                    Layout.preferredWidth: childrenRect.width
-                                    Layout.alignment: Qt.AlignHCenter
-                                    Layout.margins: layoutSpacing
-
-                                    fixHeight: true
-                                    winId: thumbnailView.visible ? modelData : ""
-                                }
-                            }
-                        }
-                        Component {
-                            id: listLayout
-                            Item {
-                                width: 220
-                                RowLayout {
-                                    anchors.fill: parent
-                                    anchors.margins: 8
-
-                                    ThemeIcon {
-                                        Layout.preferredHeight: 16
-                                        Layout.preferredWidth: 16
-                                        source: UkuiTaskManager.TaskManager.windowIcon(modelData)
-                                    }
-                                    StyleText {
-                                        Layout.fillHeight: true
-                                        Layout.fillWidth: true
-                                        text: UkuiTaskManager.TaskManager.windowTitle(modelData)
-                                        elide: Text.ElideRight
-                                        verticalAlignment: Text.AlignVCenter
-                                    }
-                                    MouseArea {
-                                        Layout.preferredHeight: 16
-                                        Layout.preferredWidth: 16
-                                        Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-                                        hoverEnabled: true
-                                        visible: itemMouseArea.containsMouse
-
-                                        Rectangle {
-                                            color: "red"
-                                            radius: 4
-                                            anchors.fill: parent
-                                            visible: parent.containsMouse
-                                        }
-                                        ThemeIcon {
-                                            anchors.fill: parent
-                                            source: "file:///usr/share/icons/ukui-icon-theme-fashion/scalable/actions/window-close-symbolic.svg"
-                                        }
-                                        onClicked: {
-                                            UkuiTaskManager.TaskManager.activateWindowView("");
-                                            UkuiTaskManager.TaskManager.execSpecifiedAction(UkuiTaskManager.Action.Close, modelData);
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        // mprisModel.count > 0为mpris音视频预览图
+                        sourceComponent: (mprisModel.count > 0) ? mprisPlayerComponent : thumbnailComponent
                     }
                 }
             }
@@ -315,11 +211,54 @@ ContentWindow {
                 padding: 5
                 anchors.left: listView.right
                 anchors.top: parent.top
+                visible: listView.state === "list"
                 contentItem: StyleBackground {
                     radius: width / 2
                     useStyleTransparency: false
-                    paletteRole: Theme.Text
+                    paletteRole: Platform.Theme.Text
                     alpha: 0.3
+                }
+            }
+        }
+
+        Component {
+            id: thumbnailComponent
+            WindowThumbnailContainer {
+                width: childrenRect.width
+                height: listView.isList ? 36 : listView.preChildrenHeight
+                isList: listView.isList
+                spacing: layoutSpacing
+                containerIcon: UkuiTaskManager.TaskManager.windowIcon(modelData)
+                containerTitle: UkuiTaskManager.TaskManager.windowTitle(modelData)
+                containsMouse: mouseAreaContainsMouse
+                containsPress: mouseAreaContainsPress
+
+                onCloseButtonClicked: {
+                    UkuiTaskManager.TaskManager.activateWindowView("");
+                    UkuiTaskManager.TaskManager.execSpecifiedAction(UkuiTaskManager.Action.Close, modelData);
+                }
+            }
+        }
+
+        Component {
+            id: mprisPlayerComponent
+
+            StyleBackground {
+                paletteRole: Platform.Theme.Base
+                useStyleTransparency: false
+                alpha: 0.75
+                width: childrenRect.width
+                height: childrenRect.height
+
+                MprisPlayerThumbnail {
+                    width: childrenRect.width
+                    height: childrenRect.height
+                    mprisModel: windowThumbnailMprisModel
+                    containsMouse: mouseAreaContainsMouse
+                    onCloseButtonClicked: {
+                        UkuiTaskManager.TaskManager.activateWindowView("");
+                        UkuiTaskManager.TaskManager.execSpecifiedAction(UkuiTaskManager.Action.Close, modelData);
+                    }
                 }
             }
         }
