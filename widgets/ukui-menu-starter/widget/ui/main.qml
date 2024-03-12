@@ -17,18 +17,26 @@ WidgetItem {
 
     ToolTip.text: Widget.tooltip
 
-    Image {
-        anchors.centerIn: parent
-        width: parent.height - 8
-        height: parent.height - 8
-
-        smooth: true
-        source: "file:///usr/share/icons/ukui-icon-theme-default/scalable/apps/kylin-startmenu.svg"
-    }
-
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
+
+        StyleBackground {
+            anchors.fill: parent
+            radius: Theme.normalRadius
+            useStyleTransparency: false
+            paletteRole: Theme.WindowText
+            alpha: parent.containsPress ? 0.16 : parent.containsMouse ? 0.08 : 0
+        }
+
+        Icon {
+            anchors.centerIn: parent
+            width: parent.height - 8
+            height: parent.height - 8
+
+            source: "kylin-startmenu"
+            scale: parent.containsPress ? 0.95 : 1.0
+        }
 
         StartMenuButton {
             id: startMenuButton

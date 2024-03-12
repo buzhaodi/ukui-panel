@@ -26,7 +26,7 @@ WidgetItem {
         paletteRole: Theme.BrightText
         useStyleTransparency: false
         alpha: mouseArea.containsPress ? 0.10 : mouseArea.containsMouse ? 0.05 : 0
-        ThemeIcon {
+        Icon {
             id: icon
             anchors.centerIn: parent
             width: root.isHorizontal? height : parent.width - 8
