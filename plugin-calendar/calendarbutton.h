@@ -55,6 +55,7 @@ private Q_SLOTS:
     void setControlTime();
     void updateBtnText(QString timerStr);
     void setSystemStyle();
+    void checkUpdateTimer();
 
 private:
     IUKUIPanelPlugin * m_plugin;
@@ -67,6 +68,7 @@ private:
     QString m_systemFont;
     QMenu *m_menuCalender;
     const qreal m_btnAlphaF = 0.13; //按钮背景透明度暂时使用UKUI3.1版本的透明度
+    QTimer *m_timer;
 };
 
 #endif // CALENDARBUTTON_H

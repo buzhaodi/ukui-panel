@@ -51,6 +51,7 @@
 CalendarButton::CalendarButton(IUKUIPanelPlugin *plugin, QWidget *parent):
     QPushButton(parent),
     m_parent(parent),
+    m_timer(new QTimer(this)),
     m_plugin(plugin)
 {
     //设置按钮样式和属性
@@ -76,37 +77,12 @@ CalendarButton::CalendarButton(IUKUIPanelPlugin *plugin, QWidget *parent):
     //初始化系统字体相关Gsetting
     initFontGsettings();
 
-    //使用系统提供的sdk刷新时间显示
-    QDBusConnection::systemBus().connect(KYSDK_TIMERSERVER,
-                                         KYSDK_TIMERPATH,
-                                         KYSDK_TIMERINTERFACE,
-                                         "TimeSignal",
-                                         this,
-                                         SLOT(updateBtnText(QString))
-                                         );
-    QDBusConnection::systemBus().connect(KYSDK_TIMERSERVER,
-                                         KYSDK_TIMERPATH,
-                                         KYSDK_TIMERINTERFACE,
-                                         "TimeChangeSignal",
-                                         this,
-                                         SLOT(updateBtnText(QString))
-                                         );
-
-    QDBusConnection::sessionBus().connect(KYSDK_DATESERVER,
-                                         KYSDK_DATEPATH,
-                                         KYSDK_DATEINTERFACE,
-                                         "TimeSignal",
-                                         this,
-                                         SLOT(updateBtnText(QString))
-                                         );
-
-    QDBusConnection::sessionBus().connect(KYSDK_DATESERVER,
-                                         KYSDK_DATEPATH,
-                                         KYSDK_DATEINTERFACE,
-                                         "DateSignal",
-                                         this,
-                                         SLOT(updateBtnText(QString))
-                                         );
+    //每隔1分钟刷新时间显示
+    m_timer->setTimerType(Qt::PreciseTimer);
+    connect(m_timer, &QTimer::timeout, [this]{
+        checkUpdateTimer();
+    });
+    m_timer->start(1000);
 
     m_listenGsettings = new ListenGsettings();
     QObject::connect(m_listenGsettings,&ListenGsettings::iconsizechanged,[this]{updateBtnText(QString());});
@@ -211,6 +187,20 @@ void CalendarButton::setSystemStyle()
     col.setAlphaF(0.05);
     pal.setColor(QPalette::Button, col);
     this->setPalette(pal);
+}
+
+void CalendarButton::checkUpdateTimer()
+{
+    //任务栏第一次启动与系统时间进行比较校正，确定第一次刷新时间
+    QString delaytime = QTime::currentTime().toString();
+    QList<QString> pathresult = delaytime.split(":");
+    int second = pathresult.at(2).toInt();
+    if (second == 0) {
+        m_timer->setInterval(60 * 1000);
+    } else {
+        m_timer->setInterval((60 - second) * 1000);
+    }
+    updateBtnText(QString());
 }
 
 bool CalendarButton::event(QEvent *event)
