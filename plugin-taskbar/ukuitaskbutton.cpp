@@ -469,6 +469,7 @@ void UKUITaskButton::leaveEvent(QEvent *e)
 
 void UKUITaskButton::contextMenuEvent(QContextMenuEvent *e)
 {
+    emit leaveButton(m_windowId.toList(), "", 0, 0);
     QMenu *rightMenu = new QMenu(this);
     rightMenu->setAttribute(Qt::WA_DeleteOnClose);
 

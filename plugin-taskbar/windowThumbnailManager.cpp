@@ -76,6 +76,7 @@ void WindowThumbnailManager::hide(QString groupName)
     Q_UNUSED(groupName);
     if (!m_view->geometry().contains(QCursor::pos())) {
         m_view->setViewVisible(false);
+        m_view->close();
     }
 }
 
