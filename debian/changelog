@@ -1,3 +1,12 @@
+ukui-panel (4.0.0.0-ok0.20) yangtze; urgency=medium
+
+  * issue:I987X1 任务栏上已打开软件的右键菜单会自动关闭
+  * 需求：无
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Thu, 14 Mar 2024 10:11:09 +0800
+
 ukui-panel (4.0.0.0-ok0.19) yangtze; urgency=medium
 
   * issues:I8RZ77 右键任务栏时间和日期，弹窗显示异常 

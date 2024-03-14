@@ -1,0 +1,33 @@
+From: buxiaoqing <buxiaoqing@kylinos.cn>
+Date: Thu, 14 Mar 2024 10:13:05 +0800
+Subject: chore(changelog): update changelog 4.0.0.0-ok0.20
+
+---
+ plugin-taskbar/ukuitaskbutton.cpp         | 1 +
+ plugin-taskbar/windowThumbnailManager.cpp | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/plugin-taskbar/ukuitaskbutton.cpp b/plugin-taskbar/ukuitaskbutton.cpp
+index 5b1ea15..a4cba48 100644
+--- a/plugin-taskbar/ukuitaskbutton.cpp
++++ b/plugin-taskbar/ukuitaskbutton.cpp
+@@ -469,6 +469,7 @@ void UKUITaskButton::leaveEvent(QEvent *e)
+ 
+ void UKUITaskButton::contextMenuEvent(QContextMenuEvent *e)
+ {
++    emit leaveButton(m_windowId.toList(), "", 0, 0);
+     QMenu *rightMenu = new QMenu(this);
+     rightMenu->setAttribute(Qt::WA_DeleteOnClose);
+ 
+diff --git a/plugin-taskbar/windowThumbnailManager.cpp b/plugin-taskbar/windowThumbnailManager.cpp
+index 6dc5abb..416889c 100644
+--- a/plugin-taskbar/windowThumbnailManager.cpp
++++ b/plugin-taskbar/windowThumbnailManager.cpp
+@@ -76,6 +76,7 @@ void WindowThumbnailManager::hide(QString groupName)
+     Q_UNUSED(groupName);
+     if (!m_view->geometry().contains(QCursor::pos())) {
+         m_view->setViewVisible(false);
++        m_view->close();
+     }
+ }
+ 
