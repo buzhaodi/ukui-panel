@@ -28,10 +28,8 @@ import org.ukui.panel.taskManager 1.0 as UkuiTaskManager
 
 Item {
     id: root
-    property var icon
     property var orientation
     property bool isDragged: false
-    property bool isQuickLauncher: false
     property alias model: visualModel.model
     property int itemSize: 48
 
@@ -72,8 +70,8 @@ Item {
 
                 useStyleTransparency: false
                 paletteRole: normalLayout.containsMouse ? Platform.Theme.BrightText : Platform.Theme.Base
-                alpha: isQuickLauncher ? 0 : (normalLayout.containsMouse ? 0.05 : 0.65)
-                border.width: isQuickLauncher ? 0 : 1
+                alpha: normalLayout.containsMouse ? 0.05 : 0.65
+                border.width: 1
                 borderColor: Platform.Theme.BrightText
                 borderAlpha: 0.15
                 radius: 8
@@ -156,7 +154,7 @@ Item {
                         Layout.maximumWidth: height
                         Layout.fillHeight: true
 
-                        source: icon
+                        source: windowIcons[modelData]
                         Behavior on scale {
                             NumberAnimation { duration: 200 }
                         }
@@ -168,9 +166,9 @@ Item {
                         Layout.maximumWidth: 192
                         Layout.fillHeight: true
                         Layout.rightMargin: 8
-                        visible: !root.isDragged && orientation === ListView.Horizontal && !root.isQuickLauncher
+                        visible: !root.isDragged && orientation === ListView.Horizontal
 
-                        text: UkuiTaskManager.TaskManager.windowTitle(modelData)
+                        text: (windowTitles[modelData] === undefined) ? "" : windowTitles[modelData]
                         verticalAlignment: Text.AlignVCenter
                         horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight

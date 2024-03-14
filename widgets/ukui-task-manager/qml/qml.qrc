@@ -1,5 +1,3 @@
 <RCC>
-    <qresource prefix="/org.ukui.panel.taskManager/qml">
-        <file>ThumbnailView.qml</file>
-    </qresource>
+    <qresource prefix="/org.ukui.panel.taskManager/qml"/>
 </RCC>

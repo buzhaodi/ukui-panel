@@ -3,4 +3,3 @@ plugin ukui-task-manager
 AppIcon 1.0 AppIcon.qml
 AppList 1.0 AppList.qml
 ThumbnailWindow 1.0 ThumbnailWindow.qml
-ThumbnailView 1.0 ThumbnailView.qml

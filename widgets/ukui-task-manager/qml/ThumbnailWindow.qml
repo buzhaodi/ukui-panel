@@ -195,6 +195,8 @@ ContentWindow {
                             winID: modelData
                         }
                         property int modelData: model.modelData
+                        property var title: windowTitles[modelData]
+                        property var icon: windowIcons[modelData]
                         property var windowThumbnailMprisModel: mprisModel
                         property bool mouseAreaContainsMouse: itemMouseArea.containsMouse
                         property bool mouseAreaContainsPress: itemMouseArea.containsPress
@@ -228,8 +230,8 @@ ContentWindow {
                 height: listView.isList ? 36 : listView.preChildrenHeight
                 isList: listView.isList
                 spacing: layoutSpacing
-                containerIcon: UkuiTaskManager.TaskManager.windowIcon(modelData)
-                containerTitle: UkuiTaskManager.TaskManager.windowTitle(modelData)
+                containerIcon: icon
+                containerTitle: title === undefined ? "" : title
                 containsMouse: mouseAreaContainsMouse
                 containsPress: mouseAreaContainsPress
 
@@ -253,7 +255,10 @@ ContentWindow {
                 MprisPlayerThumbnail {
                     width: childrenRect.width
                     height: childrenRect.height
+
                     mprisModel: windowThumbnailMprisModel
+                    containerIcon: icon
+                    containerTitle: title
                     containsMouse: mouseAreaContainsMouse
                     onCloseButtonClicked: {
                         UkuiTaskManager.TaskManager.activateWindowView("");

@@ -169,39 +169,16 @@ ListView {
                     property var modelIcon: model.Icon
                     property var demandsAttentionWinIdList: model.DemandsAttentionWinIdList
                     property var hasActiveWindow: model.HasActiveWindow
+                    property var index: model.index
+                    property var windowTitles: model.WindowTitles
+                    property var windowIcons: model.WindowIcons
 
-                    sourceComponent: isMergeApp ? appIconComponent : applistComponent
+                    sourceComponent: (isMergeApp || (currentWinIdList.length === 0)) ? appIconComponent : applistComponent
                     onCurrentWinIdListChanged: {
                         if (!currentWinIdList) {
                             currentWinIdList = [];
                         }
                     }
-                }
-            }
-            Component {
-                id: applistComponent
-                UkuiTaskManager.AppList {
-                    height: childrenRect.height
-                    width: childrenRect.width
-
-                    itemSize: baseView.itemSize
-                    isDragged: draggableItem.Drag.active
-                    orientation: baseView.orientation
-                    isQuickLauncher: currentWinIdList.length === 0
-                    icon: modelIcon
-                    model: isQuickLauncher ? 1 : CurrentWinIdList
-                }
-            }
-
-            Component {
-                id: appIconComponent
-                UkuiTaskManager.AppIcon {
-                    height: baseView.itemSize
-                    width: baseView.itemSize
-
-                    appBackgroud.alpha: mouseArea.containsPress ? 0.10 : mouseArea.containsMouse ? 0.05 : 0
-                    appIcon.source: modelIcon
-                    appIcon.scale: mouseArea.containsPress ? 0.9 : 1.0
                 }
             }
 
@@ -211,6 +188,8 @@ ListView {
                 property var currentWinIdList: model.CurrentWinIdList
                 property bool thumbnailPrepared: mouseArea.containsMouse && CurrentWinIdList.length !== 0 && !baseView.isBusy
                 property bool itemVisible: false
+                property var windowTitles: model.WindowTitles
+                property var windowIcons: model.WindowIcons
 
                 onThumbnailPreparedChanged: {
                     if (thumbnailPrepared) {
@@ -233,6 +212,34 @@ ListView {
                     }
                 }
             }
+
+            // 非合并状态 图标+名称
+            Component {
+                id: applistComponent
+                UkuiTaskManager.AppList {
+                    height: childrenRect.height
+                    width: childrenRect.width
+
+                    itemSize: baseView.itemSize
+                    isDragged: draggableItem.Drag.active
+                    orientation: baseView.orientation
+                    model: CurrentWinIdList
+                }
+            }
+
+            // 合并状态和固定到任务栏 图标
+            Component {
+                id: appIconComponent
+                UkuiTaskManager.AppIcon {
+                    height: baseView.itemSize
+                    width: baseView.itemSize
+
+                    appBackgroud.alpha: mouseArea.containsPress ? 0.10 : mouseArea.containsMouse ? 0.05 : 0
+                    appIcon.source: modelIcon
+                    appIcon.scale: mouseArea.containsPress ? 0.9 : 1.0
+                }
+            }
+
         }
     }
 

@@ -52,8 +52,8 @@ public:
     uint m_unreadMessagesNum = 0;
     QStringList m_demandsAttentionWinIDs;
     QMap<QString, QScreen *> m_widToScreen;
-    QMap<QString, QString> m_widToTitle;
-    QMap<QString, QIcon> m_widToIcon;
+    QMap<QString, QVariant> m_widToTitle;
+    QMap<QString, QVariant> m_widToIcon;
     bool m_hasActiveWindow = false;
 };
 
@@ -475,16 +475,12 @@ const QMap<QString, QScreen *> &TaskManagerItem::winIdOnScreens() const
     return d->m_widToScreen;
 }
 
-const QMap<QString, QString> &TaskManagerItem::windowTitles() const
+const QMap<QString, QVariant> &TaskManagerItem::windowTitles() const
 {
     return d->m_widToTitle;
 }
 
-const QMap<QString, QIcon> &TaskManagerItem::windowIcons() const
+const QMap<QString, QVariant> &TaskManagerItem::windowIcons() const
 {
     return d->m_widToIcon;
 }
-
-
-
-
