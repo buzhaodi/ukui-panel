@@ -6,7 +6,7 @@
 #include <QPointer>
 
 #include "window-thumbnail-view.h"
-#include "task-manager-model.h"
+#include "ukui-task-manager.h"
 
 class TaskManagerView : public QQuickView
 {
@@ -21,7 +21,7 @@ private:
 
 private:
     WindowThumbnailView *m_windowThumbnailView = nullptr;
-    TaskManager::TaskManagerModel *m_model = nullptr;
+    TaskManager::UkuiTaskManager *m_model = nullptr;
     QPointer<QMenu> m_contextMenu;
 };
 

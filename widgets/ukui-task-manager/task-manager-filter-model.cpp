@@ -14,7 +14,7 @@ TaskManagerFilterModel::TaskManagerFilterModel(QObject *parent) : QSortFilterPro
 
 void TaskManagerFilterModel::setSourceModel(QAbstractItemModel *sourceModel)
 {
-    m_sourceModel = qobject_cast<TaskManagerModel*>(sourceModel);
+    m_sourceModel = qobject_cast<UkuiTaskManager*>(sourceModel);
     QSortFilterProxyModel::setSourceModel(sourceModel);
     connect(sourceModel, &QAbstractItemModel::dataChanged, this, &TaskManagerFilterModel::onDataChanged);
     m_sourceModel->sort(0, Qt::AscendingOrder);
@@ -53,16 +53,12 @@ void TaskManagerFilterModel::setOrder(const QModelIndex &index, int order)
     if(order < 0) {
         order = 0;
     }
-    m_sourceModel->setOrder(mapToSource(index), mapToSource(this->index(order, 0)));
+    m_sourceModel->setOrder(mapToSource(index), mapToSource(this->index(order, 0)).row());
 }
 
 void TaskManagerFilterModel::addQuickLauncher(const QString &desktopFile, int order)
 {
-    if(order < 0) {
-        m_sourceModel->removeQuickLauncher(desktopFile);
-    } else {
-        m_sourceModel->addQuickLauncher(desktopFile, mapToSource(index(order, 0)));
-    }
+    m_sourceModel->setQuickLauncher(desktopFile, mapToSource(this->index(order, 0)).row());
 }
 
 QScreen *TaskManagerFilterModel::screen() const
@@ -79,7 +75,7 @@ void TaskManagerFilterModel::setScreen(QScreen *screen)
 bool TaskManagerFilterModel::filterAcceptsRow(int source_row, const QModelIndex &source_parent) const
 {
     QModelIndex sourceIndex = sourceModel()->index(source_row, 0, source_parent);
-    if (sourceIndex.data(UkuiTaskManager::QuickLauncherIndex).toInt() < 0) {
+    if (!sourceIndex.data(UkuiTaskManager::HasLauncher).toBool()) {
         QMap<QString, QScreen *> widToScreen = sourceIndex.data(
                 UkuiTaskManager::WinIdsOnScreens).value<QMap<QString, QScreen *>>();
         if (widToScreen.isEmpty()) {

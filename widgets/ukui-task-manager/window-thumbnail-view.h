@@ -25,7 +25,6 @@
 #include <QQuickView>
 #include <QPointer>
 #include <QMenu>
-#include "task-manager-model.h"
 
 class ThumbnailView : public QQuickView
 {

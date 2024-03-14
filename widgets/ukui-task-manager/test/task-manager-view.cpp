@@ -49,11 +49,9 @@ void TaskManagerView::initWindow()
     setResizeMode(QQuickView::SizeViewToRootObject);
     m_windowThumbnailView = new WindowThumbnailView();
 
-    m_model = new TaskManager::TaskManagerModel(&TaskManager::UkuiTaskManager::self());
 
     engine()->rootContext()->setContextProperty("taskView", this);
     engine()->rootContext()->setContextProperty("taskModel", &TaskManager::UkuiTaskManager::self());
-    engine()->rootContext()->setContextProperty("proxyModel", m_model);
     engine()->rootContext()->setContextProperty("thumbnailView", m_windowThumbnailView);
 
     setSource(QUrl("qrc:/main.qml"));

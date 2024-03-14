@@ -60,8 +60,7 @@ public:
     const QString &group() const;
     void setGroup(const QString &group);
     bool hasLauncher() const;
-    int quickLauncherIndex() const;
-    void setQuickLauncherIndex(int index);
+    void setHasLauncher(bool hasLauncher);
     Actions actions() const;
     QStringList demandsAttentionWinIDs() const;
     const QString &display() const;

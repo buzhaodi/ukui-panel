@@ -44,7 +44,7 @@ public:
         WindowIcons,
         CurrentWinIdList,
         DemandsAttentionWinIdList,  //处于demandsAttention状态的窗口列表
-        QuickLauncherIndex,    //快速启动按钮位置（从0开始），-1表示无快速启动按钮
+        HasLauncher,    //快速启动按钮位置（从0开始），-1表示无快速启动按钮
         Actions,               //可执行的action，目前只包含desktop action
         UnreadMessagesNum,     //未读消息数量
         HasActiveWindow,
@@ -65,7 +65,8 @@ public:
      * @param desktopFile 目标desktop文件
      * @param order <0 删除快速启动按钮 >=0 增加或交换位置
      */
-    void AddQuickLauncher(const QString &desktopFile, int order);
+    void setQuickLauncher(const QString &desktopFile, int order);
+    void setOrder(const QModelIndex &index, int order);
     Q_INVOKABLE static void activateWindowView(const QStringList &winIds);
     /**
      * 激活窗口
@@ -118,6 +119,9 @@ public Q_SLOTS:
 
 private:
     explicit UkuiTaskManager(QObject *parent = nullptr);
+
+    void addQuickLauncher(const QString &desktopFile, int order);
+    int quickLauncherCountBeforeRow(int row) const;
     class Private;
     Private *d = nullptr;
 };

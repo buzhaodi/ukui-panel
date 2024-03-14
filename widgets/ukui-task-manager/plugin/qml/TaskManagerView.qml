@@ -41,7 +41,7 @@ ListView {
 
     UkuiTaskManager.TaskManagerFilterModel {
         id: proxyModel
-        sourceModel: taskModel
+        sourceModel: UkuiTaskManager.TaskManager
         screen: baseView.screen
     }
     model: DelegateModel {

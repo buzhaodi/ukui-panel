@@ -21,7 +21,6 @@
 
 #include "task-manager-plugin.h"
 #include "window-thumbnail-view.h"
-#include "task-manager-model.h"
 #include "ukui-task-manager.h"
 #include "actions.h"
 #include "window-manager.h"
@@ -46,14 +45,4 @@ void TaskManagerPlugin::registerTypes(const char *uri)
     qRegisterMetaType<TaskManager::Action::Type>("TaskManager::Action::Type");
     qRegisterMetaType<TaskManager::Actions>("TaskManager::Actions");
 
-}
-
-void TaskManagerPlugin::initializeEngine(QQmlEngine *engine, const char *uri)
-{
-    Q_ASSERT(QLatin1String(uri) == QLatin1String("org.ukui.panel.taskManager"));
-
-//    engine->rootContext()->setContextProperty("thumbnailView", &ThumbnailView::self());
-//    engine->rootContext()->setContextProperty("taskManager", &TaskManager::UkuiTaskManager::self());
-    auto taskModel = new TaskManager::TaskManagerModel(&TaskManager::UkuiTaskManager::self());
-    engine->rootContext()->setContextProperty("taskModel", taskModel);
 }

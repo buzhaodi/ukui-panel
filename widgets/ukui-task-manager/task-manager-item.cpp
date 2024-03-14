@@ -45,7 +45,7 @@ public:
     QStringList m_winIDsOnCurrentDesktop;
     QString m_groupLeader;
     QString m_group;
-    int m_quickLauncherIndex = -1;
+    bool m_hasLauncher = false;
     QString m_display;
     Actions m_actions;
     XdgDesktopFile m_xdf;
@@ -98,15 +98,15 @@ void TaskManagerItem::setID(const QString &appID)
 
 bool TaskManagerItem::hasLauncher() const
 {
-    return d->m_quickLauncherIndex >= 0;
+    return d->m_hasLauncher;
 }
 
-void TaskManagerItem::setQuickLauncherIndex(int index)
+void TaskManagerItem::setHasLauncher(bool hasLauncher)
 {
-    if(d->m_quickLauncherIndex == index) {
+    if(d->m_hasLauncher && hasLauncher) {
         return;
     }
-    if(index < 0 && d->m_quickLauncherIndex >= 0) {
+    if(!hasLauncher && d->m_hasLauncher) {
         for(Action *action : d->m_actions) {
             if(action->type() == Action::Type::RemoveQuickLauncher) {
                 action->setEnabled(false);
@@ -115,7 +115,7 @@ void TaskManagerItem::setQuickLauncherIndex(int index)
                 action->setEnabled(true);
             }
         }
-    } else if(index >= 0 && d->m_quickLauncherIndex < 0) {
+    } else if(hasLauncher && !d->m_hasLauncher) {
         for(Action *action : d->m_actions) {
             if(action->type() == Action::Type::RemoveQuickLauncher) {
                 action->setEnabled(true);
@@ -125,13 +125,8 @@ void TaskManagerItem::setQuickLauncherIndex(int index)
             }
         }
     }
-    d->m_quickLauncherIndex = index;
-    Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::QuickLauncherIndex, UkuiTaskManager::Actions});
-}
-
-int TaskManagerItem::quickLauncherIndex() const
-{
-    return d->m_quickLauncherIndex;
+    d->m_hasLauncher = hasLauncher;
+    Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::HasLauncher, UkuiTaskManager::Actions});
 }
 
 const QString &TaskManagerItem::display() const
@@ -460,12 +455,12 @@ void TaskManagerItem::desktopActionActive(const QString &name)
 
 void TaskManagerItem::removeQuickLauncherActionActive()
 {
-    UkuiTaskManager::self().AddQuickLauncher(d->m_ID, -1);
+    UkuiTaskManager::self().setQuickLauncher(d->m_ID, -1);
 }
 
 void TaskManagerItem::addQuickLauncherActionActive(int index)
 {
-    UkuiTaskManager::self().AddQuickLauncher(d->m_ID, index);
+    UkuiTaskManager::self().setQuickLauncher(d->m_ID, index);
 }
 
 void TaskManagerItem::exitActionActive(const QStringList &winIds)

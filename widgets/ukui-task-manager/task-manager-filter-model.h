@@ -10,7 +10,8 @@
 #include <QMenu>
 #include <QPointer>
 #include "actions.h"
-#include "task-manager-model.h"
+#include "ukui-task-manager.h"
+
 namespace TaskManager {
 class TaskManagerFilterModel : public QSortFilterProxyModel
 {
@@ -41,7 +42,7 @@ protected:
 private:
     QStringList currentWinIdList(const QModelIndex &index) const;
     void onDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight, const QVector<int> &roles = QVector<int>());
-    TaskManagerModel *m_sourceModel = nullptr;
+    UkuiTaskManager *m_sourceModel = nullptr;
     QScreen *m_screen = nullptr;
     QPointer<QMenu> m_contextMenu;
 
