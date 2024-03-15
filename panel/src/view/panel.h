@@ -10,6 +10,7 @@
 #include <ini-config.h>
 #include <widget-container.h>
 #include <types.h>
+#include "screens-manager.h"
 
 namespace UkuiPanel {
 
@@ -17,8 +18,8 @@ class Panel : public UkuiQuick::SharedEngineView
 {
     Q_OBJECT
 public:
-    Panel(QScreen *screen, const QString &id, QWindow *parent = nullptr);
-    void setPanelScreen(QScreen *screen);
+    Panel(Screen *screen, const QString &id, QWindow *parent = nullptr);
+    void setPanelScreen(Screen *screen);
 
 private Q_SLOTS:
     void onScreenGeometryChanged(const QRect &geometry);

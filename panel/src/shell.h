@@ -7,6 +7,7 @@
 #include <QtRemoteObjects/qremoteobjectnode.h>
 #include <remote-config.h>
 #include <ini-config.h>
+#include "screens-manager.h"
 
 class QScreen;
 
@@ -25,9 +26,10 @@ private:
     void initRemoteConfig();
 
 private:
-    QMap<QScreen*, Panel*> m_panels;
+    QMap<Screen*, Panel*> m_panels;
     RemoteConfig *m_remoteConfig = nullptr;
     QRemoteObjectHost m_qroHost;
+    ScreensManager *m_screenManager = nullptr;
 };
 
 } // UkuiPanel

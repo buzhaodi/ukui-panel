@@ -41,7 +41,7 @@ public:
     int max {0};
 };
 
-Panel::Panel(QScreen *screen, const QString &id, QWindow *parent)
+Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
   : UkuiQuick::SharedEngineView(parent),
     m_id(id),
     m_container(new UkuiQuick::WidgetContainer(QStringLiteral("ukui-panel"), id, this))
@@ -91,9 +91,9 @@ Panel::Panel(QScreen *screen, const QString &id, QWindow *parent)
     });
 }
 
-void Panel::setPanelScreen(QScreen *screen)
+void Panel::setPanelScreen(Screen *screen)
 {
-    if (!screen || screen == m_container->screen()) {
+    if (!screen || screen->internal() == m_container->screen()) {
         return;
     }
 
@@ -101,10 +101,10 @@ void Panel::setPanelScreen(QScreen *screen)
         m_container->screen()->disconnect(this);
     }
 
-    setScreen(screen);
-    m_container->setScreen(screen);
+    setScreen(screen->internal());
+    m_container->setScreen(screen->internal());
     updateGeometry();
-    connect(screen, &QScreen::geometryChanged, this, &Panel::onScreenGeometryChanged);
+    connect(screen, &Screen::geometryChanged, this, &Panel::onScreenGeometryChanged);
 }
 
 void Panel::onScreenGeometryChanged(const QRect &geometry)

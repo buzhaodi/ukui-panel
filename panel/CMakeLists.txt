@@ -46,6 +46,8 @@ set(PROJECT_SOURCES
         src/remote-config.cpp
         src/remote-config.h
         src/general-config-define.h
+        src/screens-manager.cpp
+        src/screens-manager.h
 )
 qt5_generate_repc(PROJECT_SOURCES src/remote-config.rep SOURCE)
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)

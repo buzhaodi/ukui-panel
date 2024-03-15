@@ -11,16 +11,16 @@ using namespace UkuiPanel;
 
 Shell::Shell(QObject *parent) : QObject(parent)
 {
-
+    m_screenManager = new ScreensManager(this);
 }
 
 void Shell::start()
 {
-    QScreen *primary = QGuiApplication::primaryScreen();
+    Screen *primary = m_screenManager->primaryScreen();
     auto panel = new Panel(primary, "panel0");
     m_panels.insert(primary, panel);
     panel->show();
-    for(QScreen * screen : qApp->screens()) {
+    for(Screen * screen : m_screenManager->screens()) {
         if(screen != primary) {
             panel = new Panel(screen, QString("panel%1").arg(m_panels.size()));
             m_panels.insert(screen, panel);
@@ -29,15 +29,14 @@ void Shell::start()
     }
 
     initRemoteConfig();
-
-    connect(qApp, &QGuiApplication::screenAdded, this, [&](QScreen *screen){
+    connect(m_screenManager, &ScreensManager::screenAdded, this, [&](Screen *screen){
         if(!m_panels.contains(screen)) {
             panel = new Panel(screen, QString("panel%1").arg(m_panels.size()));
             m_panels.insert(screen, panel);
             panel->show();
         }
     });
-    connect(qApp, &QGuiApplication::screenRemoved, this, [&](QScreen *screen){
+    connect(m_screenManager, &ScreensManager::screenRemoved, this, [&](Screen *screen){
         if(m_panels.contains(screen)) {
             delete m_panels.take(screen);
         }
