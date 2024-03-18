@@ -51,6 +51,7 @@ public:
     QList<QMap<QString, QVariant>> copyQuicklaunchConfig();
     void addButtonForQuicklanch(QList<QMap<QString, QVariant> > apps);
     bool hasPinnedToTaskbar(QString desktopFileName);
+    QStringList getQuicklaunchApps();
     void securityControlApps(QString mode);
     void removeBlackListApp();
     void addWhiteListApp();
@@ -84,6 +85,7 @@ public Q_SLOTS:
     void leaveGroupSlot(QString groupName);
     void onCurrentDesktopChanged();
     void onSkipTaskbarChanged(const WindowId& window);
+    void onTabletChanged(bool isTablet);
 
 private:
     std::unique_ptr<QWidget> m_contextWidget;
@@ -95,6 +97,7 @@ private:
     QStringList m_controlAppList;
     IUKUIPanelPlugin *m_plugin;
     QList<std::shared_ptr<UKUITaskGroup>> m_groupList;
+    QStringList m_quickLaunchList;
     QMap<WindowId, QString> m_windowId2GroupName;
     bool m_isGrouping;
     bool m_canDragging = false;

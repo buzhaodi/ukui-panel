@@ -90,6 +90,8 @@ UKUITaskBar::UKUITaskBar(IUKUIPanelPlugin *plugin, QWidget *parent) :
 
     QDBusConnection::sessionBus().connect(QString(), QString("/taskbar/quicklaunch"), "org.ukui.panel.taskbar", "AddToTaskbar", this, SLOT(pinToTaskbar(QString)));
     QDBusConnection::sessionBus().connect(QString(), QString("/taskbar/quicklaunch"), "org.ukui.panel.taskbar", "RemoveFromTaskbar", this, SLOT(unpinFromTaskbar(QString)));
+    QDBusConnection::sessionBus().connect("com.kylin.statusmanager.interface", "/", "com.kylin.statusmanager.interface","mode_change_signal",
+                                          this,SLOT(onTabletChanged(bool)));
 
     m_windowThumbnailManager = new WindowThumbnailManager();
     horizontalScrollBar()->setStyleSheet("QScrollBar {height:0px;}");
@@ -200,18 +202,26 @@ void UKUITaskBar::addButtonForQuicklanch(QList<QMap<QString, QVariant> > apps)
 
 bool UKUITaskBar::hasPinnedToTaskbar(QString desktopFileName)
 {
+    return m_quickLaunchList.contains(desktopFileName);
+}
+
+QStringList UKUITaskBar::getQuicklaunchApps()
+{
     QString configDir = QStandardPaths::writableLocation(QStandardPaths::ConfigLocation);
     QString panelConfPath = QDir(configDir).filePath("ukui/panel.conf");
     QSettings settings(panelConfPath, QSettings::IniFormat);
+    QStringList appPinnedList;
 
-    for (int i = 0; i < settings.beginReadArray("/taskbar/apps"); ++i) {
+    int size = settings.beginReadArray("/taskbar/apps");
+    for (int i = 0; i < size; i++) {
         settings.setArrayIndex(i);
-        qDebug() << "settings.childKeys()" << settings.childKeys();
-        if (settings.childKeys().contains(desktopFileName)) {
-            return true;
+        if (settings.childKeys().contains("desktop")) {
+            if (!appPinnedList.contains(settings.value("desktop").toString())) {
+                appPinnedList.append(settings.value("desktop").toString());
+            }
         }
     }
-    return false;
+    return appPinnedList;
 }
 
 void UKUITaskBar::pinToTaskbar(QString desktopFileName)
@@ -224,6 +234,9 @@ void UKUITaskBar::pinToTaskbar(QString desktopFileName)
         if (i->getDesktopFileName() == desktopFileName) {
             i->pinToTaskbar(desktopFileName);
             pinToTaskbarEvent(desktopFileName);
+            if (!m_quickLaunchList.contains(desktopFileName)) {
+                m_quickLaunchList.append(desktopFileName);
+            }
             saveSettings();
             return;
         }
@@ -234,6 +247,9 @@ void UKUITaskBar::pinToTaskbar(QString desktopFileName)
     connect(group.get(), &UKUITaskGroup::enterGroup, this, &UKUITaskBar::enterGroupSlot);
     connect(group.get(), &UKUITaskGroup::leaveGroup, this, &UKUITaskBar::leaveGroupSlot);
     group->pinToTaskbar(desktopFileName);
+    if (!m_quickLaunchList.contains(desktopFileName)) {
+        m_quickLaunchList.append(desktopFileName);
+    }
     group->realign();
     m_layout->addWidget(group.get());
     m_groupList.append(group);
@@ -250,6 +266,7 @@ void UKUITaskBar::unpinFromTaskbar(QString desktopFileName)
     for (int i = 0; i < m_groupList.size(); i++) {
         if (m_groupList.at(i)->getDesktopFileName() == desktopFileName) {
             m_groupList.at(i)->unpinFromTaskbar(desktopFileName);
+            if (m_quickLaunchList.contains(desktopFileName)) m_quickLaunchList.removeOne(desktopFileName);
             if (m_groupList.at(i)->getButtonsInfo().size() == 0) {
                 m_layout->removeWidget(m_groupList.at(i).get());
                 m_groupList.removeAt(i);
@@ -364,6 +381,29 @@ void UKUITaskBar::onSkipTaskbarChanged(const WindowId &window)
         onWindowAdded(window);
     }
 
+}
+
+void UKUITaskBar::onTabletChanged(bool isTablet)
+{
+    if (!isTablet) {
+        QStringList apps = getQuicklaunchApps();
+
+        for (const QString &app : apps) { //新增固定到任务栏
+            if (!m_quickLaunchList.contains(app)) {
+                qDebug() << "Pin " << app << "to Taskbar";
+                XdgDesktopFile xdg;
+                if (xdg.load(app)) {
+                    pinToTaskbar(app);
+                }
+            }
+        }
+
+        for (const QString &desktop : m_quickLaunchList) {
+            if (!apps.contains(desktop)) { //新增从任务栏取消固定
+                unpinFromTaskbar(desktop);
+            }
+        }
+    }
 }
 
 QSize UKUITaskBar::calcContextWidgetSize() {
