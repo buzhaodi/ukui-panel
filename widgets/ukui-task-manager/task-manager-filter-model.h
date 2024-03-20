@@ -25,11 +25,11 @@ public:
 
     Q_INVOKABLE void setOrder(const QModelIndex &index, int order);
     /**
-     * 图标右键菜单
-     * @param modelActions
-     * @param index
+     * 右键菜单
+     * @param showDisabledActions
+     * @param actions
      */
-    Q_INVOKABLE void openMenu(const TaskManager::Actions &modelActions, const QModelIndex &index);
+    Q_INVOKABLE bool openMenu(const bool &showDisabledActions, const TaskManager::Actions &actions);
     Q_INVOKABLE void addQuickLauncher(const QString &desktopFile, int order);
     Q_INVOKABLE void launch(const QModelIndex &index);
 
@@ -46,6 +46,8 @@ private:
     QScreen *m_screen = nullptr;
     QPointer<QMenu> m_contextMenu;
 
+Q_SIGNALS:
+    void menuAboutToHide();
 };
 }
 

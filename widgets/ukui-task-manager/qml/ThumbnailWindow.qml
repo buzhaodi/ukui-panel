@@ -33,9 +33,20 @@ ContentWindow {
     margin.bottom: 8
     position: Types.BottomLeft
 
-    property bool viewPrepared: thumbnailPrepared || baseMouseArea.containsMouse
+    property bool menuVisible: false
+    property bool viewPrepared: thumbnailPrepared || baseMouseArea.containsMouse || menuVisible
     property int layoutSpacing: 8
     property int thumbnailImplicitHeight: 192
+
+    function menuAboutToHide() {
+        thumbnailView.menuVisible = false;
+    }
+
+    Component.onCompleted: proxyModel.menuAboutToHide.connect(menuAboutToHide)
+    Component.onDestruction: {
+        UkuiTaskManager.TaskManager.activateWindowView("");
+        proxyModel.menuAboutToHide.disconnect(menuAboutToHide)
+    }
 
     MouseArea {
         id: baseMouseArea
@@ -48,7 +59,7 @@ ContentWindow {
             running: thumbnailView.viewPrepared
             onTriggered: {
                 itemVisible = true;
-                thumbnailView.show()
+                thumbnailView.show();
                 listViewBase.determineHeight();
             }
         }
@@ -56,7 +67,6 @@ ContentWindow {
             interval: 300
             running: !thumbnailView.viewPrepared
             onTriggered: {
-                UkuiTaskManager.TaskManager.activateWindowView("");
                 thumbnailView.hide();
                 itemVisible = false;
             }
@@ -173,10 +183,6 @@ ContentWindow {
                             activeTimer.interval = 500;
                             activeTimer.activeWinIds = winIds;
                             activeTimer.start();
-                        } else {
-                            activeTimer.interval = 0;
-                            activeTimer.activeWinIds = "";
-                            activeTimer.start();
                         }
                     }
 
@@ -184,7 +190,8 @@ ContentWindow {
 
                     onClicked: {
                         if (mouse.button === Qt.RightButton) {
-                            // thumbnailView.openMenu(modelData);
+                            var actions = UkuiTaskManager.TaskManager.windowActions(modelData);
+                            thumbnailView.menuVisible = proxyModel.openMenu(true, actions);
                         } else {
                             UkuiTaskManager.TaskManager.activateWindow(modelData);
                         }
@@ -236,7 +243,6 @@ ContentWindow {
                 containsPress: mouseAreaContainsPress
 
                 onCloseButtonClicked: {
-                    UkuiTaskManager.TaskManager.activateWindowView("");
                     UkuiTaskManager.TaskManager.execSpecifiedAction(UkuiTaskManager.Action.Close, modelData);
                 }
             }
@@ -261,7 +267,6 @@ ContentWindow {
                     containerTitle: title
                     containsMouse: mouseAreaContainsMouse
                     onCloseButtonClicked: {
-                        UkuiTaskManager.TaskManager.activateWindowView("");
                         UkuiTaskManager.TaskManager.execSpecifiedAction(UkuiTaskManager.Action.Close, modelData);
                     }
                 }

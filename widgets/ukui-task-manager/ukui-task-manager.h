@@ -90,7 +90,7 @@ public:
      * @param winId
      * @return
      */
-    TaskManager::Actions windowActions(const QString &winId);
+    Q_INVOKABLE TaskManager::Actions windowActions(const QString &winId);
     /**
      * 窗口是否被激活
      * @param winId

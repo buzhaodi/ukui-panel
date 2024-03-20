@@ -602,6 +602,10 @@ TaskManager::Actions UkuiTaskManager::windowActions(const QString &winId)
         d->m_windowActions.append(action);
     }
     for (auto action : d->m_windowActions) {
+        if (action->param() != winId) {
+            action->setParam(winId);
+        }
+
         switch (action->type()) {
             case Action::Close:
                 break;
