@@ -10,22 +10,16 @@ import org.ukui.quick.platform 1.0
 WidgetContainerItem {
     id: containerItem
     property int orientation: WidgetContainer.orientation
-    property bool isHorizontal: orientation === ContainerProperty.Horizontal
+    property bool isHorizontal: orientation === Types.Horizontal
 
     onParentChanged: {
         anchors.fill = parent
     }
 
-    WidgetContainer.onWidgetAdded: (widget) => {
-        let widgetItem = containerItem.widgetItemForWidget(widget);
-        if (!widgetItem) {
-            return;
-        }
-
-        let data = {
-            widgetItem: widgetItem
-        };
-        widgetModel.append(data);
+    onWidgetItemAdded: (widgetItem) => {
+        widgetModel.append({
+            "widgetItem": widgetItem
+        });
     }
 
     ListModel {

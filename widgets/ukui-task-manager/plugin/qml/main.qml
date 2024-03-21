@@ -22,6 +22,7 @@
 import QtQuick 2.12
 import QtQuick.Layouts 1.12
 import org.ukui.quick.widgets 1.0
+import org.ukui.quick.items 1.0
 
 WidgetItem {
     width: childrenRect.width
@@ -34,7 +35,7 @@ WidgetItem {
     TaskManagerView {
         id: taskManagerView
         anchors.fill: parent
-        orientation: (Widget.orientation == ContainerProperty.Horizontal) ? ListView.Horizontal : ListView.Vertical
+        orientation: (Widget.orientation == Types.Horizontal) ? ListView.Horizontal : ListView.Vertical
         screen: Widget.container.screen
     }
 

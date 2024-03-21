@@ -8,7 +8,7 @@ import org.ukui.quick.platform 1.0
 
 WidgetItem {
     id: root
-    property bool isHorizontal: Widget.orientation == ContainerProperty.Horizontal
+    property bool isHorizontal: Widget.orientation == Types.Horizontal
 
     Layout.fillWidth: !isHorizontal
     Layout.fillHeight: isHorizontal
