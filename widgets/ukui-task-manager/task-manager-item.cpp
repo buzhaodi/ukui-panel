@@ -173,12 +173,13 @@ void TaskManagerItem::addWinID(const QString &winId)
 
 void TaskManagerItem::removeWinID(const QString &winID)
 {
-    if(!d->m_winIDs.isEmpty() && d->m_winIDs.first() == winID) {
+    bool updateIconName = d->m_winIDs.isEmpty()? false : d->m_winIDs.first() == winID;
+    if(!d->m_winIDs.isEmpty()) {
         d->m_winIDs.removeAll(winID);
         d->m_widToTitle.remove(winID);
         d->m_widToIcon.remove(winID);
         Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WinIdList, UkuiTaskManager::WindowTitles, UkuiTaskManager::WindowIcons});
-        if(!hasLauncher() && d->m_xdf.name().isEmpty() && !d->m_winIDs.isEmpty()) {
+        if(!hasLauncher() && d->m_xdf.name().isEmpty() && !d->m_winIDs.isEmpty() && updateIconName) {
             d->m_name = WindowManager::windowTitle(d->m_winIDs.first());
             d->m_icon = WindowManager::windowIcon(d->m_winIDs.first());
             Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::Name, UkuiTaskManager::Icon});
