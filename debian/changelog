@@ -1,3 +1,15 @@
+ukui-panel (4.10.0.0-ok4.3) nile; urgency=medium
+
+  * BUG:
+    #I8XI4Q 【次要】【任务栏】【Wayland】任务栏无法拖动自定义大小
+    #I8X5NN 【次要】【控制面板】切换平板模式后再切换回桌面模式，任务栏图标消失
+    #I8YU1Q 【主要】【任务栏】切换平板模式，再切回PC，打开未固定到任务栏的应用，任务栏无图标显示
+  * 需求：无
+  * 其他改动说明：无
+  * 其他改动影响域：无 
+
+ -- buxiaoqing <buxiaoqing@kylinos.cn>  Fri, 22 Mar 2024 14:47:29 +0800
+
 ukui-panel (4.10.0.0-ok4.2) nile; urgency=medium
 
   * BUG:
