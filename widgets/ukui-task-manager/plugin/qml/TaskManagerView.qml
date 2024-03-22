@@ -35,6 +35,7 @@ ListView {
     property bool isBusy: false
     property int itemSize: (orientation == ListView.Horizontal) ? height : width
     property var screen
+    property int panelPosition: Widget.container.position
     spacing: 4
 
     interactive: false
@@ -257,7 +258,23 @@ ListView {
     }
 
     add: Transition {
-        NumberAnimation { property: "opacity"; from: 0; to: 1.0; duration: 400 }
-        NumberAnimation { property: "scale"; from: 0; to: 1.0; duration: 400 }
+        NumberAnimation {
+            id: addAnimation
+            property: (panelPosition == 2 || panelPosition == 4) ? "y" : "x"
+            from: (panelPosition == 1 || panelPosition == 2) ? -itemSize : itemSize
+            to: 0
+            easing.overshoot: 4; easing.amplitude: 2
+            easing.type: Easing.OutBack; duration: 300
+        }
+    }
+
+    remove: Transition {
+        NumberAnimation {
+            id: removeAnimation
+            property: addAnimation.property
+            easing.type: Easing.OutCubic
+            from: 0; to: addAnimation.from
+            duration: 300
+        }
     }
 }
