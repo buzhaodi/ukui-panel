@@ -37,6 +37,6 @@ target_link_libraries(${PROJECT_NAME}
         Qt${QT_VERSION_MAJOR}::DBus
 )
 
-install(DIRECTORY "widget/" DESTINATION "/usr/share/ukui-panel/widgets/org.ukui.panel.taskView")
+install(DIRECTORY "widget/" DESTINATION "/usr/share/ukui/widgets/org.ukui.panel.taskView")
 install(FILES "plugin/qmldir" DESTINATION "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt5/qml/org/ukui/panel/taskView")
 install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION  "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt5/qml/org/ukui/panel/taskView")

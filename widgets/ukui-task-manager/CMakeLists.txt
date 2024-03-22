@@ -100,7 +100,7 @@ install(FILES ${QM_FILES} DESTINATION "${TRANSLATION_FILE_DIR}")
 
 set(PLUGIN_INSTALL_PATH "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt5/qml/org/ukui/panel/taskManager")
 
-install(DIRECTORY "plugin/" DESTINATION "/usr/share/ukui-panel/widgets/org.ukui.panel.taskManager")
+install(DIRECTORY "plugin/" DESTINATION "/usr/share/ukui/widgets/org.ukui.panel.taskManager")
 install(FILES "qmldir" DESTINATION ${PLUGIN_INSTALL_PATH})
 install(FILES "qml/AppIcon.qml" DESTINATION ${PLUGIN_INSTALL_PATH})
 install(FILES "qml/AppList.qml" DESTINATION ${PLUGIN_INSTALL_PATH})

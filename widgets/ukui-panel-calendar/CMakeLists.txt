@@ -50,6 +50,6 @@ target_link_libraries(${PROJECT_NAME}
         ${EXTERNAL_LIBS}
 )
 
-install(DIRECTORY "widget/" DESTINATION "/usr/share/ukui-panel/widgets/org.ukui.panel.calendar")
+install(DIRECTORY "widget/" DESTINATION "/usr/share/ukui/widgets/org.ukui.panel.calendar")
 install(FILES "plugin/qmldir" DESTINATION "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt5/qml/org/ukui/panel/calendar")
 install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION  "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt5/qml/org/ukui/panel/calendar")

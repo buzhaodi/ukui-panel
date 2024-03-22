@@ -38,6 +38,6 @@ target_link_libraries(${PROJECT_NAME}
         KF5::WindowSystem
 )
 
-install(DIRECTORY "widget/" DESTINATION "/usr/share/ukui-panel/widgets/org.ukui.panel.showDesktop")
+install(DIRECTORY "widget/" DESTINATION "/usr/share/ukui/widgets/org.ukui.panel.showDesktop")
 install(FILES "plugin/qmldir" DESTINATION "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt5/qml/org/ukui/panel/showDesktop")
 install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION  "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt5/qml/org/ukui/panel/showDesktop")
