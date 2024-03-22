@@ -11,6 +11,9 @@
 #include <widget-container.h>
 #include <types.h>
 #include "screens-manager.h"
+#include "general-config-define.h"
+
+class QAction;
 
 namespace UkuiPanel {
 
@@ -25,6 +28,7 @@ private Q_SLOTS:
     void onScreenGeometryChanged(const QRect &geometry);
     void setPosition(UkuiQuick::Types::Pos position);
     void setPanelSize(int size);
+    void setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy);
 
 private:
     void initContainer();
@@ -33,8 +37,13 @@ private:
     void updateGeometry();
     void refreshRect();
 
+    void loadActions();
+    QAction *sizeAction();
+    QAction *positionAction();
+
 private:
     int m_panelSize {48};
+    GeneralConfigDefine::PanelSizePolicy m_sizePolicy {GeneralConfigDefine::Small};
     QString m_id;
     UkuiQuick::IniConfig *m_config = nullptr;
     UkuiQuick::WidgetContainer* m_container = nullptr;

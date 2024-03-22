@@ -4,10 +4,10 @@
 #include <QUrl>
 #include <windowmanager/windowmanager.h>
 #include <KWindowSystem>
-#include <QPushButton>
 #include <QMapIterator>
 #include <KWindowEffects>
 #include <utility>
+#include <QMenu>
 
 #include <widget.h>
 #include <widget-loader.h>
@@ -71,22 +71,12 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
     connect(m_config, &UkuiQuick::IniConfig::configChanged, this, [this] (const QString &key) {
         if (key == QStringLiteral("position")) {
             setPosition(UkuiQuick::Types::Pos(m_config->getValue(key).toInt()));
+        } else if (key == QStringLiteral("panelSize")) {
+            auto panelSize = m_config->getValue(key).value<int>();
+            setPanelSize(panelSize);
         } else if (key == QStringLiteral("panelSizePolicy")) {
             auto policy = m_config->getValue(key).value<GeneralConfigDefine::PanelSizePolicy>();
-            switch (policy) {
-                default:
-                case GeneralConfigDefine::Small:
-                    setPanelSize(DEFAULT_PANEL_SIZE);
-                    break;
-                case GeneralConfigDefine::Medium:
-                    setPanelSize(72);
-                    break;
-                case GeneralConfigDefine::Large:
-                    setPanelSize(92);
-                    break;
-                case GeneralConfigDefine::Custom:
-                    break;
-            }
+            setPanelPolicy(policy);
         }
     });
 }
@@ -144,6 +134,7 @@ void Panel::initContainer()
 
     // panelSize
     m_panelSize = map.value(QStringLiteral("panelSize"));
+    setPanelPolicy(static_cast<GeneralConfigDefine::PanelSizePolicy>(map.value(QStringLiteral("panelSizePolicy"))));
 
     // container
     m_container->setRadius(map.value(QStringLiteral("radius")));
@@ -158,10 +149,16 @@ void Panel::initContainer()
 
     // position
     setPosition(UkuiQuick::Types::Pos(map.value(QStringLiteral("position"))));
+
+    loadActions();
 }
 
 void Panel::setPosition(UkuiQuick::Types::Pos position)
 {
+    if (position == m_container->position()) {
+        return;
+    }
+
     if (position < UkuiQuick::Types::Pos::Left || position > UkuiQuick::Types::Pos::Bottom) {
         position = UkuiQuick::Types::Pos::Bottom;
     }
@@ -174,6 +171,8 @@ void Panel::setPosition(UkuiQuick::Types::Pos position)
     } else {
         m_container->setOrientation(UkuiQuick::Types::Horizontal);
     }
+
+    m_config->setValue(QStringLiteral("position"), position);
 }
 
 void Panel::setPanelSize(int size)
@@ -302,6 +301,119 @@ void Panel::refreshRect()
             );
             break;
     }
+}
+
+void Panel::loadActions()
+{
+    QList<QAction *> actions;
+
+//    auto *separator = new QAction(this);
+//    separator->setSeparator(true);
+//    actions << separator;
+
+    // 调整大小
+    actions << sizeAction();
+    // 调整位置
+    actions << positionAction();
+
+    m_container->setActions(actions);
+}
+
+void Panel::setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy)
+{
+    if (sizePolicy == m_sizePolicy) {
+        return;
+    }
+
+    switch (sizePolicy) {
+        default:
+        case GeneralConfigDefine::Small:
+            m_sizePolicy = GeneralConfigDefine::Small;
+            setPanelSize(48);
+            break;
+        case GeneralConfigDefine::Medium:
+            m_sizePolicy = GeneralConfigDefine::Medium;
+            setPanelSize(72);
+            break;
+        case GeneralConfigDefine::Large:
+            m_sizePolicy = GeneralConfigDefine::Large;
+            setPanelSize(92);
+            break;
+        case GeneralConfigDefine::Custom:
+            m_sizePolicy = GeneralConfigDefine::Custom;
+            break;
+    }
+
+    m_config->setValue(QStringLiteral("panelSizePolicy"), m_sizePolicy);
+}
+
+QAction *Panel::sizeAction()
+{
+    auto *sizeAction = new QAction(tr("Panel Size"), this);
+    sizeAction->setMenu(new QMenu());
+
+    QAction *action = sizeAction->menu()->addAction(tr("Large"));
+    action->setProperty("sizePolicy", GeneralConfigDefine::Large);
+
+    action = sizeAction->menu()->addAction(tr("Medium"));
+    action->setProperty("sizePolicy", GeneralConfigDefine::Medium);
+
+    action = sizeAction->menu()->addAction(tr("Small"));
+    action->setProperty("sizePolicy", GeneralConfigDefine::Small);
+
+    action = sizeAction->menu()->addAction(tr("Custom"));
+    action->setProperty("sizePolicy", GeneralConfigDefine::Custom);
+
+    for (const auto &item : sizeAction->menu()->actions()) {
+        item->setCheckable(true);
+        item->setChecked(item->property("sizePolicy").value<GeneralConfigDefine::PanelSizePolicy>() == m_sizePolicy);
+    }
+
+    connect(sizeAction->menu(), &QMenu::triggered, this, [this, sizeAction] (QAction *action) {
+        auto sizePolicy = action->property("sizePolicy").value<GeneralConfigDefine::PanelSizePolicy>();
+        setPanelPolicy(sizePolicy);
+
+        for (const auto &act : sizeAction->menu()->actions()) {
+            auto sp = act->property("sizePolicy").value<GeneralConfigDefine::PanelSizePolicy>();
+            act->setChecked(sp == m_sizePolicy);
+        }
+    });
+    
+    return sizeAction;
+}
+
+QAction *Panel::positionAction()
+{
+    auto *positionAction = new QAction(tr("Panel Position"), this);
+    positionAction->setMenu(new QMenu());
+
+    QAction *action = positionAction->menu()->addAction(tr("Top"));
+    action->setProperty("position", UkuiQuick::Types::Top);
+
+    action = positionAction->menu()->addAction(tr("Bottom"));
+    action->setProperty("position", UkuiQuick::Types::Bottom);
+
+    action = positionAction->menu()->addAction(tr("Left"));
+    action->setProperty("position", UkuiQuick::Types::Left);
+
+    action = positionAction->menu()->addAction(tr("Right"));
+    action->setProperty("position", UkuiQuick::Types::Right);
+
+    for (const auto &item : positionAction->menu()->actions()) {
+        item->setCheckable(true);
+        item->setChecked(item->property("position").value<UkuiQuick::Types::Pos>() == m_container->position());
+    }
+
+    connect(positionAction->menu(), &QMenu::triggered, this, [this, positionAction] (QAction *action) {
+        auto pos = action->property("position").value<UkuiQuick::Types::Pos>();
+        setPosition(pos);
+        for (const auto &act : positionAction->menu()->actions()) {
+            auto actPos = act->property("position").value<UkuiQuick::Types::Pos>();
+            act->setChecked(actPos == m_container->position());
+        }
+    });
+
+    return positionAction;
 }
 
 } // UkuiPanel
