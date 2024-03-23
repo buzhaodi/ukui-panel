@@ -299,19 +299,19 @@ QStringList TaskManagerItem::demandsAttentionWinIDs() const
 
 void TaskManagerItem::iconChanged(const QString &windowId)
 {
-    if(d->m_winIDs.contains(windowId) && !hasLauncher()) {
+    if(d->m_winIDs.contains(windowId)) {
         d->m_widToIcon.insert(windowId, WindowManager::windowIcon(windowId));
         Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WindowIcons});
         if(d->m_icon.isNull() && windowId == winIDs().first()) {
             d->m_icon = WindowManager::windowIcon(winIDs().at(0));
+            Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::Icon});
         }
-        Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::Icon});
     }
 }
 
 void TaskManagerItem::titleChanged(const QString &windowId)
 {
-    if(d->m_winIDs.contains(windowId) && !hasLauncher()) {
+    if(d->m_winIDs.contains(windowId)) {
         d->m_widToTitle.insert(windowId, WindowManager::windowTitle(windowId));
         Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WindowTitles});
         if (d->m_name.isEmpty() && windowId == winIDs().first()) {
