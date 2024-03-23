@@ -42,12 +42,11 @@ public:
 };
 
 Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
-  : UkuiQuick::SharedEngineView(parent),
+  : UkuiQuick::WidgetContainerView(parent),
     m_id(id),
     m_container(new UkuiQuick::WidgetContainer(QStringLiteral("ukui-panel"), id, this))
 {
     setColor(Qt::transparent);
-    setResizeMode(UkuiQuick::SharedEngineView::SizeRootObjectToView);
     setFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
 
     KWindowSystem::setType(this->winId(), NET::Dock);
@@ -57,7 +56,6 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
 
     // contents
     setPanelScreen(screen);
-    setSource(QStringLiteral("qrc:///main.qml"));
     initContainer();
 
     // items
@@ -194,9 +192,8 @@ void Panel::setPanelSize(int size)
 
 void Panel::loadContainerItem()
 {
-    auto item = UkuiQuick::WidgetContainerItem::loadContainerItem(QUrl("qrc:///Container.qml"), m_container);
-    item->setParent(rootObject());
-    item->setParentItem(rootObject());
+    setContainer(m_container);
+    setSource(QUrl("qrc:///Container.qml"));
 }
 
 void Panel::initWidgets()
@@ -209,12 +206,8 @@ void Panel::initWidgets()
         loadingWidgets = widgets.toStringList();
     }
 
-    UkuiQuick::WidgetLoader loader;
     for (const auto &id : loadingWidgets) {
-        auto widget = loader.loadWidget(id);
-        if (widget) {
-            m_container->addWidget(widget);
-        }
+        m_container->addWidget(id);
     }
 }
 

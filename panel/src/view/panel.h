@@ -6,7 +6,7 @@
 #include <QQuickView>
 #include <QScreen>
 #include <QRect>
-#include <shared-engine-view.h>
+#include <widget-container-view.h>
 #include <ini-config.h>
 #include <widget-container.h>
 #include <types.h>
@@ -17,7 +17,7 @@ class QAction;
 
 namespace UkuiPanel {
 
-class Panel : public UkuiQuick::SharedEngineView
+class Panel : public UkuiQuick::WidgetContainerView
 {
     Q_OBJECT
 public:
