@@ -43,23 +43,11 @@ RemoteConfig::RemoteConfig(QObject *parent) : RemoteConfigSource(parent)
     m_panelLock = m_panelConfig->getValue(QStringLiteral("panelLock")).toBool();
     m_panelWidgets = m_panelConfig->getValue(QStringLiteral("widgets")).toStringList();
     m_trayIconsInhibited = m_systemTrayConfig->getValue(QStringLiteral("trayIconsInhibited")).toStringList();
+    updatePanelLocation();
 
-    auto pos = m_panelConfig->getValue(QStringLiteral("position")).value<UkuiQuick::Types::Pos>();
-    switch (pos) {
-        case UkuiQuick::Types::Left:
-            m_panelLocation = GeneralConfigDefine::PanelLocation::Left;
-            break;
-        case UkuiQuick::Types::Top:
-            m_panelLocation = GeneralConfigDefine::PanelLocation::Top;
-            break;
-        case UkuiQuick::Types::Right:
-            m_panelLocation = GeneralConfigDefine::PanelLocation::Right;
-            break;
-        default:
-        case UkuiQuick::Types::Bottom:
-            m_panelLocation = GeneralConfigDefine::PanelLocation::Bottom;
-            break;
-    }
+    connect(m_panelConfig, &UkuiQuick::IniConfig::configChanged, this, &RemoteConfig::onPanelConfigChanged);
+    connect(m_taskManagerConfig, &UkuiQuick::WidgetConfig::configChanged, this, &RemoteConfig::onTaskManagerConfigChanged);
+    connect(m_systemTrayConfig, &UkuiQuick::WidgetConfig::configChanged, this, &RemoteConfig::onSystemTrayConfigChanged);
 }
 
 void RemoteConfig::setMergeIcons(GeneralConfigDefine::MergeIcons mergeIcons)
@@ -140,5 +128,79 @@ void RemoteConfig::setTrayIconsInhibited(QStringList trayIconsInhibited)
         m_trayIconsInhibited = trayIconsInhibited;
         m_systemTrayConfig->setValue(QStringLiteral("trayIconsInhibited"), trayIconsInhibited);
         Q_EMIT trayIconsInhibitedChanged(m_trayIconsInhibited);
+    }
+}
+
+void RemoteConfig::onPanelConfigChanged(const QString &key)
+{
+    if(key == "panelSizePolicy") {
+        auto value = m_panelConfig->getValue(QStringLiteral("panelSizePolicy")).value<GeneralConfigDefine::PanelSizePolicy>();
+        if(value != m_panelSizePolicy) {
+            m_panelSizePolicy = value;
+            Q_EMIT panelSizePolicyChanged(m_panelSizePolicy);
+        }
+    } else if (key == "panelAutoHide") {
+        bool value = m_panelConfig->getValue(QStringLiteral("panelAutoHide")).toBool();
+        if(value != m_panelAutoHide) {
+            m_panelAutoHide = value;
+            Q_EMIT panelAutoHideChanged(m_panelAutoHide);
+        }
+    } else if (key == "panelLock") {
+        bool value = m_panelConfig->getValue(QStringLiteral("panelLock")).toBool();
+        if(value != m_panelLock) {
+            m_panelLock = value;
+            Q_EMIT panelLockChanged(m_panelLock);
+        }
+    } else if (key == "widgets") {
+        QStringList value = m_panelConfig->getValue(QStringLiteral("widgets")).toStringList();
+        if(value != m_panelWidgets) {
+            m_panelWidgets = value;
+            Q_EMIT panelWidgetsChanged(m_panelWidgets);
+        }
+    } else if (key == "position") {
+        updatePanelLocation();
+        Q_EMIT panelLocationChanged(m_panelLocation);
+    }
+}
+
+void RemoteConfig::onTaskManagerConfigChanged(const QString &key)
+{
+    if(key == "mergeIcons") {
+        auto value = m_taskManagerConfig->getValue(QStringLiteral("mergeIcons")).value<GeneralConfigDefine::MergeIcons>();
+        if(value != m_mergeIcons) {
+            m_mergeIcons = value;
+            Q_EMIT mergeIconsChanged(m_mergeIcons);
+        }
+    }
+}
+
+void RemoteConfig::onSystemTrayConfigChanged(const QString &key)
+{
+    if(key == "trayIconsInhibited") {
+        auto value = m_systemTrayConfig->getValue(QStringLiteral("trayIconsInhibited")).toStringList();
+        if(value != m_trayIconsInhibited) {
+            m_trayIconsInhibited = value;
+            Q_EMIT trayIconsInhibitedChanged(m_trayIconsInhibited);
+        }
+    }
+}
+
+void RemoteConfig::updatePanelLocation()
+{
+    auto pos = m_panelConfig->getValue(QStringLiteral("position")).value<UkuiQuick::Types::Pos>();
+    switch (pos) {
+        case UkuiQuick::Types::Left:
+            m_panelLocation = GeneralConfigDefine::PanelLocation::Left;
+            break;
+        case UkuiQuick::Types::Top:
+            m_panelLocation = GeneralConfigDefine::PanelLocation::Top;
+            break;
+        case UkuiQuick::Types::Right:
+            m_panelLocation = GeneralConfigDefine::PanelLocation::Right;
+            break;
+        default:
+        case UkuiQuick::Types::Bottom:
+            m_panelLocation = GeneralConfigDefine::PanelLocation::Bottom;
+            break;
     }
 }

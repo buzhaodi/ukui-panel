@@ -48,6 +48,11 @@ public:
     void setTrayIconsInhibited(QStringList trayIconsInhibited) override;
 
 private:
+    void onPanelConfigChanged(const QString &key);
+    void onTaskManagerConfigChanged(const QString &key);
+    void onSystemTrayConfigChanged(const QString &key);
+    void updatePanelLocation();
+
     GeneralConfigDefine::MergeIcons m_mergeIcons;
     GeneralConfigDefine::PanelLocation m_panelLocation;
     GeneralConfigDefine::PanelSizePolicy m_panelSizePolicy;
