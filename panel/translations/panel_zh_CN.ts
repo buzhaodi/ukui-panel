@@ -2,105 +2,46 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="zh_CN">
 <context>
-    <name>PanelUkccPlugin</name>
+    <name>UkuiPanel::Panel</name>
     <message>
-        <source>Panel</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Merge icons on the taskbar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Always</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Never</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Panel location</source>
-        <translation type="unfinished"></translation>
+        <source>Top</source>
+        <translation>上</translation>
     </message>
     <message>
         <source>Bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>下</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation>左</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Panel size</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Small</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Medium</source>
-        <translation type="unfinished"></translation>
+        <translation>右</translation>
     </message>
     <message>
         <source>Large</source>
-        <translation type="unfinished"></translation>
+        <translation>大尺寸</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>中尺寸</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <translation>小尺寸</translation>
     </message>
     <message>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>自定义</translation>
     </message>
     <message>
-        <source>Panel auto hide</source>
-        <translation type="unfinished"></translation>
+        <source>Panel Position</source>
+        <translation>任务栏位置</translation>
     </message>
     <message>
-        <source>Panel lock</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Widgets always showed on panel</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Task view</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Volume</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Network</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Power</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Bluetooth</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Icons showed on system tray</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>QObject</name>
-    <message>
-        <source>Hello !</source>
-        <translation type="obsolete">你好 ！</translation>
+        <source>Panel Size</source>
+        <translation>任务栏尺寸</translation>
     </message>
 </context>
 </TS>

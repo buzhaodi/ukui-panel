@@ -27,9 +27,9 @@ set(UKCC_PLUGIN_SRC
         switch-button.h
         panel-ukcc-plugin.cpp
         panel-ukcc-plugin.h
-        ../general-config-define.h
+        ../src/general-config-define.h
 )
-qt5_generate_repc(UKCC_PLUGIN_SRC ../remote-config.rep REPLICA)
+qt5_generate_repc(UKCC_PLUGIN_SRC ../src/remote-config.rep REPLICA)
 add_library(panel-ukcc-plugin MODULE
         ${UKCC_PLUGIN_SRC}
         ${UKCC_PLUGIN_QM_FILES}

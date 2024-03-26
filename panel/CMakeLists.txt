@@ -51,7 +51,7 @@ set(PROJECT_SOURCES
 )
 qt5_generate_repc(PROJECT_SOURCES src/remote-config.rep SOURCE)
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
-    qt_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR} ${TS_FILES})
+    qt_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/qml ${TS_FILES} OPTIONS -no-obsolete -no-ui-lines)
     qt_add_executable(${PROJECT_NAME}
             MANUAL_FINALIZATION
             ${PROJECT_SOURCES}
@@ -60,7 +60,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     )
 
 else()
-    qt5_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR} ${TS_FILES})
+    qt5_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/qml ${TS_FILES} OPTIONS -no-obsolete -no-ui-lines)
     add_executable(${PROJECT_NAME}
             ${PROJECT_SOURCES}
             ${QRC_FILES}
@@ -86,7 +86,8 @@ target_link_libraries(${PROJECT_NAME}
         ukui-quick::framework
         ukui-quick::core
 )
-add_subdirectory(src/ukcc-plugin)
+
+add_subdirectory(ukcc-plugin)
 install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION "/usr/bin")
 install(FILES ${QM_FILES} DESTINATION "${PANEL_TRANSLATION_DIR}")
 install(FILES ukui-panel.desktop DESTINATION /etc/xdg/autostart)
