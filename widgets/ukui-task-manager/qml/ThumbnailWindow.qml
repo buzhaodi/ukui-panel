@@ -30,13 +30,12 @@ import org.ukui.panel.taskManager 1.0 as UkuiTaskManager
 
 ContentWindow {
     id: thumbnailView
-    margin.bottom: 8
-    position: Types.BottomLeft
 
     property bool menuVisible: false
     property bool viewPrepared: thumbnailPrepared || baseMouseArea.containsMouse || menuVisible
     property int layoutSpacing: 8
     property int thumbnailImplicitHeight: 192
+    signal childrenRegionChanged()
 
     function menuAboutToHide() {
         thumbnailView.menuVisible = false;
@@ -53,6 +52,9 @@ ContentWindow {
         width: childrenRect.width
         height: childrenRect.height
         hoverEnabled: true
+        onChildrenRectChanged: {
+            childrenRegionChanged()
+        }
 
         Timer {
             interval: 500
@@ -60,7 +62,7 @@ ContentWindow {
             onTriggered: {
                 itemVisible = true;
                 thumbnailView.show();
-                listViewBase.determineHeight();
+                listViewBase.determineListViewSize();
             }
         }
         Timer {
@@ -77,6 +79,14 @@ ContentWindow {
             paletteRole: Platform.Theme.Base
             useStyleTransparency: false
 
+            function determineListViewSize() {
+                if (isHorizontal) {
+                    listViewBase.determineHeight();
+                } else {
+                    listViewBase.determineWidth();
+                }
+            }
+
             function determineHeight() {
                 var totalWidth = 0;
                 var thumbnailHeight = 144;
@@ -89,8 +99,11 @@ ContentWindow {
                     totalWidth = totalWidth + (itemGeometry.width * (thumbnailHeight / itemGeometry.height));
                 }
 
-                if ((thumbnailView.screen.geometry.width - 16 - layoutSpacing * 2 * listView.count - 6 * (listView.count - 1)) < totalWidth) {
-                    thumbnailHeight = thumbnailHeight * (thumbnailView.screen.geometry.width - 16 - layoutSpacing * 2 * listView.count - 6 * (listView.count - 1)) / totalWidth;
+                var otherAreaSize;
+                // 其余区域的大小，包括间距和预览图的margin
+                otherAreaSize = layoutSpacing * 2 * listView.count + 6 * (listView.count - 1);
+                if ((thumbnailView.screen.geometry.width - 16 - otherAreaSize) < totalWidth) {
+                    thumbnailHeight = thumbnailHeight * (thumbnailView.screen.geometry.width - 16 - otherAreaSize) / totalWidth;
                 }
 
                 var listPreHeight = thumbnailHeight + 48;
@@ -99,7 +112,39 @@ ContentWindow {
                     listView.isList = true;
                     return;
                 } else {
-                    listView.preChildrenHeight = listPreHeight;
+                    listView.preChildrenSize = listPreHeight;
+                    listView.state = "thumbnail";
+                    listView.isList = false;
+                }
+            }
+
+            function determineWidth() {
+                var totalHeight = 0;
+                var thumbnailWidth = 176;
+                if (!currentWinIdList) {
+                    return;
+                }
+
+                for (var i = 0; i < currentWinIdList.length; i++) {
+                    var itemGeometry = UkuiTaskManager.WindowManager.geometry(currentWinIdList[i]);
+                    totalHeight = totalHeight + (itemGeometry.height * (thumbnailWidth / itemGeometry.width));
+                }
+
+                var otherAreaSize;
+                // 其余区域的大小，包括间距和预览图的margin,以及纵向布局时的title高度（24）
+                otherAreaSize = (layoutSpacing * 3 + 24) * listView.count + 6 * (listView.count - 1);
+
+                if ((thumbnailView.screen.geometry.height - 16 - otherAreaSize) < totalHeight) {
+                    thumbnailWidth = thumbnailWidth * (thumbnailView.screen.geometry.height - 16 - otherAreaSize) / totalHeight;
+                }
+
+                var listPreWidth = thumbnailWidth + 16;
+                if (listPreWidth < 124) {
+                    listView.state = "list";
+                    listView.isList = true;
+                    return;
+                } else {
+                    listView.preChildrenSize = listPreWidth;
                     listView.state = "thumbnail";
                     listView.isList = false;
                 }
@@ -108,7 +153,7 @@ ContentWindow {
             ListView {
                 id: listView
                 property bool isList
-                property int preChildrenHeight
+                property int preChildrenSize
                 state: ""
                 ScrollBar.vertical: scrollBarControl
                 boundsBehavior: Flickable.StopAtBounds
@@ -141,24 +186,23 @@ ContentWindow {
                         name: "thumbnail"
                         PropertyChanges {
                             target: listView
-                            width: contentWidth
+                            width: contentItem.childrenRect.width
                             height: contentItem.childrenRect.height
                             interactive: false
-                            orientation: ListView.Horizontal
+                            orientation: isHorizontal ? ListView.Horizontal : ListView.Vertical
                             spacing: 6
                             anchors.margins: 0
                         }
                         PropertyChanges {
                             target: listViewBase
-                            width: childrenRect.width
+                            width: listView.width
                             height: listView.height
                             alpha: 0
                         }
                     }
                 ]
-
                 onCountChanged: {
-                    listViewBase.determineHeight()
+                    listViewBase.determineListViewSize()
                 }
 
                 model: currentWinIdList
@@ -207,6 +251,7 @@ ContentWindow {
                         property var windowThumbnailMprisModel: mprisModel
                         property bool mouseAreaContainsMouse: itemMouseArea.containsMouse
                         property bool mouseAreaContainsPress: itemMouseArea.containsPress
+                        property bool isThumbnailWidthBased: !isHorizontal
 
                         // mprisModel.count > 0为mpris音视频预览图
                         sourceComponent: (mprisModel.count > 0) ? mprisPlayerComponent : thumbnailComponent
@@ -233,14 +278,19 @@ ContentWindow {
         Component {
             id: thumbnailComponent
             WindowThumbnailContainer {
-                width: childrenRect.width
-                height: listView.isList ? 36 : listView.preChildrenHeight
+                width: listView.isList ? 220 : (isThumbnailWidthBased ? listView.preChildrenSize : contentWidth)
+                height: listView.isList ? 36 : (isThumbnailWidthBased ? contentHeight : listView.preChildrenSize)
+
+                property real contentHeight: childrenRect.height
+                property real contentWidth: childrenRect.width
+
                 isList: listView.isList
                 spacing: layoutSpacing
                 containerIcon: icon
                 containerTitle: title === undefined ? "" : title
                 containsMouse: mouseAreaContainsMouse
                 containsPress: mouseAreaContainsPress
+                isWidthBased: isThumbnailWidthBased
 
                 onCloseButtonClicked: {
                     UkuiTaskManager.TaskManager.execSpecifiedAction(UkuiTaskManager.Action.Close, modelData);

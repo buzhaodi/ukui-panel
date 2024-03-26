@@ -186,11 +186,13 @@ ListView {
             Loader {
                 id: thumbnailLoader
                 active: false
-                property var currentWinIdList: model.CurrentWinIdList
                 property bool thumbnailPrepared: mouseArea.containsMouse && CurrentWinIdList.length !== 0 && !baseView.isBusy
                 property bool itemVisible: false
+
+                property var currentWinIdList: model.CurrentWinIdList
                 property var windowTitles: model.WindowTitles
                 property var windowIcons: model.WindowIcons
+                property bool isHorizontal: orientation == ListView.Horizontal
 
                 onThumbnailPreparedChanged: {
                     if (thumbnailPrepared) {
@@ -202,13 +204,45 @@ ListView {
                         active = false;
                     }
                 }
-
                 sourceComponent: Component {
                     UkuiTaskManager.ThumbnailWindow {
                         id: thumbnailView
                         screen: baseView.screen
-                        onWidthChanged: {
-                            margin.left = Math.max((mapToGlobal(Qt.point(mouseArea.x, 0)).x - (width - mouseArea.width) / 2 - thumbnailView.screen.geometry.x), 8)
+                        margin.bottom: 8
+                        position: Items.Types.BottomLeft
+                        onChildrenRegionChanged: {
+                            updatePosition();
+                        }
+
+                        function updatePosition() {
+                            switch(Widget.container.position) {
+                            case Items.Types.Left:
+                                margin.left = 8;
+                                position = Items.Types.TopLeft;
+                                margin.top = Math.max((mapToGlobal(Qt.point(0, mouseArea.y)).y - (height - mouseArea.height)/2
+                                                        - thumbnailView.screen.geometry.y), 8);
+                                break;
+                            case Items.Types.Top:
+                                margin.top = 8;
+                                position = Items.Types.TopLeft;
+                                margin.left = Math.max((mapToGlobal(Qt.point(mouseArea.x, 0)).x - (width - mouseArea.width)/2
+                                                        - thumbnailView.screen.geometry.x), 8);
+                                break;
+                            case Items.Types.Right:
+                                margin.right = 8;
+                                position = Items.Types.TopRight;
+                                margin.top = Math.max((mapToGlobal(Qt.point(0, mouseArea.y)).y - (height - mouseArea.height)/2
+                                                        - thumbnailView.screen.geometry.y), 8);
+                                break;
+                            case Items.Types.Bottom:
+                                margin.bottom = 8;
+                                position = Items.Types.BottomLeft;
+                                margin.left = Math.max((mapToGlobal(Qt.point(mouseArea.x, 0)).x - (width - mouseArea.width)/2
+                                                        - thumbnailView.screen.geometry.x), 8);
+                                break;
+                            default:
+                                break;
+                            }
                         }
                     }
                 }
