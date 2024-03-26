@@ -38,8 +38,10 @@ private:
     void refreshRect();
 
     void loadActions();
-    QAction *sizeAction();
-    QAction *positionAction();
+    void initSizeAction();
+    void updateSizeAction();
+    void initPositionAction();
+    void updatePositionAction();
 
 private:
     int m_panelSize {48};
@@ -47,6 +49,9 @@ private:
     QString m_id;
     UkuiQuick::IniConfig *m_config = nullptr;
     UkuiQuick::WidgetContainer* m_container = nullptr;
+
+    QAction *m_sizeAction {nullptr};
+    QAction *m_positionAction {nullptr};
 };
 
 } // UkuiPanel

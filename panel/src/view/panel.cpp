@@ -171,6 +171,9 @@ void Panel::setPosition(UkuiQuick::Types::Pos position)
     }
 
     m_config->setValue(QStringLiteral("position"), position);
+    if (m_positionAction) {
+        updatePositionAction();
+    }
 }
 
 void Panel::setPanelSize(int size)
@@ -296,22 +299,6 @@ void Panel::refreshRect()
     }
 }
 
-void Panel::loadActions()
-{
-    QList<QAction *> actions;
-
-//    auto *separator = new QAction(this);
-//    separator->setSeparator(true);
-//    actions << separator;
-
-    // 调整大小
-    actions << sizeAction();
-    // 调整位置
-    actions << positionAction();
-
-    m_container->setActions(actions);
-}
-
 void Panel::setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy)
 {
     if (sizePolicy == m_sizePolicy) {
@@ -338,9 +325,32 @@ void Panel::setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy)
     }
 
     m_config->setValue(QStringLiteral("panelSizePolicy"), m_sizePolicy);
+    if (m_sizeAction) {
+        updateSizeAction();
+    }
 }
 
-QAction *Panel::sizeAction()
+void Panel::loadActions()
+{
+    QList<QAction *> actions;
+
+    // actions
+    initSizeAction();
+    initPositionAction();
+
+//    auto *separator = new QAction(this);
+//    separator->setSeparator(true);
+//    actions << separator;
+
+    // 调整大小
+    actions << m_sizeAction;
+    // 调整位置
+    actions << m_positionAction;
+
+    m_container->setActions(actions);
+}
+
+void Panel::initSizeAction()
 {
     auto *sizeAction = new QAction(tr("Panel Size"), this);
     sizeAction->setMenu(new QMenu());
@@ -357,25 +367,25 @@ QAction *Panel::sizeAction()
     action = sizeAction->menu()->addAction(tr("Custom"));
     action->setProperty("sizePolicy", GeneralConfigDefine::Custom);
 
-    for (const auto &item : sizeAction->menu()->actions()) {
-        item->setCheckable(true);
-        item->setChecked(item->property("sizePolicy").value<GeneralConfigDefine::PanelSizePolicy>() == m_sizePolicy);
-    }
-
-    connect(sizeAction->menu(), &QMenu::triggered, this, [this, sizeAction] (QAction *action) {
+    connect(sizeAction->menu(), &QMenu::triggered, this, [this] (QAction *action) {
         auto sizePolicy = action->property("sizePolicy").value<GeneralConfigDefine::PanelSizePolicy>();
         setPanelPolicy(sizePolicy);
-
-        for (const auto &act : sizeAction->menu()->actions()) {
-            auto sp = act->property("sizePolicy").value<GeneralConfigDefine::PanelSizePolicy>();
-            act->setChecked(sp == m_sizePolicy);
-        }
     });
-    
-    return sizeAction;
+
+    m_sizeAction = sizeAction;
+    updateSizeAction();
 }
 
-QAction *Panel::positionAction()
+void Panel::updateSizeAction()
+{
+    for (const auto &action : m_sizeAction->menu()->actions()) {
+        action->setCheckable(true);
+        auto sp = action->property("sizePolicy").value<GeneralConfigDefine::PanelSizePolicy>();
+        action->setChecked(sp == m_sizePolicy);
+    }
+}
+
+void Panel::initPositionAction()
 {
     auto *positionAction = new QAction(tr("Panel Position"), this);
     positionAction->setMenu(new QMenu());
@@ -392,21 +402,21 @@ QAction *Panel::positionAction()
     action = positionAction->menu()->addAction(tr("Right"));
     action->setProperty("position", UkuiQuick::Types::Right);
 
-    for (const auto &item : positionAction->menu()->actions()) {
-        item->setCheckable(true);
-        item->setChecked(item->property("position").value<UkuiQuick::Types::Pos>() == m_container->position());
-    }
-
-    connect(positionAction->menu(), &QMenu::triggered, this, [this, positionAction] (QAction *action) {
+    connect(positionAction->menu(), &QMenu::triggered, this, [this] (QAction *action) {
         auto pos = action->property("position").value<UkuiQuick::Types::Pos>();
         setPosition(pos);
-        for (const auto &act : positionAction->menu()->actions()) {
-            auto actPos = act->property("position").value<UkuiQuick::Types::Pos>();
-            act->setChecked(actPos == m_container->position());
-        }
     });
 
-    return positionAction;
+    m_positionAction = positionAction;
+    updatePositionAction();
+}
+
+void Panel::updatePositionAction()
+{
+    for (const auto &action : m_positionAction->menu()->actions()) {
+        action->setCheckable(true);
+        action->setChecked(action->property("position").value<UkuiQuick::Types::Pos>() == m_container->position());
+    }
 }
 
 } // UkuiPanel
