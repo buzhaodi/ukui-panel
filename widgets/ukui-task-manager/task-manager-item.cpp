@@ -166,8 +166,16 @@ void TaskManagerItem::addWinID(const QString &winId)
         Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::CurrentDesktopWinIdList, UkuiTaskManager::CurrentWinIdList});
     }
     geometryChanged(winId);
-    d->m_widToTitle.insert(winId, WindowManager::windowTitle(winId));
-    d->m_widToIcon.insert(winId, WindowManager::windowIcon(winId));
+    QString title = WindowManager::windowTitle(winId);
+    if(title.isEmpty()) {
+        title = d->m_name;
+    }
+    d->m_widToTitle.insert(winId, title);
+    QIcon icon = WindowManager::windowIcon(winId);
+    if(icon.isNull()) {
+        icon = d->m_icon;
+    }
+    d->m_widToIcon.insert(winId, icon);
     Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WindowTitles, UkuiTaskManager::WindowIcons});
 }
 
@@ -404,8 +412,16 @@ void TaskManagerItem::refreshWindowTitlesAndIcons()
 {
     d->m_widToTitle.clear();
     for(const QString &wid : d->m_winIDs) {
-        d->m_widToTitle.insert(wid, WindowManager::windowTitle(wid));
-        d->m_widToIcon.insert(wid, WindowManager::windowIcon(wid));
+        QString title = WindowManager::windowTitle(wid);
+        if(title.isEmpty()) {
+            title = d->m_name;
+        }
+        d->m_widToTitle.insert(wid, title);
+        QIcon icon = WindowManager::windowIcon(wid);
+        if(icon.isNull()) {
+            icon = d->m_icon;
+        }
+        d->m_widToIcon.insert(wid, icon);
     }
 }
 
