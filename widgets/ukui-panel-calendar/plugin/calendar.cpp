@@ -27,6 +27,8 @@
 #include <QStringLiteral>
 #include <QDBusConnection>
 
+#include "kysdk/kysdk-system/libkydate.h"
+
 #define HOUR_SYSTEM_CONTROL "org.ukui.control-center.panel.plugins"
 #define DATE_FORMAT         "date"          // 日期格式：yyyy/MM/dd、yyyy-MM-dd
 #define TIME_FORMAT         "hoursystem"    // 时间格式：12小时制、24小时制
@@ -35,6 +37,12 @@
 #define KYSDK_TIMER_PATH      "/com/kylin/kysdk/Timer"
 #define KYSDK_TIMER_INTERFACE "com.kylin.kysdk.TimeInterface"
 
+#define KYSDK_DATESERVER "com.kylin.kysdk.DateServer"
+#define KYSDK_DATEPATH "/com/kylin/kysdk/Date"
+#define KYSDK_DATEINTERFACE "com.kylin.kysdk.DateInterface"
+
+#define SDK2CPP(func) []()->QString { char* p = func(); QString str(p); free(p); return str; }
+
 Calendar::Calendar(QObject *parent) : QObject(parent)
 {
     initGSetting();
@@ -42,6 +50,8 @@ Calendar::Calendar(QObject *parent) : QObject(parent)
     //使用系统提供的sdk刷新时间显示
     QDBusConnection::systemBus().connect(KYSDK_TIMER_SERVER, KYSDK_TIMER_PATH, KYSDK_TIMER_INTERFACE,
                                          "TimeSignal",this, SLOT(timeSignalSlot()));
+    QDBusConnection::sessionBus().connect(KYSDK_DATESERVER, KYSDK_DATEPATH, KYSDK_DATEINTERFACE,
+                                         "ShortDateSignal",this, SLOT(timeSignalSlot()));
 }
 
 void Calendar::initGSetting()
@@ -110,7 +120,16 @@ QString Calendar::month() const
 
 QString Calendar::separator() const
 {
-    return m_dateFormat == QStringLiteral("cn") ? QStringLiteral("/") : QStringLiteral("-");
+    QString dateStr = SDK2CPP(kdk_system_get_shortformat_date)();
+    if (dateStr.contains(QStringLiteral("/"))) {
+        return QStringLiteral("/");
+    } else if (dateStr.contains(QStringLiteral("-"))) {
+        return QStringLiteral("-");
+    } else if (dateStr.contains(QStringLiteral("."))) {
+        return QStringLiteral(".");
+    } else {
+        return m_dateFormat == QStringLiteral("cn") ? QStringLiteral("/") : QStringLiteral("-");
+    }
 }
 
 QStringList Calendar::allData() const

@@ -16,7 +16,7 @@ find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Quick DBus REQUIRED)
 find_package(PkgConfig REQUIRED)
 
 set(EXTERNAL_LIBS "")
-set(PC_PKGS gsettings-qt)
+set(PC_PKGS gsettings-qt kysdk-systime)
 foreach(external_lib IN ITEMS ${PC_PKGS})
     pkg_check_modules(${external_lib} REQUIRED IMPORTED_TARGET ${external_lib})
     if(${${external_lib}_FOUND})
