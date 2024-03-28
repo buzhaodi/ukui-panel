@@ -9,6 +9,7 @@
 #include <QScreen>
 #include <QMenu>
 #include <QPointer>
+#include <QQuickItem>
 #include "actions.h"
 #include "ukui-task-manager.h"
 
@@ -29,7 +30,7 @@ public:
      * @param showDisabledActions
      * @param actions
      */
-    Q_INVOKABLE bool openMenu(const bool &showDisabledActions, const TaskManager::Actions &actions);
+    Q_INVOKABLE bool openMenu(const bool &showDisabledActions, const TaskManager::Actions &actions, QQuickItem *item);
     Q_INVOKABLE void addQuickLauncher(const QString &desktopFile, int order);
     Q_INVOKABLE void launch(const QModelIndex &index);
 

@@ -3,6 +3,7 @@
 //
 
 #include "task-manager-filter-model.h"
+#include <QQuickWindow>
 #include "ukui-task-manager.h"
 #include "window-manager.h"
 namespace TaskManager {
@@ -91,7 +92,7 @@ bool TaskManagerFilterModel::filterAcceptsRow(int source_row, const QModelIndex 
     }
 }
 
-bool TaskManagerFilterModel::openMenu(const bool &showDisabledActions, const TaskManager::Actions &actions)
+bool TaskManagerFilterModel::openMenu(const bool &showDisabledActions, const TaskManager::Actions &actions, QQuickItem *item)
 {
     if (actions.isEmpty()) {
         return false;
@@ -114,7 +115,11 @@ bool TaskManagerFilterModel::openMenu(const bool &showDisabledActions, const Tas
             Q_EMIT menuAboutToHide();
     });
     m_contextMenu = menu;
-    menu->popup(QCursor::pos());
+    m_contextMenu->winId();
+    if(m_contextMenu->windowHandle()) {
+        m_contextMenu->windowHandle()->setTransientParent(item->window());
+    }
+    m_contextMenu->popup(QCursor::pos());
     return true;
 }
 

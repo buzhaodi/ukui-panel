@@ -138,7 +138,7 @@ ListView {
 
                 onClicked: {
                     if (mouse.button === Qt.RightButton) {
-                        proxyModel.openMenu(false, model.Actions);
+                        proxyModel.openMenu(false, model.Actions, baseView);
                     } else {
                         if (CurrentWinIdList.length === 0) {
                             visualModel.model.launch(visualModel.model.index(model.index, 0));

@@ -191,7 +191,7 @@ ContentWindow {
                     onClicked: {
                         if (mouse.button === Qt.RightButton) {
                             var actions = UkuiTaskManager.TaskManager.windowActions(modelData);
-                            thumbnailView.menuVisible = proxyModel.openMenu(true, actions);
+                            thumbnailView.menuVisible = proxyModel.openMenu(true, actions, listView);
                         } else {
                             UkuiTaskManager.TaskManager.activateWindow(modelData);
                         }
