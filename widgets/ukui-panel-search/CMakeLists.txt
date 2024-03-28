@@ -21,7 +21,8 @@ set(PROJECT_SOURCES
         plugin/search-button.cpp
 )
 set(TS_FILES translations/org.ukui.panel.search_zh_CN.ts)
-set(TRANSLATION_FILE_DIR "/usr/share/ukui/widgets/org.ukui.panel.search/translations")
+set(SEARCH_WIDGET_DIR "/usr/share/ukui/widgets/org.ukui.panel.search")
+set(TRANSLATION_FILE_DIR "${SEARCH_WIDGET_DIR}/translations")
 add_compile_definitions(TRANSLATION_FILE_DIR="${TRANSLATION_FILE_DIR}"
         UKUI_TASK_MANAGER_VERSION="${UKUI_TASK_MANAGER_VERSION}")
 
@@ -48,7 +49,7 @@ target_link_libraries(${PROJECT_NAME}
         Qt${QT_VERSION_MAJOR}::DBus
 )
 
-install(DIRECTORY "widget/" DESTINATION "/usr/share/ukui/widgets/org.ukui.panel.search")
+install(DIRECTORY "widget/" DESTINATION ${SEARCH_WIDGET_DIR})
 install(FILES ${QM_FILES} DESTINATION "${TRANSLATION_FILE_DIR}")
 install(FILES "plugin/qmldir" DESTINATION "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt5/qml/org/ukui/panel/search")
 install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION  "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt5/qml/org/ukui/panel/search")

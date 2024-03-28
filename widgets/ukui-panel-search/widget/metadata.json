@@ -18,7 +18,7 @@
   "BugReport": "https://gitee.com/openkylin/ukui-panel/issues",
 
   "Contents": {
-    "Main": "ui/main.qml"
-  },
-  "Translations": "/usr/share/ukui-panel/widgets/org.ukui.panel.search/translations"
+    "Main": "ui/main.qml",
+    "I18n": "translations/org.ukui.panel.search"
+  }
 }
