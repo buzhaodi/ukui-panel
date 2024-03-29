@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  * Authors: hxf <hewenfei@kylinos.cn>
- *
+ *          zy-yuan1 <zhangyuanyuan1@kylinos.cn>
  */
 
 import QtQuick 2.15
@@ -24,6 +24,7 @@ import QtQuick.Layouts 1.15
 import org.ukui.quick.widgets 1.0
 import org.ukui.quick.items 1.0
 import org.ukui.panel.calendar 1.0
+import org.ukui.quick.platform 1.0
 
 WidgetItem {
     id: root
@@ -31,8 +32,8 @@ WidgetItem {
 
     Layout.fillWidth: !isHorizontal
     Layout.fillHeight: isHorizontal
-    Layout.preferredWidth: isHorizontal ? dateText.contentWidth + 8 : width
-    Layout.preferredHeight: isHorizontal ? height : dateText.contentHeight + 8
+    Layout.preferredWidth: isHorizontal ? backGround.width + 8 + iconBackGround.width : width
+    Layout.preferredHeight: isHorizontal ? height : backGround.height + 8 + iconBackGround.height
 
     ToolTip.text: Widget.tooltip
 
@@ -50,6 +51,7 @@ WidgetItem {
 
     Component.onCompleted: {
         updateText();
+        //isClearRedpoint();
     }
 
     Calendar {
@@ -87,28 +89,99 @@ WidgetItem {
         return dateText.contentWidth >= (root.width - 4);
     }
 
-    StyleText {
-        id: dateText
-        anchors.fill: parent
-        verticalAlignment: Text.AlignVCenter
-        horizontalAlignment: Text.AlignHCenter
-    }
+    Grid {
+        id: layout
+        anchors.centerIn: parent
+        rows: isHorizontal? 1 : 2
+        columns: isHorizontal ? 2 : 1
+        verticalItemAlignment: Grid.AlignVCenter
+        horizontalItemAlignment: Grid.AlignHCenter
+        spacing: 0
 
-    MouseArea {
-        anchors.fill: parent
-        hoverEnabled: true
+        StyleBackground {
+            id: backGround
+            useStyleTransparency: false
+            paletteRole: Theme.BrightText
+            alpha: mouseArea.containsPress? 0.1 : mouseArea.containsMouse? 0.05 : 0
+            borderColor: Theme.BrightText
+            borderAlpha: mouseArea.containsPress? 0.1 : mouseArea.containsMouse? 0.05 : 0
+            border.width: 0
+            radius: Theme.normalRadius
+            width: isHorizontal ? dateText.contentWidth + 8 : root.width
+            height: isHorizontal ? root.height : dateText.contentHeight + 4
 
-        onClicked: {
-            // TODO: open calendar
-            //console.log("onClicked:", dateText.contentWidth, dateText.contentHeight)
+            StyleText {
+                id: dateText
+                anchors.centerIn: parent
+                verticalAlignment: Text.AlignVCenter
+                horizontalAlignment: Text.AlignHCenter
+            }
+
+            MouseArea {
+                id: mouseArea
+                anchors.fill: parent
+                hoverEnabled: true
+
+                onClicked: {
+                    // TODO: open calendar
+                    //console.log("onClicked:", dateText.contentWidth, dateText.contentHeight)
+                }
+
+                onEntered: {
+                    root.ToolTip.show(root.mapToGlobal(root.x, root.y));
+                }
+
+                onExited: {
+                    root.ToolTip.hide();
+                }
+            }
         }
 
-        onEntered: {
-            root.ToolTip.show(root.mapToGlobal(root.x, root.y));
-        }
+        StyleBackground {
+            id: iconBackGround
+            useStyleTransparency: false
+            paletteRole: Theme.BrightText
+            alpha: iconMouseArea.containsPress? 0.1 : iconMouseArea.containsMouse? 0.05 : 0
+            borderColor: Theme.BrightText
+            borderAlpha: iconMouseArea.containsPress? 0.1 : iconMouseArea.containsMouse? 0.05 : 0
+            border.width: 0
+            radius: Theme.normalRadius
 
-        onExited: {
-            root.ToolTip.hide();
+            property double iconBackZoom: 0.7 //data from v101
+            width: Math.round(isHorizontal ? root.height *iconBackZoom : root.width * iconBackZoom)
+            height: width
+
+            ToolTip.text: String(calendar.notifyIconTooltipText)
+
+            Icon {
+                id: icon
+                anchors.centerIn: parent
+                property bool isClearRedpoint: calendar.unreadMsgCount <= 0
+                property double iconZoom: 0.348 //data from v101
+                width: Math.round(isHorizontal ? root.height * iconZoom : root.width * iconZoom)
+                height: width
+                source: isClearRedpoint ? "ukui-tool-symbolic" : "ukui-tool-box-null-symbolic"
+                mode: Icon.AutoHighlight
+            }
+
+            MouseArea {
+                id: iconMouseArea
+                anchors.fill: parent
+                hoverEnabled: true
+
+                onClicked: {
+                    calendar.openSidebar();
+                }
+
+                onEntered: {
+                    parent.ToolTip.show(isHorizontal ? root.mapToGlobal(root.x + root.width, root.y) :
+                                                       root.mapToGlobal(root.x, root.y + root.height));
+                }
+
+                onExited: {
+                    parent.ToolTip.hide();
+                }
+            }
         }
     }
 }
