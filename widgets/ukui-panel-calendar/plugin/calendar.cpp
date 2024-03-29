@@ -26,6 +26,7 @@
 #include <QGSettings>
 #include <QStringLiteral>
 #include <QDBusConnection>
+#include <QDBusInterface>
 
 #include "kysdk/kysdk-system/libkydate.h"
 
@@ -41,6 +42,11 @@
 #define KYSDK_DATEPATH "/com/kylin/kysdk/Date"
 #define KYSDK_DATEINTERFACE "com.kylin.kysdk.DateInterface"
 
+#define UKUI_SIDEBAR_SERVER "org.ukui.Sidebar"
+#define UKUI_SIDEBAR_PATH "/org/ukui/Sidebar"
+#define UKUI_SIDEBAR_INTERFACE "org.ukui.Sidebar"
+
+
 #define SDK2CPP(func) []()->QString { char* p = func(); QString str(p); free(p); return str; }
 
 Calendar::Calendar(QObject *parent) : QObject(parent)
@@ -52,6 +58,10 @@ Calendar::Calendar(QObject *parent) : QObject(parent)
                                          "TimeSignal",this, SLOT(timeSignalSlot()));
     QDBusConnection::sessionBus().connect(KYSDK_DATESERVER, KYSDK_DATEPATH, KYSDK_DATEINTERFACE,
                                          "ShortDateSignal",this, SLOT(timeSignalSlot()));
+
+    //get notification state
+    QDBusConnection::sessionBus().connect(UKUI_SIDEBAR_SERVER, UKUI_SIDEBAR_PATH, UKUI_SIDEBAR_INTERFACE,
+                                          "stateChange", this, SLOT(onStateChanged(QString,QVariantMap)));
 }
 
 void Calendar::initGSetting()
@@ -144,7 +154,39 @@ QStringList Calendar::allData() const
     return list;
 }
 
+int Calendar::unreadMsgCount() const
+{
+    return m_unreadmsgCount;
+}
+
+QString Calendar::notifyIconTooltipText()
+{
+    if (unreadMsgCount() == 1) {
+        return QString::number(1) + QString(tr(" notification"));
+    } else if (unreadMsgCount() > 1) {
+        return QString::number(unreadMsgCount()) + QString(tr(" notifications"));
+    }
+
+    return QString(tr("Notification center"));
+}
+
+void Calendar::openSidebar()
+{
+    QDBusInterface sidebarIFace(UKUI_SIDEBAR_SERVER, UKUI_SIDEBAR_PATH, UKUI_SIDEBAR_INTERFACE, QDBusConnection::sessionBus(), this);
+    sidebarIFace.asyncCallWithArgumentList("active", (QVariantList() << "sidebar"));
+}
+
 void Calendar::timeSignalSlot()
 {
     Q_EMIT timeUpdated();
+}
+
+void Calendar::onStateChanged(const QString &module, const QVariantMap &data)
+{
+    if (module == QStringLiteral("sidebar")) {
+        if (data.contains(QStringLiteral("unreadMsg"))) {
+            m_unreadmsgCount = data.value(QStringLiteral("unreadMsg")).toInt();
+            Q_EMIT unreadMsgChanged();
+        }
+    }
 }

@@ -33,6 +33,8 @@ class Calendar : public QObject
     Q_PROPERTY(QString month READ month NOTIFY timeUpdated)
     Q_PROPERTY(QString separator READ separator NOTIFY timeUpdated)
     Q_PROPERTY(QStringList allData READ allData NOTIFY timeUpdated)
+    Q_PROPERTY(int unreadMsgCount READ unreadMsgCount NOTIFY unreadMsgChanged)
+    Q_PROPERTY(QString notifyIconTooltipText READ notifyIconTooltipText NOTIFY unreadMsgChanged)
 public:
     explicit Calendar(QObject *parent = nullptr);
 
@@ -45,17 +47,25 @@ public:
 
     QStringList allData() const;
 
+    int  unreadMsgCount() const;
+    QString notifyIconTooltipText();
+
+    Q_INVOKABLE void openSidebar();
+
 Q_SIGNALS:
     void timeUpdated();
+    void unreadMsgChanged();
 
 private Q_SLOTS:
     void timeSignalSlot();
+    void onStateChanged(const QString &module, const QVariantMap &data);
 
 private:
     void initGSetting();
 
     QString m_dateFormat {"cn"};
     QString m_hourSystem {"24"};
+    int m_unreadmsgCount = 0;
 };
 
 
