@@ -66,7 +66,9 @@ WidgetItem {
         let text = calendar.time;
         // ap
         let s = text + " " + calendar.ap;
-        text += (isOverFlow(s) ? "\n" : " ") +  calendar.ap;
+        if (calendar.ap.length > 0) {
+            text += (isOverFlow(s) ? "\n" : " ") +  calendar.ap;
+        }
 
         // week
         text += (isHorizontal ? " " : "\n") + calendar.week;
@@ -115,6 +117,9 @@ WidgetItem {
                 anchors.centerIn: parent
                 verticalAlignment: Text.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
+                width: isHorizontal ? contentWidth : root.width - 4
+                height: isHorizontal ? root.height - 4 : contentHeight
+                fontSizeMode: isHorizontal ? Text.VerticalFit : Text.HorizontalFit
             }
 
             MouseArea {
