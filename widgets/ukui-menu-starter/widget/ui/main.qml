@@ -63,4 +63,21 @@ WidgetItem {
             startMenuButton.openStartMenu();
         }
     }
+
+    Widget.actions: [
+        Action {
+            iconName: "terminal"
+            text: qsTr("Open Terminal")
+            onTriggered: function () {
+                AppLauncher.launchApp("/usr/share/applications/mate-terminal.desktop");
+            }
+        },
+        Action {
+            iconName: "applications-system-symbolic"
+            text: qsTr("Control Center")
+            onTriggered: function () {
+                AppLauncher.launchApp("/usr/share/applications/ukui-control-center.desktop");
+            }
+        }
+    ]
 }
