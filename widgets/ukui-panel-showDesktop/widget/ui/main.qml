@@ -15,8 +15,6 @@ WidgetItem {
     Layout.preferredHeight: isHorizontal ? height : 15
     Layout.preferredWidth: isHorizontal ? 15 : width
 
-    ToolTip.text: Widget.tooltip
-
     StyleBackground {
         anchors.left: parent.left
         anchors.top: parent.top
@@ -47,12 +45,24 @@ WidgetItem {
             showDesktop.showDesktop();
         }
 
-        onEntered: {
-            root.ToolTip.show(root.mapToGlobal(root.x, root.y));
-        }
-
-        onExited: {
-            root.ToolTip.hide();
+        Tooltip {
+            id: tooltip
+            anchors.fill: parent
+            mainText: Widget.tooltip
+            posFollowCursor: false
+            location: {
+                switch(Widget.container.position) {
+                    case Types.Bottom:
+                        return Dialog.BottomEdge;
+                    case Types.Left:
+                        return Dialog.LeftEdge;
+                    case Types.Top:
+                        return Dialog.TopEdge;
+                    case Types.Right:
+                        return Dialog.RightEdge;
+                }
+            }
+            margin: 6
         }
     }
 }

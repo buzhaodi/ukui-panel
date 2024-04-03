@@ -15,8 +15,6 @@ WidgetItem {
     Layout.preferredWidth: isHorizontal ? height : width
     Layout.preferredHeight: isHorizontal ? height : width
 
-    ToolTip.text: Widget.tooltip
-
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
@@ -27,6 +25,25 @@ WidgetItem {
             useStyleTransparency: false
             paletteRole: Theme.WindowText
             alpha: parent.containsPress ? 0.16 : parent.containsMouse ? 0.08 : 0
+            Tooltip {
+                id: tooltip
+                anchors.fill: parent
+                mainText: Widget.tooltip
+                posFollowCursor: false
+                location: {
+                    switch(Widget.container.position) {
+                        case Types.Bottom:
+                            return Dialog.BottomEdge;
+                        case Types.Left:
+                            return Dialog.LeftEdge;
+                        case Types.Top:
+                            return Dialog.TopEdge;
+                        case Types.Right:
+                            return Dialog.RightEdge;
+                    }
+                }
+                margin: 6
+            }
         }
 
         Icon {
@@ -44,14 +61,6 @@ WidgetItem {
 
         onClicked: {
             startMenuButton.openStartMenu();
-        }
-
-        onEntered: {
-            root.ToolTip.show(root.mapToGlobal(root.x, root.y));
-        }
-
-        onExited: {
-            root.ToolTip.hide();
         }
     }
 }

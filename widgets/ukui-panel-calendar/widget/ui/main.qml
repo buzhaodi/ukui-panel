@@ -35,8 +35,6 @@ WidgetItem {
     Layout.preferredWidth: isHorizontal ? backGround.width + 8 + iconBackGround.width : width
     Layout.preferredHeight: isHorizontal ? height : backGround.height + 8 + iconBackGround.height
 
-    ToolTip.text: Widget.tooltip
-
     onWidthChanged: {
         if (!isHorizontal) {
             updateText();
@@ -127,17 +125,27 @@ WidgetItem {
                 anchors.fill: parent
                 hoverEnabled: true
 
+                Tooltip {
+                    anchors.fill: parent
+                    mainText: dateText.text
+                    posFollowCursor: false
+                    location: {
+                        switch(Widget.container.position) {
+                            case Types.Bottom:
+                                return Dialog.BottomEdge;
+                            case Types.Left:
+                                return Dialog.LeftEdge;
+                            case Types.Top:
+                                return Dialog.TopEdge;
+                            case Types.Right:
+                                return Dialog.RightEdge;
+                        }
+                    }
+                    margin: 6
+                }
                 onClicked: {
                     // TODO: open calendar
                     //console.log("onClicked:", dateText.contentWidth, dateText.contentHeight)
-                }
-
-                onEntered: {
-                    root.ToolTip.show(root.mapToGlobal(root.x, root.y));
-                }
-
-                onExited: {
-                    root.ToolTip.hide();
                 }
             }
         }
@@ -156,8 +164,6 @@ WidgetItem {
             width: Math.round(isHorizontal ? root.height *iconBackZoom : root.width * iconBackZoom)
             height: width
 
-            ToolTip.text: String(calendar.notifyIconTooltipText)
-
             Icon {
                 id: icon
                 anchors.centerIn: parent
@@ -174,17 +180,26 @@ WidgetItem {
                 anchors.fill: parent
                 hoverEnabled: true
 
+                Tooltip {
+                    anchors.fill: parent
+                    mainText: String(calendar.notifyIconTooltipText)
+                    posFollowCursor: false
+                    location: {
+                        switch(Widget.container.position) {
+                            case Types.Bottom:
+                                return Dialog.BottomEdge;
+                            case Types.Left:
+                                return Dialog.LeftEdge;
+                            case Types.Top:
+                                return Dialog.TopEdge;
+                            case Types.Right:
+                                return Dialog.RightEdge;
+                        }
+                    }
+                    margin: 6
+                }
                 onClicked: {
                     calendar.openSidebar();
-                }
-
-                onEntered: {
-                    parent.ToolTip.show(isHorizontal ? root.mapToGlobal(root.x + root.width, root.y) :
-                                                       root.mapToGlobal(root.x, root.y + root.height));
-                }
-
-                onExited: {
-                    parent.ToolTip.hide();
                 }
             }
         }

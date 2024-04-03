@@ -15,8 +15,6 @@ WidgetItem {
     Layout.preferredWidth: isHorizontal ? childrenRect.width : width
     Layout.preferredHeight: isHorizontal ? height : childrenRect.height
 
-    ToolTip.text: Widget.tooltip
-
     StyleBackground {
         id: backGround
         anchors.centerIn: parent
@@ -48,13 +46,24 @@ WidgetItem {
         onClicked: {
             taskviewButton.showTaskView();
         }
-
-        onEntered: {
-            root.ToolTip.show(root.mapToGlobal(root.x, root.y));
-        }
-
-        onExited: {
-            root.ToolTip.hide();
+        Tooltip {
+            id: tooltip
+            anchors.fill: parent
+            mainText: Widget.tooltip
+            posFollowCursor: false
+            location: {
+                switch(Widget.container.position) {
+                    case Types.Bottom:
+                        return Dialog.BottomEdge;
+                    case Types.Left:
+                        return Dialog.LeftEdge;
+                    case Types.Top:
+                        return Dialog.TopEdge;
+                    case Types.Right:
+                        return Dialog.RightEdge;
+                }
+            }
+            margin: 6
         }
     }
 }
