@@ -15,6 +15,7 @@
 #include <config-loader.h>
 #include <widget-container-item.h>
 #include "general-config-define.h"
+#include "widget-model.h"
 
 #define DEFAULT_PANEL_SIZE 48
 static const QString WIDGETS_KEY = QStringLiteral("widgets");
@@ -46,6 +47,9 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
     m_id(id),
     m_container(new UkuiQuick::WidgetContainer(QStringLiteral("ukui-panel"), id, this))
 {
+    qRegisterMetaType<QList<int>>();
+    qmlRegisterType<UkuiPanel::WidgetSortModel>("org.ukui.panel.impl", 1, 0, "WidgetSortModel");
+
     setColor(Qt::transparent);
     setFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
 
@@ -61,6 +65,7 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
     // items
     loadContainerItem();
     initWidgets();
+    loadActions();
 
     KWindowEffects::enableBlurBehind(this);
     kdk::WindowManager::setSkipSwitcher(this, true);
@@ -147,8 +152,6 @@ void Panel::initContainer()
 
     // position
     setPosition(UkuiQuick::Types::Pos(map.value(QStringLiteral("position"))));
-
-    loadActions();
 }
 
 void Panel::setPosition(UkuiQuick::Types::Pos position)
@@ -199,18 +202,101 @@ void Panel::loadContainerItem()
     setSource(QUrl("qrc:///Container.qml"));
 }
 
-void Panel::initWidgets()
+void Panel::loadWidgetsConfig()
 {
-    QStringList loadingWidgets = DEFAULT_LOADING_WIDGETS;
-    QVariant widgets = m_config->getValue(WIDGETS_KEY);
-    if(widgets.isNull()) {
-        m_config->setValue(WIDGETS_KEY, DEFAULT_LOADING_WIDGETS);
+    QVariant widgets = m_config->getValue(QStringLiteral("widgets"));
+    QStringList widgetList, widgetsOrder;
+
+    if (widgets.isNull()) {
+        for (const auto &widget : DEFAULT_LOADING_WIDGETS) {
+            int instanceId = widgetList.size();
+            widgetsOrder.append(QString::number(instanceId));
+            widgetList.append(widget + QStringLiteral(":") + widgetsOrder.last());
+
+            m_widgetMap.insert(instanceId, widget);
+            m_widgetsOrder.append(instanceId);
+        }
+
+        m_config->setValue(QStringLiteral("widgets"), widgetList);
+        m_config->setValue(QStringLiteral("widgetsOrder"), widgetsOrder);
+
     } else {
-        loadingWidgets = widgets.toStringList();
+        widgetList = widgets.toStringList();
+        widgetsOrder = m_config->getValue(QStringLiteral("widgetsOrder")).toStringList();
+
+        bool ok = false;
+        for (const auto &item : widgetList) {
+            QStringList tmp = item.split(QStringLiteral(":"));
+            if (tmp.size() != 2) {
+                continue;
+            }
+
+            int instanceId = tmp.last().toInt(&ok);
+            if (ok) {
+                m_widgetMap.insert(instanceId, tmp.first());
+                if (!widgetsOrder.contains(tmp.last())) {
+                    widgetsOrder << tmp.last();
+                }
+            }
+        }
+
+        for (const auto &item : widgetsOrder) {
+            int instanceId = item.toInt(&ok);
+            if (ok) {
+                m_widgetsOrder << instanceId;
+            }
+        }
+
+        m_config->setValue(QStringLiteral("widgetsOrder"), widgetsOrder);
     }
 
-    for (const auto &id : loadingWidgets) {
-        m_container->addWidget(id);
+    // 禁用列表
+    m_disabledWidgets = m_config->getValue(QStringLiteral("disabledWidgets")).toStringList();
+
+    // widgetsOrder
+    rootContext()->setContextProperty("widgetsOrder", QVariant::fromValue(m_widgetsOrder));
+}
+
+void Panel::initWidgets()
+{
+    loadWidgetsConfig();
+
+    // 加载Widget
+    QMapIterator<int, QString> iterator(m_widgetMap);
+    while (iterator.hasNext()) {
+        iterator.next();
+        if (m_disabledWidgets.contains(iterator.value())) {
+            continue;
+        }
+
+        m_container->addWidget(iterator.value(), iterator.key());
+    }
+
+
+    // 卸载插件选项
+    QStringList canRemove;
+    canRemove << QStringLiteral("org.ukui.panel.search");
+    canRemove << QStringLiteral("org.ukui.panel.taskView");
+
+    QStringList widgets = m_widgetMap.values();
+    widgets.removeDuplicates();
+    for (const auto &wid : widgets) {
+        if (canRemove.contains(wid)) {
+            UkuiQuick::WidgetMetadata metadata = UkuiQuick::WidgetContainer::widgetLoader().loadMetadata(wid);
+            if (!metadata.isValid()) {
+                continue;
+            }
+
+            auto action = new QAction(metadata.name());
+            action->setProperty("widget", wid);
+            action->setCheckable(true);
+            action->setChecked(!m_disabledWidgets.contains(wid));
+
+            m_widgetActions << action;
+            connect(action, &QAction::triggered, this, [this, action] {
+                widgetActionTriggered(action);
+            });
+        }
     }
 }
 
@@ -330,17 +416,55 @@ void Panel::setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy)
     }
 }
 
+void Panel::widgetActionTriggered(const QAction *action)
+{
+    QString id = action->property("widget").toString();
+    if (id.isEmpty()) {
+        return;
+    }
+
+    if (action->isChecked()) {
+        // 启用
+        m_disabledWidgets.removeAll(id);
+
+        // 重新激活全部widget
+        QMapIterator<int, QString> iterator(m_widgetMap);
+        while (iterator.hasNext()) {
+            iterator.next();
+            if (iterator.value() == id) {
+                container()->addWidget(iterator.value(), iterator.key());
+            }
+        }
+    } else {
+        // 禁用
+        m_disabledWidgets.append(id);
+
+        // 卸载全部widget
+        QVector<UkuiQuick::Widget *> widgets = m_container->widgets();
+        for (const auto &item : widgets) {
+            if (item->id() == id) {
+                m_container->removeWidget(item);
+            }
+        }
+    }
+
+    m_config->setValue(QStringLiteral("disabledWidgets"), m_disabledWidgets);
+}
+
 void Panel::loadActions()
 {
     QList<QAction *> actions;
+    // widget操作
+    actions << m_widgetActions;
+
+    // 分割线
+    auto *separator = new QAction(this);
+    separator->setSeparator(true);
+    actions << separator;
 
     // actions
     initSizeAction();
     initPositionAction();
-
-//    auto *separator = new QAction(this);
-//    separator->setSeparator(true);
-//    actions << separator;
 
     // 调整大小
     actions << m_sizeAction;

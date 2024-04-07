@@ -5,6 +5,7 @@ import org.ukui.quick.widgets 1.0
 import org.ukui.quick.container 1.0
 import org.ukui.quick.items 1.0
 import org.ukui.quick.platform 1.0
+import org.ukui.panel.impl 1.0 as Panel
 
 WidgetContainerItem {
     id: containerItem
@@ -40,7 +41,11 @@ WidgetContainerItem {
 
             Repeater {
                 id: repeater
-                model: containerItem.widgetItemModel
+                model: Panel.WidgetSortModel {
+                    // TODO: use config
+                    widgetOrder: widgetsOrder
+                    sourceModel: containerItem.widgetItemModel
+                }
                 delegate: widgetLoaderComponent
             }
         }

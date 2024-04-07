@@ -30,9 +30,13 @@ private Q_SLOTS:
     void setPanelSize(int size);
     void setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy);
 
+    // widget opt
+    void widgetActionTriggered(const QAction *);
+
 private:
     void initContainer();
     void loadContainerItem();
+    void loadWidgetsConfig();
     void initWidgets();
     void updateGeometry();
     void refreshRect();
@@ -52,8 +56,14 @@ private:
 
     QAction *m_sizeAction {nullptr};
     QAction *m_positionAction {nullptr};
+    QList<QAction*> m_widgetActions;
+    QMap<int, QString> m_widgetMap;
+    QStringList m_disabledWidgets;
+    QList<int> m_widgetsOrder;
 };
 
 } // UkuiPanel
+
+Q_DECLARE_METATYPE(QList<int>)
 
 #endif //UKUI_PANEL_PANEL_H
