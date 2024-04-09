@@ -355,8 +355,10 @@ void PanelUkccPlugin::sourceStateChanged(QRemoteObjectReplica::State state, QRem
         m_panelSizePolicy->disconnect(this);
         m_panelAutoHide->setEnabled(false);
         m_panelAutoHide->disconnect(this);
+        m_panelAutoHide->disconnect(m_configReplica);
         m_panelLock->setEnabled(false);
         m_panelLock->disconnect(this);
+        m_panelLock->disconnect(m_configReplica);
         m_showTaskView->setEnabled(false);
         m_showTaskView->disconnect(this);
         for(const QString &id : m_systemTrayIconId) {

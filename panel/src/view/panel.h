@@ -6,6 +6,7 @@
 #include <QQuickView>
 #include <QScreen>
 #include <QRect>
+#include <QTimer>
 #include <widget-container-view.h>
 #include <ini-config.h>
 #include <widget-container.h>
@@ -24,11 +25,17 @@ public:
     Panel(Screen *screen, const QString &id, QWindow *parent = nullptr);
     void setPanelScreen(Screen *screen);
 
+protected:
+    bool event(QEvent *e) override;
+
 private Q_SLOTS:
     void onScreenGeometryChanged(const QRect &geometry);
     void setPosition(UkuiQuick::Types::Pos position);
     void setPanelSize(int size);
     void setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy);
+    void setAutoHide(bool autoHide);
+    bool performHide();
+    void performShow();
 
     // widget opt
     void widgetActionTriggered(const QAction *);
@@ -60,6 +67,9 @@ private:
     QMap<int, QString> m_widgetMap;
     QStringList m_disabledWidgets;
     QList<int> m_widgetsOrder;
+    bool m_autoHide = false;
+    QTimer *m_hideTimer = nullptr;
+    bool m_isHidden = false;
 };
 
 } // UkuiPanel

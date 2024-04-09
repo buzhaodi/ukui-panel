@@ -19,12 +19,10 @@ void Shell::start()
     Screen *primary = m_screenManager->primaryScreen();
     auto panel = new Panel(primary, "panel0");
     m_panels.insert(primary, panel);
-    panel->show();
     for(Screen * screen : m_screenManager->screens()) {
         if(screen != primary) {
             panel = new Panel(screen, QString("panel%1").arg(m_panels.size()));
             m_panels.insert(screen, panel);
-            panel->show();
         }
     }
 
@@ -33,7 +31,6 @@ void Shell::start()
         if(!m_panels.contains(screen)) {
             panel = new Panel(screen, QString("panel%1").arg(m_panels.size()));
             m_panels.insert(screen, panel);
-            panel->show();
         }
     });
     connect(m_screenManager, &ScreensManager::screenRemoved, this, [&](Screen *screen){
