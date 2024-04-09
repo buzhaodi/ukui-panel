@@ -43,5 +43,9 @@
         <source>Panel Size</source>
         <translation>任务栏尺寸</translation>
     </message>
+    <message>
+        <source>Lock Panel</source>
+        <translation>锁定任务栏</translation>
+    </message>
 </context>
 </TS>

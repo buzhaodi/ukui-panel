@@ -11,6 +11,7 @@ using namespace UkuiPanel;
 
 Shell::Shell(QObject *parent) : QObject(parent)
 {
+    qRegisterMetaType<QScreen*>();
     m_screenManager = new ScreensManager(this);
 }
 
