@@ -47,5 +47,9 @@
         <source>Lock Panel</source>
         <translation>锁定任务栏</translation>
     </message>
+    <message>
+        <source>Auto Hide</source>
+        <translation>自动隐藏任务栏</translation>
+    </message>
 </context>
 </TS>

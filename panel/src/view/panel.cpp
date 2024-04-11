@@ -10,6 +10,7 @@
 #include <QMenu>
 #include <QCursor>
 #include <QGuiApplication>
+#include <QGSettings>
 
 #include <widget.h>
 #include <widget-item.h>
@@ -62,14 +63,14 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
         value = false;
         m_config->setValue(QStringLiteral("lockPanel"), value);
     }
-    m_lockPanel = value.toBool();
+    setLockPanel(value.toBool(), true);
 
     value = m_config->getValue(AUTO_HIDE_KEY);
     if (!value.isValid()) {
         value = false;
         m_config->setValue(AUTO_HIDE_KEY, value);
     }
-    m_autoHide = value.toBool();
+    setAutoHide(value.toBool());
 
     QTimer::singleShot(0, this, [&](){
         if(m_autoHide) {
@@ -188,8 +189,23 @@ void Panel::initContainer()
 void Panel::setPosition(UkuiQuick::Types::Pos position)
 {
     if (position != m_container->position()) {
-        if (position < UkuiQuick::Types::Pos::Left || position > UkuiQuick::Types::Pos::Bottom) {
-            position = UkuiQuick::Types::Pos::Bottom;
+        // 任务栏位置与屏幕：上: 1, 下: 0, 左: 2, 右: 3, 如果为其他值，则说明任务栏不存在
+        int panelPosition = 0;
+        switch (position) {
+            case UkuiQuick::Types::Left:
+                panelPosition = 2;
+                break;
+            case UkuiQuick::Types::Top:
+                panelPosition = 1;
+                break;
+            case UkuiQuick::Types::Right:
+                panelPosition = 3;
+                break;
+            default:
+            case UkuiQuick::Types::Bottom:
+                panelPosition = 0;
+                position = UkuiQuick::Types::Pos::Bottom;
+                break;
         }
 
         m_container->setPosition(position);
@@ -202,6 +218,9 @@ void Panel::setPosition(UkuiQuick::Types::Pos position)
         }
 
         m_config->setValue(QStringLiteral("position"), position);
+        // 仅同步到gsetting
+        QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
+        settings.set(QStringLiteral("panelposition"), panelPosition);
     }
 
     if (m_positionAction) {
@@ -224,6 +243,9 @@ void Panel::setPanelSize(int size)
     m_panelSize = size;
     updateGeometry();
     m_config->setValue(QStringLiteral("panelSize"), m_panelSize);
+    // 仅同步到gsetting
+    QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
+    settings.set(QStringLiteral("panelsize"), m_panelSize);
 }
 
 void Panel::loadContainerItem()
@@ -511,6 +533,17 @@ void Panel::loadActions()
     actions << m_positionAction;
     actions << m_lockPanelAction;
 
+    // 自动隐藏
+    auto autoHideAction = new QAction(tr("Auto Hide"), this);
+    autoHideAction->setCheckable(true);
+    autoHideAction->setChecked(m_autoHide);
+    connect(autoHideAction, &QAction::triggered, this, [this, autoHideAction] {
+        setAutoHide(autoHideAction->isChecked());
+        autoHideAction->setChecked(m_autoHide);
+    });
+
+    actions << autoHideAction;
+
     m_container->setActions(actions);
 }
 
@@ -595,11 +628,12 @@ void Panel::updatePositionAction()
 
 void Panel::setAutoHide(bool autoHide)
 {
-    if(m_autoHide == autoHide) {
+    if (m_autoHide == autoHide) {
         return;
     }
+
     m_autoHide = autoHide;
-    if(m_autoHide) {
+    if (m_autoHide) {
         KWindowSystem::setExtendedStrut(winId(),
                                         0, 0, 0,
                                         0, 0, 0,
@@ -611,6 +645,10 @@ void Panel::setAutoHide(bool autoHide)
         refreshRect();
         performShow();
     }
+
+    m_config->setValue(AUTO_HIDE_KEY, m_autoHide);
+    QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
+    settings.set(QStringLiteral("hidepanel"), m_autoHide);
 }
 
 bool Panel::event(QEvent *e)
@@ -712,15 +750,21 @@ void Panel::changePanelPos(UkuiQuick::Types::Pos pos)
     setPosition(pos);
 }
 
-void Panel::setLockPanel(bool locked)
+void Panel::setLockPanel(bool locked, bool noEmit)
 {
     if (locked == m_lockPanel) {
         return;
     }
 
     m_lockPanel = locked;
-    updatePositionAction();
-    emit lockPanelChanged();
+    if (!noEmit) {
+        updatePositionAction();
+        emit lockPanelChanged();
+    }
+
+    m_config->setValue(QStringLiteral("lockPanel"), m_lockPanel);
+    QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
+    settings.set(QStringLiteral("lockpanel"), m_lockPanel);
 }
 
 bool Panel::lockPanel() const

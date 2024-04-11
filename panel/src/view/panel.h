@@ -49,8 +49,7 @@ private Q_SLOTS:
     bool performHide();
     void performShow();
 
-    void setLockPanel(bool locked);
-
+    void setLockPanel(bool locked, bool noEmit = false);
     // widget opt
     void widgetActionTriggered(const QAction *);
 

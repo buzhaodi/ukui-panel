@@ -27,7 +27,7 @@ set(TS_FILES translations/panel_zh_CN.ts)
 set(QRC_FILES qml/qml.qrc)
 
 set(UKUI_PANEL_EXTERNAL_LIBS "")
-set(UKUI_PANEL_PC_PKGS  kysdk-waylandhelper)
+set(UKUI_PANEL_PC_PKGS gsettings-qt kysdk-waylandhelper)
 
 foreach(PC_LIB IN ITEMS ${UKUI_PANEL_PC_PKGS})
     pkg_check_modules(${PC_LIB} REQUIRED IMPORTED_TARGET ${PC_LIB})
@@ -93,3 +93,4 @@ add_subdirectory(ukcc-plugin)
 install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION "/usr/bin")
 install(FILES ${QM_FILES} DESTINATION "${PANEL_TRANSLATION_DIR}")
 install(FILES ukui-panel.desktop DESTINATION /etc/xdg/autostart)
+install(FILES data/org.ukui.panel.settings.gschema.xml DESTINATION "/usr/share/glib-2.0/schemas")
