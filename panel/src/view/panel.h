@@ -52,6 +52,7 @@ private Q_SLOTS:
     void setLockPanel(bool locked, bool noEmit = false);
     // widget opt
     void widgetActionTriggered(const QAction *);
+    void onContainerActiveChanged();
 
 private:
     void initContainer();

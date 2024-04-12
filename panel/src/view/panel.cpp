@@ -70,7 +70,7 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
         value = false;
         m_config->setValue(AUTO_HIDE_KEY, value);
     }
-    setAutoHide(value.toBool());
+    m_autoHide = value.toBool();
 
     QTimer::singleShot(0, this, [&](){
         if(m_autoHide) {
@@ -184,6 +184,7 @@ void Panel::initContainer()
 
     // position
     setPosition(UkuiQuick::Types::Pos(map.value(QStringLiteral("position"))));
+    connect(m_container, &UkuiQuick::WidgetContainer::activeChanged, this, &Panel::onContainerActiveChanged);
 }
 
 void Panel::setPosition(UkuiQuick::Types::Pos position)
@@ -678,7 +679,7 @@ bool Panel::event(QEvent *e)
 
 bool Panel::performHide()
 {
-    if(m_autoHide) {
+    if(m_autoHide && !m_container->active()) {
         hide();
         KWindowEffects::enableBlurBehind(this, false);
         this->rootItem()->setVisible(false);
@@ -770,6 +771,19 @@ void Panel::setLockPanel(bool locked, bool noEmit)
 bool Panel::lockPanel() const
 {
     return m_lockPanel;
+}
+
+void Panel::onContainerActiveChanged()
+{
+    if(m_container->active()) {
+        if(m_isHidden) {
+            performShow();
+        }
+    } else {
+        if(m_autoHide && !geometry().contains(QCursor::pos())) {
+            m_hideTimer->start();
+        }
+    }
 }
 
 } // UkuiPanel
