@@ -67,6 +67,7 @@ private:
     void updateSizeAction();
     void initPositionAction();
     void updatePositionAction();
+    void updateMask();
 
 private:
     int m_panelSize {48};
