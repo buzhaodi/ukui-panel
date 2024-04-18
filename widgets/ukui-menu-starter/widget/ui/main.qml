@@ -15,6 +15,9 @@ WidgetItem {
     Layout.preferredWidth: isHorizontal ? height : width
     Layout.preferredHeight: isHorizontal ? height : width
 
+    //  更新tooltip
+    Widget.tooltip: qsTr("Start Menu")
+
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
@@ -55,28 +58,78 @@ WidgetItem {
             scale: parent.containsPress ? 0.95 : 1.0
         }
 
-        StartMenuButton {
-            id: startMenuButton
-        }
-
         onClicked: {
             startMenuButton.openStartMenu();
         }
     }
 
+    StartMenuButton {
+        id: startMenuButton
+    }
+
     Widget.actions: [
         Action {
-            iconName: "terminal"
-            text: qsTr("Open Terminal")
+            iconName: "search-symbolic"
+            text: qsTr("Search")
             onTriggered: function () {
-                AppLauncher.launchApp("/usr/share/applications/mate-terminal.desktop");
+                AppLauncher.launchApp("/usr/share/applications/ukui-search-menu.desktop");
             }
+        },
+        Action {
+            iconName: "terminal"
+            text: qsTr("Terminal")
+            onTriggered: function () {
+                AppLauncher.runCommand("/usr/bin/x-terminal-emulator");
+            }
+        },
+        Action {
+            iconName: "file-manager"
+            text: qsTr("File Manager")
+            onTriggered: function () {
+                // TODO: 使用标准协议打开文件管理器，保持不同桌面环境的兼容性
+                AppLauncher.launchApp("/usr/share/applications/peony.desktop");
+            }
+        },
+        Action {
+            iconName: "ukui-system-monitor"
+            text: qsTr("System Monitor")
+            onTriggered: function () {
+                AppLauncher.launchApp("/usr/share/applications/ukui-system-monitor.desktop");
+            }
+        },
+        Action {
+            isSeparator: true
         },
         Action {
             iconName: "applications-system-symbolic"
             text: qsTr("Control Center")
             onTriggered: function () {
                 AppLauncher.launchApp("/usr/share/applications/ukui-control-center.desktop");
+            }
+        },
+        Action {
+            isSeparator: true
+        },
+        Action {
+            iconName: "user-identity"
+            text: qsTr("User Options")
+            subActions: startMenuButton.userActions
+            enabled: startMenuButton.userActions.length > 0
+        },
+        Action {
+            iconName: "exit-symbolic"
+            text: qsTr("Power Options")
+            subActions: startMenuButton.powerActions
+            enabled: startMenuButton.powerActions.length > 0
+        },
+        Action {
+            isSeparator: true
+        },
+        Action {
+            iconName: "kylin-startmenu"
+            text: Widget.tooltip
+            onTriggered: function () {
+                startMenuButton.openStartMenu();
             }
         }
     ]

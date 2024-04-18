@@ -18,6 +18,7 @@
   "BugReport": "https://gitee.com/openkylin/ukui-panel/issues",
 
   "Contents": {
-    "Main": "ui/main.qml"
+    "Main": "ui/main.qml",
+    "I18n": "i18n/org.ukui.menu.starter"
   }
 }
