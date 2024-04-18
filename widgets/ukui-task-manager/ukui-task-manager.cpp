@@ -31,7 +31,6 @@
 #include <QTranslator>
 #include <QScreen>
 
-#include <KWindowSystem>
 #include <qglobal.h>
 #include "task-manager-item.h"
 #include "taskmanageradaptor.h"
@@ -39,6 +38,7 @@
 #include <config-loader.h>
 #include "window-manager.h"
 #include "actions.h"
+#include "taskmanageradaptor.h"
 
 static const QString SETTINGS_FILE(QDir::homePath() + "/.config/org.ukui/ukui-task-manager/ukui-task-manager.conf");
 static const QString QUICK_LAUNCHER("quickLauncher");
@@ -80,7 +80,6 @@ public:
     QVector<TaskManagerItem *> m_items;
 
     QSettings *m_settings = nullptr;
-//    QHash<QString, int> m_quickLauncherItemsIndex;
     QStringList m_quickLaunchersOrder;
 
     uint m_groupID = 0; //当窗口的group为空时使用
@@ -352,6 +351,10 @@ UkuiTaskManager::UkuiTaskManager(QObject *parent) : QAbstractListModel(parent), 
         d->onNotificationServiceChanged(service, oldOwner, newOwner);
             });
     d->connectToNotificationServer();
+    new TaskManagerAdaptor(this);
+    QDBusConnection dbus = QDBusConnection::sessionBus();
+    dbus.registerObject(QStringLiteral("/taskManager"), this);
+    dbus.registerService(QStringLiteral("org.ukui.taskManager"));
 }
 
 UkuiTaskManager::~UkuiTaskManager()
