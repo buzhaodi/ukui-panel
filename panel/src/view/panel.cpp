@@ -15,6 +15,7 @@
 #include <widget.h>
 #include <widget-item.h>
 #include <config-loader.h>
+#include <app-launcher.h>
 #include "general-config-define.h"
 #include "widget-model.h"
 
@@ -52,6 +53,7 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
 {
     qRegisterMetaType<QList<int>>();
     qmlRegisterType<UkuiPanel::WidgetSortModel>("org.ukui.panel.impl", 1, 0, "WidgetSortModel");
+    setContainer(m_container);
 
     m_hideTimer = new QTimer(this);
     m_hideTimer->setSingleShot(true);
@@ -252,7 +254,6 @@ void Panel::setPanelSize(int size)
 
 void Panel::loadContainerItem()
 {
-    setContainer(m_container);
     setSource(QUrl("qrc:///Container.qml"));
 }
 
@@ -525,6 +526,17 @@ void Panel::loadActions()
     auto *separator = new QAction(this);
     separator->setSeparator(true);
     actions << separator;
+
+    auto systemMonitor = new QAction(tr("System Monitor"), this);
+    connect(systemMonitor, &QAction::triggered, this, [] {
+        UkuiQuick::AppLauncher::instance()->launchApp(QStringLiteral("/usr/share/applications/ukui-system-monitor.desktop"));
+    });
+    actions << systemMonitor;
+
+    // 分割线
+    auto *separator2 = new QAction(this);
+    separator2->setSeparator(true);
+    actions << separator2;
 
     // actions
     initSizeAction();

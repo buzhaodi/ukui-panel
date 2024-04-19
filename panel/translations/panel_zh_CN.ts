@@ -51,5 +51,9 @@
         <source>Auto Hide</source>
         <translation>自动隐藏任务栏</translation>
     </message>
+    <message>
+        <source>System Monitor</source>
+        <translation>系统监视器</translation>
+    </message>
 </context>
 </TS>
