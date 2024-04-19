@@ -160,16 +160,16 @@ WidgetItem {
             border.width: 0
             radius: Theme.normalRadius
 
-            property double iconBackZoom: 0.7 //data from v101
-            width: Math.round(isHorizontal ? root.height *iconBackZoom : root.width * iconBackZoom)
+            // 任务栏内容区域默认高度是44
+            property real iconZoom: isHorizontal ? (root.height / 44) : (root.width / 44)
+            width: Math.ceil(iconZoom * 24)
             height: width
 
             Icon {
                 id: icon
                 anchors.centerIn: parent
                 property bool isClearRedpoint: calendar.unreadMsgCount <= 0
-                property double iconZoom: 0.348 //data from v101
-                width: Math.round(isHorizontal ? root.height * iconZoom : root.width * iconZoom)
+                width: Math.ceil(parent.iconZoom * 16)
                 height: width
                 source: isClearRedpoint ? "ukui-tool-symbolic" : "ukui-tool-box-null-symbolic"
                 mode: Icon.AutoHighlight
