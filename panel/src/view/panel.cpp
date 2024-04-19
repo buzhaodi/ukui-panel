@@ -175,6 +175,7 @@ void Panel::initContainer()
     setPanelPolicy(static_cast<GeneralConfigDefine::PanelSizePolicy>(map.value(QStringLiteral("panelSizePolicy"))));
 
     // container
+    m_container->setHost(UkuiQuick::WidgetMetadata::Host::Panel);
     m_container->setRadius(map.value(QStringLiteral("radius")));
     m_container->margin()->setLeft(map.value(QStringLiteral("leftMargin")));
     m_container->margin()->setTop(map.value(QStringLiteral("topMargin")));
