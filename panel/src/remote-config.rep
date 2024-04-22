@@ -8,5 +8,8 @@ class RemoteConfig
     PROP(bool panelAutoHide READWRITE);
     PROP(bool panelLock READWRITE);
     PROP(QStringList panelWidgets READWRITE);
+    PROP(QStringList disabledWidgets READONLY);
     PROP(QStringList trayIconsInhibited READWRITE);
+
+    SLOT(disableWidget(const QString &id, bool disable))
 };

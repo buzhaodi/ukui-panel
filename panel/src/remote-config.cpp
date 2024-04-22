@@ -40,8 +40,9 @@ RemoteConfig::RemoteConfig(QObject *parent) : RemoteConfigSource(parent)
     m_mergeIcons = m_taskManagerConfig->getValue(QStringLiteral("mergeIcons")).value<GeneralConfigDefine::MergeIcons>();
     m_panelSizePolicy = m_panelConfig->getValue(QStringLiteral("panelSizePolicy")).value<GeneralConfigDefine::PanelSizePolicy>();
     m_panelAutoHide = m_panelConfig->getValue(QStringLiteral("panelAutoHide")).toBool();
-    m_panelLock = m_panelConfig->getValue(QStringLiteral("panelLock")).toBool();
+    m_panelLock = m_panelConfig->getValue(QStringLiteral("lockPanel")).toBool();
     m_panelWidgets = m_panelConfig->getValue(QStringLiteral("widgets")).toStringList();
+    m_disabledWidgets = m_panelConfig->getValue(QStringLiteral("disabledWidgets")).toStringList();
     m_trayIconsInhibited = m_systemTrayConfig->getValue(QStringLiteral("trayIconsInhibited")).toStringList();
     updatePanelLocation();
 
@@ -108,7 +109,7 @@ void RemoteConfig::setPanelLock(bool panelLock)
 {
     if (panelLock != m_panelLock) {
         m_panelLock = panelLock;
-        m_panelConfig->setValue(QStringLiteral("panelLock"), panelLock);
+        m_panelConfig->setValue(QStringLiteral("lockPanel"), panelLock);
         Q_EMIT panelLockChanged(m_panelLock);
     }
 }
@@ -145,8 +146,8 @@ void RemoteConfig::onPanelConfigChanged(const QString &key)
             m_panelAutoHide = value;
             Q_EMIT panelAutoHideChanged(m_panelAutoHide);
         }
-    } else if (key == "panelLock") {
-        bool value = m_panelConfig->getValue(QStringLiteral("panelLock")).toBool();
+    } else if (key == "lockPanel") {
+        bool value = m_panelConfig->getValue(QStringLiteral("lockPanel")).toBool();
         if(value != m_panelLock) {
             m_panelLock = value;
             Q_EMIT panelLockChanged(m_panelLock);
@@ -160,6 +161,9 @@ void RemoteConfig::onPanelConfigChanged(const QString &key)
     } else if (key == "position") {
         updatePanelLocation();
         Q_EMIT panelLocationChanged(m_panelLocation);
+    } else if (key == QStringLiteral("disabledWidgets")) {
+        m_disabledWidgets = m_panelConfig->getValue(key).toStringList();
+        Q_EMIT disabledWidgetsChanged(m_disabledWidgets);
     }
 }
 
@@ -203,4 +207,24 @@ void RemoteConfig::updatePanelLocation()
             m_panelLocation = GeneralConfigDefine::PanelLocation::Bottom;
             break;
     }
+}
+
+QStringList RemoteConfig::disabledWidgets() const
+{
+    return m_disabledWidgets;
+}
+
+void RemoteConfig::disableWidget(const QString &id, bool disable)
+{
+    if (disable) {
+        if (m_disabledWidgets.contains(id)) {
+            return;
+        }
+        m_disabledWidgets.append(id);
+
+    } else if (m_disabledWidgets.removeAll(id) == 0) {
+        return;
+    }
+
+    m_panelConfig->setValue(QStringLiteral("disabledWidgets"), m_disabledWidgets);
 }

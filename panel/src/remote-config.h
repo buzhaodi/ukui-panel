@@ -37,6 +37,7 @@ public:
     bool panelAutoHide() const override { return m_panelAutoHide; }
     bool panelLock() const override { return m_panelLock; }
     QStringList panelWidgets() const override { return m_panelWidgets; }
+    QStringList disabledWidgets() const override;
     QStringList trayIconsInhibited() const override {return m_trayIconsInhibited; }
 
     void setMergeIcons(GeneralConfigDefine::MergeIcons mergeIcons) override;
@@ -46,6 +47,9 @@ public:
     void setPanelLock(bool panelLock) override;
     void setPanelWidgets(QStringList panelWidgets) override;
     void setTrayIconsInhibited(QStringList trayIconsInhibited) override;
+
+public Q_SLOTS:
+    void disableWidget(const QString &id, bool disable) override;
 
 private:
     void onPanelConfigChanged(const QString &key);
@@ -59,6 +63,7 @@ private:
     bool m_panelAutoHide;
     bool m_panelLock;
     QStringList m_panelWidgets;
+    QStringList m_disabledWidgets;
     QStringList m_trayIconsInhibited;
 
     UkuiQuick::IniConfig *m_panelConfig = nullptr;

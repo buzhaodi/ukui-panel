@@ -115,6 +115,24 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
             setAutoHide(m_config->getValue(AUTO_HIDE_KEY).toBool());
         } else if (key == QStringLiteral("lockPanel")) {
             setLockPanel(m_config->getValue(key).toBool());
+        }if (key == QStringLiteral("disabledWidgets")) {
+            QStringList disabledWidgets = m_config->getValue(key).toStringList();
+            if (disabledWidgets == m_disabledWidgets) {
+                return;
+            }
+
+            QStringList tmp;
+            tmp.append(disabledWidgets);
+            tmp.append(m_disabledWidgets);
+
+            QSet<QString> set;
+            for (const auto &item : tmp) {
+                set << item;
+            }
+
+            for (const auto &item : set) {
+                disableWidget(item, disabledWidgets.contains(item));
+            }
         }
     });
 }
@@ -329,7 +347,7 @@ void Panel::initWidgets()
 
     // 卸载插件选项
     QStringList canRemove;
-    canRemove << QStringLiteral("org.ukui.panel.search");
+//    canRemove << QStringLiteral("org.ukui.panel.search");
     canRemove << QStringLiteral("org.ukui.panel.taskView");
 
     QStringList widgets = m_widgetMap.values();
@@ -489,20 +507,17 @@ void Panel::widgetActionTriggered(const QAction *action)
         return;
     }
 
-    if (action->isChecked()) {
-        // 启用
-        m_disabledWidgets.removeAll(id);
+    disableWidget(id, !action->isChecked());
+    m_config->setValue(QStringLiteral("disabledWidgets"), m_disabledWidgets);
+}
 
-        // 重新激活全部widget
-        QMapIterator<int, QString> iterator(m_widgetMap);
-        while (iterator.hasNext()) {
-            iterator.next();
-            if (iterator.value() == id) {
-                container()->addWidget(iterator.value(), iterator.key());
-            }
-        }
-    } else {
+void Panel::disableWidget(const QString &id, bool disable)
+{
+    if (disable) {
         // 禁用
+        if (m_disabledWidgets.contains(id)) {
+            return;
+        }
         m_disabledWidgets.append(id);
 
         // 卸载全部widget
@@ -512,9 +527,28 @@ void Panel::widgetActionTriggered(const QAction *action)
                 m_container->removeWidget(item);
             }
         }
+    } else {
+        // 启用
+        if (m_disabledWidgets.removeAll(id) == 0) {
+            return;
+        }
+
+        // 重新激活全部widget
+        QMapIterator<int, QString> iterator(m_widgetMap);
+        while (iterator.hasNext()) {
+            iterator.next();
+            if (iterator.value() == id) {
+                container()->addWidget(iterator.value(), iterator.key());
+            }
+        }
     }
 
-    m_config->setValue(QStringLiteral("disabledWidgets"), m_disabledWidgets);
+    for (const auto &action : m_widgetActions) {
+        if (action->property("widget").toString() == id) {
+            action->setChecked(!disable);
+            break;
+        }
+    }
 }
 
 void Panel::loadActions()
@@ -550,15 +584,14 @@ void Panel::loadActions()
     actions << m_lockPanelAction;
 
     // 自动隐藏
-    auto autoHideAction = new QAction(tr("Auto Hide"), this);
-    autoHideAction->setCheckable(true);
-    autoHideAction->setChecked(m_autoHide);
-    connect(autoHideAction, &QAction::triggered, this, [this, autoHideAction] {
-        setAutoHide(autoHideAction->isChecked());
-        autoHideAction->setChecked(m_autoHide);
+    m_autoHideAction = new QAction(tr("Auto Hide"), this);
+    m_autoHideAction->setCheckable(true);
+    m_autoHideAction->setChecked(m_autoHide);
+    connect(m_autoHideAction, &QAction::triggered, this, [this] {
+        setAutoHide(m_autoHideAction->isChecked());
     });
 
-    actions << autoHideAction;
+    actions << m_autoHideAction;
 
     m_container->setActions(actions);
 }
@@ -639,6 +672,7 @@ void Panel::updatePositionAction()
         action->setChecked(action->property("position").value<UkuiQuick::Types::Pos>() == m_container->position());
     }
 
+    m_lockPanelAction->setChecked(m_lockPanel);
     m_positionAction->setEnabled(!m_lockPanel);
 }
 
@@ -660,6 +694,10 @@ void Panel::setAutoHide(bool autoHide)
     } else {
         refreshRect();
         performShow();
+    }
+
+    if (m_autoHideAction) {
+        m_autoHideAction->setChecked(m_autoHide);
     }
 
     m_config->setValue(AUTO_HIDE_KEY, m_autoHide);

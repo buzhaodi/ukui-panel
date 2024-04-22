@@ -52,6 +52,7 @@ private Q_SLOTS:
     void setLockPanel(bool locked, bool noEmit = false);
     // widget opt
     void widgetActionTriggered(const QAction *);
+    void disableWidget(const QString &id, bool disable);
     void onContainerActiveChanged();
 
 private:
@@ -79,6 +80,7 @@ private:
     QAction *m_sizeAction {nullptr};
     QAction *m_positionAction {nullptr};
     QAction *m_lockPanelAction {nullptr};
+    QAction *m_autoHideAction {nullptr};
     QList<QAction*> m_widgetActions;
     QMap<int, QString> m_widgetMap;
     QStringList m_disabledWidgets;

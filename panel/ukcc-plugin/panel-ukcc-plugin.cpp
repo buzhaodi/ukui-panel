@@ -310,15 +310,12 @@ void PanelUkccPlugin::initData()
     connect(m_configReplica, &RemoteConfigReplica::panelLockChanged, m_panelLock, &kdk::KSwitchButton::setChecked, Qt::UniqueConnection);
     m_panelLock->setEnabled(true);
 
-    m_showTaskView->setChecked(m_configReplica->panelWidgets().contains(QStringLiteral("org.ukui.panel.taskView")));
+    m_showTaskView->setChecked(!m_configReplica->disabledWidgets().contains(QStringLiteral("org.ukui.panel.taskView")));
+    connect(m_configReplica, &RemoteConfigReplica::disabledWidgetsChanged, m_showTaskView, [this] (const QStringList& list) {
+        m_showTaskView->setChecked(!list.contains(QStringLiteral("org.ukui.panel.taskView")));
+    }, Qt::UniqueConnection);
     connect(m_showTaskView, &kdk::KSwitchButton::stateChanged, this, [&](bool show){
-        QStringList widgets = m_configReplica->panelWidgets();
-        if(show && !widgets.contains(QStringLiteral("org.ukui.panel.taskView"))) {
-            m_configReplica->setPanelWidgets(widgets << QStringLiteral("org.ukui.panel.taskView"));
-        } else if (!show && widgets.contains(QStringLiteral("org.ukui.panel.taskView"))) {
-            widgets.removeAll(QStringLiteral("org.ukui.panel.taskView"));
-            m_configReplica->setPanelWidgets(widgets);
-        }
+        m_configReplica->disableWidget(QStringLiteral("org.ukui.panel.taskView"), !show);
     });
     m_showTaskView->setEnabled(true);
 
