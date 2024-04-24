@@ -863,7 +863,7 @@ void Panel::updateMask()
                 break;
         }
     } else {
-        mask = QRegion(0, 0, geometry().width(), geometry().y());
+        mask = QRegion();
     }
     setMask(mask);
 }
