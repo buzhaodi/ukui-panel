@@ -32,6 +32,7 @@ class Calendar : public QObject
     Q_PROPERTY(QString year READ year NOTIFY timeUpdated)
     Q_PROPERTY(QString month READ month NOTIFY timeUpdated)
     Q_PROPERTY(QString separator READ separator NOTIFY timeUpdated)
+    Q_PROPERTY(QString tooltipText READ tooltipText NOTIFY timeUpdated)
     Q_PROPERTY(QStringList allData READ allData NOTIFY timeUpdated)
     Q_PROPERTY(int unreadMsgCount READ unreadMsgCount NOTIFY unreadMsgChanged)
     Q_PROPERTY(QString notifyIconTooltipText READ notifyIconTooltipText NOTIFY unreadMsgChanged)
@@ -44,6 +45,7 @@ public:
     QString year() const;
     QString month() const;
     QString separator() const;
+    QString tooltipText() const;
 
     QStringList allData() const;
 

@@ -143,6 +143,11 @@ QString Calendar::separator() const
     }
 }
 
+QString Calendar::tooltipText() const
+{
+    return SDK2CPP(kdk_system_get_longformat_date)();
+}
+
 QStringList Calendar::allData() const
 {
     QStringList list;

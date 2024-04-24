@@ -128,7 +128,7 @@ WidgetItem {
 
                 Tooltip {
                     anchors.fill: parent
-                    mainText: dateText.text
+                    mainText: calendar.tooltipText
                     posFollowCursor: false
                     location: {
                         switch(Widget.container.position) {
