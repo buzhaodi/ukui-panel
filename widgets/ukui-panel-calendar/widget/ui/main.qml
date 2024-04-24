@@ -124,6 +124,7 @@ WidgetItem {
                 id: mouseArea
                 anchors.fill: parent
                 hoverEnabled: true
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
 
                 Tooltip {
                     anchors.fill: parent
@@ -143,9 +144,27 @@ WidgetItem {
                     }
                     margin: 6
                 }
+
+                Menu {
+                    id: calendarMenu
+                    transientParent: parent
+                    content: [
+                        MenuItem {
+                            icon: "document-page-setup-symbolic"
+                            text: qsTr("Time and Date Setting")
+                            onClicked: function () {
+                                AppLauncher.launchAppWithArguments("/usr/share/applications/ukui-control-center.desktop", ["-m", "Date"]);
+                            }
+                        }
+                    ]
+                }
+
                 onClicked: {
                     // TODO: open calendar
                     //console.log("onClicked:", dateText.contentWidth, dateText.contentHeight)
+                    if (mouse.button == Qt.RightButton) {
+                        calendarMenu.open();
+                    }
                 }
             }
         }
