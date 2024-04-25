@@ -27,6 +27,7 @@
 #include <QStringLiteral>
 #include <QDBusConnection>
 #include <QDBusInterface>
+#include <QTranslator>
 
 #include "kysdk/kysdk-system/libkydate.h"
 

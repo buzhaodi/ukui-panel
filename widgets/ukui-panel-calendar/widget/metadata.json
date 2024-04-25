@@ -19,6 +19,7 @@
   "ShowIn": "Panel,Sidebar",
 
   "Contents": {
-    "Main": "ui/main.qml"
+    "Main": "ui/main.qml",
+    "I18n": "i18n/org.ukui.panel.calendar"
   }
 }
