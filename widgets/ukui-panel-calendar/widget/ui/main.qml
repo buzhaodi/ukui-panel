@@ -180,15 +180,15 @@ WidgetItem {
             radius: Theme.normalRadius
 
             // 任务栏内容区域默认高度是44
-            property real iconZoom: isHorizontal ? (root.height / 44) : (root.width / 44)
-            width: Math.ceil(iconZoom * 24)
-            height: width
+            property real iconZoom: isHorizontal ? (root.height / 44) * 8 : (root.width / 44) * 8
+            width: isHorizontal ? Math.ceil(iconZoom * 4) : Math.ceil(iconZoom * 5)
+            height: isHorizontal ? Math.ceil(iconZoom * 5) : Math.ceil(iconZoom * 4)
 
             Icon {
                 id: icon
                 anchors.centerIn: parent
                 property bool isClearRedpoint: calendar.unreadMsgCount <= 0
-                width: Math.ceil(parent.iconZoom * 16)
+                width: Math.ceil(parent.iconZoom * 2)
                 height: width
                 source: isClearRedpoint ? "ukui-tool-symbolic" : "ukui-tool-box-null-symbolic"
                 mode: Icon.AutoHighlight
