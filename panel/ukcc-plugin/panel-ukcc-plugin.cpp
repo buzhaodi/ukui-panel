@@ -53,7 +53,8 @@ QWidget *PanelUkccPlugin::pluginUi()
 
 const QString PanelUkccPlugin::name() const
 {
-    return tr("Panel");
+    // 不需要翻译，作为key，用于在控制面板激活并显示插件
+    return "Panel";
 }
 
 QString PanelUkccPlugin::translationPath() const

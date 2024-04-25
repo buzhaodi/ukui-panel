@@ -562,6 +562,12 @@ void Panel::loadActions()
     separator->setSeparator(true);
     actions << separator;
 
+    auto showDesktop = new QAction(tr("Show Desktop"), this);
+    connect(showDesktop, &QAction::triggered, this, [] {
+        KWindowSystem::setShowingDesktop(!KWindowSystem::showingDesktop());
+    });
+    actions << showDesktop;
+
     auto systemMonitor = new QAction(tr("System Monitor"), this);
     connect(systemMonitor, &QAction::triggered, this, [] {
         UkuiQuick::AppLauncher::instance()->launchApp(QStringLiteral("/usr/share/applications/ukui-system-monitor.desktop"));
@@ -592,6 +598,12 @@ void Panel::loadActions()
     });
 
     actions << m_autoHideAction;
+
+    auto panelSetting = new QAction(tr("Panel Setting"), this);
+    connect(panelSetting, &QAction::triggered, this, [] {
+        UkuiQuick::AppLauncher::instance()->launchAppWithArguments(QStringLiteral("/usr/share/applications/ukui-control-center.desktop"), {"-m", "Panel"});
+    });
+    actions << panelSetting;
 
     m_container->setActions(actions);
 }

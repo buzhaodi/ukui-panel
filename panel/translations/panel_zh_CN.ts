@@ -55,5 +55,13 @@
         <source>System Monitor</source>
         <translation>系统监视器</translation>
     </message>
+    <message>
+        <source>Show Desktop</source>
+        <translation>显示桌面</translation>
+    </message>
+    <message>
+        <source>Panel Setting</source>
+        <translation>任务栏设置</translation>
+    </message>
 </context>
 </TS>
