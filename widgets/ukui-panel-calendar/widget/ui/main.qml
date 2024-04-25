@@ -198,6 +198,7 @@ WidgetItem {
                 id: iconMouseArea
                 anchors.fill: parent
                 hoverEnabled: true
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
 
                 Tooltip {
                     anchors.fill: parent
@@ -217,8 +218,31 @@ WidgetItem {
                     }
                     margin: 6
                 }
+
+                Menu {
+                    id: notiMenu
+                    transientParent: parent
+                    content: [
+                        MenuItem {
+                            text: qsTr("Open")
+                            onClicked: calendar.openSidebar()
+                        },
+                        MenuItem {
+                            icon: "document-page-setup-symbolic"
+                            text: qsTr("Set up notification center")
+                            onClicked: function () {
+                                AppLauncher.launchAppWithArguments("/usr/share/applications/ukui-control-center.desktop", ["-m", "Notice"]);
+                            }
+                        }
+                    ]
+                }
+
                 onClicked: {
-                    calendar.openSidebar();
+                    if (mouse.button == Qt.LeftButton) {
+                        calendar.openSidebar();
+                    } else if (mouse.button == Qt.RightButton) {
+                        notiMenu.open();
+                    }
                 }
             }
         }
