@@ -208,3 +208,11 @@ void Calendar::onStateChanged(const QString &module, const QVariantMap &data)
         }
     }
 }
+
+void Calendar::activeCalendar()
+{
+    QDBusInterface calendar(QStringLiteral("org.ukui.kylin_calendar"),
+                            QStringLiteral("/org/ukui/kylin_calendar"),
+                            QStringLiteral("org.ukui.kylin_calendar"));
+    calendar.asyncCall("command_Control", QVariant(""));
+}

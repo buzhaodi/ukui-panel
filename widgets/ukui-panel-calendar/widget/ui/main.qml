@@ -174,8 +174,10 @@ WidgetItem {
                 onClicked: {
                     // TODO: open calendar
                     //console.log("onClicked:", dateText.contentWidth, dateText.contentHeight)
-                    if (mouse.button == Qt.RightButton) {
+                    if (mouse.button === Qt.RightButton) {
                         calendarMenu.open();
+                    } else {
+                        calendar.activeCalendar();
                     }
                 }
             }
@@ -250,9 +252,9 @@ WidgetItem {
                 }
 
                 onClicked: {
-                    if (mouse.button == Qt.LeftButton) {
+                    if (mouse.button === Qt.LeftButton) {
                         calendar.openSidebar();
-                    } else if (mouse.button == Qt.RightButton) {
+                    } else if (mouse.button === Qt.RightButton) {
                         notiMenu.open();
                     }
                 }

@@ -53,6 +53,7 @@ public:
     QString notifyIconTooltipText();
 
     Q_INVOKABLE void openSidebar();
+    Q_INVOKABLE void activeCalendar();
 
 Q_SIGNALS:
     void timeUpdated();
