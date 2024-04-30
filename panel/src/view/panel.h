@@ -11,6 +11,7 @@
 #include <ini-config.h>
 #include <widget-container.h>
 #include <types.h>
+#include <window-helper.h>
 #include "screens-manager.h"
 #include "general-config-define.h"
 
@@ -90,6 +91,7 @@ private:
     bool m_lockPanel = false;
     QTimer *m_hideTimer = nullptr;
     bool m_isHidden = false;
+    UkuiQuick::WindowProxy *m_windowProxy = nullptr;
 };
 
 } // UkuiPanel

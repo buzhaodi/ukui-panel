@@ -47,14 +47,16 @@ public:
 };
 
 Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
-  : UkuiQuick::WidgetContainerView(parent),
-    m_id(id),
-    m_container(new UkuiQuick::WidgetContainer(QStringLiteral("ukui-panel"), id, this))
+        : UkuiQuick::WidgetContainerView(parent),
+          m_id(id),
+          m_container(new UkuiQuick::WidgetContainer(QStringLiteral("ukui-panel"), id, this))
 {
     qRegisterMetaType<QList<int>>();
     qmlRegisterType<UkuiPanel::WidgetSortModel>("org.ukui.panel.impl", 1, 0, "WidgetSortModel");
     setContainer(m_container);
 
+    m_windowProxy = new UkuiQuick::WindowProxy(this, UkuiQuick::WindowProxy::Operation::SkipTaskBar |
+                                                     UkuiQuick::WindowProxy::Operation::SkipSwitcher);
     m_hideTimer = new QTimer(this);
     m_hideTimer->setSingleShot(true);
     m_hideTimer->setInterval(500);
@@ -76,22 +78,20 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
     m_autoHide = value.toBool();
 
     QTimer::singleShot(0, this, [&](){
-        if(m_autoHide) {
-            if(performHide()) {
-                return ;
+        if (m_autoHide) {
+            if (performHide()) {
+                return;
             }
         }
-        performShow();
+        m_windowProxy->setPanelBehavior(UkuiQuick::WindowProxy::PanelBehavior::AlwaysVisible);
+        show();
+        updateMask();
     });
 
     setColor(Qt::transparent);
     setFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
-    KWindowSystem::setType(this->winId(), NET::Dock);
+    m_windowProxy->setWindowType(UkuiQuick::WindowType::Dock);
     KWindowEffects::enableBlurBehind(this);
-    kdk::WindowManager::setSkipSwitcher(this, true);
-    kdk::WindowManager::setSkipTaskBar(this, true);
-    kdk::WindowManager::setOnAllDesktops(this->winId());
-
     rootContext()->setContextProperty("panel", this);
 
     // contents
@@ -102,7 +102,7 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
     initWidgets();
     loadActions();
 
-    connect(m_config, &UkuiQuick::IniConfig::configChanged, this, [this] (const QString &key) {
+    connect(m_config, &UkuiQuick::IniConfig::configChanged, this, [this](const QString &key) {
         if (key == QStringLiteral("position")) {
             setPosition(UkuiQuick::Types::Pos(m_config->getValue(key).toInt()));
         } else if (key == QStringLiteral("panelSize")) {
@@ -115,7 +115,8 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
             setAutoHide(m_config->getValue(AUTO_HIDE_KEY).toBool());
         } else if (key == QStringLiteral("lockPanel")) {
             setLockPanel(m_config->getValue(key).toBool());
-        }if (key == QStringLiteral("disabledWidgets")) {
+        }
+        if (key == QStringLiteral("disabledWidgets")) {
             QStringList disabledWidgets = m_config->getValue(key).toStringList();
             if (disabledWidgets == m_disabledWidgets) {
                 return;
@@ -126,11 +127,11 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
             tmp.append(m_disabledWidgets);
 
             QSet<QString> set;
-            for (const auto &item : tmp) {
+            for (const auto &item: tmp) {
                 set << item;
             }
 
-            for (const auto &item : set) {
+            for (const auto &item: set) {
                 disableWidget(item, disabledWidgets.contains(item));
             }
         }
@@ -163,7 +164,7 @@ void Panel::initContainer()
 {
     // border, margin
     QList<NumberSetting> list;
-    list.append({QStringLiteral("radius"),0, 0, 24});
+    list.append({QStringLiteral("radius"), 0, 0, 24});
     list.append({QStringLiteral("leftMargin"), 0, 0, 512});
     list.append({QStringLiteral("topMargin"), 0, 0, 512});
     list.append({QStringLiteral("rightMargin"), 0, 0, 512});
@@ -177,7 +178,7 @@ void Panel::initContainer()
     list.append({QStringLiteral("panelSizePolicy"), GeneralConfigDefine::Small, GeneralConfigDefine::Small, GeneralConfigDefine::Custom});
 
     QMap<QString, int> map;
-    for (const auto &item : list) {
+    for (const auto &item: list) {
         QVariant var = m_config->getValue(item.key);
         int v = var.toInt();
         if (var.isNull() || (v < item.min || v > item.max)) {
@@ -282,7 +283,7 @@ void Panel::loadWidgetsConfig()
     QStringList widgetList, widgetsOrder;
 
     if (widgets.isNull()) {
-        for (const auto &widget : DEFAULT_LOADING_WIDGETS) {
+        for (const auto &widget: DEFAULT_LOADING_WIDGETS) {
             int instanceId = widgetList.size();
             widgetsOrder.append(QString::number(instanceId));
             widgetList.append(widget + QStringLiteral(":") + widgetsOrder.last());
@@ -299,7 +300,7 @@ void Panel::loadWidgetsConfig()
         widgetsOrder = m_config->getValue(QStringLiteral("widgetsOrder")).toStringList();
 
         bool ok = false;
-        for (const auto &item : widgetList) {
+        for (const auto &item: widgetList) {
             QStringList tmp = item.split(QStringLiteral(":"));
             if (tmp.size() != 2) {
                 continue;
@@ -314,7 +315,7 @@ void Panel::loadWidgetsConfig()
             }
         }
 
-        for (const auto &item : widgetsOrder) {
+        for (const auto &item: widgetsOrder) {
             int instanceId = item.toInt(&ok);
             if (ok) {
                 m_widgetsOrder << instanceId;
@@ -352,7 +353,7 @@ void Panel::initWidgets()
 
     QStringList widgets = m_widgetMap.values();
     widgets.removeDuplicates();
-    for (const auto &wid : widgets) {
+    for (const auto &wid: widgets) {
         if (canRemove.contains(wid)) {
             UkuiQuick::WidgetMetadata metadata = UkuiQuick::WidgetContainer::widgetLoader().loadMetadata(wid);
             if (!metadata.isValid()) {
@@ -375,8 +376,7 @@ void Panel::initWidgets()
 void Panel::updateGeometry()
 {
     refreshRect();
-    setGeometry(m_container->geometry());
-    kdk::WindowManager::setGeometry(this, m_container->geometry());
+    m_windowProxy->setGeometry(m_container->geometry());
     updateMask();
 }
 
@@ -388,15 +388,16 @@ void Panel::refreshRect()
     switch (m_container->position()) {
         default:
         case UkuiQuick::Types::Pos::Bottom:
-                panelSize += (m_container->margin()->top() + m_container->margin()->bottom());
-                panelRect = screenGeometry.adjusted(0, screenGeometry.height() - panelSize, 0, 0);
+            panelSize += (m_container->margin()->top() + m_container->margin()->bottom());
+            panelRect = screenGeometry.adjusted(0, screenGeometry.height() - panelSize, 0, 0);
 
-                m_container->setGeometry({panelRect.x() + m_container->margin()->left(),
-                                          panelRect.y() + m_container->margin()->top(),
-                                          panelRect.width() - m_container->margin()->right() - m_container->margin()->left(),
-                                          m_panelSize
-                                         });
-            if(!m_autoHide) {
+            m_container->setGeometry({panelRect.x() + m_container->margin()->left(),
+                                      panelRect.y() + m_container->margin()->top(),
+                                      panelRect.width() - m_container->margin()->right() -
+                                      m_container->margin()->left(),
+                                      m_panelSize
+                                     });
+            if (!m_autoHide) {
                 KWindowSystem::setExtendedStrut(winId(),
                         /* Left   */  0, 0, 0,
                         /* Right  */  0, 0, 0,
@@ -405,18 +406,19 @@ void Panel::refreshRect()
                 );
             }
 
-            KWindowEffects::slideWindow(this, KWindowEffects::SlideFromLocation::BottomEdge);
+            m_windowProxy->slideWindow(this, UkuiQuick::WindowProxy::SlideFromLocation::BottomEdge);
             break;
         case UkuiQuick::Types::Pos::Left:
-                panelSize += (m_container->margin()->left() + m_container->margin()->right());
-                panelRect = screenGeometry.adjusted(0, 0, panelSize - screenGeometry.width(), 0);
+            panelSize += (m_container->margin()->left() + m_container->margin()->right());
+            panelRect = screenGeometry.adjusted(0, 0, panelSize - screenGeometry.width(), 0);
 
-                m_container->setGeometry({panelRect.x() + m_container->margin()->left(),
-                                          panelRect.y() + m_container->margin()->top(),
-                                          m_panelSize,
-                                          panelRect.height() - m_container->margin()->top() - m_container->margin()->bottom()
-                                         });
-            if(!m_autoHide) {
+            m_container->setGeometry({panelRect.x() + m_container->margin()->left(),
+                                      panelRect.y() + m_container->margin()->top(),
+                                      m_panelSize,
+                                      panelRect.height() - m_container->margin()->top() -
+                                      m_container->margin()->bottom()
+                                     });
+            if (!m_autoHide) {
                 KWindowSystem::setExtendedStrut(winId(),
                         /* Left   */  panelRect.width(), panelRect.top(), panelRect.bottom(),
                         /* Right  */  0, 0, 0,
@@ -424,18 +426,19 @@ void Panel::refreshRect()
                         /* Bottom */  0, 0, 0
                 );
             }
-            KWindowEffects::slideWindow(this, KWindowEffects::SlideFromLocation::LeftEdge);
+            m_windowProxy->slideWindow(this, UkuiQuick::WindowProxy::SlideFromLocation::LeftEdge);
             break;
         case UkuiQuick::Types::Pos::Top:
-                panelSize += (m_container->margin()->top() + m_container->margin()->bottom());
-                panelRect = screenGeometry.adjusted(0, 0, 0, panelSize - screenGeometry.height());
+            panelSize += (m_container->margin()->top() + m_container->margin()->bottom());
+            panelRect = screenGeometry.adjusted(0, 0, 0, panelSize - screenGeometry.height());
 
-                m_container->setGeometry({panelRect.x() + m_container->margin()->left(),
-                                          panelRect.y() + m_container->margin()->top(),
-                                          panelRect.width() - m_container->margin()->right() - m_container->margin()->left(),
-                                          m_panelSize
-                                         });
-            if(!m_autoHide) {
+            m_container->setGeometry({panelRect.x() + m_container->margin()->left(),
+                                      panelRect.y() + m_container->margin()->top(),
+                                      panelRect.width() - m_container->margin()->right() -
+                                      m_container->margin()->left(),
+                                      m_panelSize
+                                     });
+            if (!m_autoHide) {
                 KWindowSystem::setExtendedStrut(winId(),
                         /* Left   */  0, 0, 0,
                         /* Right  */  0, 0, 0,
@@ -444,18 +447,19 @@ void Panel::refreshRect()
                 );
             }
 
-            KWindowEffects::slideWindow(this, KWindowEffects::SlideFromLocation::TopEdge);
+            m_windowProxy->slideWindow(this, UkuiQuick::WindowProxy::SlideFromLocation::TopEdge);
             break;
         case UkuiQuick::Types::Pos::Right:
-                panelSize += (m_container->margin()->left() + m_container->margin()->right());
-                panelRect =  screenGeometry.adjusted(screenGeometry.width() - panelSize, 0, 0, 0);
+            panelSize += (m_container->margin()->left() + m_container->margin()->right());
+            panelRect = screenGeometry.adjusted(screenGeometry.width() - panelSize, 0, 0, 0);
 
-                m_container->setGeometry({panelRect.x() + m_container->margin()->left(),
-                                          panelRect.y() + m_container->margin()->top(),
-                                          m_panelSize,
-                                          panelRect.height() - m_container->margin()->top() - m_container->margin()->bottom()
-                                         });
-            if(!m_autoHide) {
+            m_container->setGeometry({panelRect.x() + m_container->margin()->left(),
+                                      panelRect.y() + m_container->margin()->top(),
+                                      m_panelSize,
+                                      panelRect.height() - m_container->margin()->top() -
+                                      m_container->margin()->bottom()
+                                     });
+            if (!m_autoHide) {
                 KWindowSystem::setExtendedStrut(winId(),
                         /* Left   */  0, 0, 0,
                         /* Right  */  panelRect.width(), panelRect.top(), panelRect.bottom(),
@@ -464,7 +468,7 @@ void Panel::refreshRect()
                 );
             }
 
-            KWindowEffects::slideWindow(this, KWindowEffects::SlideFromLocation::RightEdge);
+            m_windowProxy->slideWindow(this, UkuiQuick::WindowProxy::SlideFromLocation::RightEdge);
             break;
     }
 }
@@ -522,7 +526,7 @@ void Panel::disableWidget(const QString &id, bool disable)
 
         // 卸载全部widget
         QVector<UkuiQuick::Widget *> widgets = m_container->widgets();
-        for (const auto &item : widgets) {
+        for (const auto &item: widgets) {
             if (item->id() == id) {
                 m_container->removeWidget(item);
             }
@@ -543,7 +547,7 @@ void Panel::disableWidget(const QString &id, bool disable)
         }
     }
 
-    for (const auto &action : m_widgetActions) {
+    for (const auto &action: m_widgetActions) {
         if (action->property("widget").toString() == id) {
             action->setChecked(!disable);
             break;
@@ -625,7 +629,7 @@ void Panel::initSizeAction()
     action = sizeAction->menu()->addAction(tr("Custom"));
     action->setProperty("sizePolicy", GeneralConfigDefine::Custom);
 
-    connect(sizeAction->menu(), &QMenu::triggered, this, [this] (QAction *action) {
+    connect(sizeAction->menu(), &QMenu::triggered, this, [this](QAction *action) {
         auto sizePolicy = action->property("sizePolicy").value<GeneralConfigDefine::PanelSizePolicy>();
         setPanelPolicy(sizePolicy);
     });
@@ -636,7 +640,7 @@ void Panel::initSizeAction()
 
 void Panel::updateSizeAction()
 {
-    for (const auto &action : m_sizeAction->menu()->actions()) {
+    for (const auto &action: m_sizeAction->menu()->actions()) {
         action->setCheckable(true);
         auto sp = action->property("sizePolicy").value<GeneralConfigDefine::PanelSizePolicy>();
         action->setChecked(sp == m_sizePolicy);
@@ -660,7 +664,7 @@ void Panel::initPositionAction()
     action = positionAction->menu()->addAction(tr("Right"));
     action->setProperty("position", UkuiQuick::Types::Right);
 
-    connect(positionAction->menu(), &QMenu::triggered, this, [this] (QAction *action) {
+    connect(positionAction->menu(), &QMenu::triggered, this, [this](QAction *action) {
         auto pos = action->property("position").value<UkuiQuick::Types::Pos>();
         setPosition(pos);
     });
@@ -679,7 +683,7 @@ void Panel::initPositionAction()
 
 void Panel::updatePositionAction()
 {
-    for (const auto &action : m_positionAction->menu()->actions()) {
+    for (const auto &action: m_positionAction->menu()->actions()) {
         action->setCheckable(true);
         action->setChecked(action->property("position").value<UkuiQuick::Types::Pos>() == m_container->position());
     }
@@ -721,17 +725,17 @@ bool Panel::event(QEvent *e)
 {
     switch (e->type()) {
         case QEvent::Leave: {
-            if(m_autoHide && !m_isHidden) {
+            if (m_autoHide && !m_isHidden) {
                 m_hideTimer->start();
             }
             return QQuickWindow::event(e);
         }
         case QEvent::Enter: {
-            if(m_autoHide) {
-                if(m_hideTimer->isActive()) {
+            if (m_autoHide) {
+                if (m_hideTimer->isActive()) {
                     m_hideTimer->stop();
                 }
-                if(m_isHidden) {
+                if (m_isHidden) {
                     performShow();
                 }
             }
@@ -744,12 +748,13 @@ bool Panel::event(QEvent *e)
 
 bool Panel::performHide()
 {
-    if(m_autoHide && !m_container->active()) {
+    if (m_autoHide && !m_container->active()) {
+        if (UkuiQuick::WindowProxy::isWayland()) {
+            m_windowProxy->setPanelBehavior(UkuiQuick::WindowProxy::PanelBehavior::WindowsGoBelow);
+        }
         hide();
         KWindowEffects::enableBlurBehind(this, false);
         this->rootItem()->setVisible(false);
-        kdk::WindowManager::setSkipSwitcher(this, true);
-        kdk::WindowManager::setSkipTaskBar(this, true);
         m_isHidden = true;
         updateMask();
         show();
@@ -760,14 +765,15 @@ bool Panel::performHide()
 
 void Panel::performShow()
 {
-    if(m_isHidden) {
+    if (m_isHidden || !m_autoHide) {
+        if (UkuiQuick::WindowProxy::isWayland() && !m_autoHide) {
+            m_windowProxy->setPanelBehavior(UkuiQuick::WindowProxy::PanelBehavior::AlwaysVisible);
+        }
         hide();
         KWindowEffects::enableBlurBehind(this);
         this->rootItem()->setVisible(true);
         setMask(QRegion(0, 0, geometry().width(), geometry().height()));
     }
-    kdk::WindowManager::setSkipSwitcher(this, true);
-    kdk::WindowManager::setSkipTaskBar(this, true);
     show();
     m_isHidden = false;
     updateMask();
@@ -843,12 +849,12 @@ bool Panel::lockPanel() const
 
 void Panel::onContainerActiveChanged()
 {
-    if(m_container->active()) {
-        if(m_isHidden) {
+    if (m_container->active()) {
+        if (m_isHidden) {
             performShow();
         }
     } else {
-        if(m_autoHide && !geometry().contains(QCursor::pos())) {
+        if (m_autoHide && !geometry().contains(QCursor::pos())) {
             m_hideTimer->start();
         }
     }
@@ -857,7 +863,7 @@ void Panel::onContainerActiveChanged()
 void Panel::updateMask()
 {
     QRegion mask;
-    if(m_isHidden) {
+    if (m_isHidden) {
         switch (m_container->position()) {
             case UkuiQuick::Types::Left:
                 mask = QRegion(0, 0, MASK_SIZE, geometry().height());
