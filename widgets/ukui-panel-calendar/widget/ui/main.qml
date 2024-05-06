@@ -62,10 +62,22 @@ WidgetItem {
 
     function updateText() {
         let text = calendar.time;
-        // ap
-        let s = text + " " + calendar.ap;
-        if (calendar.ap.length > 0) {
-            text += (isOverFlow(s) ? "\n" : " ") +  calendar.ap;
+
+        //time ap
+        let s = text;
+        if (isOverFlow(s)) {
+            if (s.match(" ")) {
+                var parts = text.split(" ");
+                text = parts[0];
+                for (var i = 1; i < parts.length; ++ i) {
+                    text += "\n" + parts[1];
+                }
+            } else {
+                var match = s.match(/[0-9]/);
+                if (match) {
+                    text = s.slice(0, match.index) + "\n" + s.slice(match.index)
+                }
+            }
         }
 
         // week

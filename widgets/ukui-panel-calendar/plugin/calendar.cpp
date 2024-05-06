@@ -27,6 +27,7 @@
 #include <QStringLiteral>
 #include <QDBusConnection>
 #include <QDBusInterface>
+#include <QLocale>
 #include <QTranslator>
 
 #include "kysdk/kysdk-system/libkydate.h"
@@ -34,6 +35,7 @@
 #define HOUR_SYSTEM_CONTROL "org.ukui.control-center.panel.plugins"
 #define DATE_FORMAT         "date"          // 日期格式：yyyy/MM/dd、yyyy-MM-dd
 #define TIME_FORMAT         "hoursystem"    // 时间格式：12小时制、24小时制
+#define EN_FORMAT           "en_US"
 
 #define KYSDK_TIMER_SERVER    "com.kylin.kysdk.TimeServer"
 #define KYSDK_TIMER_PATH      "/com/kylin/kysdk/Timer"
@@ -57,6 +59,8 @@ Calendar::Calendar(QObject *parent) : QObject(parent)
     //使用系统提供的sdk刷新时间显示
     QDBusConnection::systemBus().connect(KYSDK_TIMER_SERVER, KYSDK_TIMER_PATH, KYSDK_TIMER_INTERFACE,
                                          "TimeSignal",this, SLOT(timeSignalSlot()));
+    QDBusConnection::systemBus().connect(KYSDK_TIMER_SERVER, KYSDK_TIMER_PATH, KYSDK_TIMER_INTERFACE,
+                                         "TimeChangeSignal",this, SLOT(timeSignalSlot()));
     QDBusConnection::sessionBus().connect(KYSDK_DATESERVER, KYSDK_DATEPATH, KYSDK_DATEINTERFACE,
                                          "ShortDateSignal",this, SLOT(timeSignalSlot()));
 
@@ -97,11 +101,14 @@ void Calendar::initGSetting()
 
 QString Calendar::time() const
 {
+    return SDK2CPP(kdk_system_nowtime)();
+#if 0
     if (m_hourSystem == QStringLiteral("24")) {
         return QDateTime::currentDateTime().toString(QStringLiteral("HH:mm"));
     }
 
     return QDateTime::currentDateTime().toString(QStringLiteral("hh:mm ap")).split(" ").first();
+#endif
 }
 
 QString Calendar::ap() const
@@ -115,7 +122,12 @@ QString Calendar::ap() const
 
 QString Calendar::week() const
 {
-    return QDateTime::currentDateTime().toString("ddd");
+    if (QLocale::system().name() == EN_FORMAT) {
+        return SDK2CPP(kdk_system_shortweek)();
+    } else {
+        return SDK2CPP(kdk_system_longweek)();
+    }
+    //return QDateTime::currentDateTime().toString("ddd");
 }
 
 QString Calendar::year() const
