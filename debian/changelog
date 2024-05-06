@@ -1,0 +1,10 @@
+ukui-panel (4.10.1.0-ok0) nile; urgency=medium
+
+  * 使用qml重写的全新ukui-panel预览版本
+  * 优化动画效果
+  * 修复部分bug
+  * 增加多屏显示功能
+  * 优化托盘UI和动画
+  * 优化预览图UI和动画效果
+
+ -- hewenfei <hewenfei@kylinos.cn>  Fri, 17 May 2024 18:18:18 +0800

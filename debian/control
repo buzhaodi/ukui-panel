@@ -1,0 +1,54 @@
+Source: ukui-panel
+Section: x11
+Priority: optional
+Maintainer: UKUI SIG <ukui@lists.openkylin.top>
+Uploaders: zhangpengfei <zhangpengfei@kylinos.cn>
+Build-Depends: debhelper-compat (=13),
+               cmake,
+               pkgconf,
+               qtchooser,
+               qtbase5-dev,
+               qttools5-dev,
+               qtdeclarative5-dev,
+               libqt5remoteobjects5-dev,
+               libqt5x11extras5-dev,
+               libqt5waylandclient5-dev,
+               libqt5xdg-dev,
+               libkf5wayland-dev,
+               libkf5windowsystem-dev (>= 5.92.0-ok5),
+               libglib2.0-dev,
+               libgsettings-qt-dev,
+               libukui-search-dev,
+               libukui-quick-dev (>= 4.10.1.0),
+               libukcc-dev,
+               libkysdk-datacollect-dev,
+               libkysdk-waylandhelper-dev,
+               libkysdk-systime-dev,
+               libkysdk-qtwidgets-dev
+Standards-Version: 4.5.0
+Rules-Requires-Root: no
+Homepage: https://gitee.com/openkylin/ukui-panel
+Vcs-Browser: https://gitee.com/openkylin/ukui-panel
+Vcs-Git: https://gitee.com/openkylin/ukui-panel.git
+
+Package: ukui-panel
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends},
+         qml-module-org-ukui-quick-items,
+         qml-module-org-ukui-quick-platform,
+         ukui-panel-widgets,
+         ukui-widget-system-tray
+Replaces: ukui-panel (< 4.10.1.0)
+Conflicts: ukui-panel (< 4.10.1.0)
+Description: Panel in a dock window based on ukui-quick.
+             It provides a convenient area on desktop that help you manage your tasks and show system tray.
+             Also it can load widgets base on ukui-quick as you want.
+
+Package: ukui-panel-widgets
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+         qml-module-org-ukui-quick-items,
+         qml-module-org-ukui-quick-platform,
+         qml-module-org-ukui-quick-modules
+Description: Widgets base on ukui-quick that will be loaded on ukui-panel by default.
+             This widgets are distribute with ukui-panel.
