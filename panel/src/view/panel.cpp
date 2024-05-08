@@ -376,6 +376,10 @@ void Panel::initWidgets()
 void Panel::updateGeometry()
 {
     refreshRect();
+
+    if(m_container->geometry().width() == 0 || m_container->geometry().height() == 0) {
+        return;
+    }
     m_windowProxy->setGeometry(m_container->geometry());
     updateMask();
 }

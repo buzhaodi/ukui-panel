@@ -51,6 +51,9 @@ int main(int argc, char *argv[])
     QString display(qgetenv(displayEnv.toUtf8().data()));
     QString appid = QString("ukui-panel-%1").arg(display);
     qDebug() << "ukui-panel start on display:" << display << "displayEnv:" << displayEnv << "sessionType:" << sessionType;
+    if(sessionType == "wayland") {
+        qputenv("QT_WAYLAND_DISABLE_FIXED_POSITIONS", "true");
+    }
 
     QtSingleApplication app(appid, argc, argv);
     if (app.isRunning()) {
