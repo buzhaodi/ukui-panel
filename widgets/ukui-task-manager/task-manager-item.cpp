@@ -238,7 +238,7 @@ void TaskManagerItem::init()
     connect(qApp, &QGuiApplication::screenRemoved, this, &TaskManagerItem::refreshWinIdsOnScreens);
 
     d->m_name = d->m_xdf.localizedValue("Name").toString();
-    d->m_icon = d->m_xdf.icon();
+    d->m_icon = QIcon::fromTheme(d->m_xdf.iconName());
 
     if(!winIDs().isEmpty()) {
         //TODO： 获取groupLeader窗口的图标？
@@ -257,7 +257,7 @@ void TaskManagerItem::init()
     //添加Action
     //打开应用
     if(d->m_xdf.isValid()) {
-        d->m_actions.append(new Action(d->m_xdf.name(), d->m_xdf.name(), d->m_xdf.icon(), Action::Type::NewInstance));
+        d->m_actions.append(new Action(d->m_xdf.name(), d->m_xdf.name(), d->m_icon, Action::Type::NewInstance));
         connect(d->m_actions.last(), &Action::actionTriggered, this, &TaskManagerItem::newInstanceActionActive);
 
     }
