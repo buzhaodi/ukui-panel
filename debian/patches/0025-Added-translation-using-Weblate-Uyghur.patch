@@ -1,0 +1,646 @@
+From: KevinDuan <duankaiwen@kylinos.com>
+Date: Wed, 8 May 2024 15:19:18 +0800
+Subject: Added translation using Weblate (Uyghur)
+
+---
+ panel/translation/panel_kk.ts | 132 ++++++++++++++++++++++++++++++++----------
+ panel/translation/panel_ky.ts | 132 ++++++++++++++++++++++++++++++++----------
+ panel/translation/panel_ug.ts | 132 ++++++++++++++++++++++++++++++++----------
+ 3 files changed, 306 insertions(+), 90 deletions(-)
+
+diff --git a/panel/translation/panel_kk.ts b/panel/translation/panel_kk.ts
+index 384b1ba..d6d7310 100644
+--- a/panel/translation/panel_kk.ts
++++ b/panel/translation/panel_kk.ts
+@@ -6,82 +6,154 @@
+     <message>
+         <location filename="../contextmenu.cpp" line="16"/>
+         <source>Set Panel</source>
+-        <translation>панельдер жиыны параметрі</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../contextmenu.cpp" line="23"/>
+         <source>Show Taskview</source>
+-        <translation>Тапсырма көрінісін көрсету</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../contextmenu.cpp" line="30"/>
+         <source>Show Desktop</source>
+-        <translation>Жұмыс үстелін көрсету</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../contextmenu.cpp" line="37"/>
+         <source>Show System Monitor</source>
+-        <translation>Жүйе мониторын көрсету</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../contextmenu.cpp" line="46"/>
+         <source>Lock This Panel</source>
+-        <translation>Бұл панельді құлыптау</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../contextmenu.cpp" line="55"/>
+         <source>About Kylin</source>
+-        <translation>Килин туралы</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="79"/>
++        <location filename="../contextmenu.cpp" line="80"/>
+         <source>Small</source>
+-        <translation>Кіші</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="81"/>
++        <location filename="../contextmenu.cpp" line="82"/>
+         <source>Medium</source>
+-        <translation>Орташа</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="83"/>
++        <location filename="../contextmenu.cpp" line="84"/>
+         <source>Large</source>
+-        <translation>Үлкен</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="88"/>
++        <location filename="../contextmenu.cpp" line="86"/>
++        <source>Custom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="91"/>
+         <source>Adjustment Size</source>
+-        <translation>Реттеу өлшемі</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="123"/>
++        <location filename="../contextmenu.cpp" line="143"/>
+         <source>Up</source>
+-        <translation>Жоғары</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="125"/>
++        <location filename="../contextmenu.cpp" line="145"/>
+         <source>Bottom</source>
+-        <translation>Төменгі жағы</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="127"/>
++        <location filename="../contextmenu.cpp" line="147"/>
+         <source>Left</source>
+-        <translation>Сол жақта</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="129"/>
++        <location filename="../contextmenu.cpp" line="149"/>
+         <source>Right</source>
+-        <translation>Оң жақта</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="132"/>
++        <location filename="../contextmenu.cpp" line="152"/>
+         <source>Adjustment Position</source>
+-        <translation>Түзету позициясы</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="157"/>
++        <location filename="../contextmenu.cpp" line="177"/>
+         <source>Hide Panel</source>
+-        <translation>Панельді жасыру</translation>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>UKUIPanel</name>
++    <message>
++        <source>Small</source>
++        <translation type="vanished">小尺寸</translation>
++    </message>
++    <message>
++        <source>Medium</source>
++        <translation type="vanished">中尺寸</translation>
++    </message>
++    <message>
++        <source>Large</source>
++        <translation type="vanished">大尺寸</translation>
++    </message>
++    <message>
++        <source>Adjustment Size</source>
++        <translation type="vanished">调整大小</translation>
++    </message>
++    <message>
++        <source>Up</source>
++        <translation type="vanished">上</translation>
++    </message>
++    <message>
++        <source>Bottom</source>
++        <translation type="vanished">下</translation>
++    </message>
++    <message>
++        <source>Left</source>
++        <translation type="vanished">左</translation>
++    </message>
++    <message>
++        <source>Right</source>
++        <translation type="vanished">右</translation>
++    </message>
++    <message>
++        <source>Adjustment Position</source>
++        <translation type="vanished">调整位置</translation>
++    </message>
++    <message>
++        <source>Hide Panel</source>
++        <translation type="vanished">隐藏任务栏</translation>
++    </message>
++    <message>
++        <source>Set up Panel</source>
++        <translation type="vanished">设置任务栏</translation>
++    </message>
++    <message>
++        <source>Show Taskview</source>
++        <translation type="vanished">显示“任务视图”按钮</translation>
++    </message>
++    <message>
++        <source>Show Desktop</source>
++        <translation type="vanished">显示桌面</translation>
++    </message>
++    <message>
++        <source>Show System Monitor</source>
++        <translation type="vanished">系统监视器</translation>
++    </message>
++    <message>
++        <source>Lock This Panel</source>
++        <translation type="vanished">锁定任务栏</translation>
++    </message>
++    <message>
++        <source>About Kylin</source>
++        <translation type="vanished">关于麒麟</translation>
+     </message>
+ </context>
+ <context>
+@@ -89,22 +161,22 @@
+     <message>
+         <location filename="../ukuipanelapplication.cpp" line="79"/>
+         <source>Use alternate configuration file.</source>
+-        <translation>Баламалы баптау файлын пайдаланыңыз.</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../ukuipanelapplication.cpp" line="80"/>
+         <source>Configuration file</source>
+-        <translation>Баптау файлы</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../ukuipanelapplication.cpp" line="85"/>
+         <source>ukui-panel set mode </source>
+-        <translation>ukui-панельді жиынтық режимі </translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../ukuipanelapplication.cpp" line="86"/>
+         <source>panel set option</source>
+-        <translation>панельдер жиыны параметрі</translation>
++        <translation type="unfinished"></translation>
+     </message>
+ </context>
+ </TS>
+diff --git a/panel/translation/panel_ky.ts b/panel/translation/panel_ky.ts
+index 5f20005..dfddf6d 100644
+--- a/panel/translation/panel_ky.ts
++++ b/panel/translation/panel_ky.ts
+@@ -6,82 +6,154 @@
+     <message>
+         <location filename="../contextmenu.cpp" line="16"/>
+         <source>Set Panel</source>
+-        <translation>панелди орнотуу опциясы</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../contextmenu.cpp" line="23"/>
+         <source>Show Taskview</source>
+-        <translation>Taskview көрсөтүү</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../contextmenu.cpp" line="30"/>
+         <source>Show Desktop</source>
+-        <translation>Иш столун көрсөтүү</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../contextmenu.cpp" line="37"/>
+         <source>Show System Monitor</source>
+-        <translation>Система мониторун көрсөтүү</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../contextmenu.cpp" line="46"/>
+         <source>Lock This Panel</source>
+-        <translation>Панелди кулпулоо</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../contextmenu.cpp" line="55"/>
+         <source>About Kylin</source>
+-        <translation>Кайлин жөнүндө</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="79"/>
++        <location filename="../contextmenu.cpp" line="80"/>
+         <source>Small</source>
+-        <translation>Кичинекей</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="81"/>
++        <location filename="../contextmenu.cpp" line="82"/>
+         <source>Medium</source>
+-        <translation>Орто</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="83"/>
++        <location filename="../contextmenu.cpp" line="84"/>
+         <source>Large</source>
+-        <translation>Чоң</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="88"/>
++        <location filename="../contextmenu.cpp" line="86"/>
++        <source>Custom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="91"/>
+         <source>Adjustment Size</source>
+-        <translation>Оңдоп-түзөө өлчөмү</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="123"/>
++        <location filename="../contextmenu.cpp" line="143"/>
+         <source>Up</source>
+-        <translation>Жогору</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="125"/>
++        <location filename="../contextmenu.cpp" line="145"/>
+         <source>Bottom</source>
+-        <translation>Төмөнкү</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="127"/>
++        <location filename="../contextmenu.cpp" line="147"/>
+         <source>Left</source>
+-        <translation>Солдо</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="129"/>
++        <location filename="../contextmenu.cpp" line="149"/>
+         <source>Right</source>
+-        <translation>Туура</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="132"/>
++        <location filename="../contextmenu.cpp" line="152"/>
+         <source>Adjustment Position</source>
+-        <translation>Оңдоп-түзөө пози</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="157"/>
++        <location filename="../contextmenu.cpp" line="177"/>
+         <source>Hide Panel</source>
+-        <translation>Панелди жашыруу</translation>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>UKUIPanel</name>
++    <message>
++        <source>Small</source>
++        <translation type="vanished">小尺寸</translation>
++    </message>
++    <message>
++        <source>Medium</source>
++        <translation type="vanished">中尺寸</translation>
++    </message>
++    <message>
++        <source>Large</source>
++        <translation type="vanished">大尺寸</translation>
++    </message>
++    <message>
++        <source>Adjustment Size</source>
++        <translation type="vanished">调整大小</translation>
++    </message>
++    <message>
++        <source>Up</source>
++        <translation type="vanished">上</translation>
++    </message>
++    <message>
++        <source>Bottom</source>
++        <translation type="vanished">下</translation>
++    </message>
++    <message>
++        <source>Left</source>
++        <translation type="vanished">左</translation>
++    </message>
++    <message>
++        <source>Right</source>
++        <translation type="vanished">右</translation>
++    </message>
++    <message>
++        <source>Adjustment Position</source>
++        <translation type="vanished">调整位置</translation>
++    </message>
++    <message>
++        <source>Hide Panel</source>
++        <translation type="vanished">隐藏任务栏</translation>
++    </message>
++    <message>
++        <source>Set up Panel</source>
++        <translation type="vanished">设置任务栏</translation>
++    </message>
++    <message>
++        <source>Show Taskview</source>
++        <translation type="vanished">显示“任务视图”按钮</translation>
++    </message>
++    <message>
++        <source>Show Desktop</source>
++        <translation type="vanished">显示桌面</translation>
++    </message>
++    <message>
++        <source>Show System Monitor</source>
++        <translation type="vanished">系统监视器</translation>
++    </message>
++    <message>
++        <source>Lock This Panel</source>
++        <translation type="vanished">锁定任务栏</translation>
++    </message>
++    <message>
++        <source>About Kylin</source>
++        <translation type="vanished">关于麒麟</translation>
+     </message>
+ </context>
+ <context>
+@@ -89,22 +161,22 @@
+     <message>
+         <location filename="../ukuipanelapplication.cpp" line="79"/>
+         <source>Use alternate configuration file.</source>
+-        <translation>Альтернативалык конфигурация файлын колдонуу.</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../ukuipanelapplication.cpp" line="80"/>
+         <source>Configuration file</source>
+-        <translation>Конфигурация файлы</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../ukuipanelapplication.cpp" line="85"/>
+         <source>ukui-panel set mode </source>
+-        <translation>ukui-panel орнотуу режими </translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../ukuipanelapplication.cpp" line="86"/>
+         <source>panel set option</source>
+-        <translation>панелди орнотуу опциясы</translation>
++        <translation type="unfinished"></translation>
+     </message>
+ </context>
+ </TS>
+diff --git a/panel/translation/panel_ug.ts b/panel/translation/panel_ug.ts
+index 8ed2ce6..b3006cf 100644
+--- a/panel/translation/panel_ug.ts
++++ b/panel/translation/panel_ug.ts
+@@ -6,82 +6,154 @@
+     <message>
+         <location filename="../contextmenu.cpp" line="16"/>
+         <source>Set Panel</source>
+-        <translation>تاختا بەلگىلەش تاللانما</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../contextmenu.cpp" line="23"/>
+         <source>Show Taskview</source>
+-        <translation>ۋەزىپە چۈشەندۈرۈشىنى كۆرسەت</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../contextmenu.cpp" line="30"/>
+         <source>Show Desktop</source>
+-        <translation>ئۈستەلئۈستىنى كۆرسەت</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../contextmenu.cpp" line="37"/>
+         <source>Show System Monitor</source>
+-        <translation>سىستېما كۆزەتكۈچىنى كۆرسەت</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../contextmenu.cpp" line="46"/>
+         <source>Lock This Panel</source>
+-        <translation>بۇ تاختىنى قۇلۇپلاپ قوي</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../contextmenu.cpp" line="55"/>
+         <source>About Kylin</source>
+-        <translation>Kylin ھەققىدە</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="79"/>
++        <location filename="../contextmenu.cpp" line="80"/>
+         <source>Small</source>
+-        <translation>كىچىك</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="81"/>
++        <location filename="../contextmenu.cpp" line="82"/>
+         <source>Medium</source>
+-        <translation>ئوتتۇراھال</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="83"/>
++        <location filename="../contextmenu.cpp" line="84"/>
+         <source>Large</source>
+-        <translation>چوڭ</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="88"/>
++        <location filename="../contextmenu.cpp" line="86"/>
++        <source>Custom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../contextmenu.cpp" line="91"/>
+         <source>Adjustment Size</source>
+-        <translation>تەڭشەش چوڭلۇقى</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="123"/>
++        <location filename="../contextmenu.cpp" line="143"/>
+         <source>Up</source>
+-        <translation>يۇقىرىغا</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="125"/>
++        <location filename="../contextmenu.cpp" line="145"/>
+         <source>Bottom</source>
+-        <translation>ئاستىنقى</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="127"/>
++        <location filename="../contextmenu.cpp" line="147"/>
+         <source>Left</source>
+-        <translation>سول</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="129"/>
++        <location filename="../contextmenu.cpp" line="149"/>
+         <source>Right</source>
+-        <translation>توغرىسى</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="132"/>
++        <location filename="../contextmenu.cpp" line="152"/>
+         <source>Adjustment Position</source>
+-        <translation>تەڭشەش ئورنى</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../contextmenu.cpp" line="157"/>
++        <location filename="../contextmenu.cpp" line="177"/>
+         <source>Hide Panel</source>
+-        <translation>تاختىنى يوشۇر</translation>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>UKUIPanel</name>
++    <message>
++        <source>Small</source>
++        <translation type="vanished">小尺寸</translation>
++    </message>
++    <message>
++        <source>Medium</source>
++        <translation type="vanished">中尺寸</translation>
++    </message>
++    <message>
++        <source>Large</source>
++        <translation type="vanished">大尺寸</translation>
++    </message>
++    <message>
++        <source>Adjustment Size</source>
++        <translation type="vanished">调整大小</translation>
++    </message>
++    <message>
++        <source>Up</source>
++        <translation type="vanished">上</translation>
++    </message>
++    <message>
++        <source>Bottom</source>
++        <translation type="vanished">下</translation>
++    </message>
++    <message>
++        <source>Left</source>
++        <translation type="vanished">左</translation>
++    </message>
++    <message>
++        <source>Right</source>
++        <translation type="vanished">右</translation>
++    </message>
++    <message>
++        <source>Adjustment Position</source>
++        <translation type="vanished">调整位置</translation>
++    </message>
++    <message>
++        <source>Hide Panel</source>
++        <translation type="vanished">隐藏任务栏</translation>
++    </message>
++    <message>
++        <source>Set up Panel</source>
++        <translation type="vanished">设置任务栏</translation>
++    </message>
++    <message>
++        <source>Show Taskview</source>
++        <translation type="vanished">显示“任务视图”按钮</translation>
++    </message>
++    <message>
++        <source>Show Desktop</source>
++        <translation type="vanished">显示桌面</translation>
++    </message>
++    <message>
++        <source>Show System Monitor</source>
++        <translation type="vanished">系统监视器</translation>
++    </message>
++    <message>
++        <source>Lock This Panel</source>
++        <translation type="vanished">锁定任务栏</translation>
++    </message>
++    <message>
++        <source>About Kylin</source>
++        <translation type="vanished">关于麒麟</translation>
+     </message>
+ </context>
+ <context>
+@@ -89,22 +161,22 @@
+     <message>
+         <location filename="../ukuipanelapplication.cpp" line="79"/>
+         <source>Use alternate configuration file.</source>
+-        <translation>باشقا سەپلىمە ھۆججىتىنى ئىشلىتىڭ.</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../ukuipanelapplication.cpp" line="80"/>
+         <source>Configuration file</source>
+-        <translation>سەپلىمە ھۆججىتى</translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../ukuipanelapplication.cpp" line="85"/>
+         <source>ukui-panel set mode </source>
+-        <translation>ukui-تاختا بەلگىلەش شەكلى </translation>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
+         <location filename="../ukuipanelapplication.cpp" line="86"/>
+         <source>panel set option</source>
+-        <translation>تاختا بەلگىلەش تاللانما</translation>
++        <translation type="unfinished"></translation>
+     </message>
+ </context>
+ </TS>
