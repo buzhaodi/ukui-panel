@@ -35,7 +35,7 @@ Item {
 
     signal toNormalFinished()
     signal toDraggingFinished()
-
+    signal itemContainsMouse(var item, bool containsMouse, int index)
     function indexAt(x,  y) {
         if (isDragged) {
             return -1;
@@ -60,8 +60,12 @@ Item {
                 Package.name: "normal"
                 z: index
 
-               acceptedButtons: Qt.NoButton
+                acceptedButtons: Qt.NoButton
                 hoverEnabled: true
+
+                onContainsMouseChanged: {
+                    itemContainsMouse(this, containsMouse, index)
+                }
             }
             UkuiItems.StyleBackground {
                 id: visualDelegate

@@ -1,6 +1,6 @@
 /*
  *
- *  * Copyright (C) 2023, KylinSoft Co., Ltd.
+ *  * Copyright (C) 2024, KylinSoft Co., Ltd.
  *  *
  *  * This program is free software: you can redistribute it and/or modify
  *  * it under the terms of the GNU General Public License as published by
@@ -28,287 +28,113 @@ import org.ukui.panel.taskManager 1.0 as UkuiTaskManager
 import org.ukui.quick.items 1.0 as Items
 import org.ukui.quick.platform 1.0 as Platform
 
-ListView {
-    id: baseView
-    property bool isMergeApp: false
-    property int dragStartIndex: 0
-    property bool isBusy: false
-    property int itemSize: (orientation == ListView.Horizontal) ? height : width
-    property var screen
-    property int panelPosition: Widget.container.position
-    spacing: 4
+// taskManager全部界面显示（包括预览图）
+TaskManager {
+    id: taskManager
+    state: ""
+    states: [
+        State {
+            name: "aboutToShowThumbnail"
+        },
+        State {
+            name: "aboutToHideThumbanil"
+        }
+    ]
 
-    interactive: false
-
-    UkuiTaskManager.TaskManagerFilterModel {
-        id: proxyModel
-        sourceModel: UkuiTaskManager.TaskManager
-        screen: baseView.screen
-    }
-    model: DelegateModel {
-        id: visualModel
-        model: proxyModel
-        delegate: DropArea {
-            id: dropArea
-            property int order: DelegateModel.itemsIndex
-
-            width: orientation == ListView.Horizontal ? content.width : baseView.itemSize
-            height: orientation == ListView.Horizontal ? baseView.itemSize : content.height
-
-            onWidthChanged: {
-                if(baseView.isBusy) {
-                    baseView.forceLayout();
+    transitions: [
+        Transition {
+            to: "aboutToShowThumbnail"
+            SequentialAnimation {
+                PauseAnimation { duration: 500 }
+                ScriptAction {
+                    script: {
+                        if (!thumbnailView.visible) {
+                            thumbnailView.updatePosition();
+                            thumbnailView.show();
+                        }
+                    }
                 }
             }
+        },
+        Transition {
+            to: "aboutToHideThumbanil"
+            SequentialAnimation {
+                PauseAnimation { duration: 300 }
+                ScriptAction {
+                    script: {
+                        if (thumbnailView.visible) {
+                            UkuiTaskManager.TaskManager.activateWindowView("");
+                            thumbnailView.hide();
+                        }
+                    }
+                }
+            }
+        }
+    ]
 
-            onEntered: {
-                if (drag.y >= baseView.itemSize || drag.y <= 0) {
-                    visualModel.items.move(baseView.count - 1, dropArea.order);
+    Component.onCompleted: {
+        itemContainsMouse.connect(thumbnailToBeChanged);
+    }
+
+    function thumbnailToBeChanged(containsMouse, thumbnailData) {
+        if (containsMouse) {
+            state = "aboutToShowThumbnail";
+            viewContent.thumbnailData = thumbnailData;
+            viewContent.determineListViewSize();
+        } else {
+            state = "aboutToHideThumbanil";
+        }
+    }
+
+    Items.Dialog {
+        id: thumbnailView
+        mainItem: viewContent
+        enableWindowBlur: true
+        type: Platform.WindowType.SystemWindow
+
+        function updatePosition() {
+            switch (Widget.container.position) {
+                case Items.Types.Left:
+                    thumbnailView.location = Items.Types.LeftEdge
+                    break;
+                case Items.Types.Top:
+                    thumbnailView.location = Items.Types.TopEdge
+                    break;
+                case Items.Types.Right:
+                    thumbnailView.location = Items.Types.RightEdge
+                    break;
+                case Items.Types.Bottom:
+                    thumbnailView.location = Items.Types.BottomEdge
+                    break;
+                default:
+                    break;
+            }
+            thumbnailView.margin = 10;
+        }
+
+        // 避免预览图未完成加载就显示，
+        onVisualParentChanged: {
+            thumbnailView.hide();
+            taskManager.state = "";
+        }
+
+        UkuiTaskManager.ThumbnailWindow {
+            id: viewContent
+
+            property var thumbnailData
+            property var currentWinIdList: thumbnailData ? thumbnailData.currentWinIdList : []
+            property var windowTitles: thumbnailData ? thumbnailData.windowTitles : []
+            property var windowIcons: thumbnailData ? thumbnailData.windowIcons : []
+            property bool isHorizontal: taskManager.orientation == ListView.Horizontal
+            property bool hasFocus: viewContent.containsMouse || viewContent.menuVisible
+
+            onHasFocusChanged: {
+                if (hasFocus) {
+                    taskManager.state = "aboutToShowThumbnail";
                 } else {
-                    visualModel.items.move(drag.source.draggableOrder, dropArea.order);
+                    taskManager.state = "aboutToHideThumbanil";
                 }
             }
-            onExited: {
-                if (drag.y >= baseView.itemSize || drag.y <= 0) {
-                    visualModel.items.move(drag.source.draggableOrder, baseView.count - 1);
-                }
-            }
-
-            Item {
-                id: draggableItem
-                property int draggableOrder: dropArea.order
-                anchors.fill: parent
-
-                Drag.supportedActions: Qt.CopyAction
-                Drag.dragType: Drag.Automatic
-                Drag.active: mouseArea.drag.active
-
-                function grabImage() {
-                    var icon = mouseGrabImage.createObject(draggableItem, { width: baseView.itemSize, height: baseView.itemSize, source: model.Icon})
-                    icon.grabToImage(function(result) {
-                        draggableItem.Drag.imageSource = result.url
-                        return result;
-                    });
-                    icon.opacity = 0;
-                }
-            }
-            MouseArea {
-                id: mouseArea
-                width: orientation == ListView.Horizontal ? content.width : baseView.itemSize
-                height: orientation == ListView.Horizontal ? baseView.itemSize : content.height
-
-                hoverEnabled: true
-                acceptedButtons: Qt.LeftButton | Qt.RightButton
-
-                // *********drag*********
-                drag.target: draggableItem
-                drag.onActiveChanged: {
-                    if (drag.active) {
-                        baseView.isBusy = true;
-                        if (baseView.isMergeApp) {
-                            contentHide();
-                        } else {
-                            content.item.toDraggingFinished.connect(contentHide);
-                        }
-
-                    } else {
-                        baseView.isBusy = false;
-                        content.opacity = 1;
-                        if (baseView.isMergeApp) {
-                            dragFinished();
-                        } else {
-                            content.item.toNormalFinished.connect(dragFinished);
-                        }
-                    }
-                }
-
-                function contentHide() {
-                    content.opacity = 0;
-                }
-
-                function dragFinished() {
-                    proxyModel.setOrder(visualModel.model.index(baseView.dragStartIndex, 0), dropArea.order);
-                }
-
-                // *********mouseEvent*********
-                onPressed: {
-                    draggableItem.grabImage();
-                    baseView.dragStartIndex = draggableItem.draggableOrder;
-                }
-
-                onClicked: {
-                    if (mouse.button === Qt.RightButton) {
-                        proxyModel.openMenu(false, model.Actions, baseView);
-                    } else {
-                        if (CurrentWinIdList.length === 0) {
-                            visualModel.model.launch(visualModel.model.index(model.index, 0));
-                            return;
-                        }
-                        var index = -1;
-                        if (CurrentWinIdList.length === 1) {
-                            index = 0;
-                        } else if (!isMergeApp) {
-                            index = content.item.indexAt(mouseX, mouseY);
-                        }
-
-                        if (index === -1) {
-                            return;
-                        }
-
-                        var currentWinId = CurrentWinIdList[index];
-                        if (UkuiTaskManager.TaskManager.windowIsActivated(currentWinId)) {
-                            UkuiTaskManager.TaskManager.execSpecifiedAction(UkuiTaskManager.Action.Minimize, currentWinId);
-                        } else {
-                            UkuiTaskManager.TaskManager.activateWindow(currentWinId);
-                        }
-                    }
-                }
-
-                Loader {
-                    id: content
-                    property var currentWinIdList: model.CurrentWinIdList
-                    property var modelIcon: model.Icon
-                    property var demandsAttentionWinIdList: model.DemandsAttentionWinIdList
-                    property var hasActiveWindow: model.HasActiveWindow
-                    property var index: model.index
-                    property var windowTitles: model.WindowTitles
-                    property var windowIcons: model.WindowIcons
-
-                    sourceComponent: (isMergeApp || (currentWinIdList.length === 0)) ? appIconComponent : applistComponent
-                    onCurrentWinIdListChanged: {
-                        if (!currentWinIdList) {
-                            currentWinIdList = [];
-                        }
-                    }
-                }
-            }
-
-            Loader {
-                id: thumbnailLoader
-                active: false
-                property bool thumbnailPrepared: mouseArea.containsMouse && CurrentWinIdList.length !== 0 && !baseView.isBusy
-                property bool itemVisible: false
-
-                property var currentWinIdList: model.CurrentWinIdList
-                property var windowTitles: model.WindowTitles
-                property var windowIcons: model.WindowIcons
-                property bool isHorizontal: orientation == ListView.Horizontal
-
-                onThumbnailPreparedChanged: {
-                    if (thumbnailPrepared) {
-                        active = true;
-                    }
-                }
-                onItemVisibleChanged: {
-                    if (!thumbnailPrepared && !itemVisible){
-                        active = false;
-                    }
-                }
-                sourceComponent: Component {
-                    UkuiTaskManager.ThumbnailWindow {
-                        id: thumbnailView
-                        screen: baseView.screen
-                        margin.bottom: 8
-                        position: Items.Types.BottomLeft
-                        onChildrenRegionChanged: {
-                            updatePosition();
-                        }
-
-                        function updatePosition() {
-                            switch(Widget.container.position) {
-                            case Items.Types.Left:
-                                margin.left = 8;
-                                position = Items.Types.TopLeft;
-                                margin.top = Math.max((mapToGlobal(Qt.point(0, mouseArea.y)).y - (height - mouseArea.height)/2
-                                                        - thumbnailView.screen.geometry.y), 8);
-                                break;
-                            case Items.Types.Top:
-                                margin.top = 8;
-                                position = Items.Types.TopLeft;
-                                margin.left = Math.max((mapToGlobal(Qt.point(mouseArea.x, 0)).x - (width - mouseArea.width)/2
-                                                        - thumbnailView.screen.geometry.x), 8);
-                                break;
-                            case Items.Types.Right:
-                                margin.right = 8;
-                                position = Items.Types.TopRight;
-                                margin.top = Math.max((mapToGlobal(Qt.point(0, mouseArea.y)).y - (height - mouseArea.height)/2
-                                                        - thumbnailView.screen.geometry.y), 8);
-                                break;
-                            case Items.Types.Bottom:
-                                margin.bottom = 8;
-                                position = Items.Types.BottomLeft;
-                                margin.left = Math.max((mapToGlobal(Qt.point(mouseArea.x, 0)).x - (width - mouseArea.width)/2
-                                                        - thumbnailView.screen.geometry.x), 8);
-                                break;
-                            default:
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-
-            // 非合并状态 图标+名称
-            Component {
-                id: applistComponent
-                UkuiTaskManager.AppList {
-                    height: childrenRect.height
-                    width: childrenRect.width
-
-                    itemSize: baseView.itemSize
-                    isDragged: draggableItem.Drag.active
-                    orientation: baseView.orientation
-                    model: CurrentWinIdList
-                }
-            }
-
-            // 合并状态和固定到任务栏 图标
-            Component {
-                id: appIconComponent
-                UkuiTaskManager.AppIcon {
-                    height: baseView.itemSize
-                    width: baseView.itemSize
-
-                    appBackgroud.alpha: mouseArea.containsPress ? 0.10 : mouseArea.containsMouse ? 0.05 : 0
-                    appIcon.source: modelIcon
-                    appIcon.scale: mouseArea.containsPress ? 0.9 : 1.0
-                }
-            }
-
-        }
-    }
-
-    Component {
-        id: mouseGrabImage
-        Items.ThemeIcon { }
-    }
-
-    displaced: Transition {
-        NumberAnimation {
-            properties: "x,y"
-            easing.type: Easing.OutQuad
-            duration: 250
-        }
-    }
-
-    add: Transition {
-        NumberAnimation {
-            id: addAnimation
-            property: (panelPosition == 2 || panelPosition == 4) ? "y" : "x"
-            from: (panelPosition == 1 || panelPosition == 2) ? -itemSize : itemSize
-            to: 0
-            easing.overshoot: 4; easing.amplitude: 2
-            easing.type: Easing.OutBack; duration: 300
-        }
-    }
-
-    remove: Transition {
-        NumberAnimation {
-            id: removeAnimation
-            property: addAnimation.property
-            easing.type: Easing.OutCubic
-            from: 0; to: addAnimation.from
-            duration: 300
         }
     }
 }
