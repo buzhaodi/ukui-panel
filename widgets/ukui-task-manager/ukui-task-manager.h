@@ -109,7 +109,8 @@ Q_SIGNALS:
     void unReadMessagesNumberUpdate(const QString &desktopFile, uint num);
 
 public Q_SLOTS:
-    bool addToTaskbar(const QString &desktopFile);
+    bool addQuickLauncher(const QString &desktopFile);
+    bool checkQuickLauncher(const QString &desktopFile);
     void closeWindow(const QVariant& wid);
     void minimizeWindow(const QVariant& wid);
     void maximizeWindow(const QVariant& wid);

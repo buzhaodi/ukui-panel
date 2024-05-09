@@ -444,13 +444,18 @@ int UkuiTaskManager::rowCount(const QModelIndex &parent) const
     return parent.isValid() ? 0 : d->m_items.count();
 }
 
-bool UkuiTaskManager::addToTaskbar(const QString &desktopFile)
+bool UkuiTaskManager::addQuickLauncher(const QString &desktopFile)
 {
     if (!QFile::exists(desktopFile) || d->m_quickLaunchersOrder.contains(desktopFile)) {
         return false;
     }
     addQuickLauncher(desktopFile, d->m_quickLaunchersOrder.size());
     return true;
+}
+
+bool UkuiTaskManager::checkQuickLauncher(const QString &desktopFile)
+{
+    return d->m_quickLaunchersOrder.contains(desktopFile);
 }
 
 void UkuiTaskManager::addQuickLauncher(const QString &desktopFile, int order)
