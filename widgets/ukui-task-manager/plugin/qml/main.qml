@@ -25,12 +25,11 @@ import org.ukui.quick.widgets 1.0
 import org.ukui.quick.items 1.0
 
 WidgetItem {
-    width: childrenRect.width
-    height: childrenRect.height
-
     Layout.objectName: "layout"
     Layout.fillHeight: true
     Layout.fillWidth: true
+
+    Widget.active: taskManagerView.panelActive
 
     TaskManagerView {
         id: taskManagerView

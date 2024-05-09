@@ -221,9 +221,36 @@ ListView {
                             currentWinIdList = [];
                         }
                     }
+                    Binding {
+                        target: baseView
+                        property: "panelActive"
+                        when: model.DemandsAttentionWinIdList.length !== 0
+                        value: true
+                    }
+                }
+
+                Items.Tooltip {
+                    id: tooltip
+                    anchors.fill: parent
+                    mainText: Name
+                    posFollowCursor: false
+                    // 只有固定在任务栏的应用显示tooltip
+                    active: model.CurrentWinIdList.length === 0
+                    location: {
+                        switch(Widget.container.position) {
+                            case Items.Types.Bottom:
+                                return Items.Dialog.BottomEdge;
+                            case Items.Types.Left:
+                                return Items.Dialog.LeftEdge;
+                            case Items.Types.Top:
+                                return Items.Dialog.TopEdge;
+                            case Items.Types.Right:
+                                return Items.Dialog.RightEdge;
+                        }
+                    }
+                    margin: 6
                 }
             }
-
 
             // 非合并状态 图标+名称
             Component {

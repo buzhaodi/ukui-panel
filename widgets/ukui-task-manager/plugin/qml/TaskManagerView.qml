@@ -31,6 +31,9 @@ import org.ukui.quick.platform 1.0 as Platform
 // taskManager全部界面显示（包括预览图）
 TaskManager {
     id: taskManager
+    // 任务栏是否激活： 预览图是否显示、是否有高亮显示、是否有拖拽事件
+    property bool panelActive: thumbnailView.visible
+
     state: ""
     states: [
         State {
