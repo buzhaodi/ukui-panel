@@ -53,6 +53,5 @@ target_link_libraries(panel-ukcc-plugin PRIVATE
 install(TARGETS panel-ukcc-plugin
         DESTINATION /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/ukui-control-center)
 install(FILES
-        ${UKCC_PLUGIN_TS_FILES}
         ${UKCC_PLUGIN_QM_FILES}
         DESTINATION ${TRANSLATIONS_INSTALL_PATH})

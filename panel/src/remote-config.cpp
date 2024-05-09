@@ -33,9 +33,9 @@ RemoteConfig::RemoteConfig(QObject *parent) : RemoteConfigSource(parent)
     qRegisterMetaType<GeneralConfigDefine::MergeIcons>("GeneralConfigDefine::MergeIcons");
     qRegisterMetaType<GeneralConfigDefine::PanelLocation>("GeneralConfigDefine::PanelLocation");
     qRegisterMetaType<GeneralConfigDefine::PanelSizePolicy>("GeneralConfigDefine::PanelSizePolicy");
-    m_panelConfig = UkuiQuick::ConfigLoader::getGlobalConfig("panel", "ukui-panel");
-    m_taskManagerConfig = UkuiQuick::ConfigLoader::getGlobalWidgetConfig("org.ukui.panel.taskManager");
-    m_systemTrayConfig = UkuiQuick::ConfigLoader::getGlobalWidgetConfig("org.ukui.systemTray");
+    m_panelConfig = UkuiQuick::ConfigLoader::getConfig("panel", UkuiQuick::ConfigLoader::Local, "ukui-panel");
+    m_taskManagerConfig = UkuiQuick::ConfigLoader::getConfig("org.ukui.panel.taskManager");
+    m_systemTrayConfig = UkuiQuick::ConfigLoader::getConfig("org.ukui.systemTray");
 
     m_mergeIcons = m_taskManagerConfig->getValue(QStringLiteral("mergeIcons")).value<GeneralConfigDefine::MergeIcons>();
     m_panelSizePolicy = m_panelConfig->getValue(QStringLiteral("panelSizePolicy")).value<GeneralConfigDefine::PanelSizePolicy>();
@@ -46,9 +46,9 @@ RemoteConfig::RemoteConfig(QObject *parent) : RemoteConfigSource(parent)
     m_trayIconsInhibited = m_systemTrayConfig->getValue(QStringLiteral("trayIconsInhibited")).toStringList();
     updatePanelLocation();
 
-    connect(m_panelConfig, &UkuiQuick::IniConfig::configChanged, this, &RemoteConfig::onPanelConfigChanged);
-    connect(m_taskManagerConfig, &UkuiQuick::WidgetConfig::configChanged, this, &RemoteConfig::onTaskManagerConfigChanged);
-    connect(m_systemTrayConfig, &UkuiQuick::WidgetConfig::configChanged, this, &RemoteConfig::onSystemTrayConfigChanged);
+    connect(m_panelConfig, &UkuiQuick::Config::configChanged, this, &RemoteConfig::onPanelConfigChanged);
+    connect(m_taskManagerConfig, &UkuiQuick::Config::configChanged, this, &RemoteConfig::onTaskManagerConfigChanged);
+    connect(m_systemTrayConfig, &UkuiQuick::Config::configChanged, this, &RemoteConfig::onSystemTrayConfigChanged);
 }
 
 void RemoteConfig::setMergeIcons(GeneralConfigDefine::MergeIcons mergeIcons)

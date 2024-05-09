@@ -17,9 +17,6 @@
   "ShowIn": "Panel",
 
   "Contents": {
-    "Main": "qml/main.qml",
-    "Config": {
-      "GlobalOnly": false
-    }
+    "Main": "qml/main.qml"
   }
 }

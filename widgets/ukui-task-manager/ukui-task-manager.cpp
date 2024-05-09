@@ -38,10 +38,9 @@
 #include <config-loader.h>
 #include "window-manager.h"
 #include "actions.h"
+#include "config.h"
 #include "taskmanageradaptor.h"
 
-static const QString SETTINGS_FILE(QDir::homePath() + "/.config/org.ukui/ukui-task-manager/ukui-task-manager.conf");
-static const QString QUICK_LAUNCHER("quickLauncher");
 static const QString QUICK_LAUNCHERS_KEY("quickLaunchers");
 
 static const QString HIGHLIGHT_WINDOW_SERVICE = QStringLiteral("org.kde.KWin.HighlightWindow");
@@ -79,7 +78,7 @@ public:
 
     QVector<TaskManagerItem *> m_items;
 
-    QSettings *m_settings = nullptr;
+    UkuiQuick::Config *m_config {nullptr};
     QStringList m_quickLaunchersOrder;
 
     uint m_groupID = 0; //当窗口的group为空时使用
@@ -106,26 +105,24 @@ UkuiTaskManager::Private::~Private()
 void UkuiTaskManager::Private::loadSettings()
 {
     //TODO：兼容老版本配置文件
-    if (!m_settings) {
-        m_settings = UkuiQuick::ConfigLoader::getGlobalWidgetConfig("org.ukui.panel.taskManager")->settings();
+    if (!m_config) {
+        m_config = UkuiQuick::ConfigLoader::getConfig("org.ukui.panel.taskManager");
     }
+
     //设置默认值
-    if(!m_settings->childGroups().contains(QUICK_LAUNCHER) || !m_settings->contains(QUICK_LAUNCHER + "/" + QUICK_LAUNCHERS_KEY)) {
-        m_settings->beginGroup(QUICK_LAUNCHER);
-        QStringList defaultLaunchers;
-        for(const QString &desktop : DEFAULT_QUICK_LAUNCHERS) {
-            if(QFile::exists(desktop)) {
-                defaultLaunchers.append(desktop);
-            }
-        }
-        m_settings->setValue(QUICK_LAUNCHERS_KEY, defaultLaunchers);
-        m_settings->endGroup();
-        m_settings->sync();
+    if (m_config->data().contains(QUICK_LAUNCHERS_KEY)) {
+        m_quickLaunchersOrder = m_config->getValue(QUICK_LAUNCHERS_KEY).toStringList();
+    } else {
+        m_quickLaunchersOrder = QStringList {
+            "/usr/share/applications/peony.desktop",
+            "/usr/share/applications/firefox.desktop",
+            "/usr/share/applications/kylin-software-center.desktop",
+            "/usr/share/applications/kylin-screenshot.desktop",
+            "/usr/share/applications/ukui-control-center.desktop",
+        };
     }
 
     //加载数据并初始化固定的按钮
-    m_settings->beginGroup(QUICK_LAUNCHER);
-    m_quickLaunchersOrder = m_settings->value(QUICK_LAUNCHERS_KEY).toStringList();
     for(const QString &desktopFile : m_quickLaunchersOrder) {
         if(QFile::exists(desktopFile)) {
             auto item = new TaskManagerItem(desktopFile);
@@ -143,8 +140,9 @@ void UkuiTaskManager::Private::loadSettings()
             m_quickLaunchersOrder.removeAll(desktopFile);
         }
     }
-    m_settings->setValue(QUICK_LAUNCHERS_KEY, m_quickLaunchersOrder);
-    m_settings->endGroup();
+
+    m_config->setValue(QUICK_LAUNCHERS_KEY, m_quickLaunchersOrder);
+    m_config->forceSync();
 }
 
 void UkuiTaskManager::Private::windowAdded(const QString &windowId)
@@ -269,10 +267,8 @@ void UkuiTaskManager::Private::newItem(const QString &wid)
 
 void UkuiTaskManager::Private::save() const
 {
-    m_settings->beginGroup(QUICK_LAUNCHER);
-    m_settings->setValue(QUICK_LAUNCHERS_KEY, m_quickLaunchersOrder);
-    m_settings->endGroup();
-    m_settings->sync();
+    m_config->setValue(QUICK_LAUNCHERS_KEY, m_quickLaunchersOrder);
+    m_config->forceSync();
 }
 
 void UkuiTaskManager::Private::onNotificationServiceChanged(const QString &service, const QString &oldOwner,

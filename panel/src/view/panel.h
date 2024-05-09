@@ -7,11 +7,9 @@
 #include <QScreen>
 #include <QRect>
 #include <QTimer>
-#include <widget-container-view.h>
-#include <ini-config.h>
-#include <widget-container.h>
 #include <types.h>
 #include <window-helper.h>
+#include <widget-container-view.h>
 #include "screens-manager.h"
 #include "general-config-define.h"
 
@@ -57,7 +55,7 @@ private Q_SLOTS:
     void onContainerActiveChanged();
 
 private:
-    void initContainer();
+    void initConfig();
     void loadContainerItem();
     void loadWidgetsConfig();
     void initWidgets();
@@ -70,22 +68,20 @@ private:
     void initPositionAction();
     void updatePositionAction();
     void updateMask();
+    void initIsland();
 
 private:
     int m_panelSize {48};
     GeneralConfigDefine::PanelSizePolicy m_sizePolicy {GeneralConfigDefine::Small};
     QString m_id;
-    UkuiQuick::IniConfig *m_config = nullptr;
-    UkuiQuick::WidgetContainer* m_container = nullptr;
+    Screen *m_screen {nullptr};
 
     QAction *m_sizeAction {nullptr};
     QAction *m_positionAction {nullptr};
     QAction *m_lockPanelAction {nullptr};
     QAction *m_autoHideAction {nullptr};
     QList<QAction*> m_widgetActions;
-    QMap<int, QString> m_widgetMap;
     QStringList m_disabledWidgets;
-    QList<int> m_widgetsOrder;
 
     bool m_autoHide = false;
     bool m_lockPanel = false;

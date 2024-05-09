@@ -42,23 +42,17 @@ WidgetItem {
     function dataChangedMonitor(key) {
         if (key === "mergeIcons") {
             // mergeIcons value: 1(no merge)
-            if (parseInt(Widget.globalConfig.getValue("mergeIcons"))=== 0) {
-                taskManagerView.isMergeApp = true;
-            } else {
-                taskManagerView.isMergeApp = false;
-            }
+            taskManagerView.isMergeApp = (Widget.globalConfig.getValue(key) === 0);
         }
     }
 
-    //~/.config/org.ukui/widget-config-global/org.ukui.panel.taskManager.conf
-    // Widget.globalConfig.getValue("mergeIcons")
-    // Widget.globalConfig.getValue("quickLauncher/0")
     Component.onCompleted: {
-        Widget.globalConfig.configChanged.connect(dataChangedMonitor);
-        if (parseInt(Widget.globalConfig.getValue("mergeIcons"))=== 0) {
-            taskManagerView.isMergeApp = true;
-        } else {
-            taskManagerView.isMergeApp = false;
+        // init
+        if (Widget.globalConfig.getValue("mergeIcons") === undefined) {
+            Widget.globalConfig.setValue("mergeIcons", 0);
         }
+
+        dataChangedMonitor("mergeIcons");
+        Widget.globalConfig.configChanged.connect(dataChangedMonitor);
     }
 }
