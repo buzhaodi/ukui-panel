@@ -458,6 +458,15 @@ bool UkuiTaskManager::checkQuickLauncher(const QString &desktopFile)
     return d->m_quickLaunchersOrder.contains(desktopFile);
 }
 
+bool UkuiTaskManager::removeQuickLauncher(const QString &desktopFile)
+{
+    if (!QFile::exists(desktopFile) || !d->m_quickLaunchersOrder.contains(desktopFile)) {
+        return false;
+    }
+    addQuickLauncher(desktopFile, -1);
+    return true;
+}
+
 void UkuiTaskManager::addQuickLauncher(const QString &desktopFile, int order)
 {
     //改位置或取消固定

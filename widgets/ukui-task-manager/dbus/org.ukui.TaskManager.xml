@@ -6,6 +6,10 @@
             <arg name="desktopFile" type="s" direction="in"/>
             <arg name="success" type="b" direction="out"/>
         </method>
+        <method name="removeQuickLauncher">
+            <arg name="desktopFile" type="s" direction="in"/>
+            <arg name="success" type="b" direction="out"/>
+        </method>
         <method name="checkQuickLauncher">
             <arg name="desktopFile" type="s" direction="in"/>
             <arg name="exist" type="b" direction="out"/>

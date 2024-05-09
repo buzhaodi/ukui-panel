@@ -111,6 +111,7 @@ Q_SIGNALS:
 public Q_SLOTS:
     bool addQuickLauncher(const QString &desktopFile);
     bool checkQuickLauncher(const QString &desktopFile);
+    bool removeQuickLauncher(const QString &desktopFile);
     void closeWindow(const QVariant& wid);
     void minimizeWindow(const QVariant& wid);
     void maximizeWindow(const QVariant& wid);
