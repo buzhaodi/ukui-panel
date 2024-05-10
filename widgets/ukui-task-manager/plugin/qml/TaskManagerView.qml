@@ -137,6 +137,38 @@ TaskManager {
                     taskManager.state = "aboutToHideThumbanil";
                 }
             }
+
+            // 更新预览图model数据
+            onCurrentWinIdListChanged: updateThumbnailModel()
+            property var modelList: []
+            ListModel {
+                id: thumbnailModel
+            }
+            function updateThumbnailModel() {
+                // 这里不能直接用=（js中表示引用），需要浅拷贝
+                var listFromModel = modelList.slice(0);
+                var listFromCurrent = currentWinIdList.slice(0);
+                var indexOfRemoveList = [];
+
+                for (var i = 0; i < listFromModel.length; i++) {
+                   if (listFromCurrent.includes(listFromModel[i])) {
+                       listFromCurrent.splice(listFromCurrent.indexOf(listFromModel[i]), 1);
+                   } else {
+                       indexOfRemoveList.push(i);
+                   }
+                }
+                for (var i = indexOfRemoveList.length -1; i > -1; i--) {
+                    listFromModel.splice(indexOfRemoveList[i], 1);
+                    thumbnailModel.remove(indexOfRemoveList[i]);
+                }
+
+                for (var i = 0; i < listFromCurrent.length; i ++) {
+                    listFromModel.push(listFromCurrent[i]);
+                    thumbnailModel.append({"winId": listFromCurrent[i]});
+                }
+
+                modelList = listFromModel;
+            }
         }
     }
 }

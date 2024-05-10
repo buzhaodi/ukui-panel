@@ -188,7 +188,7 @@ MouseArea {
                 baseMouseArea.determineListViewSize()
             }
 
-            model: currentWinIdList
+            model: thumbnailModel
             delegate: MouseArea {
                 id: itemMouseArea
                 width: childrenRect.width
@@ -205,7 +205,7 @@ MouseArea {
                 }
 
                 function activateWindowView() {
-                    var winIds = [modelData];
+                    var winIds = [model.winId];
                     if (baseMouseArea.menuVisible || containsMouse) {
                         activeTimer.interval = 500;
                         activeTimer.activeWinIds = winIds;
@@ -220,20 +220,20 @@ MouseArea {
 
                 onClicked: {
                     if (mouse.button === Qt.RightButton) {
-                        var actions = UkuiTaskManager.TaskManager.windowActions(modelData);
+                        var actions = UkuiTaskManager.TaskManager.windowActions(model.winId);
                         baseMouseArea.menuVisible = taskManager.viewModel.openMenu(true, actions, listView);
                     } else {
-                        UkuiTaskManager.TaskManager.activateWindow(modelData);
+                        UkuiTaskManager.TaskManager.activateWindow(model.winId);
                     }
                 }
                 Loader {
                     WindowThumbnailMprisModel {
                         id: mprisModel
-                        winID: modelData
+                        winID: model.winId
                     }
-                    property string modelData: model.modelData
-                    property var title: windowTitles ? windowTitles[modelData] : ""
-                    property var icon: windowIcons ? windowIcons[modelData] : ""
+                    property string modelData: model.winId
+                    property var title: windowTitles ? windowTitles[model.winId] : ""
+                    property var icon: windowIcons ? windowIcons[model.winId] : ""
                     property var windowThumbnailMprisModel: mprisModel
                     property bool mouseAreaContainsMouse: itemMouseArea.containsMouse
                     property bool mouseAreaContainsPress: itemMouseArea.containsPress
