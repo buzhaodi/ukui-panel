@@ -9,7 +9,7 @@
 #include <QTimer>
 #include <types.h>
 #include <window-helper.h>
-#include <widget-container-view.h>
+#include <island-view.h>
 #include "screens-manager.h"
 #include "general-config-define.h"
 
@@ -17,7 +17,7 @@ class QAction;
 
 namespace UkuiPanel {
 
-class Panel : public UkuiQuick::WidgetContainerView
+class Panel : public UkuiQuick::IslandView
 {
     Q_OBJECT
     Q_PROPERTY(bool lockPanel READ lockPanel NOTIFY lockPanelChanged)
