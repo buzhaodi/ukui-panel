@@ -52,9 +52,27 @@ MouseArea {
 
     function determineListViewSize() {
         if (isHorizontal) {
-            listViewBase.determineHeight();
+            var listPreHeight = listViewBase.determineHeight(currentWinIdList).height;
+            if (listPreHeight < 124) {
+                listView.state = "list";
+                listView.isList = true;
+                return;
+            } else {
+                listView.preChildrenSize = listPreHeight;
+                listView.state = "thumbnail";
+                listView.isList = false;
+            }
         } else {
-            listViewBase.determineWidth();
+            var listPreWidth = listViewBase.determineWidth(currentWinIdList).width;
+            if (listPreWidth < 124) {
+                listView.state = "list";
+                listView.isList = true;
+                return;
+            } else {
+                listView.preChildrenSize = listPreWidth;
+                listView.state = "thumbnail";
+                listView.isList = false;
+            }
         }
     }
 
@@ -63,6 +81,9 @@ MouseArea {
         paletteRole: Platform.Theme.Base
         useStyleTransparency: false
 
+        width: listView.width
+        height: listView.height
+        alpha: 0
         // 窗口尺寸不能为0
         onWidthChanged: {
             baseMouseArea.width = Math.max(listViewBase.width, 1);
@@ -72,15 +93,16 @@ MouseArea {
             baseMouseArea.width = Math.max(listViewBase.width, 1);
             baseMouseArea.height = Math.max(listViewBase.height, 1);
         }
-        function determineHeight() {
+
+        function determineHeight(winIdList) {
             var totalWidth = 0;
             var thumbnailHeight = 144;
-            if (!currentWinIdList) {
+            if (!winIdList) {
                 return;
             }
 
-            for (var i = 0; i < currentWinIdList.length; i++) {
-                var itemGeometry = UkuiTaskManager.WindowManager.geometry(currentWinIdList[i]);
+            for (var i = 0; i < winIdList.length; i++) {
+                var itemGeometry = UkuiTaskManager.WindowManager.geometry(winIdList[i]);
                 totalWidth = totalWidth + (itemGeometry.width * (thumbnailHeight / itemGeometry.height));
             }
 
@@ -92,26 +114,19 @@ MouseArea {
             }
 
             var listPreHeight = thumbnailHeight + 48;
-            if (listPreHeight < 124) {
-                listView.state = "list";
-                listView.isList = true;
-                return;
-            } else {
-                listView.preChildrenSize = listPreHeight;
-                listView.state = "thumbnail";
-                listView.isList = false;
-            }
+            var listPreWidth = otherAreaSize + totalWidth;
+            return Qt.rect(0, 0, listPreWidth, listPreHeight);
         }
 
-        function determineWidth() {
+        function determineWidth(winIdList) {
             var totalHeight = 0;
             var thumbnailWidth = 176;
-            if (!currentWinIdList) {
+            if (!winIdList) {
                 return;
             }
 
-            for (var i = 0; i < currentWinIdList.length; i++) {
-                var itemGeometry = UkuiTaskManager.WindowManager.geometry(currentWinIdList[i]);
+            for (var i = 0; i < winIdList.length; i++) {
+                var itemGeometry = UkuiTaskManager.WindowManager.geometry(winIdList[i]);
                 totalHeight = totalHeight + (itemGeometry.height * (thumbnailWidth / itemGeometry.width));
             }
 
@@ -124,15 +139,8 @@ MouseArea {
             }
 
             var listPreWidth = thumbnailWidth + 16;
-            if (listPreWidth < 124) {
-                listView.state = "list";
-                listView.isList = true;
-                return;
-            } else {
-                listView.preChildrenSize = listPreWidth;
-                listView.state = "thumbnail";
-                listView.isList = false;
-            }
+            var listPreHeight = totalHeight + otherAreaSize;
+            return Qt.rect(0, 0, listPreWidth, listPreHeight);;
         }
 
         ListView {
@@ -237,7 +245,7 @@ MouseArea {
                     property var windowThumbnailMprisModel: mprisModel
                     property bool mouseAreaContainsMouse: itemMouseArea.containsMouse
                     property bool mouseAreaContainsPress: itemMouseArea.containsPress
-                    property bool isThumbnailWidthBased: !isHorizontal
+                    property bool isListViewHorizontal: isHorizontal
 
                     // mprisModel.count > 0为mpris音视频预览图
                     sourceComponent: (mprisModel.count > 0) ? mprisPlayerComponent : thumbnailComponent
@@ -263,10 +271,14 @@ MouseArea {
 
     Component {
         id: thumbnailComponent
-        WindowThumbnailContainer {
-            width: listView.isList ? 220 : (isThumbnailWidthBased ? listView.preChildrenSize : contentWidth)
-            height: listView.isList ? 36 : (isThumbnailWidthBased ? contentHeight : listView.preChildrenSize)
+        ThumbnailContainer {
+            width: listView.isList ? 220 : (isListViewHorizontal ? contentWidth : listView.preChildrenSize)
+            height: listView.isList ? 36 : (isListViewHorizontal ? listView.preChildrenSize : contentHeight)
 
+            property int maximumHeight: 312
+            property int minimumHeight: 120
+            property int maximumWidth: 502
+            property int minimumWidth : 120
             property real contentHeight: childrenRect.height
             property real contentWidth: childrenRect.width
 
@@ -276,7 +288,7 @@ MouseArea {
             containerTitle: title === undefined ? "" : title
             containsMouse: mouseAreaContainsMouse
             containsPress: mouseAreaContainsPress
-            isWidthBased: isThumbnailWidthBased
+            isWidthBased: !isListViewHorizontal
 
             onCloseButtonClicked: {
                 UkuiTaskManager.TaskManager.activateWindowView("");

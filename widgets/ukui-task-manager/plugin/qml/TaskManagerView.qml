@@ -18,7 +18,7 @@
  *          hxf <hewenfei@kylinos.cn>
  *
  */
-
+import QtQml 2.15
 import QtQuick 2.12
 import QtQml.Models 2.12
 import QtQuick.Layouts 1.12
@@ -48,7 +48,7 @@ TaskManager {
         Transition {
             to: "aboutToShowThumbnail"
             SequentialAnimation {
-                PauseAnimation { duration: 500 }
+                PauseAnimation { duration: 400 }
                 ScriptAction {
                     script: {
                         if (!thumbnailView.visible) {
@@ -62,7 +62,7 @@ TaskManager {
         Transition {
             to: "aboutToHideThumbanil"
             SequentialAnimation {
-                PauseAnimation { duration: 300 }
+                PauseAnimation { duration: 400 }
                 ScriptAction {
                     script: {
                         if (thumbnailView.visible) {
@@ -75,14 +75,29 @@ TaskManager {
         }
     ]
 
+    Component.onCompleted: {
+        itemContainsMouse.connect(thumbnailToBeChanged);
+    }
+
+    Timer {
+        id: changedThumbnailData
+        property var dataToBeChanged
+        interval: 400
+        onTriggered: {
+            viewContent.thumbnailData = dataToBeChanged;
+        }
+    }
     onRequestThumbnailView: (show, data) => {
         if (show) {
-            thumbnailView.visualParent = data.currentTaskItem;
             state = "aboutToShowThumbnail";
-            if (viewContent.thumbnailData !== data) {
+            if (thumbnailView.visible) {
+                // timer
+                changedThumbnailData.dataToBeChanged = data;
+                changedThumbnailData.start();
+            } else {
                 viewContent.thumbnailData = data;
-                viewContent.determineListViewSize();
             }
+
         } else {
             state = "aboutToHideThumbanil";
         }
@@ -93,7 +108,7 @@ TaskManager {
         mainItem: viewContent
         enableWindowBlur: true
         type: Platform.WindowType.SystemWindow
-
+        visualParent: viewContent.thumbnailData ? viewContent.thumbnailData.currentTaskItem : null
         function updatePosition() {
             switch (Widget.container.position) {
                 case Items.Types.Left:
@@ -114,12 +129,6 @@ TaskManager {
             thumbnailView.margin = 10;
         }
 
-        // 避免预览图未完成加载就显示，
-        onVisualParentChanged: {
-            thumbnailView.hide();
-            taskManager.state = "";
-        }
-
         UkuiTaskManager.ThumbnailWindow {
             id: viewContent
 
@@ -129,6 +138,7 @@ TaskManager {
             property var windowIcons: thumbnailData ? thumbnailData.windowIcons : []
             property bool isHorizontal: taskManager.view.orientation === ListView.Horizontal
             property bool hasFocus: viewContent.containsMouse || viewContent.menuVisible
+            property bool windowVisible: thumbnailView.visible
 
             onHasFocusChanged: {
                 if (hasFocus) {

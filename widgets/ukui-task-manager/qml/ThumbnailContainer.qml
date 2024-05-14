@@ -1,0 +1,179 @@
+import QtQuick 2.15
+import QtQuick.Layouts 1.15
+import QtQuick.Controls 2.15
+import org.ukui.quick.items 1.0
+import org.ukui.windowThumbnail 1.0
+import org.ukui.quick.platform 1.0
+import org.ukui.panel.taskManager 1.0 as UkuiTaskManager
+
+StyleBackground {
+    id: container
+    property int spacing: 8
+    property var containerIcon
+    property bool isList: false
+    property bool containsMouse: false
+    property bool containsPress: false
+    // 是否以width为基准
+    property bool isWidthBased: false
+    property string containerTitle: ""
+
+    signal closeButtonClicked()
+
+    paletteRole: (isList && containsMouse) ? Theme.BrightText : Theme.Base
+    alpha: !isList ? 0.75 : containsPress ? 0.10 : containsMouse ? 0.05 : 0
+    useStyleTransparency: false
+    radius: isList ? 4 : 12
+
+    Loader {
+        id: layoutLoader
+        height: item.height
+        width: item.width
+        sourceComponent: isList ? listLayout : thumbnailLayout
+    }
+
+    Component {
+        id: thumbnailLayout
+        ColumnLayout {
+            id: baseLayout
+            spacing: 0
+            height: {
+                var preHeight = windowThumbnail.height + container.spacing * 3 + 24;
+                if (preHeight < minimumHeight ) {
+                    return minimumHeight;
+                } else if (preHeight > maximumHeight) {
+                    windowThumbnail.Layout.maximumHeight = maximumHeight - container.spacing * 3 - 24;
+                    return maximumHeight
+                } else {
+                    return preHeight;
+                }
+            }
+            width: {
+                var preWidth = windowThumbnail.width + container.spacing * 2;
+                if (preWidth < minimumWidth ) {
+                    return minimumWidth;
+                } else if (preWidth > maximumWidth) {
+                    windowThumbnail.Layout.maximumWidth = maximumWidth - container.spacing * 2;
+                    return maximumWidth
+                } else {
+                    return preWidth;
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 24
+                Layout.maximumHeight: 24
+                Layout.margins: container.spacing
+                Layout.bottomMargin: 0
+
+                Icon {
+                    Layout.preferredHeight: 24
+                    Layout.preferredWidth: 24
+                    Layout.rightMargin: container.spacing
+                    source: containerIcon
+                }
+                StyleText {
+                    Layout.fillHeight: true
+                    Layout.fillWidth: true
+                    text: containerTitle
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
+                }
+                MouseArea {
+                    Layout.preferredHeight: 16
+                    Layout.preferredWidth: 16
+                    Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
+                    hoverEnabled: true
+                    visible: container.containsMouse
+
+                    Rectangle {
+                        color: "red"
+                        radius: 4
+                        anchors.fill: parent
+                        visible: parent.containsMouse
+                    }
+                    Icon {
+                        anchors.fill: parent
+                        mode: parent.containsMouse ? Icon.Highlight : Icon.AutoHighlight
+                        source: "window-close-symbolic"
+                    }
+                    onClicked: {
+                        closeButtonClicked();
+                    }
+                }
+            }
+
+            WindowThumbnail {
+                id: windowThumbnail
+                Layout.alignment: Qt.AlignHCenter
+                Layout.margins: container.spacing
+                Layout.preferredWidth: width
+                Layout.preferredHeight: height
+
+                height: isWidthBased ? itemHeight : listView.preChildrenSize - 48
+                width: isWidthBased ? listView.preChildrenSize - 16 : itemWidth
+                property real itemHeight
+                property real itemWidth
+
+                // 窗口visible改变
+                winId: windowVisible ? modelData : ""
+                onWinIdChanged: {
+                    if (winId === "") {
+                        return;
+                    }
+                    var itemGeometry = UkuiTaskManager.WindowManager.geometry(modelData);
+                    if (!isWidthBased) {
+                        itemWidth = itemGeometry.width * ((listView.preChildrenSize - 48) / itemGeometry.height);
+                    } else {
+                        itemHeight = itemGeometry.height * ((listView.preChildrenSize - 16) / itemGeometry.width);
+                    }
+                }
+            }
+        }
+    }
+    Component {
+        id: listLayout
+        Item {
+            width: 220
+            height: 36
+            RowLayout {
+                anchors.fill: parent
+                anchors.margins: 8
+
+                Icon {
+                    Layout.preferredHeight: 16
+                    Layout.preferredWidth: 16
+                    source: containerIcon
+                }
+                StyleText {
+                    Layout.fillHeight: true
+                    Layout.fillWidth: true
+                    text: containerTitle
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
+                }
+                MouseArea {
+                    Layout.preferredHeight: 16
+                    Layout.preferredWidth: 16
+                    Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
+                    hoverEnabled: true
+                    visible: container.containsMouse
+
+                    Rectangle {
+                        color: "red"
+                        radius: 4
+                        anchors.fill: parent
+                        visible: parent.containsMouse
+                    }
+                    Icon {
+                        anchors.fill: parent
+                        source: "window-close-symbolic"
+                    }
+                    onClicked: {
+                        closeButtonClicked();
+                    }
+                }
+            }
+        }
+    }
+}
