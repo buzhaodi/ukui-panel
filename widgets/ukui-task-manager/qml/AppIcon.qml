@@ -21,7 +21,7 @@ Item {
             color: "#FF9100"
             z: -1
             radius: 8
-            visible: demandsAttentionWinIdList.length > 0
+            visible: taskItemData.DemandsAttentionWinIdList.length > 0
 
             NumberAnimation on opacity {
                 running: demandsAttention.visible
@@ -43,14 +43,14 @@ Item {
     }
     UkuiItems.StyleBackground {
         height: 4
-        width: Math.min(currentWinIdList.length * 8, 16)
+        width: Math.min(taskItemData.CurrentWinIdList.length * 8, 16)
         radius: 2
 
         anchors.verticalCenter: backgroud.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         useStyleTransparency: false
-        paletteRole: hasActiveWindow? Platform.Theme.Highlight : Platform.Theme.BrightText
-        alpha: hasActiveWindow? 1 : 0.3
+        paletteRole: taskItemData.HasActiveWindow? Platform.Theme.Highlight : Platform.Theme.BrightText
+        alpha: taskItemData.HasActiveWindow? 1 : 0.3
         Behavior on width {
             NumberAnimation { duration: 200 }
         }

@@ -28,21 +28,25 @@ import org.ukui.panel.taskManager 1.0 as UkuiTaskManager
 
 Item {
     id: root
-    property var orientation
     property bool isDragged: false
     property alias model: visualModel.model
+    property alias orientation: normalView.orientation
+    property alias spacing: normalView.spacing
     property int itemSize: 48
 
     signal toNormalFinished()
     signal toDraggingFinished()
-    signal itemContainsMouse(var item, bool containsMouse, int index)
+    signal requestThumbnailView(bool show, string winId, Item item)
+
     function indexAt(x,  y) {
-        if (isDragged) {
-            return -1;
-        } else {
-            return normalView.indexAt(x, y);
+        let idx = normalView.normalViewItemIdx(x, y, normalView.spacing/2, true);
+        if (idx === -1) {
+            idx = normalView.normalViewItemIdx(x, y, normalView.spacing/2, false);
         }
+
+        return idx;
     }
+
     DelegateModel {
         id: visualModel
         delegate: Package {
@@ -64,7 +68,12 @@ Item {
                 hoverEnabled: true
 
                 onContainsMouseChanged: {
-                    itemContainsMouse(this, containsMouse, index)
+                    requestThumbnailView(containsMouse, modelData, this);
+                }
+
+                onClicked: {
+                    console.log("==list task clicked==")
+                    taskItemClicked(modelData);
                 }
             }
             UkuiItems.StyleBackground {
@@ -133,7 +142,7 @@ Item {
                     anchors.fill: parent
                     color: "#FF9100"
                     radius: 8
-                    visible: demandsAttentionWinIdList.includes(modelData)
+                    visible: taskItemData.DemandsAttentionWinIdList.includes(modelData)
 
                     NumberAnimation on opacity {
                         running: demandsAttention.visible
@@ -158,7 +167,7 @@ Item {
                         Layout.maximumWidth: height
                         Layout.fillHeight: true
 
-                        source: windowIcons[modelData]
+                        source: taskItemData.WindowIcons[modelData]
                         Behavior on scale {
                             NumberAnimation { duration: 200 }
                         }
@@ -172,7 +181,7 @@ Item {
                         Layout.rightMargin: 8
                         visible: !root.isDragged && orientation === ListView.Horizontal
 
-                        text: (windowTitles[modelData] === undefined) ? "" : windowTitles[modelData]
+                        text: (taskItemData.WindowTitles[modelData] === undefined) ? "" : taskItemData.WindowTitles[modelData]
                         verticalAlignment: Text.AlignVCenter
                         horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
@@ -191,6 +200,14 @@ Item {
 
         interactive: false
         spacing: 8
+
+        function normalViewItemIdx(x, y, offset, forward) {
+            if (normalView.orientation === ListView.Horizontal) {
+                return normalView.indexAt(forward ? x - offset : x + offset, y);
+            } else {
+                return normalView.indexAt(x, forward ? y - offset : y + offset);
+            }
+        }
     }
 
     Item {

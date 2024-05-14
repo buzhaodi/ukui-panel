@@ -1,21 +1,21 @@
 /*
+ * Copyright (C) 2024, KylinSoft Co., Ltd.
  *
- *  * Copyright (C) 2024, KylinSoft Co., Ltd.
- *  *
- *  * This program is free software: you can redistribute it and/or modify
- *  * it under the terms of the GNU General Public License as published by
- *  * the Free Software Foundation, either version 3 of the License, or
- *  * (at your option) any later version.
- *  *
- *  * This program is distributed in the hope that it will be useful,
- *  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- *  * GNU General Public License for more details.
- *  *
- *  * You should have received a copy of the GNU General Public License
- *  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
- *  *
- *  * Authors: qiqi49 <qiqi@kylinos.cn>
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * Authors: qiqi49 <qiqi@kylinos.cn>
+ *          hxf <hewenfei@kylinos.cn>
  *
  */
 
@@ -32,7 +32,7 @@ import org.ukui.quick.platform 1.0 as Platform
 TaskManager {
     id: taskManager
     // 任务栏是否激活： 预览图是否显示、是否有高亮显示、是否有拖拽事件
-    property bool panelActive: thumbnailView.visible
+    Widget.active: taskManagerActived || thumbnailView.visible
 
     state: ""
     states: [
@@ -75,15 +75,14 @@ TaskManager {
         }
     ]
 
-    Component.onCompleted: {
-        itemContainsMouse.connect(thumbnailToBeChanged);
-    }
-
-    function thumbnailToBeChanged(containsMouse, thumbnailData) {
-        if (containsMouse) {
+    onRequestThumbnailView: (show, data) => {
+        if (show) {
+            thumbnailView.visualParent = data.currentTaskItem;
             state = "aboutToShowThumbnail";
-            viewContent.thumbnailData = thumbnailData;
-            viewContent.determineListViewSize();
+            if (viewContent.thumbnailData !== data) {
+                viewContent.thumbnailData = data;
+                viewContent.determineListViewSize();
+            }
         } else {
             state = "aboutToHideThumbanil";
         }
@@ -124,11 +123,11 @@ TaskManager {
         UkuiTaskManager.ThumbnailWindow {
             id: viewContent
 
-            property var thumbnailData
-            property var currentWinIdList: thumbnailData ? thumbnailData.currentWinIdList : []
+            property TaskItemData thumbnailData: null
+            property var currentWinIdList: thumbnailData ? thumbnailData.windowIdList : []
             property var windowTitles: thumbnailData ? thumbnailData.windowTitles : []
             property var windowIcons: thumbnailData ? thumbnailData.windowIcons : []
-            property bool isHorizontal: taskManager.orientation == ListView.Horizontal
+            property bool isHorizontal: taskManager.view.orientation === ListView.Horizontal
             property bool hasFocus: viewContent.containsMouse || viewContent.menuVisible
 
             onHasFocusChanged: {
