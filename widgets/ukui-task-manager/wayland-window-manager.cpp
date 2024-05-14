@@ -29,13 +29,14 @@ WaylandWindowManager::WaylandWindowManager(QObject *parent) : AbstractWindowMana
     if (!m_connection) {
         return;
     }
-
-    m_registry = new KWayland::Client::Registry(this);
+    m_registry = new UkuiQuick::WaylandClient::Registry(this);
     m_registry->create(m_connection);
-    QObject::connect(m_registry, &KWayland::Client::Registry::plasmaWindowManagementAnnounced, [&](quint32 name, quint32 version){
-        m_windowManagement = m_registry->createPlasmaWindowManagement(name, version, this);
-        connect(m_windowManagement, &KWayland::Client::PlasmaWindowManagement::windowCreated, this, &WaylandWindowManager::addWindow);
-        connect(m_windowManagement, &KWayland::Client::PlasmaWindowManagement::activeWindowChanged, [&](){
+
+
+    QObject::connect(m_registry, &UkuiQuick::WaylandClient::Registry::ukuiWindowManagementAnnounced, [&](quint32 name, quint32 version){
+        m_windowManagement = m_registry->createUkuiWindowManagement(name, version, this);
+        connect(m_windowManagement, &UkuiWindowManagement::windowCreated, this, &WaylandWindowManager::addWindow);
+        connect(m_windowManagement, &UkuiWindowManagement::activeWindowChanged, [&](){
             auto w = m_windowManagement->activeWindow();
             if(w) {
                 Q_EMIT activeWindowChanged(w->uuid());
@@ -44,7 +45,7 @@ WaylandWindowManager::WaylandWindowManager(QObject *parent) : AbstractWindowMana
             }
         });
     });
-    connect(m_registry, &KWayland::Client::Registry::plasmaVirtualDesktopManagementAnnounced, [&](quint32 name, quint32 version){
+    connect(m_registry, &UkuiQuick::WaylandClient::Registry::plasmaVirtualDesktopManagementAnnounced, [&](quint32 name, quint32 version){
         m_virtualDesktopManagement = m_registry->createPlasmaVirtualDesktopManagement(name, version, this);
         if(m_virtualDesktopManagement) {
             connect(m_virtualDesktopManagement, &KWayland::Client::PlasmaVirtualDesktopManagement::desktopCreated, this, &WaylandWindowManager::desktopCreated);
@@ -58,7 +59,7 @@ WaylandWindowManager::WaylandWindowManager(QObject *parent) : AbstractWindowMana
 WaylandWindowManager::~WaylandWindowManager()
 = default;
 
-void WaylandWindowManager::addWindow(KWayland::Client::PlasmaWindow *window)
+void WaylandWindowManager::addWindow(UkuiWindow *window)
 {
     if (m_windows.indexOf(window) != -1) {
         return;
@@ -72,16 +73,16 @@ void WaylandWindowManager::addWindow(KWayland::Client::PlasmaWindow *window)
         Q_EMIT windowRemoved(window->uuid());
     };
 
-    connect(window, &KWayland::Client::PlasmaWindow::unmapped, this, removeWindow);
-    connect(window, &KWayland::Client::PlasmaWindow::destroyed, this, removeWindow);
-    connect(window, &KWayland::Client::PlasmaWindow::titleChanged, this, [&, window](){Q_EMIT titleChanged(window->uuid());});
-    connect(window, &KWayland::Client::PlasmaWindow::iconChanged, this, [&, window](){Q_EMIT iconChanged(window->uuid());});
-    connect(window, &KWayland::Client::PlasmaWindow::skipTaskbarChanged, this, [&, window](){Q_EMIT skipTaskbarChanged(window->uuid());});
-    connect(window, &KWayland::Client::PlasmaWindow::onAllDesktopsChanged, this, [&, window](){Q_EMIT onAllDesktopsChanged(window->uuid());});
-    connect(window, &KWayland::Client::PlasmaWindow::plasmaVirtualDesktopEntered, this, [&, window](){Q_EMIT windowDesktopChanged(window->uuid());});
-    connect(window, &KWayland::Client::PlasmaWindow::plasmaVirtualDesktopLeft, this, [&, window](){Q_EMIT windowDesktopChanged(window->uuid());});
-    connect(window, &KWayland::Client::PlasmaWindow::demandsAttentionChanged, this, [&, window](){Q_EMIT demandsAttentionChanged(window->uuid());});
-    connect(window, &KWayland::Client::PlasmaWindow::geometryChanged, this, [&, window](){Q_EMIT geometryChanged(window->uuid());});
+    connect(window, &UkuiWindow::unmapped, this, removeWindow);
+    connect(window, &UkuiWindow::destroyed, this, removeWindow);
+    connect(window, &UkuiWindow::titleChanged, this, [&, window](){Q_EMIT titleChanged(window->uuid());});
+    connect(window, &UkuiWindow::iconChanged, this, [&, window](){Q_EMIT iconChanged(window->uuid());});
+    connect(window, &UkuiWindow::skipTaskbarChanged, this, [&, window](){Q_EMIT skipTaskbarChanged(window->uuid());});
+    connect(window, &UkuiWindow::onAllDesktopsChanged, this, [&, window](){Q_EMIT onAllDesktopsChanged(window->uuid());});
+    connect(window, &UkuiWindow::ukuiVirtualDesktopEntered, this, [&, window](){Q_EMIT windowDesktopChanged(window->uuid());});
+    connect(window, &UkuiWindow::ukuiVirtualDesktopLeft, this, [&, window](){Q_EMIT windowDesktopChanged(window->uuid());});
+    connect(window, &UkuiWindow::demandsAttentionChanged, this, [&, window](){Q_EMIT demandsAttentionChanged(window->uuid());});
+    connect(window, &UkuiWindow::geometryChanged, this, [&, window](){Q_EMIT geometryChanged(window->uuid());});
     Q_EMIT windowAdded(window->uuid());
 }
 
@@ -178,7 +179,7 @@ bool WaylandWindowManager::isOnAllDesktops(const QString &wid)
 bool WaylandWindowManager::isOnCurrentDesktop(const QString &wid)
 {
     if(m_uuidToWindow.contains(wid.toUtf8())) {
-        return m_uuidToWindow.value(wid.toUtf8())->plasmaVirtualDesktops().contains(m_currentDesktop);
+        return m_uuidToWindow.value(wid.toUtf8())->ukuiVirtualDesktops().contains(m_currentDesktop);
     }
     return false;
 }

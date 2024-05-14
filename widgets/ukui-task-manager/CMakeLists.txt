@@ -19,7 +19,7 @@ find_package(PkgConfig REQUIRED)
 find_package(KF5WindowSystem)
 find_package(KF5Wayland)
 find_package(Qt5WaylandClient)
-find_package(ukui-quick COMPONENTS core framework)
+find_package(ukui-quick COMPONENTS core framework platform)
 find_package(Qt5Xdg REQUIRED)
 
 set(UKUI_TASK_MANAGER_PC_PKGS kysdk-waylandhelper ukui-search)
@@ -88,6 +88,7 @@ target_link_libraries(ukui-task-manager PRIVATE
         Qt5Xdg
         ukui-quick::core
         ukui-quick::framework
+        ukui-quick::platform
  )
 
 set_target_properties(ukui-task-manager PROPERTIES

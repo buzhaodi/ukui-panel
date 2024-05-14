@@ -71,7 +71,7 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
                 return;
             }
         }
-        m_windowProxy->setPanelBehavior(UkuiQuick::WindowProxy::PanelBehavior::AlwaysVisible);
+        m_windowProxy->setPanelAutoHide(false);
         show();
         updateMask();
     });
@@ -762,7 +762,7 @@ bool Panel::performHide()
 {
     if (m_autoHide && !mainView()->active()) {
         if (UkuiQuick::WindowProxy::isWayland()) {
-            m_windowProxy->setPanelBehavior(UkuiQuick::WindowProxy::PanelBehavior::WindowsGoBelow);
+            m_windowProxy->setPanelAutoHide(true);
         }
         hide();
         KWindowEffects::enableBlurBehind(this, false);
@@ -779,7 +779,7 @@ void Panel::performShow()
 {
     if (m_isHidden || !m_autoHide) {
         if (UkuiQuick::WindowProxy::isWayland() && !m_autoHide) {
-            m_windowProxy->setPanelBehavior(UkuiQuick::WindowProxy::PanelBehavior::AlwaysVisible);
+            m_windowProxy->setPanelAutoHide(false);
         }
         hide();
         KWindowEffects::enableBlurBehind(this);

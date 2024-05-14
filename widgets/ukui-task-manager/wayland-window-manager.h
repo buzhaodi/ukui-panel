@@ -24,8 +24,8 @@
 #include "abstract-window-manager.h"
 #include <KWayland/Client/plasmawindowmanagement.h>
 #include <KWayland/Client/plasmavirtualdesktop.h>
-#include <KWayland/Client/registry.h>
-#include <KWayland/Client/connection_thread.h>
+#include <windowmanager/ukuiwindowmanagement.h>
+#include <ukui-quick/platform/registry.h>
 #include <QMap>
 
 class WaylandWindowManager : public AbstractWindowManager
@@ -65,17 +65,17 @@ public:
     QRect geometry(const QString& wid) override;
 
 private:
-    void addWindow(KWayland::Client::PlasmaWindow *window);
+    void addWindow(UkuiWindow *window);
     void desktopCreated(const QString &id, quint32 position);
     void desktopRemoved(const QString &id);
     void setCurrentDesktop(const QString &id);
-    KWayland::Client::Registry *m_registry = nullptr;
-    KWayland::Client::PlasmaWindowManagement *m_windowManagement = nullptr;
+    UkuiQuick::WaylandClient::Registry *m_registry = nullptr;
+    UkuiWindowManagement *m_windowManagement = nullptr;
     KWayland::Client::PlasmaVirtualDesktopManagement *m_virtualDesktopManagement = nullptr;
     KWayland::Client::ConnectionThread *m_connection = nullptr;
 
-    QMap<QString, KWayland::Client::PlasmaWindow *> m_uuidToWindow;
-    QList<KWayland::Client::PlasmaWindow *> m_windows;
+    QMap<QString, UkuiWindow *> m_uuidToWindow;
+    QList<UkuiWindow *> m_windows;
     QStringList m_desktops;
     QString m_currentDesktop;
 };
