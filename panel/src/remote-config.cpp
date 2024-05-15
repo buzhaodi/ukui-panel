@@ -22,6 +22,7 @@
 #include "remote-config.h"
 #include <config-loader.h>
 #include <types.h>
+#include <island.h>
 
 RemoteConfig::RemoteConfig(QObject *parent) : RemoteConfigSource(parent)
         , m_mergeIcons(GeneralConfigDefine::MergeIcons::Never)
@@ -34,6 +35,7 @@ RemoteConfig::RemoteConfig(QObject *parent) : RemoteConfigSource(parent)
     qRegisterMetaType<GeneralConfigDefine::PanelLocation>("GeneralConfigDefine::PanelLocation");
     qRegisterMetaType<GeneralConfigDefine::PanelSizePolicy>("GeneralConfigDefine::PanelSizePolicy");
     m_panelConfig = UkuiQuick::ConfigLoader::getConfig("panel", UkuiQuick::ConfigLoader::Local, "ukui-panel");
+    m_mainViewConfig = m_panelConfig->child(UkuiQuick::Island::viewGroupName(), "org.ukui.panel");
     m_taskManagerConfig = UkuiQuick::ConfigLoader::getConfig("org.ukui.panel.taskManager");
     m_systemTrayConfig = UkuiQuick::ConfigLoader::getConfig("org.ukui.systemTray");
 
@@ -42,13 +44,17 @@ RemoteConfig::RemoteConfig(QObject *parent) : RemoteConfigSource(parent)
     m_panelAutoHide = m_panelConfig->getValue(QStringLiteral("panelAutoHide")).toBool();
     m_panelLock = m_panelConfig->getValue(QStringLiteral("lockPanel")).toBool();
     m_panelWidgets = m_panelConfig->getValue(QStringLiteral("widgets")).toStringList();
-    m_disabledWidgets = m_panelConfig->getValue(QStringLiteral("disabledWidgets")).toStringList();
     m_trayIconsInhibited = m_systemTrayConfig->getValue(QStringLiteral("trayIconsInhibited")).toStringList();
     updatePanelLocation();
 
     connect(m_panelConfig, &UkuiQuick::Config::configChanged, this, &RemoteConfig::onPanelConfigChanged);
     connect(m_taskManagerConfig, &UkuiQuick::Config::configChanged, this, &RemoteConfig::onTaskManagerConfigChanged);
     connect(m_systemTrayConfig, &UkuiQuick::Config::configChanged, this, &RemoteConfig::onSystemTrayConfigChanged);
+
+    if (m_mainViewConfig) {
+        m_disabledWidgets = m_mainViewConfig->getValue(QStringLiteral("disabledWidgets")).toStringList();
+        connect(m_mainViewConfig, &UkuiQuick::Config::configChanged, this, &RemoteConfig::onPanelViewConfigChanged);
+    }
 }
 
 void RemoteConfig::setMergeIcons(GeneralConfigDefine::MergeIcons mergeIcons)
@@ -132,6 +138,14 @@ void RemoteConfig::setTrayIconsInhibited(QStringList trayIconsInhibited)
     }
 }
 
+void RemoteConfig::onPanelViewConfigChanged(const QString &key)
+{
+    if (key == QStringLiteral("disabledWidgets")) {
+        m_disabledWidgets = m_mainViewConfig->getValue(key).toStringList();
+        Q_EMIT disabledWidgetsChanged(m_disabledWidgets);
+    }
+}
+
 void RemoteConfig::onPanelConfigChanged(const QString &key)
 {
     if(key == "panelSizePolicy") {
@@ -161,9 +175,6 @@ void RemoteConfig::onPanelConfigChanged(const QString &key)
     } else if (key == "position") {
         updatePanelLocation();
         Q_EMIT panelLocationChanged(m_panelLocation);
-    } else if (key == QStringLiteral("disabledWidgets")) {
-        m_disabledWidgets = m_panelConfig->getValue(key).toStringList();
-        Q_EMIT disabledWidgetsChanged(m_disabledWidgets);
     }
 }
 
@@ -216,6 +227,10 @@ QStringList RemoteConfig::disabledWidgets() const
 
 void RemoteConfig::disableWidget(const QString &id, bool disable)
 {
+    if (!m_mainViewConfig) {
+        return;
+    }
+
     if (disable) {
         if (m_disabledWidgets.contains(id)) {
             return;
@@ -226,5 +241,5 @@ void RemoteConfig::disableWidget(const QString &id, bool disable)
         return;
     }
 
-    m_panelConfig->setValue(QStringLiteral("disabledWidgets"), m_disabledWidgets);
+    m_mainViewConfig->setValue(QStringLiteral("disabledWidgets"), m_disabledWidgets);
 }

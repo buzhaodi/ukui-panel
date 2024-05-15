@@ -56,6 +56,7 @@ public Q_SLOTS:
 
 private:
     void onPanelConfigChanged(const QString &key);
+    void onPanelViewConfigChanged(const QString &key);
     void onTaskManagerConfigChanged(const QString &key);
     void onSystemTrayConfigChanged(const QString &key);
     void updatePanelLocation();
@@ -70,6 +71,7 @@ private:
     QStringList m_trayIconsInhibited;
 
     UkuiQuick::Config *m_panelConfig = nullptr;
+    UkuiQuick::Config *m_mainViewConfig = nullptr;
     UkuiQuick::Config *m_taskManagerConfig = nullptr;
     UkuiQuick::Config *m_systemTrayConfig = nullptr;
 };
