@@ -203,6 +203,16 @@ MouseArea {
                 height: childrenRect.height
                 hoverEnabled: true
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
+                property alias itemRegion: blurRegion
+
+                RectRegion {
+                    id: blurRegion
+                    x: itemMouseArea.x
+                    y: itemMouseArea.y
+                    width: itemMouseArea.width
+                    height: itemMouseArea.height
+                    radius: thumbnailLoader.item.radius
+                }
 
                 Timer {
                     id: activeTimer
@@ -235,6 +245,7 @@ MouseArea {
                     }
                 }
                 Loader {
+                    id: thumbnailLoader
                     WindowThumbnailMprisModel {
                         id: mprisModel
                         winID: model.winId

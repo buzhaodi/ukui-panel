@@ -75,10 +75,6 @@ TaskManager {
         }
     ]
 
-    Component.onCompleted: {
-        itemContainsMouse.connect(thumbnailToBeChanged);
-    }
-
     Timer {
         id: changedThumbnailData
         property var dataToBeChanged
@@ -106,7 +102,6 @@ TaskManager {
     Items.Dialog {
         id: thumbnailView
         mainItem: viewContent
-        enableWindowBlur: true
         type: Platform.WindowType.SystemWindow
         visualParent: viewContent.thumbnailData ? viewContent.thumbnailData.currentTaskItem : null
         function updatePosition() {
@@ -129,6 +124,12 @@ TaskManager {
             thumbnailView.margin = 10;
         }
 
+        Items.WindowBlurBehind {
+            id: blurRegions
+            window: thumbnailView
+            enable: true
+        }
+
         UkuiTaskManager.ThumbnailWindow {
             id: viewContent
 
@@ -148,14 +149,35 @@ TaskManager {
                 }
             }
 
-            // 更新预览图model数据
-            onCurrentWinIdListChanged: updateThumbnailModel()
+            Timer {
+                id: updateBlurRegionTimer
+                interval: 50
+                onTriggered: {
+                    blurRegions.clearRectRegion();
+                    for (var i = 0; i < thumbnailModel.count; i ++) {
+                        let item = viewContent.thumbnailLayout.itemAtIndex(i);
+                        if (item) {
+                            blurRegions.addRectRegion(item.itemRegion);
+                        }
+                    }
+                }
+            }
+
+            // 更新预览图model数据 && 更新毛玻璃区域
+            onCurrentWinIdListChanged: {
+                updateBlurRegionTimer.stop();
+                updateThumbnailModel()
+                updateBlurRegionTimer.start();
+            }
             property var modelList: []
             ListModel {
                 id: thumbnailModel
             }
             function updateThumbnailModel() {
                 // 这里不能直接用=（js中表示引用），需要浅拷贝
+                if (!currentWinIdList) {
+                    return;
+                }
                 var listFromModel = modelList.slice(0);
                 var listFromCurrent = currentWinIdList.slice(0);
                 var indexOfRemoveList = [];

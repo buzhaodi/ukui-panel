@@ -43,7 +43,7 @@ Item {
     }
     UkuiItems.StyleBackground {
         height: 4
-        width: Math.min(taskItemData.CurrentWinIdList.length * 8, 16)
+        width: taskItemData.CurrentWinIdList ? Math.min(taskItemData.CurrentWinIdList.length * 8, 16) : 16
         radius: 2
 
         anchors.verticalCenter: backgroud.bottom

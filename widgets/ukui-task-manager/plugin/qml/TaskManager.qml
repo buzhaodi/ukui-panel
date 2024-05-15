@@ -100,6 +100,8 @@ DropArea {
             property var icon: model.Icon
             property bool isDragStatus: false
             property bool useSingleItem: taskItemDelegateModel.isMergeStatus || CurrentWinIdList.length < 1
+            //非合并状态下激活预览图时 对应的winId
+            property var singleWinId: []
 
             width: taskItemView.isHorizontal ? taskItemLoader.width : taskItemView.width
             height: taskItemView.isHorizontal ? taskItemView.height : taskItemLoader.height
@@ -237,7 +239,6 @@ DropArea {
                     // 设置预览图窗口信息
                     if (CurrentWinIdList.length > 0) {
                         if (taskItemDelegateModel.isMergeStatus) {
-                            taskItemData.windowIdList = CurrentWinIdList;
                             taskItemData.currentTaskItem = taskItemRoot;
                             taskItemListRoot.requestThumbnailView(true, taskItemData);
                         }
@@ -250,7 +251,7 @@ DropArea {
 
                 TaskItemData {
                     id: taskItemData
-                    windowIdList: model.CurrentWinIdList
+                    windowIdList: taskItemDelegateModel.isMergeStatus ? model.CurrentWinIdList : singleWinId
                     windowIcons:  model.WindowIcons
                     windowTitles: model.WindowTitles
                 }
@@ -261,7 +262,7 @@ DropArea {
                     mainText: Name
                     posFollowCursor: false
                     // 只有固定在任务栏的应用显示tooltip
-                    active: CurrentWinIdList.length < 1
+                    active: CurrentWinIdList ? CurrentWinIdList.length < 1 : false
                     location: {
                         switch(Widget.container.position) {
                             case Items.Types.Bottom:
@@ -282,7 +283,7 @@ DropArea {
                     property var taskItemData: model
 
                     function loadedItemRequest(show, windId, item) {
-                        taskItemData.windowIdList = [windId];
+                        singleWinId = [windId];
                         taskItemData.currentTaskItem = item;
                         taskItemListRoot.requestThumbnailView(show, taskItemData);
                     }
