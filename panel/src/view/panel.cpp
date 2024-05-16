@@ -43,8 +43,7 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
     qmlRegisterType<UkuiPanel::WidgetSortModel>("org.ukui.panel.impl", 1, 0, "WidgetSortModel");
     initIsland();
 
-    m_windowProxy = new UkuiQuick::WindowProxy(this, UkuiQuick::WindowProxy::Operation::SkipTaskBar |
-                                                     UkuiQuick::WindowProxy::Operation::SkipSwitcher);
+    m_windowProxy = new UkuiQuick::WindowProxy(this);
     m_hideTimer = new QTimer(this);
     m_hideTimer->setSingleShot(true);
     m_hideTimer->setInterval(500);
@@ -418,7 +417,7 @@ void Panel::refreshRect()
                 );
             }
 
-            m_windowProxy->slideWindow(this, UkuiQuick::WindowProxy::SlideFromLocation::BottomEdge);
+            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::BottomEdge);
             break;
         case UkuiQuick::Types::Pos::Left:
             panelSize += (container->margin()->left() + container->margin()->right());
@@ -438,7 +437,8 @@ void Panel::refreshRect()
                         /* Bottom */  0, 0, 0
                 );
             }
-            m_windowProxy->slideWindow(this, UkuiQuick::WindowProxy::SlideFromLocation::LeftEdge);
+
+            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::LeftEdge);
             break;
         case UkuiQuick::Types::Pos::Top:
             panelSize += (container->margin()->top() + container->margin()->bottom());
@@ -459,7 +459,7 @@ void Panel::refreshRect()
                 );
             }
 
-            m_windowProxy->slideWindow(this, UkuiQuick::WindowProxy::SlideFromLocation::TopEdge);
+            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::TopEdge);
             break;
         case UkuiQuick::Types::Pos::Right:
             panelSize += (container->margin()->left() + container->margin()->right());
@@ -480,7 +480,7 @@ void Panel::refreshRect()
                 );
             }
 
-            m_windowProxy->slideWindow(this, UkuiQuick::WindowProxy::SlideFromLocation::RightEdge);
+            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::RightEdge);
             break;
     }
 }
