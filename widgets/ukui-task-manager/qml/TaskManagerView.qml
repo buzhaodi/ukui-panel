@@ -54,6 +54,7 @@ TaskManager {
                         if (!thumbnailView.visible) {
                             thumbnailView.updatePosition();
                             thumbnailView.show();
+                            updateBlurRegionTimer.restart();
                         }
                     }
                 }
@@ -130,10 +131,10 @@ TaskManager {
             enable: true
         }
 
-        UkuiTaskManager.ThumbnailWindow {
+        ThumbnailWindow {
             id: viewContent
 
-            property TaskItemData thumbnailData: null
+            property UkuiTaskManager.TaskItemData thumbnailData: null
             property var currentWinIdList: thumbnailData ? thumbnailData.windowIdList : []
             property var windowTitles: thumbnailData ? thumbnailData.windowTitles : []
             property var windowIcons: thumbnailData ? thumbnailData.windowIcons : []
@@ -167,7 +168,7 @@ TaskManager {
             onCurrentWinIdListChanged: {
                 updateBlurRegionTimer.stop();
                 updateThumbnailModel()
-                updateBlurRegionTimer.start();
+                updateBlurRegionTimer.restart();
             }
             property var modelList: []
             ListModel {

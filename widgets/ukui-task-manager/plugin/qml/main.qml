@@ -23,13 +23,14 @@ import QtQuick 2.12
 import QtQuick.Layouts 1.12
 import org.ukui.quick.widgets 1.0
 import org.ukui.quick.items 1.0
+import org.ukui.panel.taskManager 1.0 as UkuiTaskManager
 
 WidgetItem {
     Layout.objectName: "layout"
     Layout.fillHeight: true
     Layout.fillWidth: true
 
-    TaskManagerView {
+    UkuiTaskManager.TaskManagerView {
         anchors.fill: parent
     }
 

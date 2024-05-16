@@ -24,7 +24,6 @@ import QtQml.Models 2.15
 import QtQuick.Layouts 1.12
 import org.ukui.quick.items 1.0 as UkuiItems
 import org.ukui.quick.platform 1.0 as Platform
-import org.ukui.panel.taskManager 1.0 as UkuiTaskManager
 
 Item {
     id: root
@@ -72,7 +71,6 @@ Item {
                 }
 
                 onClicked: {
-                    console.log("==list task clicked==")
                     taskItemClicked(modelData);
                 }
             }
@@ -88,52 +86,14 @@ Item {
                 borderColor: Platform.Theme.BrightText
                 borderAlpha: 0.15
                 radius: 8
-                state: root.isDragged ? "dragging" : "normal"
+                opacity: !root.isDragged
+                state: "normal"
 
                 states: [
                     State {
                         name: "normal"
                         ParentChange { target: visualDelegate; parent: normalLayout; x: 0; y: 0 }
                         PropertyChanges { target: visualDelegate; width: viewLayout.width }
-                    },
-                    State {
-                        name: "dragging"
-                        ParentChange { target: visualDelegate; parent: draggingLayout; x: 0; y: 0 }
-                        PropertyChanges { target: root; width: 48 }
-                        PropertyChanges { target: visualDelegate; width: 48 }
-                    }
-                ]
-                transitions: [
-                    Transition {
-                        to: "normal"
-                        SequentialAnimation {
-                            ParallelAnimation {
-                                ParentAnimation {
-                                    target: visualDelegate
-                                    NumberAnimation { target: visualDelegate; properties: "x,y"; duration: 250 }
-                                }
-                                NumberAnimation { properties: "width"; duration: 250 }
-                            }
-
-                            ScriptAction {
-                                script: root.toNormalFinished();
-                            }
-                        }
-                    },
-                    Transition {
-                        to: "dragging"
-                        SequentialAnimation {
-                            ParallelAnimation {
-                                ParentAnimation {
-                                    target: visualDelegate
-                                    NumberAnimation { target: visualDelegate; properties: "x,y"; duration: 250 }
-                                }
-                                NumberAnimation { properties: "width"; duration: 250 }
-                            }
-                            ScriptAction {
-                                script: root.toDraggingFinished();
-                            }
-                        }
                     }
                 ]
 
@@ -179,7 +139,7 @@ Item {
                         Layout.maximumWidth: 192
                         Layout.fillHeight: true
                         Layout.rightMargin: 8
-                        visible: !root.isDragged && orientation === ListView.Horizontal
+                        visible: orientation === ListView.Horizontal
 
                         text: (taskItemData.WindowTitles[modelData] === undefined) ? "" : taskItemData.WindowTitles[modelData]
                         verticalAlignment: Text.AlignVCenter
@@ -199,7 +159,6 @@ Item {
         model: visualModel.parts.normal
 
         interactive: false
-        spacing: 8
 
         function normalViewItemIdx(x, y, offset, forward) {
             if (normalView.orientation === ListView.Horizontal) {

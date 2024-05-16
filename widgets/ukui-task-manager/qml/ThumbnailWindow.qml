@@ -140,7 +140,7 @@ MouseArea {
 
             var listPreWidth = thumbnailWidth + 16;
             var listPreHeight = totalHeight + otherAreaSize;
-            return Qt.rect(0, 0, listPreWidth, listPreHeight);;
+            return Qt.rect(0, 0, listPreWidth, listPreHeight);
         }
 
         ListView {

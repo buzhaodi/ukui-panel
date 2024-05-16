@@ -105,6 +105,9 @@ install(DIRECTORY "plugin/" DESTINATION "/usr/share/ukui/widgets/org.ukui.panel.
 install(FILES "qmldir" DESTINATION ${PLUGIN_INSTALL_PATH})
 install(FILES "qml/AppIcon.qml" DESTINATION ${PLUGIN_INSTALL_PATH})
 install(FILES "qml/AppList.qml" DESTINATION ${PLUGIN_INSTALL_PATH})
+install(FILES "qml/TaskManager.qml" DESTINATION ${PLUGIN_INSTALL_PATH})
+install(FILES "qml/TaskItemData.qml" DESTINATION ${PLUGIN_INSTALL_PATH})
+install(FILES "qml/TaskManagerView.qml" DESTINATION ${PLUGIN_INSTALL_PATH})
 install(FILES "qml/ThumbnailWindow.qml" DESTINATION ${PLUGIN_INSTALL_PATH})
 install(FILES "qml/ThumbnailContainer.qml" DESTINATION ${PLUGIN_INSTALL_PATH})
 

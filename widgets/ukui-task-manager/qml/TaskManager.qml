@@ -99,7 +99,7 @@ DropArea {
             property int dragStartIndex: -1
             property var icon: model.Icon
             property bool isDragStatus: false
-            property bool useSingleItem: taskItemDelegateModel.isMergeStatus || CurrentWinIdList.length < 1
+            property bool useSingleItem: taskItemDelegateModel.isMergeStatus || (CurrentWinIdList ? CurrentWinIdList.length < 1 : true)
             //非合并状态下激活预览图时 对应的winId
             property var singleWinId: []
 
@@ -168,7 +168,7 @@ DropArea {
             Binding {
                 target: taskItemListRoot
                 property: "taskManagerActived"
-                when: model.DemandsAttentionWinIdList.length !== 0
+                when: model.DemandsAttentionWinIdList ? (model.DemandsAttentionWinIdList.length !== 0) : false
                 value: true
             }
 
@@ -194,9 +194,11 @@ DropArea {
 
                 // 为拖拽截图
                 // onPressed: parent.generateDragImage();
-
-                onPressAndHold: {
-                    taskItemRoot.startDrag();
+                drag.target: taskItemRoot
+                drag.onActiveChanged: {
+                    if (drag.active) {
+                        taskItemRoot.startDrag();
+                    }
                 }
 
                 onClicked: (mouse) => {
@@ -324,7 +326,7 @@ DropArea {
                 // 非合并状态 图标+名称
                 Component {
                     id: listTaskItem
-                    UkuiTaskManager.AppList {
+                    AppList {
                         height: childrenRect.height
                         width: childrenRect.width
 
@@ -338,7 +340,7 @@ DropArea {
 
                 Component {
                     id: singleTaskItem
-                    UkuiTaskManager.AppIcon {
+                    AppIcon {
                         width: taskItemView.taskItemSize
                         height: taskItemView.taskItemSize
                         appBackgroud.alpha: mouseArea.containsPress ? 0.10 : mouseArea.containsMouse ? 0.05 : 0
