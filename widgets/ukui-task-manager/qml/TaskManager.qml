@@ -365,7 +365,7 @@ DropArea {
         // height: parent.height
         property bool isHorizontal: orientation === ListView.Horizontal
         property real taskItemSize: isHorizontal ? taskItemView.height : taskItemView.width
-
+        clip: true
         interactive: false
 
         spacing: 4
