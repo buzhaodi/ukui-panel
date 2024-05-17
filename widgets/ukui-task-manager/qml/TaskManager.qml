@@ -105,7 +105,7 @@ DropArea {
 
             width: taskItemView.isHorizontal ? taskItemLoader.width : taskItemView.width
             height: taskItemView.isHorizontal ? taskItemView.height : taskItemLoader.height
-            visible: DelegateModel.inItems
+            visible: DelegateModel.inItems || !isDragStatus
 
             onIconChanged: {
                 generateDragImage();
@@ -174,7 +174,8 @@ DropArea {
 
             MouseArea {
                 id: mouseArea
-                anchors.fill: parent
+                x: 0; y: 0
+                width: parent.width; height: parent.height
                 hoverEnabled: true
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                 // enabled: !taskItemRoot.DelegateModel.inTempItems
@@ -194,10 +195,14 @@ DropArea {
 
                 // 为拖拽截图
                 // onPressed: parent.generateDragImage();
-                drag.target: taskItemRoot
+                drag.target: mouseArea
                 drag.onActiveChanged: {
+                    taskItemListRoot.requestThumbnailView(false, null);
                     if (drag.active) {
                         taskItemRoot.startDrag();
+                    } else {
+                        mouseArea.x = 0;
+                        mouseArea.y = 0;
                     }
                 }
 
@@ -383,7 +388,7 @@ DropArea {
             NumberAnimation {
                 id: addAnimation
                 property: taskItemView.isHorizontal ? "y" : "x"
-                from: taskItemView.isHorizontal ? -taskItemView.taskItemSize : taskItemView.taskItemSize
+                from: (Widget.container.position === Items.Types.Left) || (Widget.container.position === Items.Types.Top) ? -taskItemView.taskItemSize : taskItemView.taskItemSize
                 to: 0
                 easing.overshoot: 4; easing.amplitude: 2
                 easing.type: Easing.OutBack; duration: 300
