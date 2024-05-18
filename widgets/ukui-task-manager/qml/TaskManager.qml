@@ -390,8 +390,8 @@ DropArea {
                 property: taskItemView.isHorizontal ? "y" : "x"
                 from: (Widget.container.position === Items.Types.Left) || (Widget.container.position === Items.Types.Top) ? -taskItemView.taskItemSize : taskItemView.taskItemSize
                 to: 0
-                easing.overshoot: 4; easing.amplitude: 2
-                easing.type: Easing.OutBack; duration: 300
+                easing.type: Easing.OutCubic
+                duration: 300
             }
         }
 
