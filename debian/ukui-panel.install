@@ -1,5 +1,5 @@
 /usr/bin/ukui-panel
-/usr/lib/x86_64-linux-gnu/ukui-control-center
+/usr/lib/*/ukui-control-center
 /usr/share/ukui-panel
 /etc/xdg/autostart/ukui-panel.desktop
 /usr/share/glib-2.0/schemas/org.ukui.panel.settings.gschema.xml

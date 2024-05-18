@@ -1,2 +1,2 @@
 version=4
-https://github.com/ukui/ukui-menu/releases .*/ukui-menu_(\d\S+)\.orig\.tar\.gz
+https://gitee.com/openkylin/ukui-panel/releases .*/ukui-panel_(\d\S+)\.orig\.tar\.gz

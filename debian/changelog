@@ -1,4 +1,4 @@
-ukui-panel (4.10.1.0-ok0) nile; urgency=medium
+ukui-panel (4.10.1.0-ok1) nile; urgency=medium
 
   * 使用qml重写的全新ukui-panel预览版本
   * 优化动画效果
