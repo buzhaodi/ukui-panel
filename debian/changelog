@@ -1,3 +1,9 @@
+ukui-panel (4.10.1.0-ok2) nile; urgency=medium
+
+  * rebuild
+
+ -- hewenfei <hewenfei@kylinos.cn>  Sat, 18 May 2024 16:33:59 +0800
+
 ukui-panel (4.10.1.0-ok1) nile; urgency=medium
 
   * 使用qml重写的全新ukui-panel预览版本
