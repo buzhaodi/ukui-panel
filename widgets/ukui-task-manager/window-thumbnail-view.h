@@ -53,6 +53,7 @@ public:
     void setMenuVisible(const bool &menuVisible);
 
     Q_INVOKABLE void openMenu(const QString &winId);
+
 protected:
     bool event(QEvent *event);
 

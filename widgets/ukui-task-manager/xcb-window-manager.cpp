@@ -22,6 +22,7 @@
 #include <KWindowSystem>
 #include <NETWM>
 #include <QX11Info>
+#include <QQuickWindow>
 #include <QDebug>
 
 XcbWindowManager::XcbWindowManager(QObject *parent): AbstractWindowManager(parent)
@@ -256,6 +257,24 @@ void XcbWindowManager::windowAddedProxy(WId wid)
     properties.insert(WindowProperty::OnAllDesktops, winfo.valid() && winfo.onAllDesktops());
     properties.insert(WindowProperty::OnCurrentDesktop, winfo.valid() && winfo.isOnCurrentDesktop());
     Q_EMIT windowAdded(QString::number(wid));
+}
+
+void XcbWindowManager::setStartupGeometry(const QString &wid, QQuickItem *item)
+{
+    if(!item || !item->window()) {
+        return;
+    }
+    NETWinInfo info(QX11Info::connection(), wid.toInt(), item->window()->winId(), NET::WMIconGeometry, {}, NET::Client);
+    info.setIconGeometry(QRect(item->mapToGlobal({item->x(), item->y()}).toPoint(), item->size().toSize()));
+}
+
+void XcbWindowManager::setMinimizedGeometry(const QString &wid, QQuickItem *item)
+{
+    setStartupGeometry(wid, item);
+}
+
+void XcbWindowManager::unsetMinimizedGeometry(const QString &wid, QQuickItem *item)
+{
 }
 
 

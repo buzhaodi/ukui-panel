@@ -70,6 +70,9 @@ public:
     quint32 pid(const QString& wid) override;
     QString appId(const QString& wid) override;
     QRect geometry(const QString& wid) override;
+    void setStartupGeometry(const QString& wid, QQuickItem *item) override;
+    void setMinimizedGeometry(const QString& wid, QQuickItem *item) override;
+    void unsetMinimizedGeometry(const QString& wid, QQuickItem *item) override;
 
 private:
     void windowAddedProxy(WId wid);

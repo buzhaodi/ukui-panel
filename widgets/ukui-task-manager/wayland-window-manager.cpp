@@ -21,6 +21,7 @@
 #include "wayland-window-manager.h"
 #include <QDebug>
 #include <KWindowSystem>
+#include <QQuickWindow>
 
 WaylandWindowManager::WaylandWindowManager(QObject *parent) : AbstractWindowManager(parent)
 {
@@ -282,5 +283,35 @@ QRect WaylandWindowManager::geometry(const QString &wid)
         return m_uuidToWindow.value(wid.toUtf8())->geometry();
     }
     return {};
+}
+
+void WaylandWindowManager::setStartupGeometry(const QString &wid, QQuickItem *item)
+{
+    if(!item || !item->window() || !m_uuidToWindow.contains(wid.toUtf8())) {
+        return;
+    }
+    KWayland::Client::Surface *s = KWayland::Client::Surface::fromWindow(item->window());
+    m_uuidToWindow.value(wid.toUtf8())->setStartupGeometry(s, {item->mapToScene({item->x(), item->y()}).toPoint(), item->size().toSize()});
+    delete s;
+}
+
+void WaylandWindowManager::setMinimizedGeometry(const QString &wid, QQuickItem *item)
+{
+    if(!item || !item->window() || !m_uuidToWindow.contains(wid.toUtf8())) {
+        return;
+    }
+    KWayland::Client::Surface *s = KWayland::Client::Surface::fromWindow(item->window());
+    m_uuidToWindow.value(wid.toUtf8())->setMinimizedGeometry(s, {item->mapToScene({item->x(), item->y()}).toPoint(), item->size().toSize()});
+    delete s;
+}
+
+void WaylandWindowManager::unsetMinimizedGeometry(const QString &wid, QQuickItem *item)
+{
+    if(!item || !item->window() || !m_uuidToWindow.contains(wid.toUtf8())) {
+        return;
+    }
+    KWayland::Client::Surface *s = KWayland::Client::Surface::fromWindow(item->window());
+    m_uuidToWindow.value(wid.toUtf8())->unsetMinimizedGeometry(s);
+    delete s;
 }
 

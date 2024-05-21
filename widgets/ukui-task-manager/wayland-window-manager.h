@@ -64,6 +64,10 @@ public:
 
     QRect geometry(const QString& wid) override;
 
+    void setStartupGeometry(const QString& wid, QQuickItem *item) override;
+    void setMinimizedGeometry(const QString& wid, QQuickItem *item) override;
+    void unsetMinimizedGeometry(const QString& wid, QQuickItem *item) override;
+
 private:
     void addWindow(UkuiWindow *window);
     void desktopCreated(const QString &id, quint32 position);
