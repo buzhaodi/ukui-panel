@@ -61,6 +61,8 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
     qmlRegisterType<UkuiPanel::WidgetSortModel>("org.ukui.panel.impl", 1, 0, "WidgetSortModel");
     initIsland();
 
+    setFlags(flags() | Qt::WindowDoesNotAcceptFocus);
+
     m_windowProxy = new UkuiQuick::WindowProxy(this);
     m_hideTimer = new QTimer(this);
     m_hideTimer->setSingleShot(true);
