@@ -53,8 +53,8 @@ WidgetItem {
         StyleBackground {
             anchors.fill: parent
             useStyleTransparency: false
-            paletteRole: Theme.WindowText
-            alpha: parent.containsPress ? 0.16 : parent.containsMouse ? 0.08 : 0
+            paletteRole: Theme.BrightText
+            alpha: parent.containsPress ? 0.15 : parent.containsMouse ? 0.1 : 0.05
         }
 
         ShowDesktop {
