@@ -372,6 +372,16 @@ DropArea {
         orientation: (Widget.orientation === Items.Types.Horizontal) ? ListView.Horizontal : ListView.Vertical
         model: taskItemDelegateModel
 
+        onCountChanged: {
+            positionViewAtBeginning()
+        }
+        onOrientationChanged: {
+            positionViewAtBeginning()
+        }
+        onTaskItemSizeChanged: {
+            positionViewAtBeginning()
+        }
+
         displaced: Transition {
             NumberAnimation {
                 properties: "x,y"

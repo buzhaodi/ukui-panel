@@ -175,3 +175,18 @@ QRect WindowManager::geometry(const QString &wid)
 {
     return WindowManagerPrivate::interface()->geometry(wid);
 }
+
+void WindowManager::setStartupGeometry(const QString &wid, QQuickItem *item)
+{
+    WindowManagerPrivate::interface()->setStartupGeometry(wid, item);
+}
+
+void WindowManager::setMinimizedGeometry(const QString &wid, QQuickItem *item)
+{
+    WindowManagerPrivate::interface()->setMinimizedGeometry(wid, item);
+}
+
+void WindowManager::unsetMinimizedGeometry(const QString &wid, QQuickItem *item)
+{
+    WindowManagerPrivate::interface()->unsetMinimizedGeometry(wid, item);
+}

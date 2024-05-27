@@ -22,6 +22,8 @@
 #define UKUI_PANEL_WINDOW_MANAGER_H
 
 #include <QObject>
+#include <QQuickItem>
+
 class WindowManagerPrivate;
 class WindowManager : public QObject
 {
@@ -56,6 +58,9 @@ public:
     static quint32 pid(const QString& wid);
     static QString appId(const QString& wid);
     Q_INVOKABLE static QRect geometry(const QString& wid);
+    Q_INVOKABLE void setStartupGeometry(const QString& wid, QQuickItem *item);
+    Q_INVOKABLE void setMinimizedGeometry(const QString& wid, QQuickItem *item);
+    Q_INVOKABLE void unsetMinimizedGeometry(const QString& wid, QQuickItem *item);
 
 Q_SIGNALS:
     void currentDesktopChanged();
