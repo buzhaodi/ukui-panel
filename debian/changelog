@@ -1,3 +1,11 @@
+ukui-panel (4.10.1.2-ok0) nile; urgency=medium
+
+  * 优化窗口关闭特效
+  * 修改显示桌面按钮主题色
+  * 修复多任务视图按钮点击无效问题
+
+ -- hewenfei <hewenfei@kylinos.cn>  Mon, 27 May 2024 17:30:00 +0800
+
 ukui-panel (4.10.1.1-ok0) nile; urgency=medium
 
   * 优化taskManager动画曲线，取消回弹动画
