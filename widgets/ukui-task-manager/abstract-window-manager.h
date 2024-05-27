@@ -21,6 +21,7 @@
 #ifndef UKUI_PANEL_ABSTRACT_WINDOW_MANAGER_H
 #define UKUI_PANEL_ABSTRACT_WINDOW_MANAGER_H
 #include <QObject>
+#include <QQuickItem>
 
 class AbstractWindowManager : public QObject
 {
@@ -57,6 +58,9 @@ public:
     virtual QString appId(const QString& wid) = 0;
 
     virtual QRect geometry(const QString& wid) = 0;
+    virtual void setStartupGeometry(const QString& wid, QQuickItem *item) = 0;
+    virtual void setMinimizedGeometry(const QString& wid, QQuickItem *item)  = 0;
+    virtual void unsetMinimizedGeometry(const QString& wid, QQuickItem *item) = 0;
 
 
 Q_SIGNALS:

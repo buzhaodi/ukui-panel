@@ -31,22 +31,31 @@ WidgetItem {
     Layout.fillHeight: true
     Layout.fillWidth: true
 
-    RowLayout {
+    GridLayout {
+        id: gridLayout
         anchors.fill: parent
-        spacing: 5
+        columnSpacing: 5
+        rowSpacing: 5
+        columns: taskManagerView.view.isHorizontal ? 2 : 1
+        rows: taskManagerView.view.isHorizontal ? 1 : 2
 
         // taskManager
         MouseArea {
+            id: wheelArea
             Layout.fillHeight: true
             Layout.fillWidth: true
-            // Layout.margins: 2
-            enabled: taskManagerView.view.contentWidth > taskManagerView.view.width
-            onWheel: (wheel) => {
-                if (wheel.angleDelta.y > 0) {
-                    taskManagerView.view.contentX = Math.max(taskManagerView.view.contentX - wheel.angleDelta.y, 0)
+            enabled: {
+                if (taskManagerView.view.isHorizontal) {
+                    taskManagerView.view.contentWidth > taskManagerView.view.width
                 } else {
-                    taskManagerView.view.contentX = Math.min(taskManagerView.view.contentX - wheel.angleDelta.y,
-                        taskManagerView.view.contentWidth - taskManagerView.view.width + taskManagerView.view.spacing)
+                    taskManagerView.view.contentHeight > taskManagerView.view.height
+                }
+            }
+            onWheel: (wheel) => {
+                if (taskManagerView.view.isHorizontal) {
+                    taskManagerView.view.flick(wheel.angleDelta.y * 5, 0)
+                } else {
+                    taskManagerView.view.flick(0, wheel.angleDelta.y * 5)
                 }
             }
 
@@ -58,39 +67,52 @@ WidgetItem {
 
         // 超长滚动按钮
         StyleBackground {
-            Layout.preferredHeight: 40
-            Layout.preferredWidth: 80 // TODO
+            id: buttonBase
+            Layout.preferredHeight: taskManagerView.view.isHorizontal ? 40 : 80
+            Layout.preferredWidth: taskManagerView.view.isHorizontal ? 80 : 40 // TODO
+            Layout.alignment: taskManagerView.view.isHorizontal ? Qt.AlignVCenter : Qt.AlignHCenter
             Layout.margins: 2
 
             paletteRole: Theme.Text
             useStyleTransparency: false
             alpha: 0.1
             radius: 12
-            visible: taskManagerView.view.contentWidth > taskManagerView.view.width
+            visible: {
+                if (taskManagerView.view.isHorizontal) {
+                    taskManagerView.view.contentWidth > taskManagerView.view.width
+                } else {
+                    taskManagerView.view.contentHeight > taskManagerView.view.height
+                }
+            }
 
             RowLayout {
                 spacing: 0
-                anchors.fill: parent
+                width: 80
+                height: 40
+                rotation: taskManagerView.view.isHorizontal ? 0 : 90
+                anchors.centerIn: parent
+
+                // 上一页
                 MouseArea {
                     Layout.fillHeight: true
                     Layout.fillWidth: true
                     onClicked: {
-                        taskManagerView.view.contentX = Math.max(taskManagerView.view.contentX - 50, 0)
+                        taskManagerView.view.positionViewAtBeginning();
                     }
-
                     Icon {
                         width: 16; height: width
                         anchors.centerIn: parent
                         mode: {
-                            if (taskManagerView.view.contentX === 0) {
-                                return Icon.Disabled;
+                            if (taskManagerView.view.isHorizontal) {
+                                return (taskManagerView.view.atXBeginning) ? Icon.Disabled : Icon.AutoHighlight;
                             } else {
-                                return Icon.AutoHighlight;
+                                return (taskManagerView.view.atYBeginning) ? Icon.Disabled : Icon.AutoHighlight;
                             }
                         }
                         source: "ukui-start-symbolic" // TODO
                     }
                 }
+
                 StyleBackground {
                     Layout.fillHeight: true
                     Layout.preferredWidth: 1
@@ -99,20 +121,22 @@ WidgetItem {
                     alpha: 0.15
                 }
 
+                // 下一页
                 MouseArea {
                     Layout.fillHeight: true
                     Layout.fillWidth: true
-                    onClicked: taskManagerView.view.contentX = Math.min(taskManagerView.view.contentX + 50,
-                        taskManagerView.view.contentWidth - taskManagerView.view.width + taskManagerView.view.spacing)
-
+                    onClicked: {
+                        // taskManagerView.view.positionViewAtEnd()存在显示不全的问题
+                        taskManagerView.view.positionViewAtIndex(taskManagerView.view.count - 1, ListView.End);
+                    }
                     Icon {
                         width: 16; height: width
                         anchors.centerIn: parent
                         mode: {
-                            if (taskManagerView.view.contentX === taskManagerView.view.contentWidth - taskManagerView.view.width + taskManagerView.view.spacing) {
-                                return Icon.Disabled;
+                            if (taskManagerView.view.isHorizontal) {
+                                return (taskManagerView.view.atXEnd) ? Icon.Disabled : Icon.AutoHighlight;
                             } else {
-                                return Icon.AutoHighlight;
+                                return (taskManagerView.view.atYEnd) ? Icon.Disabled : Icon.AutoHighlight;
                             }
                         }
                         source: "ukui-end-symbolic"
