@@ -59,13 +59,15 @@ WidgetItem {
         anchors.fill: backGround
         hoverEnabled: true
 
-        TaskViewButton {
-            id: taskviewButton
-        }
+        // TaskViewButton {
+        //     id: taskviewButton
+        // }
 
         onClicked: {
-            taskviewButton.showTaskView();
+            // taskviewButton.showTaskView();
+            AppLauncher.runCommand("ukui-window-switch --show-workspace");
         }
+
         Tooltip {
             id: tooltip
             anchors.fill: parent
