@@ -24,6 +24,7 @@ import QtQml.Models 2.15
 import QtQuick.Layouts 1.12
 import org.ukui.quick.items 1.0 as UkuiItems
 import org.ukui.quick.platform 1.0 as Platform
+import org.ukui.panel.taskManager 1.0 as UkuiTaskManager
 
 Item {
     id: root
@@ -44,6 +45,15 @@ Item {
         }
 
         return idx;
+    }
+
+    function updateIconGeometry() {
+        for (var i = 0; i < normalView.count; i++) {
+            let item = normalView.itemAtIndex(i);
+            if (item) {
+                UkuiTaskManager.WindowManager.setMinimizedGeometry(model[i], item);
+            }
+        }
     }
 
     DelegateModel {
