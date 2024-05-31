@@ -157,8 +157,9 @@ DropArea {
                 delegateModel.items.addGroups(itemsIndex, 1, [delegateModel.persistedItems.name]);
 
                 taskItemRoot.isDragStatus = true;
+                const modelIndex = delegateModel.dragedObject.model.index;
                 Drag.mimeData = {
-                    "text/plain": '{"dragStartIndex":' + dragStartIndex + "}"
+                    "text/plain": '{"dragStartIndex":' + dragStartIndex + ',"modelIndex":' +  modelIndex + '}'
                 };
                 Drag.active = true;
                 // 不同的Action鼠标光标不同
@@ -244,7 +245,7 @@ DropArea {
 
                 onEntered: {
                     // 设置预览图窗口信息
-                    if (CurrentWinIdList.length > 0) {
+                    if (CurrentWinIdList !== undefined && CurrentWinIdList.length > 0) {
                         if (taskItemView.isMergeStatus) {
                             taskItemData.currentTaskItem = taskItemRoot;
                             taskItemListRoot.requestThumbnailView(true, taskItemData);
@@ -553,6 +554,12 @@ DropArea {
         }
 
         // 5.创建临时Item，并将他放到tempItems组中，后续可通过该组删除它
+        if (insertIndex < 0) {
+            insertIndex = 0;
+        } else if (insertIndex > taskItemDelegateModel.items.count) {
+            insertIndex = taskItemDelegateModel.items.count;
+        }
+
         taskItemDelegateModel.items.insert(
             insertIndex,
             {
@@ -631,7 +638,7 @@ DropArea {
 
             const obj = JSON.parse(dragEvent.text);
             if (obj !== null) {
-                taskItemProxyModel.setOrder(taskItemDelegateModel.model.index(obj.dragStartIndex, 0), droppedIndex);
+                taskItemProxyModel.setOrder(taskItemDelegateModel.model.index(obj.modelIndex, 0), droppedIndex);
             }
         } else {
             // 外部事件，执行外部操作

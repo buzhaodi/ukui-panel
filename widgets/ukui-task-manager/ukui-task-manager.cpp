@@ -545,9 +545,22 @@ void UkuiTaskManager::setOrder(const QModelIndex &index, int order)
                     --launcherOrder;
                 }
             }
+
+            if (launcherOrder < 0) {
+                launcherOrder = 0;
+            }
         }
         addQuickLauncher(item->ID(), launcherOrder);
     }
+
+    if (oldOrder < order) {
+        beginMoveRows(index.parent(), oldOrder, oldOrder, index.parent(), order + 1);
+    } else {
+        beginMoveRows(index.parent(), oldOrder, oldOrder, index.parent(), order);
+    }
+
+    d->m_items.insert(order, d->m_items.takeAt(oldOrder));
+    endMoveRows();
 }
 
 void UkuiTaskManager::activateWindowView(const QStringList &winIds)
