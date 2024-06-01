@@ -158,6 +158,9 @@ MouseArea {
             sourceComponent: baseMouseArea.isList ? listMode : thumbnailMode
         }
 
+        /**
+         * 预览图显示View： 列表模式、预览图模式
+         */
         Component {
             id: thumbnailMode
             Item {
@@ -181,40 +184,41 @@ MouseArea {
                 }
             }
         }
+    }
+    Component {
+        id: listMode
+        Row {
+            padding: 4
+            spacing: 0
 
-        Component {
-            id: listMode
-            Row {
-                padding: 4
+            ListView {
+                width: 220
+                height: 360
+                interactive: true
                 spacing: 0
-
-                ListView {
-                    width: 220
-                    height: 360
-                    interactive: true
-                    spacing: 0
-                    orientation: ListView.Vertical
-                    ScrollBar.vertical: scrollBarControl
-                    boundsBehavior: Flickable.StopAtBounds
-                    model: thumbnailModel
-                    delegate: thumbnailDelegate
-                }
-                ScrollBar {
-                    id: scrollBarControl
-                    height: 360
-                    width: (size < 1 && size > 0) ? 12 : 0
-                    padding: 4
-                    contentItem: StyleBackground {
-                        radius: width / 2
-                        useStyleTransparency: false
-                        paletteRole: Platform.Theme.Text
-                        alpha: 0.3
-                    }
+                orientation: ListView.Vertical
+                ScrollBar.vertical: scrollBarControl
+                boundsBehavior: Flickable.StopAtBounds
+                model: thumbnailModel
+                delegate: thumbnailDelegate
+            }
+            ScrollBar {
+                id: scrollBarControl
+                height: 360
+                width: (size < 1 && size > 0) ? 12 : 0
+                padding: 4
+                contentItem: StyleBackground {
+                    radius: width / 2
+                    useStyleTransparency: false
+                    paletteRole: Platform.Theme.Text
+                    alpha: 0.3
                 }
             }
         }
     }
-
+    /**
+     * 预览图delegate
+     */
     Component {
         id: thumbnailDelegate
         MouseArea {
@@ -278,22 +282,36 @@ MouseArea {
                 property bool mouseAreaContainsPress: itemMouseArea.containsPress
                 property bool isListViewHorizontal: isHorizontal
 
+                // 预览图限制宽高
+                property int maximumHeight: 312
+                property int minimumHeight: 120
+                property int maximumWidth: 502
+                property int minimumWidth : 120
+
                 // mprisModel.count > 0为mpris音视频预览图
-                sourceComponent: (mprisModel.count > 0) ? mprisPlayerComponent : thumbnailComponent
+                sourceComponent: {
+                    if (mprisModel.count > 0) {
+                        if (mprisModel.isCurrentMediaVideo) {
+                            return videoThumbnailComponent;
+                        } else {
+                            return musicThumbanilComponent;
+                        }
+                    } else {
+                        return thumbnailComponent;
+                    }
+                }
             }
         }
     }
-
+    /**
+     * 预览图组件显示: 普通预览图（预览图界面、列表界面）、mpris音频预览图、mpris视频预览图
+     */
     Component {
         id: thumbnailComponent
         ThumbnailContainer {
             width: baseMouseArea.isList ? 220 : (isListViewHorizontal ? contentWidth : viewLoader.preChildrenSize)
             height: baseMouseArea.isList ? 36 : (isListViewHorizontal ? viewLoader.preChildrenSize : contentHeight)
 
-            property int maximumHeight: 312
-            property int minimumHeight: 120
-            property int maximumWidth: 502
-            property int minimumWidth : 120
             property real contentHeight: childrenRect.height
             property real contentWidth: childrenRect.width
 
@@ -311,28 +329,145 @@ MouseArea {
             }
         }
     }
-
     Component {
-        id: mprisPlayerComponent
-
+        id: musicThumbanilComponent
         StyleBackground {
             paletteRole: Platform.Theme.Base
+            radius: Platform.Theme.windowRadius
             useStyleTransparency: false
             alpha: 0.75
             width: childrenRect.width
             height: childrenRect.height
+            borderColor: Platform.Theme.Text
+            borderAlpha: 0.15
+            border.width: 1
 
-            MprisPlayerThumbnail {
-                width: childrenRect.width
-                height: childrenRect.height
 
-                mprisModel: windowThumbnailMprisModel
-                containerIcon: icon
-                containerTitle: title === undefined ? "" : title
+            AudioPalyerThumbnail {
+                playerData: windowThumbnailMprisModel
                 containsMouse: mouseAreaContainsMouse
+                windowRadius: parent.radius
                 onCloseButtonClicked: {
                     UkuiTaskManager.TaskManager.activateWindowView("");
                     UkuiTaskManager.TaskManager.execSpecifiedAction(UkuiTaskManager.Action.Close, modelData);
+                }
+            }
+        }
+    }
+    Component {
+        id: videoThumbnailComponent
+        StyleBackground {
+            paletteRole: Platform.Theme.Base
+            radius: Platform.Theme.windowRadius
+            useStyleTransparency: false
+            alpha: 0.75
+            width: childrenRect.width
+            height: childrenRect.height
+            property int thumbnailMargin: 8
+            borderColor: Platform.Theme.Text
+            borderAlpha: 0.15
+            border.width: 1
+
+
+            Repeater {
+                id: view
+                model: windowThumbnailMprisModel
+                ColumnLayout {
+                    id: baseLayout
+                    spacing: 0
+                    height: {
+                        var preHeight = windowThumbnail.height + thumbnailMargin * 3 + 24;
+                        if (preHeight < minimumHeight ) {
+                            return minimumHeight;
+                        } else if (preHeight > maximumHeight) {
+                            windowThumbnail.Layout.maximumHeight = maximumHeight - thumbnailMargin * 3 - 24;
+                            return maximumHeight
+                        } else {
+                            return preHeight;
+                        }
+                    }
+                    width: {
+                        var preWidth = windowThumbnail.width + thumbnailMargin * 2;
+                        if (preWidth < minimumWidth ) {
+                            return minimumWidth;
+                        } else if (preWidth > maximumWidth) {
+                            windowThumbnail.Layout.maximumWidth = maximumWidth - thumbnailMargin * 2;
+                            return maximumWidth
+                        } else {
+                            return preWidth;
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 24
+                        Layout.maximumHeight: 24
+                        Layout.margins: thumbnailMargin
+                        Layout.bottomMargin: 0
+
+                        ThemeIcon {
+                            Layout.preferredHeight: 24
+                            Layout.preferredWidth: 24
+                            Layout.rightMargin: thumbnailMargin
+                            source: icon
+                        }
+                        StyleText {
+                            Layout.fillHeight: true
+                            Layout.fillWidth: true
+                            text: title === undefined ? "" : title
+                            elide: Text.ElideRight
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        MouseArea {
+                            Layout.preferredHeight: 16
+                            Layout.preferredWidth: 16
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
+                            hoverEnabled: true
+                            visible: mouseAreaContainsMouse
+
+                            Rectangle {
+                                color: "red"
+                                radius: 4
+                                anchors.fill: parent
+                                visible: parent.containsMouse
+                            }
+                            Icon {
+                                anchors.fill: parent
+                                mode: parent.containsMouse ? Icon.Highlight : Icon.AutoHighlight
+                                source: "window-close-symbolic"
+                            }
+                            onClicked: {
+                                UkuiTaskManager.TaskManager.activateWindowView("");
+                                UkuiTaskManager.TaskManager.execSpecifiedAction(UkuiTaskManager.Action.Close, modelData);
+                            }
+                        }
+                    }
+                    VideoPlayerThumbnail {
+                        id: windowThumbnail
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.margins: thumbnailMargin
+                        Layout.preferredWidth: width
+                        Layout.preferredHeight: height
+
+                        height: isListViewHorizontal ? viewLoader.preChildrenSize - 48 : itemHeight
+                        width: isListViewHorizontal ? itemWidth : viewLoader.preChildrenSize - 16
+                        property real itemHeight
+                        property real itemWidth
+                        winId: visible ? modelData : ""
+                        playerData: windowThumbnailMprisModel
+                        viewModel: view.model
+                        onWinIdChanged: {
+                            if (winId === "") {
+                                return;
+                            }
+                            var itemGeometry = UkuiTaskManager.WindowManager.geometry(modelData);
+                            if (isListViewHorizontal) {
+                                itemWidth = itemGeometry.width * ((viewLoader.preChildrenSize - 48) / itemGeometry.height);
+                            } else {
+                                itemHeight = itemGeometry.height * ((viewLoader.preChildrenSize - 16) / itemGeometry.width);
+                            }
+                        }
+                    }
                 }
             }
         }
