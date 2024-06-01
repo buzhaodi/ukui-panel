@@ -60,6 +60,7 @@ public:
     Q_INVOKABLE static QRect geometry(const QString& wid);
     Q_INVOKABLE void setStartupGeometry(const QString& wid, QQuickItem *item);
     Q_INVOKABLE void setMinimizedGeometry(const QString& wid, QQuickItem *item);
+    Q_INVOKABLE void setMinimizedGeometry(const QStringList& winds, QQuickItem *item);
     Q_INVOKABLE void unsetMinimizedGeometry(const QString& wid, QQuickItem *item);
 
 Q_SIGNALS:

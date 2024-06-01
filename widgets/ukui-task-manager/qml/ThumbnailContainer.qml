@@ -43,7 +43,10 @@ StyleBackground {
     paletteRole: (isList && containsMouse) ? Theme.BrightText : Theme.Base
     alpha: !isList ? 0.75 : containsPress ? 0.10 : containsMouse ? 0.05 : 0
     useStyleTransparency: false
-    radius: isList ? 4 : 12
+    radius: isList ? 4 : Theme.windowRadius
+    borderColor: Theme.Text
+    borderAlpha: 0.15
+    border.width: isList ? 0 : 1
 
     Loader {
         id: layoutLoader
@@ -131,8 +134,8 @@ StyleBackground {
                 Layout.preferredWidth: width
                 Layout.preferredHeight: height
 
-                height: isWidthBased ? itemHeight : listView.preChildrenSize - 48
-                width: isWidthBased ? listView.preChildrenSize - 16 : itemWidth
+                height: isWidthBased ? itemHeight : viewLoader.preChildrenSize - 48
+                width: isWidthBased ? viewLoader.preChildrenSize - 16 : itemWidth
                 property real itemHeight
                 property real itemWidth
 
@@ -144,9 +147,9 @@ StyleBackground {
                     }
                     var itemGeometry = UkuiTaskManager.WindowManager.geometry(modelData);
                     if (!isWidthBased) {
-                        itemWidth = itemGeometry.width * ((listView.preChildrenSize - 48) / itemGeometry.height);
+                        itemWidth = itemGeometry.width * ((viewLoader.preChildrenSize - 48) / itemGeometry.height);
                     } else {
-                        itemHeight = itemGeometry.height * ((listView.preChildrenSize - 16) / itemGeometry.width);
+                        itemHeight = itemGeometry.height * ((viewLoader.preChildrenSize - 16) / itemGeometry.width);
                     }
                 }
             }

@@ -190,3 +190,10 @@ void WindowManager::unsetMinimizedGeometry(const QString &wid, QQuickItem *item)
 {
     WindowManagerPrivate::interface()->unsetMinimizedGeometry(wid, item);
 }
+
+void WindowManager::setMinimizedGeometry(const QStringList &widList, QQuickItem *item)
+{
+    for (const auto &wid : widList) {
+        WindowManagerPrivate::interface()->setMinimizedGeometry(wid, item);
+    }
+}

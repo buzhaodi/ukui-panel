@@ -19,6 +19,7 @@
  *
  */
 
+import QtQml 2.15
 import QtQuick 2.15
 import QtQml.Models 2.15
 
@@ -51,7 +52,6 @@ DropArea {
 
     DelegateModel {
         id: taskItemDelegateModel
-        property bool isMergeStatus: (Widget.globalConfig.mergeIcons === 0)
         property var dragedObject: null
 
         /**
@@ -99,7 +99,7 @@ DropArea {
             property int dragStartIndex: -1
             property var icon: model.Icon
             property bool isDragStatus: false
-            property bool useSingleItem: taskItemDelegateModel.isMergeStatus || (CurrentWinIdList ? CurrentWinIdList.length < 1 : true)
+            property bool useSingleItem: taskItemView.isMergeStatus || (CurrentWinIdList ? CurrentWinIdList.length < 1 : true)
             //非合并状态下激活预览图时 对应的winId
             property var singleWinId: []
 
@@ -157,8 +157,9 @@ DropArea {
                 delegateModel.items.addGroups(itemsIndex, 1, [delegateModel.persistedItems.name]);
 
                 taskItemRoot.isDragStatus = true;
+                const modelIndex = delegateModel.dragedObject.model.index;
                 Drag.mimeData = {
-                    "text/plain": '{"dragStartIndex":' + dragStartIndex + "}"
+                    "text/plain": '{"dragStartIndex":' + dragStartIndex + ',"modelIndex":' +  modelIndex + '}'
                 };
                 Drag.active = true;
                 // 不同的Action鼠标光标不同
@@ -216,7 +217,7 @@ DropArea {
                         }
 
                         let index = -1;
-                        if (taskItemDelegateModel.isMergeStatus) {
+                        if (taskItemView.isMergeStatus) {
                             // 轮转
                             if (currentWid !== "") {
                                 index = CurrentWinIdList.indexOf(currentWid);
@@ -244,8 +245,8 @@ DropArea {
 
                 onEntered: {
                     // 设置预览图窗口信息
-                    if (CurrentWinIdList.length > 0) {
-                        if (taskItemDelegateModel.isMergeStatus) {
+                    if (CurrentWinIdList !== undefined && CurrentWinIdList.length > 0) {
+                        if (taskItemView.isMergeStatus) {
                             taskItemData.currentTaskItem = taskItemRoot;
                             taskItemListRoot.requestThumbnailView(true, taskItemData);
                         }
@@ -258,7 +259,7 @@ DropArea {
 
                 TaskItemData {
                     id: taskItemData
-                    windowIdList: taskItemDelegateModel.isMergeStatus ? model.CurrentWinIdList : singleWinId
+                    windowIdList: taskItemView.isMergeStatus ? model.CurrentWinIdList : singleWinId
                     windowIcons:  model.WindowIcons
                     windowTitles: model.WindowTitles
                 }
@@ -354,6 +355,42 @@ DropArea {
                     }
                 }
             }
+
+            /**
+             * iconGeometry功能
+             */
+            property var currentWinIdList: model.CurrentWinIdList
+            property int itemIndex: DelegateModel.itemsIndex
+            property Component iconGeometryTimer: Component {
+                Timer {
+                    id: timer
+                    interval: 500
+                    running: true
+                    onTriggered: {
+                        taskItemRoot.updateIconGeometry();
+                        timer.destroy();
+                    }
+                }
+            }
+            function updateIconGeometry() {
+                if (taskItemLoader.item && !taskItemRoot.DelegateModel.inTempItems) {
+                    taskItemLoader.item.updateIconGeometry();
+                }
+            }
+
+            Component.onCompleted: {
+                if (model.CurrentWinIdList) {
+                    if (model.CurrentWinIdList.length > 0) {
+                        iconGeometryTimer.createObject(taskItemRoot);
+                    }
+                }
+            }
+            onItemIndexChanged: {
+                updateIconGeometryTimer.restart();
+            }
+            onCurrentWinIdListChanged: {
+                updateIconGeometry();
+            }
         }
     }
 
@@ -363,6 +400,7 @@ DropArea {
         // contentWidth: childrenRect.width
         // width: childrenRect.width
         // height: parent.height
+        property bool isMergeStatus: (Widget.globalConfig.mergeIcons === 0)
         property bool isHorizontal: orientation === ListView.Horizontal
         property real taskItemSize: isHorizontal ? taskItemView.height : taskItemView.width
         clip: true
@@ -373,13 +411,32 @@ DropArea {
         model: taskItemDelegateModel
 
         onCountChanged: {
-            positionViewAtBeginning()
+            positionViewAtBeginning();
         }
         onOrientationChanged: {
-            positionViewAtBeginning()
+            positionViewAtBeginning();
+            updateIconGeometryTimer.restart();
         }
         onTaskItemSizeChanged: {
-            positionViewAtBeginning()
+            positionViewAtBeginning();
+            updateIconGeometryTimer.restart();
+        }
+        onIsMergeStatusChanged: {
+            positionViewAtBeginning();
+            updateIconGeometryTimer.restart();
+        }
+
+        Timer {
+            id: updateIconGeometryTimer
+            interval: 500
+            onTriggered: {
+                for (var i = 0; i < taskItemView.count; ++i) {
+                    let item = taskItemView.itemAtIndex(i);
+                    if (item) {
+                        item.updateIconGeometry();
+                    }
+                }
+            }
         }
 
         displaced: Transition {
@@ -497,6 +554,12 @@ DropArea {
         }
 
         // 5.创建临时Item，并将他放到tempItems组中，后续可通过该组删除它
+        if (insertIndex < 0) {
+            insertIndex = 0;
+        } else if (insertIndex > taskItemDelegateModel.items.count) {
+            insertIndex = taskItemDelegateModel.items.count;
+        }
+
         taskItemDelegateModel.items.insert(
             insertIndex,
             {
@@ -575,7 +638,7 @@ DropArea {
 
             const obj = JSON.parse(dragEvent.text);
             if (obj !== null) {
-                taskItemProxyModel.setOrder(taskItemDelegateModel.model.index(obj.dragStartIndex, 0), droppedIndex);
+                taskItemProxyModel.setOrder(taskItemDelegateModel.model.index(obj.modelIndex, 0), droppedIndex);
             }
         } else {
             // 外部事件，执行外部操作

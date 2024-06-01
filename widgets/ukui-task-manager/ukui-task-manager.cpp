@@ -71,7 +71,7 @@ public:
     void loadSettings();
     void save() const;
     void loadWindows();
-    void newItem(const QString &wid);
+    void newItem(const QString &wid, const QString &desktopFile);
     void onNotificationServiceChanged(const QString &service, const QString &oldOwner, const QString &newOwner);
     void connectToNotificationServer();
     QModelIndex indexOf(const QString &desktopFile);
@@ -155,18 +155,19 @@ void UkuiTaskManager::Private::windowAdded(const QString &windowId)
     if (windowGroup.isEmpty()) {
         windowGroup = QString::number(++m_groupID);
     }
+    QString desktopFile =  Utils::desktopFileFromWid(windowId);
     for (auto item : m_items) {
         //避免重复添加
         if(item->winIDs().contains(windowId)) {
             return;
         }
         //组已经存在，增加一个窗口
-        if (item->group() == windowGroup) {
+        if (item->group() == windowGroup || item->ID() == desktopFile) {
             item->addWinID(windowId);
             return;
         }
     }
-    newItem(windowId);
+    newItem(windowId, desktopFile);
 }
 
 void UkuiTaskManager::Private::windowRemoved(const QString &windowId)
@@ -211,7 +212,7 @@ void UkuiTaskManager::Private::skipTaskbarChanged(const QString &windowId)
     }
     if(!handled) {
         if(!skipTaskBar) {
-            newItem(windowId);
+            newItem(windowId, Utils::desktopFileFromWid(windowId));
         }
     }
 }
@@ -239,10 +240,8 @@ void UkuiTaskManager::Private::loadWindows()
     }
 }
 
-void UkuiTaskManager::Private::newItem(const QString &wid)
+void UkuiTaskManager::Private::newItem(const QString &wid, const QString &desktopFile)
 {
-    //获取desktop文件全路径
-    QString desktopFile = Utils::desktopFileFromWid(wid);
     //查看是否存在快速启动按钮
     if (m_quickLaunchersOrder.contains(desktopFile)) {
         m_items.at(indexOf(desktopFile).row())->addWinID(wid);
@@ -546,9 +545,22 @@ void UkuiTaskManager::setOrder(const QModelIndex &index, int order)
                     --launcherOrder;
                 }
             }
+
+            if (launcherOrder < 0) {
+                launcherOrder = 0;
+            }
         }
         addQuickLauncher(item->ID(), launcherOrder);
     }
+
+    if (oldOrder < order) {
+        beginMoveRows(index.parent(), oldOrder, oldOrder, index.parent(), order + 1);
+    } else {
+        beginMoveRows(index.parent(), oldOrder, oldOrder, index.parent(), order);
+    }
+
+    d->m_items.insert(order, d->m_items.takeAt(oldOrder));
+    endMoveRows();
 }
 
 void UkuiTaskManager::activateWindowView(const QStringList &winIds)
