@@ -104,6 +104,7 @@ TaskManager {
         id: thumbnailView
         mainItem: viewContent
         type: Platform.WindowType.SystemWindow
+        flags: Qt.WindowDoesNotAcceptFocus | Qt.FramelessWindowHint
         visualParent: viewContent.thumbnailData ? viewContent.thumbnailData.currentTaskItem : null
         function updatePosition() {
             switch (Widget.container.position) {
@@ -129,6 +130,15 @@ TaskManager {
             id: blurRegions
             window: thumbnailView
             enable: true
+            // 整个窗口的毛玻璃区域（为list模式时）
+            Items.RectRegion {
+                id: windowRegion
+                x: 0
+                y: 0
+                width: 240
+                height: 368
+                radius: Platform.Theme.windowRadius
+            }
         }
 
         ThumbnailWindow {
@@ -154,12 +164,17 @@ TaskManager {
                 id: updateBlurRegionTimer
                 interval: 50
                 onTriggered: {
-                    blurRegions.clearRectRegion();
-                    for (var i = 0; i < thumbnailModel.count; i ++) {
-                        let item = viewContent.thumbnailLayout.itemAtIndex(i);
-                        if (item) {
-                            blurRegions.addRectRegion(item.itemRegion);
+                    if (!viewContent.isList) {
+                        blurRegions.clearRectRegion();
+                        for (var i = 0; i < thumbnailModel.count; i ++) {
+                            let item = viewContent.thumbnailLayout.itemAt(i);
+                            if (item) {
+                                blurRegions.addRectRegion(item.itemRegion);
+                            }
                         }
+                    } else {
+                        blurRegions.clearRectRegion();
+                        blurRegions.addRectRegion(windowRegion);
                     }
                 }
             }

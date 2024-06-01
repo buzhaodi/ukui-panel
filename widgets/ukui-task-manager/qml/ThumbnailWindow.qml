@@ -32,12 +32,16 @@ import org.ukui.panel.taskManager 1.0 as UkuiTaskManager
 MouseArea {
     id: baseMouseArea
 
-    property alias thumbnailLayout: listView
+    property bool isList
+    property var thumbnailLayout: viewLoader.item.viewRepeater
     hoverEnabled: true
 
     property bool menuVisible: false
     property int layoutSpacing: 8
     property int thumbnailImplicitHeight: 192
+    // 设置初始高度，规避初次显示时出现鼠标悬浮退出事件，影响预览图显示
+    width: 272
+    height: 192
 
     function menuAboutToHide() {
         baseMouseArea.menuVisible = false;
@@ -54,24 +58,20 @@ MouseArea {
         if (isHorizontal) {
             var listPreHeight = listViewBase.determineHeight(currentWinIdList).height;
             if (listPreHeight < 124) {
-                listView.state = "list";
-                listView.isList = true;
+                baseMouseArea.isList = true;
                 return;
             } else {
-                listView.preChildrenSize = listPreHeight;
-                listView.state = "thumbnail";
-                listView.isList = false;
+                viewLoader.preChildrenSize = listPreHeight;
+                baseMouseArea.isList = false;
             }
         } else {
             var listPreWidth = listViewBase.determineWidth(currentWinIdList).width;
             if (listPreWidth < 124) {
-                listView.state = "list";
-                listView.isList = true;
+                baseMouseArea.isList = true;
                 return;
             } else {
-                listView.preChildrenSize = listPreWidth;
-                listView.state = "thumbnail";
-                listView.isList = false;
+                viewLoader.preChildrenSize = listPreWidth;
+                baseMouseArea.isList = false;
             }
         }
     }
@@ -81,17 +81,22 @@ MouseArea {
         paletteRole: Platform.Theme.Base
         useStyleTransparency: false
 
-        width: listView.width
-        height: listView.height
-        alpha: 0
+        width: viewLoader.width
+        height: viewLoader.height
+        alpha: isList ? 0.75 : 0
+        borderColor: Platform.Theme.Text
+        borderAlpha: 0.15
+        border.width: isList ? 1 : 0
+        radius: Platform.Theme.windowRadius
+
         // 窗口尺寸不能为0
         onWidthChanged: {
-            baseMouseArea.width = Math.max(listViewBase.width, 1);
-            baseMouseArea.height = Math.max(listViewBase.height, 1);
+            baseMouseArea.width = Math.max(Math.ceil(listViewBase.width), 1);
+            baseMouseArea.height = Math.max(Math.ceil(listViewBase.height), 1);
         }
         onHeightChanged: {
-            baseMouseArea.width = Math.max(listViewBase.width, 1);
-            baseMouseArea.height = Math.max(listViewBase.height, 1);
+            baseMouseArea.width = Math.max(Math.ceil(listViewBase.width), 1);
+            baseMouseArea.height = Math.max(Math.ceil(listViewBase.height), 1);
         }
 
         function determineHeight(winIdList) {
@@ -108,7 +113,7 @@ MouseArea {
 
             var otherAreaSize;
             // 其余区域的大小，包括间距和预览图的margin
-            otherAreaSize = layoutSpacing * 2 * listView.count + 6 * (listView.count - 1);
+            otherAreaSize = layoutSpacing * 2 * viewLoader.count + 6 * (viewLoader.count - 1);
             if ((Screen.width - 16 - otherAreaSize) < totalWidth) {
                 thumbnailHeight = thumbnailHeight * (Screen.width - 16 - otherAreaSize) / totalWidth;
             }
@@ -132,7 +137,7 @@ MouseArea {
 
             var otherAreaSize;
             // 其余区域的大小，包括间距和预览图的margin,以及纵向布局时的title高度（24）
-            otherAreaSize = (layoutSpacing * 3 + 24) * listView.count + 6 * (listView.count - 1);
+            otherAreaSize = (layoutSpacing * 3 + 24) * viewLoader.count + 6 * (viewLoader.count - 1);
 
             if ((Screen.height - 16 - otherAreaSize) < totalHeight) {
                 thumbnailWidth = thumbnailWidth * (Screen.height - 16 - otherAreaSize) / totalHeight;
@@ -143,139 +148,138 @@ MouseArea {
             return Qt.rect(0, 0, listPreWidth, listPreHeight);
         }
 
-        ListView {
-            id: listView
-            property bool isList
+        Loader {
+            id: viewLoader
             property int preChildrenSize
-            state: ""
-            ScrollBar.vertical: scrollBarControl
-            boundsBehavior: Flickable.StopAtBounds
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-
-            states: [
-                State {
-                    name: "list"
-                    PropertyChanges {
-                        target: listView
-                        width: 220
-                        height: 360
-                        interactive: true
-                        orientation: ListView.Vertical
-                        spacing: 0
-                        anchors.margins: 4
-                    }
-                    PropertyChanges {
-                        target: listViewBase
-                        //列表模式下，有4margins的间距
-                        width: childrenRect.width + 4
-                        height: listView.height + 8
-                        alpha: 0.75
-                    }
-                },
-                State {
-                    name: "thumbnail"
-                    PropertyChanges {
-                        target: listView
-                        width: contentItem.childrenRect.width
-                        height: contentItem.childrenRect.height
-                        interactive: false
-                        orientation: isHorizontal ? ListView.Horizontal : ListView.Vertical
-                        spacing: 6
-                        anchors.margins: 0
-                    }
-                    PropertyChanges {
-                        target: listViewBase
-                        width: listView.width
-                        height: listView.height
-                        alpha: 0
-                    }
-                }
-            ]
+            property int count: currentWinIdList.length
             onCountChanged: {
                 baseMouseArea.determineListViewSize()
             }
+            sourceComponent: baseMouseArea.isList ? listMode : thumbnailMode
+        }
 
-            model: thumbnailModel
-            delegate: MouseArea {
-                id: itemMouseArea
+        Component {
+            id: thumbnailMode
+            Item {
                 width: childrenRect.width
                 height: childrenRect.height
-                hoverEnabled: true
-                acceptedButtons: Qt.LeftButton | Qt.RightButton
-                property alias itemRegion: blurRegion
+                property var viewRepeater: repeater
 
-                RectRegion {
-                    id: blurRegion
-                    x: itemMouseArea.x
-                    y: itemMouseArea.y
-                    width: itemMouseArea.width
-                    height: itemMouseArea.height
-                    radius: thumbnailLoader.item.radius
+                Column {
+                    id: columnLayout
+                    spacing: 6
                 }
-
-                Timer {
-                    id: activeTimer
-                    property var activeWinIds: []
-                    onTriggered: {
-                        UkuiTaskManager.TaskManager.activateWindowView(activeTimer.activeWinIds)
-                    }
+                Row {
+                    id: rowLayout
+                    spacing: 6
                 }
-
-                function activateWindowView() {
-                    var winIds = [model.winId];
-                    if (baseMouseArea.menuVisible || containsMouse) {
-                        activeTimer.interval = 500;
-                        activeTimer.activeWinIds = winIds;
-                        activeTimer.start();
-                    } else {
-                        activeTimer.stop();
-                        UkuiTaskManager.TaskManager.activateWindowView("");
-                    }
-                }
-
-               onContainsMouseChanged: activateWindowView()
-
-                onClicked: {
-                    if (mouse.button === Qt.RightButton) {
-                        var actions = UkuiTaskManager.TaskManager.windowActions(model.winId);
-                        baseMouseArea.menuVisible = taskManager.viewModel.openMenu(true, actions, listView);
-                    } else {
-                        UkuiTaskManager.TaskManager.activateWindow(model.winId);
-                    }
-                }
-                Loader {
-                    id: thumbnailLoader
-                    WindowThumbnailMprisModel {
-                        id: mprisModel
-                        winID: model.winId
-                    }
-                    property string modelData: model.winId
-                    property var title: windowTitles ? windowTitles[model.winId] : ""
-                    property var icon: windowIcons ? windowIcons[model.winId] : ""
-                    property var windowThumbnailMprisModel: mprisModel
-                    property bool mouseAreaContainsMouse: itemMouseArea.containsMouse
-                    property bool mouseAreaContainsPress: itemMouseArea.containsPress
-                    property bool isListViewHorizontal: isHorizontal
-
-                    // mprisModel.count > 0为mpris音视频预览图
-                    sourceComponent: (mprisModel.count > 0) ? mprisPlayerComponent : thumbnailComponent
+                Repeater {
+                    id: repeater
+                    parent: isHorizontal ? rowLayout : columnLayout
+                    model: thumbnailModel
+                    delegate: thumbnailDelegate
                 }
             }
         }
-        ScrollBar {
-            id: scrollBarControl
-            height: parent.height
-            width: (size < 1 && size > 0) ? 16 : 0
-            padding: 5
-            anchors.left: listView.right
-            anchors.top: parent.top
-            visible: listView.state === "list"
-            contentItem: StyleBackground {
-                radius: width / 2
-                useStyleTransparency: false
-                paletteRole: Platform.Theme.Text
-                alpha: 0.3
+
+        Component {
+            id: listMode
+            Row {
+                padding: 4
+                spacing: 0
+
+                ListView {
+                    width: 220
+                    height: 360
+                    interactive: true
+                    spacing: 0
+                    orientation: ListView.Vertical
+                    ScrollBar.vertical: scrollBarControl
+                    boundsBehavior: Flickable.StopAtBounds
+                    model: thumbnailModel
+                    delegate: thumbnailDelegate
+                }
+                ScrollBar {
+                    id: scrollBarControl
+                    height: 360
+                    width: (size < 1 && size > 0) ? 12 : 0
+                    padding: 4
+                    contentItem: StyleBackground {
+                        radius: width / 2
+                        useStyleTransparency: false
+                        paletteRole: Platform.Theme.Text
+                        alpha: 0.3
+                    }
+                }
+            }
+        }
+    }
+
+    Component {
+        id: thumbnailDelegate
+        MouseArea {
+            id: itemMouseArea
+            width: childrenRect.width
+            height: childrenRect.height
+            hoverEnabled: true
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            property alias itemRegion: blurRegion
+
+            RectRegion {
+                id: blurRegion
+                x: itemMouseArea.x
+                y: itemMouseArea.y
+                width: itemMouseArea.width
+                height: itemMouseArea.height
+                radius: thumbnailLoader.item.radius
+            }
+
+            Timer {
+                id: activeTimer
+                property var activeWinIds: []
+                onTriggered: {
+                    UkuiTaskManager.TaskManager.activateWindowView(activeTimer.activeWinIds)
+                }
+            }
+
+            function activateWindowView() {
+                var winIds = [model.winId];
+                if (baseMouseArea.menuVisible || containsMouse) {
+                    activeTimer.interval = 500;
+                    activeTimer.activeWinIds = winIds;
+                    activeTimer.start();
+                } else {
+                    activeTimer.stop();
+                    UkuiTaskManager.TaskManager.activateWindowView("");
+                }
+            }
+
+            onContainsMouseChanged: activateWindowView()
+
+            onClicked: {
+                if (mouse.button === Qt.RightButton) {
+                    var actions = UkuiTaskManager.TaskManager.windowActions(model.winId);
+                    baseMouseArea.menuVisible = taskManager.viewModel.openMenu(true, actions, viewLoader);
+                } else {
+                    UkuiTaskManager.TaskManager.activateWindow(model.winId);
+                }
+            }
+            Loader {
+                id: thumbnailLoader
+                WindowThumbnailMprisModel {
+                    id: mprisModel
+                    winID: model.winId
+                }
+                property string modelData: model.winId
+                property var title: windowTitles ? windowTitles[model.winId] : ""
+                property var icon: windowIcons ? windowIcons[model.winId] : ""
+                property var windowThumbnailMprisModel: mprisModel
+                property bool mouseAreaContainsMouse: itemMouseArea.containsMouse
+                property bool mouseAreaContainsPress: itemMouseArea.containsPress
+                property bool isListViewHorizontal: isHorizontal
+
+                // mprisModel.count > 0为mpris音视频预览图
+                sourceComponent: (mprisModel.count > 0) ? mprisPlayerComponent : thumbnailComponent
             }
         }
     }
@@ -283,8 +287,8 @@ MouseArea {
     Component {
         id: thumbnailComponent
         ThumbnailContainer {
-            width: listView.isList ? 220 : (isListViewHorizontal ? contentWidth : listView.preChildrenSize)
-            height: listView.isList ? 36 : (isListViewHorizontal ? listView.preChildrenSize : contentHeight)
+            width: baseMouseArea.isList ? 220 : (isListViewHorizontal ? contentWidth : viewLoader.preChildrenSize)
+            height: baseMouseArea.isList ? 36 : (isListViewHorizontal ? viewLoader.preChildrenSize : contentHeight)
 
             property int maximumHeight: 312
             property int minimumHeight: 120
@@ -293,7 +297,7 @@ MouseArea {
             property real contentHeight: childrenRect.height
             property real contentWidth: childrenRect.width
 
-            isList: listView.isList
+            isList: baseMouseArea.isList
             spacing: layoutSpacing
             containerIcon: icon
             containerTitle: title === undefined ? "" : title
