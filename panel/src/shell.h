@@ -40,10 +40,15 @@ public:
     explicit Shell(QObject *parent=nullptr);
     void start();
 
-private:
-    void initRemoteConfig();
+private Q_SLOTS:
+    void onTabletModeChanged(bool);
 
 private:
+    void initRemoteConfig();
+    void initDbus();
+
+private:
+    bool m_isTabletMode {false};
     QMap<Screen*, Panel*> m_panels;
     RemoteConfig *m_remoteConfig = nullptr;
     QRemoteObjectHost m_qroHost;
