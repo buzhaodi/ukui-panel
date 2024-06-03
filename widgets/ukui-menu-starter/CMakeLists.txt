@@ -14,6 +14,20 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # TODO: 将依赖倒入的操作放到顶级CMakeList文件中
 find_package(QT NAMES Qt6 Qt5 COMPONENTS Core Quick Widgets DBus LinguistTools REQUIRED)
 find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Quick Widgets DBus LinguistTools REQUIRED)
+find_package(KF5WindowSystem REQUIRED)
+find_package(PkgConfig REQUIRED)
+find_package(ukui-quick COMPONENTS platform REQUIRED)
+
+set(EXTERNAL_LIBS "")
+set(PC_PKGS gsettings-qt kysdk-systime)
+foreach(external_lib IN ITEMS ${PC_PKGS})
+    pkg_check_modules(${external_lib} REQUIRED IMPORTED_TARGET ${external_lib})
+    if(${${external_lib}_FOUND})
+        include_directories(${${external_lib}_INCLUDE_DIRS})
+        link_directories(${${external_lib}_LIBRARY_DIRS})
+        list(APPEND EXTERNAL_LIBS PkgConfig::${external_lib})
+    endif()
+endforeach()
 
 set(PROJECT_SOURCES
         plugin/start-menu-plugin.h plugin/start-menu-plugin.cpp
@@ -40,6 +54,8 @@ target_link_libraries(${PROJECT_NAME}
         Qt${QT_VERSION_MAJOR}::Quick
         Qt${QT_VERSION_MAJOR}::Widgets
         Qt${QT_VERSION_MAJOR}::DBus
+        KF5::WindowSystem
+        ukui-quick::platform
 )
 
 install(DIRECTORY "widget/" DESTINATION "/usr/share/ukui/widgets/org.ukui.menu.starter")
