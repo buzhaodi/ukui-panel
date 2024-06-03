@@ -61,45 +61,12 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
     qmlRegisterType<UkuiPanel::WidgetSortModel>("org.ukui.panel.impl", 1, 0, "WidgetSortModel");
     initIsland();
 
-    setFlags(flags() | Qt::WindowDoesNotAcceptFocus);
+    setColor(Qt::transparent);
+    setFlags(flags() | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | Qt::WindowDoesNotAcceptFocus);
+    rootContext()->setContextProperty("panel", this);
 
     m_windowProxy = new UkuiQuick::WindowProxy(this);
-    m_hideTimer = new QTimer(this);
-    m_hideTimer->setSingleShot(true);
-    m_hideTimer->setInterval(500);
-    connect(m_hideTimer, &QTimer::timeout, this, &Panel::performHide);
-
-    auto config = Panel::config();
-    QVariant value = config->getValue(QStringLiteral("lockPanel"));
-    if (!value.isValid()) {
-        value = false;
-        config->setValue(QStringLiteral("lockPanel"), value);
-    }
-    setLockPanel(value.toBool(), true);
-
-    value = config->getValue(QStringLiteral("panelAutoHide"));
-    if (!value.isValid()) {
-        value = false;
-        config->setValue(QStringLiteral("panelAutoHide"), value);
-    }
-    m_autoHide = value.toBool();
-
-    QTimer::singleShot(0, this, [&](){
-        if (m_autoHide) {
-            if (performHide()) {
-                return;
-            }
-        }
-        m_windowProxy->setPanelAutoHide(false);
-        show();
-        updateMask();
-    });
-
-    setColor(Qt::transparent);
-    setFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
     m_windowProxy->setWindowType(UkuiQuick::WindowType::Dock);
-    KWindowEffects::enableBlurBehind(this);
-    rootContext()->setContextProperty("panel", this);
 
     // contents
     setPanelScreen(screen);
@@ -109,20 +76,15 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
     initWidgets();
     loadActions();
 
-    connect(config, &UkuiQuick::Config::configChanged, this, [this, config] (const QString &key) {
-        if (key == QStringLiteral("position")) {
-            setPosition(UkuiQuick::Types::Pos(config->getValue(key).toInt()));
-        } else if (key == QStringLiteral("panelSize")) {
-            auto panelSize = config->getValue(key).value<int>();
-            setPanelSize(panelSize);
-        } else if (key == QStringLiteral("panelSizePolicy")) {
-            auto policy = config->getValue(key).value<GeneralConfigDefine::PanelSizePolicy>();
-            setPanelPolicy(policy);
-        } else if (key == QStringLiteral("panelAutoHide")) {
-            setAutoHide(config->getValue(key).toBool());
-        } else if (key == QStringLiteral("lockPanel")) {
-            setLockPanel(config->getValue(key).toBool());
-        }
+    // 加载任务栏设置
+    initPanelConfig();
+
+    // 用于执行隐藏的定时器
+    m_hideTimer = new QTimer(this);
+    m_hideTimer->setSingleShot(true);
+    m_hideTimer->setInterval(500);
+    connect(m_hideTimer, &QTimer::timeout, this, [this] {
+        setHidden(true);
     });
 
     connect(mainView()->config(), &UkuiQuick::Config::configChanged, this, [this] (const QString &key) {
@@ -189,6 +151,42 @@ void Panel::onScreenGeometryChanged(const QRect &geometry)
 {
     Q_UNUSED(geometry)
     updateGeometry();
+}
+
+void Panel::initPanelConfig()
+{
+    auto config = Panel::config();
+    QVariant value = config->getValue(QStringLiteral("lockPanel"));
+    if (!value.isValid()) {
+        value = false;
+        config->setValue(QStringLiteral("lockPanel"), value);
+    }
+    setLockPanel(value.toBool(), true);
+
+    value = config->getValue(QStringLiteral("panelAutoHide"));
+    if (!value.isValid()) {
+        value = false;
+        config->setValue(QStringLiteral("panelAutoHide"), value);
+    }
+    // 初始化为不自动隐藏
+    setAutoHide(false);
+    setAutoHide(value.toBool());
+
+    connect(config, &UkuiQuick::Config::configChanged, this, [this, config] (const QString &key) {
+        if (key == QStringLiteral("position")) {
+            setPosition(UkuiQuick::Types::Pos(config->getValue(key).toInt()));
+        } else if (key == QStringLiteral("panelSize")) {
+            auto panelSize = config->getValue(key).value<int>();
+            setPanelSize(panelSize);
+        } else if (key == QStringLiteral("panelSizePolicy")) {
+            auto policy = config->getValue(key).value<GeneralConfigDefine::PanelSizePolicy>();
+            setPanelPolicy(policy);
+        } else if (key == QStringLiteral("panelAutoHide")) {
+            setAutoHide(config->getValue(key).toBool());
+        } else if (key == QStringLiteral("lockPanel")) {
+            setLockPanel(config->getValue(key).toBool());
+        }
+    });
 }
 
 void Panel::initConfig()
@@ -403,106 +401,71 @@ void Panel::initWidgets()
 void Panel::updateGeometry()
 {
     refreshRect();
-    if(mainView()->geometry().width() == 0 || mainView()->geometry().height() == 0) {
-        return;
-    }
-    m_windowProxy->setGeometry(mainView()->geometry());
     updateMask();
+    resetWorkArea(!m_autoHide);
 }
 
 void Panel::refreshRect()
 {
     int panelSize = m_panelSize;
     auto container = Panel::mainView();
+    const auto margin = container->margin();
+
     // panelRect 为实际占用的区域，包括外边距（margin）
     QRect screenGeometry = container->screen()->geometry(), panelRect;
+    UnavailableArea unavailableArea;
+
     switch (container->position()) {
         default:
         case UkuiQuick::Types::Pos::Bottom:
-            panelSize += (container->margin()->top() + container->margin()->bottom());
+            panelSize += (margin->top() + margin->bottom());
             panelRect = screenGeometry.adjusted(0, screenGeometry.height() - panelSize, 0, 0);
 
-            container->setGeometry({panelRect.x() + container->margin()->left(),
-                                      panelRect.y() + container->margin()->top(),
-                                      panelRect.width() - container->margin()->right() -
-                                      container->margin()->left(),
-                                      m_panelSize
-                                     });
-            if (!m_autoHide) {
-                KWindowSystem::setExtendedStrut(winId(),
-                        /* Left   */  0, 0, 0,
-                        /* Right  */  0, 0, 0,
-                        /* Top    */  0, 0, 0,
-                        /* Bottom */  panelRect.height(), panelRect.left(), panelRect.right()
-                );
-            }
+            unavailableArea.bottomWidth = panelRect.height();
+            unavailableArea.bottomStart = panelRect.left();
+            unavailableArea.bottomEnd   = panelRect.right();
 
             m_windowProxy->slideWindow(UkuiQuick::WindowProxy::BottomEdge);
             break;
         case UkuiQuick::Types::Pos::Left:
-            panelSize += (container->margin()->left() + container->margin()->right());
+            panelSize += (margin->left() + margin->right());
             panelRect = screenGeometry.adjusted(0, 0, panelSize - screenGeometry.width(), 0);
 
-            container->setGeometry({panelRect.x() + container->margin()->left(),
-                                      panelRect.y() + container->margin()->top(),
-                                      m_panelSize,
-                                      panelRect.height() - container->margin()->top() -
-                                      container->margin()->bottom()
-                                     });
-            if (!m_autoHide) {
-                KWindowSystem::setExtendedStrut(winId(),
-                        /* Left   */  panelRect.width(), panelRect.top(), panelRect.bottom(),
-                        /* Right  */  0, 0, 0,
-                        /* Top    */  0, 0, 0,
-                        /* Bottom */  0, 0, 0
-                );
-            }
+            unavailableArea.leftWidth = panelRect.width();
+            unavailableArea.leftStart = panelRect.top();
+            unavailableArea.leftEnd   = panelRect.bottom();
 
             m_windowProxy->slideWindow(UkuiQuick::WindowProxy::LeftEdge);
             break;
         case UkuiQuick::Types::Pos::Top:
-            panelSize += (container->margin()->top() + container->margin()->bottom());
+            panelSize += (margin->top() + margin->bottom());
             panelRect = screenGeometry.adjusted(0, 0, 0, panelSize - screenGeometry.height());
 
-            container->setGeometry({panelRect.x() + container->margin()->left(),
-                                      panelRect.y() + container->margin()->top(),
-                                      panelRect.width() - container->margin()->right() -
-                                      container->margin()->left(),
-                                      m_panelSize
-                                     });
-            if (!m_autoHide) {
-                KWindowSystem::setExtendedStrut(winId(),
-                        /* Left   */  0, 0, 0,
-                        /* Right  */  0, 0, 0,
-                        /* Top    */  panelRect.height(), panelRect.left(), panelRect.right(),
-                        /* Bottom */  0, 0, 0
-                );
-            }
+            unavailableArea.topWidth = panelRect.height();
+            unavailableArea.topStart = panelRect.left();
+            unavailableArea.topEnd   = panelRect.right();
 
             m_windowProxy->slideWindow(UkuiQuick::WindowProxy::TopEdge);
             break;
         case UkuiQuick::Types::Pos::Right:
-            panelSize += (container->margin()->left() + container->margin()->right());
+            panelSize += (margin->left() + margin->right());
             panelRect = screenGeometry.adjusted(screenGeometry.width() - panelSize, 0, 0, 0);
 
-            container->setGeometry({panelRect.x() + container->margin()->left(),
-                                      panelRect.y() + container->margin()->top(),
-                                      m_panelSize,
-                                      panelRect.height() - container->margin()->top() -
-                                      container->margin()->bottom()
-                                     });
-            if (!m_autoHide) {
-                KWindowSystem::setExtendedStrut(winId(),
-                        /* Left   */  0, 0, 0,
-                        /* Right  */  panelRect.width(), panelRect.top(), panelRect.bottom(),
-                        /* Top    */  0, 0, 0,
-                        /* Bottom */  0, 0, 0
-                );
-            }
+            unavailableArea.rightWidth = panelRect.width();
+            unavailableArea.rightStart = panelRect.top();
+            unavailableArea.rightEnd   = panelRect.bottom();
 
             m_windowProxy->slideWindow(UkuiQuick::WindowProxy::RightEdge);
             break;
     }
+
+    QRect rect = panelRect.adjusted(margin->left(), margin->top(), -margin->right(), -margin->bottom());
+    container->setGeometry(rect);
+
+    // TODO: 使用WindowProxy2
+    m_windowProxy->setGeometry(panelRect);
+
+    m_unavailableArea = unavailableArea;
 }
 
 void Panel::setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy)
@@ -724,6 +687,36 @@ void Panel::updatePositionAction()
     m_positionAction->setEnabled(!m_lockPanel);
 }
 
+void Panel::resetWorkArea(bool cut)
+{
+    if (cut) {
+        // 为窗管添加不可显示区域
+        KWindowSystem::setExtendedStrut(winId(),
+                                        m_unavailableArea.leftWidth, m_unavailableArea.leftStart, m_unavailableArea.leftEnd,
+                                        m_unavailableArea.rightWidth, m_unavailableArea.rightStart, m_unavailableArea.rightEnd,
+                                        m_unavailableArea.topWidth, m_unavailableArea.topStart, m_unavailableArea.topEnd,
+                                        m_unavailableArea.bottomWidth, m_unavailableArea.bottomStart, m_unavailableArea.bottomEnd
+        );
+
+        m_windowProxy->setPanelAutoHide(false);
+    } else {
+        // 为窗管移除不可显示区域
+        KWindowSystem::setExtendedStrut(winId(), 0, 0, 0, 0, 0, 0,
+                                        0, 0, 0, 0, 0, 0
+        );
+
+        m_windowProxy->setPanelAutoHide(true);
+    }
+}
+
+/**
+ * 设置panel是否自动隐藏
+ * 如果自动隐藏，那么需要向窗管归还可用区域
+ * 将任务栏调整为屏幕边缘的一个小条
+ * 并且将内容隐藏
+ *
+ * @param autoHide
+ */
 void Panel::setAutoHide(bool autoHide)
 {
     if (m_autoHide == autoHide) {
@@ -731,18 +724,10 @@ void Panel::setAutoHide(bool autoHide)
     }
 
     m_autoHide = autoHide;
-    if (m_autoHide) {
-        KWindowSystem::setExtendedStrut(winId(),
-                                        0, 0, 0,
-                                        0, 0, 0,
-                                        0, 0, 0,
-                                        0, 0, 0
-        );
-        performHide();
-    } else {
-        refreshRect();
-        performShow();
-    }
+
+    activeHideTimer(false);
+    setHidden(m_autoHide);
+    resetWorkArea(!m_autoHide);
 
     if (m_autoHideAction) {
         m_autoHideAction->setChecked(m_autoHide);
@@ -757,58 +742,23 @@ bool Panel::event(QEvent *e)
 {
     switch (e->type()) {
         case QEvent::Leave: {
-            if (m_autoHide && !m_isHidden) {
-                m_hideTimer->start();
+            if (m_autoHide && !m_isHidden && !mainView()->active()) {
+                activeHideTimer();
             }
-            return QQuickWindow::event(e);
+            break;
         }
         case QEvent::Enter: {
             if (m_autoHide) {
-                if (m_hideTimer->isActive()) {
-                    m_hideTimer->stop();
-                }
-                if (m_isHidden) {
-                    performShow();
-                }
+                activeHideTimer(false);
+                setHidden(false);
             }
+            break;
         }
         default:
-            return QQuickWindow::event(e);
-
+            break;
     }
-}
 
-bool Panel::performHide()
-{
-    if (m_autoHide && !mainView()->active()) {
-        if (UkuiQuick::WindowProxy::isWayland()) {
-            m_windowProxy->setPanelAutoHide(true);
-        }
-        hide();
-        KWindowEffects::enableBlurBehind(this, false);
-        this->rootItem()->setVisible(false);
-        m_isHidden = true;
-        updateMask();
-        show();
-        return true;
-    }
-    return false;
-}
-
-void Panel::performShow()
-{
-    if (m_isHidden || !m_autoHide) {
-        if (UkuiQuick::WindowProxy::isWayland() && !m_autoHide) {
-            m_windowProxy->setPanelAutoHide(false);
-        }
-        hide();
-        KWindowEffects::enableBlurBehind(this);
-        this->rootItem()->setVisible(true);
-        setMask(QRegion(0, 0, geometry().width(), geometry().height()));
-    }
-    show();
-    m_isHidden = false;
-    updateMask();
+    return QQuickWindow::event(e);
 }
 
 void Panel::customPanelSize(bool isAdd)
@@ -882,12 +832,11 @@ bool Panel::lockPanel() const
 void Panel::onContainerActiveChanged()
 {
     if (mainView()->active()) {
-        if (m_isHidden) {
-            performShow();
-        }
+        activeHideTimer(false);
+        setHidden(false);
     } else {
         if (m_autoHide && !geometry().contains(QCursor::pos())) {
-            m_hideTimer->start();
+            activeHideTimer();
         }
     }
 }
@@ -913,10 +862,62 @@ void Panel::updateMask()
             default:
                 break;
         }
+
+        KWindowEffects::enableBlurBehind(this, false);
+
     } else {
-        mask = QRegion();
+        // TODO: region圆角
+        auto blurRegion = QRegion(QRect{QPoint{mainView()->margin()->left(), mainView()->margin()->top()}, mainView()->geometry().size()});
+        KWindowEffects::enableBlurBehind(this, true, blurRegion);
     }
+
     setMask(mask);
+}
+
+/**
+ * 进入隐藏状态，并在过程中执行过渡动画
+ * 隐藏状态是指任务栏内容不可见，并在屏幕边缘保留有一个小小的条状区域用于接受鼠标事件，动态激活界面
+ *
+    基本逻辑分为以下两个部分
+    if (hidden) {
+         执行动画（由）
+         关闭毛玻璃
+         隐藏内容
+         显示小条
+    } else {
+         开启毛玻璃
+         显示内容
+         执行显示动画
+    }
+ *
+ * @param hidden
+ */
+void Panel::setHidden(bool hidden)
+{
+    auto panelContent = rootItem();
+    if (!panelContent || m_isHidden == hidden) {
+        return;
+    }
+
+    m_isHidden = hidden;
+
+    hide();
+    panelContent->setVisible(!m_isHidden);
+    updateMask();
+    show();
+}
+
+void Panel::activeHideTimer(bool active)
+{
+    if (!m_hideTimer) {
+        return;
+    }
+
+    if (active) {
+        m_hideTimer->start();
+    } else {
+        m_hideTimer->stop();
+    }
 }
 
 } // UkuiPanel
