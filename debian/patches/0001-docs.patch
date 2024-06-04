@@ -1,0 +1,2713 @@
+From: hewenfei <hewenfei@kylinos.cn>
+Date: Tue, 4 Jun 2024 20:48:42 +0800
+Subject: =?utf-8?b?ZG9jczog5pu05paw57+76K+R5paH5Lu2?=
+
+---
+ panel/CMakeLists.txt                               |  2 +-
+ panel/translations/panel_bo_CN.ts                  | 67 +++++++++++++++
+ panel/translations/panel_de.ts                     | 67 +++++++++++++++
+ panel/translations/panel_es.ts                     | 67 +++++++++++++++
+ panel/translations/panel_fr.ts                     | 67 +++++++++++++++
+ panel/translations/panel_kk.ts                     | 67 +++++++++++++++
+ panel/translations/panel_ky.ts                     | 67 +++++++++++++++
+ panel/translations/panel_mn.ts                     | 67 +++++++++++++++
+ panel/translations/panel_ug.ts                     | 67 +++++++++++++++
+ panel/translations/panel_zh_HK.ts                  | 67 +++++++++++++++
+ .../i18n/org.ukui.menu.starter_bo_CN.ts            | 94 ++++++++++++++++++++++
+ .../i18n/org.ukui.menu.starter_de.ts               | 94 ++++++++++++++++++++++
+ .../i18n/org.ukui.menu.starter_es.ts               | 94 ++++++++++++++++++++++
+ .../i18n/org.ukui.menu.starter_fr.ts               | 94 ++++++++++++++++++++++
+ .../i18n/org.ukui.menu.starter_kk.ts               | 94 ++++++++++++++++++++++
+ .../i18n/org.ukui.menu.starter_ky.ts               | 94 ++++++++++++++++++++++
+ .../i18n/org.ukui.menu.starter_mn.ts               | 94 ++++++++++++++++++++++
+ .../i18n/org.ukui.menu.starter_ug.ts               | 94 ++++++++++++++++++++++
+ .../i18n/org.ukui.menu.starter_zh_HK.ts            | 94 ++++++++++++++++++++++
+ .../i18n/org.ukui.panel.calendar_bo_CN.ts          | 34 ++++++++
+ .../i18n/org.ukui.panel.calendar_de.ts             | 34 ++++++++
+ .../i18n/org.ukui.panel.calendar_es.ts             | 34 ++++++++
+ .../i18n/org.ukui.panel.calendar_fr.ts             | 34 ++++++++
+ .../i18n/org.ukui.panel.calendar_kk.ts             | 34 ++++++++
+ .../i18n/org.ukui.panel.calendar_ky.ts             | 34 ++++++++
+ .../i18n/org.ukui.panel.calendar_mn.ts             | 34 ++++++++
+ .../i18n/org.ukui.panel.calendar_ug.ts             | 34 ++++++++
+ .../i18n/org.ukui.panel.calendar_zh_HK.ts          | 34 ++++++++
+ widgets/ukui-panel-search/CMakeLists.txt           |  2 +-
+ .../translations/org.ukui.panel.search_bo_CN.ts    | 15 ++++
+ .../translations/org.ukui.panel.search_de.ts       | 15 ++++
+ .../translations/org.ukui.panel.search_es.ts       | 15 ++++
+ .../translations/org.ukui.panel.search_fr.ts       | 15 ++++
+ .../translations/org.ukui.panel.search_kk.ts       | 15 ++++
+ .../translations/org.ukui.panel.search_ky.ts       | 15 ++++
+ .../translations/org.ukui.panel.search_mn.ts       | 15 ++++
+ .../translations/org.ukui.panel.search_ug.ts       | 15 ++++
+ .../translations/org.ukui.panel.search_zh_HK.ts    | 15 ++++
+ widgets/ukui-task-manager/CMakeLists.txt           |  2 +-
+ .../libukui-task-manager_bo_CN.ts                  | 46 +++++++++++
+ .../ukui-task-manager/libukui-task-manager_de.ts   | 46 +++++++++++
+ .../ukui-task-manager/libukui-task-manager_es.ts   | 46 +++++++++++
+ .../ukui-task-manager/libukui-task-manager_fr.ts   | 46 +++++++++++
+ .../ukui-task-manager/libukui-task-manager_kk.ts   | 46 +++++++++++
+ .../ukui-task-manager/libukui-task-manager_ky.ts   | 46 +++++++++++
+ .../ukui-task-manager/libukui-task-manager_mn.ts   | 46 +++++++++++
+ .../ukui-task-manager/libukui-task-manager_ug.ts   | 46 +++++++++++
+ .../libukui-task-manager_zh_HK.ts                  | 46 +++++++++++
+ 48 files changed, 2307 insertions(+), 3 deletions(-)
+ create mode 100644 panel/translations/panel_bo_CN.ts
+ create mode 100644 panel/translations/panel_de.ts
+ create mode 100644 panel/translations/panel_es.ts
+ create mode 100644 panel/translations/panel_fr.ts
+ create mode 100644 panel/translations/panel_kk.ts
+ create mode 100644 panel/translations/panel_ky.ts
+ create mode 100644 panel/translations/panel_mn.ts
+ create mode 100644 panel/translations/panel_ug.ts
+ create mode 100644 panel/translations/panel_zh_HK.ts
+ create mode 100644 widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_bo_CN.ts
+ create mode 100644 widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_de.ts
+ create mode 100644 widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_es.ts
+ create mode 100644 widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_fr.ts
+ create mode 100644 widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_kk.ts
+ create mode 100644 widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_ky.ts
+ create mode 100644 widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_mn.ts
+ create mode 100644 widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_ug.ts
+ create mode 100644 widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_zh_HK.ts
+ create mode 100644 widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_bo_CN.ts
+ create mode 100644 widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_de.ts
+ create mode 100644 widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_es.ts
+ create mode 100644 widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_fr.ts
+ create mode 100644 widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_kk.ts
+ create mode 100644 widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_ky.ts
+ create mode 100644 widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_mn.ts
+ create mode 100644 widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_ug.ts
+ create mode 100644 widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_zh_HK.ts
+ create mode 100644 widgets/ukui-panel-search/translations/org.ukui.panel.search_bo_CN.ts
+ create mode 100644 widgets/ukui-panel-search/translations/org.ukui.panel.search_de.ts
+ create mode 100644 widgets/ukui-panel-search/translations/org.ukui.panel.search_es.ts
+ create mode 100644 widgets/ukui-panel-search/translations/org.ukui.panel.search_fr.ts
+ create mode 100644 widgets/ukui-panel-search/translations/org.ukui.panel.search_kk.ts
+ create mode 100644 widgets/ukui-panel-search/translations/org.ukui.panel.search_ky.ts
+ create mode 100644 widgets/ukui-panel-search/translations/org.ukui.panel.search_mn.ts
+ create mode 100644 widgets/ukui-panel-search/translations/org.ukui.panel.search_ug.ts
+ create mode 100644 widgets/ukui-panel-search/translations/org.ukui.panel.search_zh_HK.ts
+ create mode 100644 widgets/ukui-task-manager/libukui-task-manager_bo_CN.ts
+ create mode 100644 widgets/ukui-task-manager/libukui-task-manager_de.ts
+ create mode 100644 widgets/ukui-task-manager/libukui-task-manager_es.ts
+ create mode 100644 widgets/ukui-task-manager/libukui-task-manager_fr.ts
+ create mode 100644 widgets/ukui-task-manager/libukui-task-manager_kk.ts
+ create mode 100644 widgets/ukui-task-manager/libukui-task-manager_ky.ts
+ create mode 100644 widgets/ukui-task-manager/libukui-task-manager_mn.ts
+ create mode 100644 widgets/ukui-task-manager/libukui-task-manager_ug.ts
+ create mode 100644 widgets/ukui-task-manager/libukui-task-manager_zh_HK.ts
+
+diff --git a/panel/CMakeLists.txt b/panel/CMakeLists.txt
+index 8e52d84..3f385b8 100644
+--- a/panel/CMakeLists.txt
++++ b/panel/CMakeLists.txt
+@@ -23,7 +23,7 @@ include_directories(3rd-parties/qtsingleapplication/src)
+ include_directories(src)
+ include_directories(src/view)
+ 
+-set(TS_FILES translations/panel_zh_CN.ts)
++file(GLOB TS_FILES translations/*.ts)
+ set(QRC_FILES qml/qml.qrc)
+ 
+ set(UKUI_PANEL_EXTERNAL_LIBS "")
+diff --git a/panel/translations/panel_bo_CN.ts b/panel/translations/panel_bo_CN.ts
+new file mode 100644
+index 0000000..5f3a637
+--- /dev/null
++++ b/panel/translations/panel_bo_CN.ts
+@@ -0,0 +1,67 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="bo_CN">
++<context>
++    <name>UkuiPanel::Panel</name>
++    <message>
++        <source>Show Desktop</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>System Monitor</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Auto Hide</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Setting</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Size</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Large</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Medium</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Small</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Custom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Position</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Top</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Bottom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Left</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Right</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Lock Panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/panel/translations/panel_de.ts b/panel/translations/panel_de.ts
+new file mode 100644
+index 0000000..6de69e9
+--- /dev/null
++++ b/panel/translations/panel_de.ts
+@@ -0,0 +1,67 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="de">
++<context>
++    <name>UkuiPanel::Panel</name>
++    <message>
++        <source>Show Desktop</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>System Monitor</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Auto Hide</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Setting</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Size</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Large</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Medium</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Small</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Custom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Position</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Top</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Bottom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Left</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Right</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Lock Panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/panel/translations/panel_es.ts b/panel/translations/panel_es.ts
+new file mode 100644
+index 0000000..5349776
+--- /dev/null
++++ b/panel/translations/panel_es.ts
+@@ -0,0 +1,67 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="es">
++<context>
++    <name>UkuiPanel::Panel</name>
++    <message>
++        <source>Show Desktop</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>System Monitor</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Auto Hide</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Setting</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Size</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Large</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Medium</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Small</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Custom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Position</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Top</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Bottom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Left</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Right</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Lock Panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/panel/translations/panel_fr.ts b/panel/translations/panel_fr.ts
+new file mode 100644
+index 0000000..05b8f84
+--- /dev/null
++++ b/panel/translations/panel_fr.ts
+@@ -0,0 +1,67 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="fr">
++<context>
++    <name>UkuiPanel::Panel</name>
++    <message>
++        <source>Show Desktop</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>System Monitor</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Auto Hide</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Setting</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Size</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Large</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Medium</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Small</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Custom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Position</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Top</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Bottom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Left</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Right</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Lock Panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/panel/translations/panel_kk.ts b/panel/translations/panel_kk.ts
+new file mode 100644
+index 0000000..1a14cb6
+--- /dev/null
++++ b/panel/translations/panel_kk.ts
+@@ -0,0 +1,67 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="kk">
++<context>
++    <name>UkuiPanel::Panel</name>
++    <message>
++        <source>Show Desktop</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>System Monitor</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Auto Hide</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Setting</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Size</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Large</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Medium</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Small</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Custom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Position</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Top</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Bottom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Left</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Right</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Lock Panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/panel/translations/panel_ky.ts b/panel/translations/panel_ky.ts
+new file mode 100644
+index 0000000..593374a
+--- /dev/null
++++ b/panel/translations/panel_ky.ts
+@@ -0,0 +1,67 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="ky">
++<context>
++    <name>UkuiPanel::Panel</name>
++    <message>
++        <source>Show Desktop</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>System Monitor</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Auto Hide</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Setting</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Size</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Large</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Medium</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Small</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Custom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Position</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Top</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Bottom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Left</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Right</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Lock Panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/panel/translations/panel_mn.ts b/panel/translations/panel_mn.ts
+new file mode 100644
+index 0000000..cee561d
+--- /dev/null
++++ b/panel/translations/panel_mn.ts
+@@ -0,0 +1,67 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="mn">
++<context>
++    <name>UkuiPanel::Panel</name>
++    <message>
++        <source>Show Desktop</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>System Monitor</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Auto Hide</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Setting</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Size</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Large</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Medium</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Small</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Custom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Position</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Top</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Bottom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Left</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Right</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Lock Panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/panel/translations/panel_ug.ts b/panel/translations/panel_ug.ts
+new file mode 100644
+index 0000000..781b71b
+--- /dev/null
++++ b/panel/translations/panel_ug.ts
+@@ -0,0 +1,67 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="ug">
++<context>
++    <name>UkuiPanel::Panel</name>
++    <message>
++        <source>Show Desktop</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>System Monitor</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Auto Hide</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Setting</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Size</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Large</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Medium</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Small</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Custom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Position</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Top</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Bottom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Left</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Right</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Lock Panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/panel/translations/panel_zh_HK.ts b/panel/translations/panel_zh_HK.ts
+new file mode 100644
+index 0000000..bbddce0
+--- /dev/null
++++ b/panel/translations/panel_zh_HK.ts
+@@ -0,0 +1,67 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="zh_HK">
++<context>
++    <name>UkuiPanel::Panel</name>
++    <message>
++        <source>Show Desktop</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>System Monitor</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Auto Hide</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Setting</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Size</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Large</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Medium</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Small</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Custom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Position</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Top</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Bottom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Left</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Right</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Lock Panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_bo_CN.ts b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_bo_CN.ts
+new file mode 100644
+index 0000000..9511389
+--- /dev/null
++++ b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_bo_CN.ts
+@@ -0,0 +1,94 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="bo_CN">
++<context>
++    <name>StartMenuButton</name>
++    <message>
++        <source>Lock Screen</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Switch User</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Log Out</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Suspend</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Hibernate</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Reboot</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Time Shutdown</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Off</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>main</name>
++    <message>
++        <source>Start Menu</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Manager</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>About This Computer</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Network Settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>System Monitor</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Control Center</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>File Manager</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Search</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Open Terminal</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Switch User or Log Out</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Options</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Show Desktop</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>All Applications</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_de.ts b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_de.ts
+new file mode 100644
+index 0000000..c67da1d
+--- /dev/null
++++ b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_de.ts
+@@ -0,0 +1,94 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="de">
++<context>
++    <name>StartMenuButton</name>
++    <message>
++        <source>Lock Screen</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Switch User</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Log Out</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Suspend</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Hibernate</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Reboot</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Time Shutdown</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Off</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>main</name>
++    <message>
++        <source>Start Menu</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Manager</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>About This Computer</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Network Settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>System Monitor</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Control Center</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>File Manager</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Search</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Open Terminal</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Switch User or Log Out</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Options</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Show Desktop</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>All Applications</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_es.ts b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_es.ts
+new file mode 100644
+index 0000000..df8212b
+--- /dev/null
++++ b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_es.ts
+@@ -0,0 +1,94 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="es">
++<context>
++    <name>StartMenuButton</name>
++    <message>
++        <source>Lock Screen</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Switch User</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Log Out</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Suspend</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Hibernate</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Reboot</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Time Shutdown</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Off</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>main</name>
++    <message>
++        <source>Start Menu</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Manager</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>About This Computer</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Network Settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>System Monitor</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Control Center</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>File Manager</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Search</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Open Terminal</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Switch User or Log Out</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Options</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Show Desktop</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>All Applications</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_fr.ts b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_fr.ts
+new file mode 100644
+index 0000000..9cf31e0
+--- /dev/null
++++ b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_fr.ts
+@@ -0,0 +1,94 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="fr">
++<context>
++    <name>StartMenuButton</name>
++    <message>
++        <source>Lock Screen</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Switch User</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Log Out</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Suspend</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Hibernate</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Reboot</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Time Shutdown</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Off</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>main</name>
++    <message>
++        <source>Start Menu</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Manager</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>About This Computer</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Network Settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>System Monitor</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Control Center</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>File Manager</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Search</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Open Terminal</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Switch User or Log Out</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Options</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Show Desktop</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>All Applications</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_kk.ts b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_kk.ts
+new file mode 100644
+index 0000000..5dd9c5b
+--- /dev/null
++++ b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_kk.ts
+@@ -0,0 +1,94 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="kk">
++<context>
++    <name>StartMenuButton</name>
++    <message>
++        <source>Lock Screen</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Switch User</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Log Out</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Suspend</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Hibernate</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Reboot</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Time Shutdown</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Off</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>main</name>
++    <message>
++        <source>Start Menu</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Manager</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>About This Computer</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Network Settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>System Monitor</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Control Center</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>File Manager</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Search</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Open Terminal</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Switch User or Log Out</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Options</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Show Desktop</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>All Applications</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_ky.ts b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_ky.ts
+new file mode 100644
+index 0000000..781327e
+--- /dev/null
++++ b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_ky.ts
+@@ -0,0 +1,94 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="ky">
++<context>
++    <name>StartMenuButton</name>
++    <message>
++        <source>Lock Screen</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Switch User</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Log Out</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Suspend</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Hibernate</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Reboot</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Time Shutdown</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Off</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>main</name>
++    <message>
++        <source>Start Menu</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Manager</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>About This Computer</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Network Settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>System Monitor</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Control Center</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>File Manager</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Search</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Open Terminal</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Switch User or Log Out</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Options</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Show Desktop</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>All Applications</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_mn.ts b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_mn.ts
+new file mode 100644
+index 0000000..46d58c6
+--- /dev/null
++++ b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_mn.ts
+@@ -0,0 +1,94 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="mn">
++<context>
++    <name>StartMenuButton</name>
++    <message>
++        <source>Lock Screen</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Switch User</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Log Out</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Suspend</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Hibernate</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Reboot</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Time Shutdown</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Off</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>main</name>
++    <message>
++        <source>Start Menu</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Manager</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>About This Computer</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Network Settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>System Monitor</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Control Center</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>File Manager</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Search</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Open Terminal</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Switch User or Log Out</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Options</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Show Desktop</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>All Applications</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_ug.ts b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_ug.ts
+new file mode 100644
+index 0000000..bc2c115
+--- /dev/null
++++ b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_ug.ts
+@@ -0,0 +1,94 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="ug">
++<context>
++    <name>StartMenuButton</name>
++    <message>
++        <source>Lock Screen</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Switch User</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Log Out</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Suspend</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Hibernate</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Reboot</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Time Shutdown</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Off</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>main</name>
++    <message>
++        <source>Start Menu</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Manager</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>About This Computer</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Network Settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>System Monitor</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Control Center</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>File Manager</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Search</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Open Terminal</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Switch User or Log Out</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Options</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Show Desktop</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>All Applications</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_zh_HK.ts b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_zh_HK.ts
+new file mode 100644
+index 0000000..783a0cc
+--- /dev/null
++++ b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_zh_HK.ts
+@@ -0,0 +1,94 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="zh_HK">
++<context>
++    <name>StartMenuButton</name>
++    <message>
++        <source>Lock Screen</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Switch User</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Log Out</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Suspend</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Hibernate</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Reboot</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Time Shutdown</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Off</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>main</name>
++    <message>
++        <source>Start Menu</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Manager</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>About This Computer</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Network Settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>System Monitor</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Control Center</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>File Manager</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Search</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Open Terminal</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Switch User or Log Out</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power Options</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Show Desktop</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>All Applications</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_bo_CN.ts b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_bo_CN.ts
+new file mode 100644
+index 0000000..35c36ac
+--- /dev/null
++++ b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_bo_CN.ts
+@@ -0,0 +1,34 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="bo_CN">
++<context>
++    <name>Calendar</name>
++    <message>
++        <source> notification</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source> notifications</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Notification center</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>main</name>
++    <message>
++        <source>Time and Date Setting</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Open</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Set up notification center</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_de.ts b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_de.ts
+new file mode 100644
+index 0000000..e77d2c3
+--- /dev/null
++++ b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_de.ts
+@@ -0,0 +1,34 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="de">
++<context>
++    <name>Calendar</name>
++    <message>
++        <source> notification</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source> notifications</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Notification center</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>main</name>
++    <message>
++        <source>Time and Date Setting</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Open</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Set up notification center</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_es.ts b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_es.ts
+new file mode 100644
+index 0000000..5205f22
+--- /dev/null
++++ b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_es.ts
+@@ -0,0 +1,34 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="es">
++<context>
++    <name>Calendar</name>
++    <message>
++        <source> notification</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source> notifications</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Notification center</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>main</name>
++    <message>
++        <source>Time and Date Setting</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Open</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Set up notification center</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_fr.ts b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_fr.ts
+new file mode 100644
+index 0000000..296b00c
+--- /dev/null
++++ b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_fr.ts
+@@ -0,0 +1,34 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="fr">
++<context>
++    <name>Calendar</name>
++    <message>
++        <source> notification</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source> notifications</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Notification center</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>main</name>
++    <message>
++        <source>Time and Date Setting</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Open</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Set up notification center</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_kk.ts b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_kk.ts
+new file mode 100644
+index 0000000..f280ad7
+--- /dev/null
++++ b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_kk.ts
+@@ -0,0 +1,34 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="kk">
++<context>
++    <name>Calendar</name>
++    <message>
++        <source> notification</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source> notifications</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Notification center</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>main</name>
++    <message>
++        <source>Time and Date Setting</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Open</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Set up notification center</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_ky.ts b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_ky.ts
+new file mode 100644
+index 0000000..9134104
+--- /dev/null
++++ b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_ky.ts
+@@ -0,0 +1,34 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="ky">
++<context>
++    <name>Calendar</name>
++    <message>
++        <source> notification</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source> notifications</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Notification center</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>main</name>
++    <message>
++        <source>Time and Date Setting</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Open</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Set up notification center</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_mn.ts b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_mn.ts
+new file mode 100644
+index 0000000..963b6ec
+--- /dev/null
++++ b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_mn.ts
+@@ -0,0 +1,34 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="mn">
++<context>
++    <name>Calendar</name>
++    <message>
++        <source> notification</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source> notifications</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Notification center</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>main</name>
++    <message>
++        <source>Time and Date Setting</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Open</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Set up notification center</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_ug.ts b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_ug.ts
+new file mode 100644
+index 0000000..8243f3f
+--- /dev/null
++++ b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_ug.ts
+@@ -0,0 +1,34 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="ug">
++<context>
++    <name>Calendar</name>
++    <message>
++        <source> notification</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source> notifications</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Notification center</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>main</name>
++    <message>
++        <source>Time and Date Setting</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Open</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Set up notification center</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_zh_HK.ts b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_zh_HK.ts
+new file mode 100644
+index 0000000..bc52e61
+--- /dev/null
++++ b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_zh_HK.ts
+@@ -0,0 +1,34 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="zh_HK">
++<context>
++    <name>Calendar</name>
++    <message>
++        <source> notification</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source> notifications</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Notification center</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>main</name>
++    <message>
++        <source>Time and Date Setting</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Open</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Set up notification center</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-panel-search/CMakeLists.txt b/widgets/ukui-panel-search/CMakeLists.txt
+index 9e8677d..ccfd99f 100644
+--- a/widgets/ukui-panel-search/CMakeLists.txt
++++ b/widgets/ukui-panel-search/CMakeLists.txt
+@@ -20,7 +20,7 @@ set(PROJECT_SOURCES
+         plugin/search-plugin.cpp
+         plugin/search-button.cpp
+ )
+-set(TS_FILES translations/org.ukui.panel.search_zh_CN.ts)
++file(GLOB TS_FILES translations/*.ts)
+ set(SEARCH_WIDGET_DIR "/usr/share/ukui/widgets/org.ukui.panel.search")
+ set(TRANSLATION_FILE_DIR "${SEARCH_WIDGET_DIR}/translations")
+ add_compile_definitions(TRANSLATION_FILE_DIR="${TRANSLATION_FILE_DIR}"
+diff --git a/widgets/ukui-panel-search/translations/org.ukui.panel.search_bo_CN.ts b/widgets/ukui-panel-search/translations/org.ukui.panel.search_bo_CN.ts
+new file mode 100644
+index 0000000..60a8ba8
+--- /dev/null
++++ b/widgets/ukui-panel-search/translations/org.ukui.panel.search_bo_CN.ts
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="bo_CN">
++<context>
++    <name>main</name>
++    <message>
++        <source>Search</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Search settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-panel-search/translations/org.ukui.panel.search_de.ts b/widgets/ukui-panel-search/translations/org.ukui.panel.search_de.ts
+new file mode 100644
+index 0000000..30a6041
+--- /dev/null
++++ b/widgets/ukui-panel-search/translations/org.ukui.panel.search_de.ts
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="de">
++<context>
++    <name>main</name>
++    <message>
++        <source>Search</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Search settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-panel-search/translations/org.ukui.panel.search_es.ts b/widgets/ukui-panel-search/translations/org.ukui.panel.search_es.ts
+new file mode 100644
+index 0000000..e9d6ba8
+--- /dev/null
++++ b/widgets/ukui-panel-search/translations/org.ukui.panel.search_es.ts
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="es">
++<context>
++    <name>main</name>
++    <message>
++        <source>Search</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Search settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-panel-search/translations/org.ukui.panel.search_fr.ts b/widgets/ukui-panel-search/translations/org.ukui.panel.search_fr.ts
+new file mode 100644
+index 0000000..9d85ba6
+--- /dev/null
++++ b/widgets/ukui-panel-search/translations/org.ukui.panel.search_fr.ts
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="fr">
++<context>
++    <name>main</name>
++    <message>
++        <source>Search</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Search settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-panel-search/translations/org.ukui.panel.search_kk.ts b/widgets/ukui-panel-search/translations/org.ukui.panel.search_kk.ts
+new file mode 100644
+index 0000000..5b83f7e
+--- /dev/null
++++ b/widgets/ukui-panel-search/translations/org.ukui.panel.search_kk.ts
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="kk">
++<context>
++    <name>main</name>
++    <message>
++        <source>Search</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Search settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-panel-search/translations/org.ukui.panel.search_ky.ts b/widgets/ukui-panel-search/translations/org.ukui.panel.search_ky.ts
+new file mode 100644
+index 0000000..3d950f7
+--- /dev/null
++++ b/widgets/ukui-panel-search/translations/org.ukui.panel.search_ky.ts
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="ky">
++<context>
++    <name>main</name>
++    <message>
++        <source>Search</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Search settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-panel-search/translations/org.ukui.panel.search_mn.ts b/widgets/ukui-panel-search/translations/org.ukui.panel.search_mn.ts
+new file mode 100644
+index 0000000..ebb2a25
+--- /dev/null
++++ b/widgets/ukui-panel-search/translations/org.ukui.panel.search_mn.ts
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="mn">
++<context>
++    <name>main</name>
++    <message>
++        <source>Search</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Search settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-panel-search/translations/org.ukui.panel.search_ug.ts b/widgets/ukui-panel-search/translations/org.ukui.panel.search_ug.ts
+new file mode 100644
+index 0000000..1b5e30b
+--- /dev/null
++++ b/widgets/ukui-panel-search/translations/org.ukui.panel.search_ug.ts
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="ug">
++<context>
++    <name>main</name>
++    <message>
++        <source>Search</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Search settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-panel-search/translations/org.ukui.panel.search_zh_HK.ts b/widgets/ukui-panel-search/translations/org.ukui.panel.search_zh_HK.ts
+new file mode 100644
+index 0000000..27a7302
+--- /dev/null
++++ b/widgets/ukui-panel-search/translations/org.ukui.panel.search_zh_HK.ts
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="zh_HK">
++<context>
++    <name>main</name>
++    <message>
++        <source>Search</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Search settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-task-manager/CMakeLists.txt b/widgets/ukui-task-manager/CMakeLists.txt
+index 3c72121..01d881d 100644
+--- a/widgets/ukui-task-manager/CMakeLists.txt
++++ b/widgets/ukui-task-manager/CMakeLists.txt
+@@ -32,7 +32,7 @@ foreach(external_lib IN ITEMS ${UKUI_TASK_MANAGER_PC_PKGS})
+     endif()
+ endforeach()
+ 
+-set(TS_FILES libukui-task-manager_zh_CN.ts)
++file(GLOB TS_FILES *.ts)
+ 
+ set(TRANSLATION_FILE_DIR "/usr/share/ukui-task-manager/translations")
+ add_compile_definitions(TRANSLATION_FILE_DIR="${TRANSLATION_FILE_DIR}"
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_bo_CN.ts b/widgets/ukui-task-manager/libukui-task-manager_bo_CN.ts
+new file mode 100644
+index 0000000..ce7257d
+--- /dev/null
++++ b/widgets/ukui-task-manager/libukui-task-manager_bo_CN.ts
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="bo_CN">
++<context>
++    <name>TaskManager::TaskManagerItem</name>
++    <message>
++        <source>Remove launcher from panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Add launcher to panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Exit</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>TaskManager::UkuiTaskManager</name>
++    <message>
++        <source>Close</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Restore</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Maximize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Minimize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Unset keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_de.ts b/widgets/ukui-task-manager/libukui-task-manager_de.ts
+new file mode 100644
+index 0000000..a60fb39
+--- /dev/null
++++ b/widgets/ukui-task-manager/libukui-task-manager_de.ts
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="de">
++<context>
++    <name>TaskManager::TaskManagerItem</name>
++    <message>
++        <source>Remove launcher from panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Add launcher to panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Exit</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>TaskManager::UkuiTaskManager</name>
++    <message>
++        <source>Close</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Restore</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Maximize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Minimize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Unset keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_es.ts b/widgets/ukui-task-manager/libukui-task-manager_es.ts
+new file mode 100644
+index 0000000..bc98274
+--- /dev/null
++++ b/widgets/ukui-task-manager/libukui-task-manager_es.ts
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="es">
++<context>
++    <name>TaskManager::TaskManagerItem</name>
++    <message>
++        <source>Remove launcher from panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Add launcher to panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Exit</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>TaskManager::UkuiTaskManager</name>
++    <message>
++        <source>Close</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Restore</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Maximize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Minimize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Unset keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_fr.ts b/widgets/ukui-task-manager/libukui-task-manager_fr.ts
+new file mode 100644
+index 0000000..e2efd94
+--- /dev/null
++++ b/widgets/ukui-task-manager/libukui-task-manager_fr.ts
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="fr">
++<context>
++    <name>TaskManager::TaskManagerItem</name>
++    <message>
++        <source>Remove launcher from panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Add launcher to panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Exit</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>TaskManager::UkuiTaskManager</name>
++    <message>
++        <source>Close</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Restore</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Maximize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Minimize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Unset keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_kk.ts b/widgets/ukui-task-manager/libukui-task-manager_kk.ts
+new file mode 100644
+index 0000000..76ec316
+--- /dev/null
++++ b/widgets/ukui-task-manager/libukui-task-manager_kk.ts
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="kk">
++<context>
++    <name>TaskManager::TaskManagerItem</name>
++    <message>
++        <source>Remove launcher from panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Add launcher to panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Exit</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>TaskManager::UkuiTaskManager</name>
++    <message>
++        <source>Close</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Restore</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Maximize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Minimize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Unset keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_ky.ts b/widgets/ukui-task-manager/libukui-task-manager_ky.ts
+new file mode 100644
+index 0000000..ef86e28
+--- /dev/null
++++ b/widgets/ukui-task-manager/libukui-task-manager_ky.ts
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="ky">
++<context>
++    <name>TaskManager::TaskManagerItem</name>
++    <message>
++        <source>Remove launcher from panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Add launcher to panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Exit</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>TaskManager::UkuiTaskManager</name>
++    <message>
++        <source>Close</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Restore</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Maximize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Minimize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Unset keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_mn.ts b/widgets/ukui-task-manager/libukui-task-manager_mn.ts
+new file mode 100644
+index 0000000..12e2de1
+--- /dev/null
++++ b/widgets/ukui-task-manager/libukui-task-manager_mn.ts
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="mn">
++<context>
++    <name>TaskManager::TaskManagerItem</name>
++    <message>
++        <source>Remove launcher from panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Add launcher to panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Exit</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>TaskManager::UkuiTaskManager</name>
++    <message>
++        <source>Close</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Restore</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Maximize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Minimize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Unset keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_ug.ts b/widgets/ukui-task-manager/libukui-task-manager_ug.ts
+new file mode 100644
+index 0000000..82a1671
+--- /dev/null
++++ b/widgets/ukui-task-manager/libukui-task-manager_ug.ts
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="ug">
++<context>
++    <name>TaskManager::TaskManagerItem</name>
++    <message>
++        <source>Remove launcher from panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Add launcher to panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Exit</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>TaskManager::UkuiTaskManager</name>
++    <message>
++        <source>Close</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Restore</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Maximize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Minimize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Unset keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_zh_HK.ts b/widgets/ukui-task-manager/libukui-task-manager_zh_HK.ts
+new file mode 100644
+index 0000000..d9bcbea
+--- /dev/null
++++ b/widgets/ukui-task-manager/libukui-task-manager_zh_HK.ts
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="zh_HK">
++<context>
++    <name>TaskManager::TaskManagerItem</name>
++    <message>
++        <source>Remove launcher from panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Add launcher to panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Exit</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>TaskManager::UkuiTaskManager</name>
++    <message>
++        <source>Close</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Restore</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Maximize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Minimize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Unset keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
