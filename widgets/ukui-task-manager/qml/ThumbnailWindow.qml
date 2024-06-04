@@ -289,8 +289,10 @@ MouseArea {
                     if (mprisModel.count > 0) {
                         if (mprisModel.isCurrentMediaVideo) {
                             return videoThumbnailComponent;
-                        } else {
+                        } else if (mprisModel.isCurrentMediaAudio) {
                             return musicThumbanilComponent;
+                        } else {
+                            return thumbnailComponent;
                         }
                     } else {
                         return thumbnailComponent;
