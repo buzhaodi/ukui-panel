@@ -113,7 +113,7 @@ MouseArea {
 
             var otherAreaSize;
             // 其余区域的大小，包括间距和预览图的margin
-            otherAreaSize = layoutSpacing * 2 * viewLoader.count + 6 * (viewLoader.count - 1);
+            otherAreaSize = layoutSpacing * 2 * winIdList.length + 6 * (winIdList.length - 1);
             if ((Screen.width - 16 - otherAreaSize) < totalWidth) {
                 thumbnailHeight = thumbnailHeight * (Screen.width - 16 - otherAreaSize) / totalWidth;
             }
@@ -137,7 +137,7 @@ MouseArea {
 
             var otherAreaSize;
             // 其余区域的大小，包括间距和预览图的margin,以及纵向布局时的title高度（24）
-            otherAreaSize = (layoutSpacing * 3 + 24) * viewLoader.count + 6 * (viewLoader.count - 1);
+            otherAreaSize = (layoutSpacing * 3 + 24) * winIdList.length + 6 * (winIdList.length - 1);
 
             if ((Screen.height - 16 - otherAreaSize) < totalHeight) {
                 thumbnailWidth = thumbnailWidth * (Screen.height - 16 - otherAreaSize) / totalHeight;
@@ -151,10 +151,6 @@ MouseArea {
         Loader {
             id: viewLoader
             property int preChildrenSize
-            property int count: currentWinIdList.length
-            onCountChanged: {
-                baseMouseArea.determineListViewSize()
-            }
             sourceComponent: baseMouseArea.isList ? listMode : thumbnailMode
         }
 
@@ -317,11 +313,11 @@ MouseArea {
 
             isList: baseMouseArea.isList
             spacing: layoutSpacing
-            containerIcon: icon
+            containerIcon: icon === "" ? "application-x-desktop" : icon
             containerTitle: title === undefined ? "" : title
             containsMouse: mouseAreaContainsMouse
             containsPress: mouseAreaContainsPress
-            isWidthBased: !isListViewHorizontal
+            viewIsHorizontal: isListViewHorizontal
 
             onCloseButtonClicked: {
                 UkuiTaskManager.TaskManager.activateWindowView("");

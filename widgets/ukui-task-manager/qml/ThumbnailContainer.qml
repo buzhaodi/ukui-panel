@@ -34,8 +34,7 @@ StyleBackground {
     property bool isList: false
     property bool containsMouse: false
     property bool containsPress: false
-    // 是否以width为基准
-    property bool isWidthBased: false
+    property bool viewIsHorizontal: false
     property string containerTitle: ""
 
     signal closeButtonClicked()
@@ -50,8 +49,6 @@ StyleBackground {
 
     Loader {
         id: layoutLoader
-        height: item.height
-        width: item.width
         sourceComponent: isList ? listLayout : thumbnailLayout
     }
 
@@ -131,27 +128,28 @@ StyleBackground {
                 id: windowThumbnail
                 Layout.alignment: Qt.AlignHCenter
                 Layout.margins: container.spacing
-                Layout.preferredWidth: width
-                Layout.preferredHeight: height
+                Layout.preferredWidth: viewIsHorizontal ? itemWidth : viewLoader.preChildrenSize - 16
+                Layout.preferredHeight: viewIsHorizontal ? viewLoader.preChildrenSize - 48 : itemHeight
 
-                height: isWidthBased ? itemHeight : viewLoader.preChildrenSize - 48
-                width: isWidthBased ? viewLoader.preChildrenSize - 16 : itemWidth
                 property real itemHeight
                 property real itemWidth
-
                 // 窗口visible改变
                 winId: windowVisible ? modelData : ""
-                onWinIdChanged: {
+
+                function updateSize() {
                     if (winId === "") {
                         return;
                     }
-                    var itemGeometry = UkuiTaskManager.WindowManager.geometry(modelData);
-                    if (!isWidthBased) {
-                        itemWidth = itemGeometry.width * ((viewLoader.preChildrenSize - 48) / itemGeometry.height);
+                    var itemGeometry = UkuiTaskManager.WindowManager.geometry(winId);
+                    if (viewIsHorizontal) {
+                        itemWidth = itemGeometry.width * ((viewLoader.preChildrenSize - 48 ) / itemGeometry.height);
                     } else {
                         itemHeight = itemGeometry.height * ((viewLoader.preChildrenSize - 16) / itemGeometry.width);
                     }
                 }
+                onWinIdChanged: updateSize()
+                onWidthChanged: updateSize()
+                onHeightChanged: updateSize()
             }
         }
     }
