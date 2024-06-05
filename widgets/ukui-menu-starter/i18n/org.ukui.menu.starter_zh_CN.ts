@@ -4,10 +4,6 @@
 <context>
     <name>StartMenuButton</name>
     <message>
-        <source>Switch user</source>
-        <translation>切换用户</translation>
-    </message>
-    <message>
         <source>Log Out</source>
         <translation>注销</translation>
     </message>
@@ -27,6 +23,18 @@
         <source>Power Off</source>
         <translation>关机</translation>
     </message>
+    <message>
+        <source>Time Shutdown</source>
+        <translation>定时关机</translation>
+    </message>
+    <message>
+        <source>Lock Screen</source>
+        <translation>锁定屏幕</translation>
+    </message>
+    <message>
+        <source>Switch User</source>
+        <translation>切换用户</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -43,16 +51,8 @@
         <translation>文件管理器</translation>
     </message>
     <message>
-        <source>Terminal</source>
-        <translation>终端</translation>
-    </message>
-    <message>
         <source>Control Center</source>
-        <translation>控制面板</translation>
-    </message>
-    <message>
-        <source>User Options</source>
-        <translation>用户选项</translation>
+        <translation>系统设置</translation>
     </message>
     <message>
         <source>Power Options</source>
@@ -61,6 +61,34 @@
     <message>
         <source>System Monitor</source>
         <translation>系统监视器</translation>
+    </message>
+    <message>
+        <source>Show Desktop</source>
+        <translation>显示桌面</translation>
+    </message>
+    <message>
+        <source>All Applications</source>
+        <translation>全部应用</translation>
+    </message>
+    <message>
+        <source>Power Manager</source>
+        <translation>电源管理</translation>
+    </message>
+    <message>
+        <source>About This Computer</source>
+        <translation>关于本机</translation>
+    </message>
+    <message>
+        <source>Network Settings</source>
+        <translation>网络设置</translation>
+    </message>
+    <message>
+        <source>Open Terminal</source>
+        <translation>打开终端</translation>
+    </message>
+    <message>
+        <source>Switch User or Log Out</source>
+        <translation>切换账户或注销</translation>
     </message>
 </context>
 </TS>

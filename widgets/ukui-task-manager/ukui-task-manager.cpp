@@ -162,7 +162,7 @@ void UkuiTaskManager::Private::windowAdded(const QString &windowId)
             return;
         }
         //组已经存在，增加一个窗口
-        if (item->group() == windowGroup || item->ID() == desktopFile) {
+        if (item->group() == windowGroup || item->ID() == desktopFile || QFileInfo(item->ID()).fileName() == QFileInfo(desktopFile).fileName()) {
             item->addWinID(windowId);
             return;
         }
