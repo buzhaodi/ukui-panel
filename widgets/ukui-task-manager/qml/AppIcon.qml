@@ -43,7 +43,7 @@ Item {
         anchors.margins: 2
         useStyleTransparency: false
         paletteRole: Platform.Theme.BrightText
-        radius: 8
+        radius: Platform.Theme.normalRadius
 
         Rectangle {
             id: demandsAttention

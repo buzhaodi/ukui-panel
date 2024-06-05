@@ -39,16 +39,23 @@ StyleBackground {
 
     signal closeButtonClicked()
 
-    paletteRole: (isList && containsMouse) ? Theme.BrightText : Theme.Base
-    alpha: !isList ? 0.75 : containsPress ? 0.10 : containsMouse ? 0.05 : 0
+    paletteRole: Theme.Base
+    alpha: !isList ? 0.75 : 0
     useStyleTransparency: false
-    radius: isList ? 4 : Theme.windowRadius
+    radius: Theme.windowRadius
     borderColor: Theme.Text
     borderAlpha: 0.15
-    border.width: isList ? 0 : 1
+    border.width: !isList ? 1 : 0
 
     Loader {
         id: layoutLoader
+        StyleBackground {
+            anchors.fill: parent
+            paletteRole: Theme.BrightText
+            alpha: containsPress ? 0.10 : containsMouse ? 0.05 : 0
+            useStyleTransparency: false
+            radius: isList ? 4 : Theme.windowRadius
+        }
         sourceComponent: isList ? listLayout : thumbnailLayout
     }
 
