@@ -11,8 +11,8 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(QT NAMES Qt6 Qt5 COMPONENTS Core Quick Widgets LinguistTools RemoteObjects REQUIRED)
-find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Quick Widgets LinguistTools RemoteObjects REQUIRED)
+find_package(QT NAMES Qt6 Qt5 COMPONENTS Core Quick Widgets DBus LinguistTools RemoteObjects REQUIRED)
+find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Quick Widgets DBus LinguistTools RemoteObjects REQUIRED)
 find_package(KF5WindowSystem REQUIRED)
 find_package(PkgConfig REQUIRED)
 find_package(ukui-quick COMPONENTS core framework platform REQUIRED)
@@ -23,7 +23,7 @@ include_directories(3rd-parties/qtsingleapplication/src)
 include_directories(src)
 include_directories(src/view)
 
-set(TS_FILES translations/panel_zh_CN.ts)
+file(GLOB TS_FILES translations/*.ts)
 set(QRC_FILES qml/qml.qrc)
 
 set(UKUI_PANEL_EXTERNAL_LIBS "")
@@ -81,6 +81,7 @@ target_link_libraries(${PROJECT_NAME}
         Qt${QT_VERSION_MAJOR}::Core
         Qt${QT_VERSION_MAJOR}::Quick
         Qt${QT_VERSION_MAJOR}::Widgets
+        Qt${QT_VERSION_MAJOR}::DBus
         Qt${QT_VERSION_MAJOR}::RemoteObjects
         KF5::WindowSystem
         qtsingleapplication

@@ -35,6 +35,27 @@ class QAction;
 
 namespace UkuiPanel {
 
+/**
+ * 屏幕不可用区域
+ * 一般存在于屏幕四周
+ */
+class UnavailableArea
+{
+public:
+    int leftWidth = 0;
+    int leftStart = 0;
+    int leftEnd = 0;
+    int rightWidth = 0;
+    int rightStart = 0;
+    int rightEnd = 0;
+    int topWidth = 0;
+    int topStart = 0;
+    int topEnd = 0;
+    int bottomWidth = 0;
+    int bottomStart = 0;
+    int bottomEnd = 0;
+};
+
 class Panel : public UkuiQuick::IslandView
 {
     Q_OBJECT
@@ -63,8 +84,10 @@ private Q_SLOTS:
     void setPanelSize(int size);
     void setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy);
     void setAutoHide(bool autoHide);
-    bool performHide();
-    void performShow();
+
+    void resetWorkArea(bool cut);
+    void setHidden(bool hidden);
+    void activeHideTimer(bool active = true);
 
     void setLockPanel(bool locked, bool noEmit = false);
     // widget opt
@@ -74,6 +97,7 @@ private Q_SLOTS:
 
 private:
     void initConfig();
+    void initPanelConfig();
     void loadContainerItem();
     void loadWidgetsConfig();
     void initWidgets();
@@ -101,10 +125,11 @@ private:
     QList<QAction*> m_widgetActions;
     QStringList m_disabledWidgets;
 
-    bool m_autoHide = false;
+    bool m_autoHide = true;
+    bool m_isHidden = true;
     bool m_lockPanel = false;
     QTimer *m_hideTimer = nullptr;
-    bool m_isHidden = false;
+    UnavailableArea m_unavailableArea;
     UkuiQuick::WindowProxy *m_windowProxy = nullptr;
 };
 

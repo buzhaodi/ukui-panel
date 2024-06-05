@@ -89,21 +89,45 @@ WidgetItem {
 
     Widget.actions: [
         Action {
-            iconName: "search-symbolic"
-            text: qsTr("Search")
+            iconName: "battery-full-symbolic"
+            text: qsTr("Power Manager")
             onTriggered: function () {
-                AppLauncher.launchApp("/usr/share/applications/ukui-search-menu.desktop");
+                AppLauncher.runCommand("ukui-control-center -m power");
             }
         },
         Action {
-            iconName: "terminal"
-            text: qsTr("Terminal")
+            iconName: "preferences-system-details-symbolic"
+            text: qsTr("About This Computer")
             onTriggered: function () {
-                AppLauncher.runCommand("/usr/bin/x-terminal-emulator");
+                AppLauncher.runCommand("ukui-control-center -m about");
             }
         },
         Action {
-            iconName: "file-manager"
+            iconName: "network-wired-acquiring-symbolic"
+            text: qsTr("Network Settings")
+            onTriggered: function () {
+                AppLauncher.runCommand("ukui-control-center -m netconnect");
+            }
+        },
+        Action {
+            isSeparator: true
+        },
+        Action {
+            iconName: "system-monitor-app-symbolic"
+            text: qsTr("System Monitor")
+            onTriggered: function () {
+                AppLauncher.launchApp("/usr/share/applications/ukui-system-monitor.desktop");
+            }
+        },
+        Action {
+            iconName: "system-settings-symbolic"
+            text: qsTr("Control Center")
+            onTriggered: function () {
+                AppLauncher.launchApp("/usr/share/applications/ukui-control-center.desktop");
+            }
+        },
+        Action {
+            iconName: "folder-symbolic"
             text: qsTr("File Manager")
             onTriggered: function () {
                 // TODO: 使用标准协议打开文件管理器，保持不同桌面环境的兼容性
@@ -111,20 +135,17 @@ WidgetItem {
             }
         },
         Action {
-            iconName: "ukui-system-monitor"
-            text: qsTr("System Monitor")
+            iconName: "search-symbolic"
+            text: qsTr("Search")
             onTriggered: function () {
-                AppLauncher.launchApp("/usr/share/applications/ukui-system-monitor.desktop");
+                AppLauncher.launchApp("/usr/share/applications/ukui-search-menu.desktop");
             }
         },
         Action {
-            isSeparator: true
-        },
-        Action {
-            iconName: "applications-system-symbolic"
-            text: qsTr("Control Center")
+            iconName: "terminal-app-symbolic"
+            text: qsTr("Open Terminal")
             onTriggered: function () {
-                AppLauncher.launchApp("/usr/share/applications/ukui-control-center.desktop");
+                AppLauncher.runCommand("/usr/bin/x-terminal-emulator");
             }
         },
         Action {
@@ -132,7 +153,7 @@ WidgetItem {
         },
         Action {
             iconName: "user-identity"
-            text: qsTr("User Options")
+            text: qsTr("Switch User or Log Out")
             subActions: startMenuButton.userActions
             enabled: startMenuButton.userActions.length > 0
         },
@@ -143,11 +164,18 @@ WidgetItem {
             enabled: startMenuButton.powerActions.length > 0
         },
         Action {
+            iconName: "computer-symbolic"
+            text: qsTr("Show Desktop")
+            onTriggered: function () {
+                startMenuButton.showDesktop();
+            }
+        },
+        Action {
             isSeparator: true
         },
         Action {
-            iconName: "kylin-startmenu"
-            text: Widget.tooltip
+            iconName: "view-grid-symbolic"
+            text: qsTr("All Applications")
             onTriggered: function () {
                 startMenuButton.openStartMenu();
             }

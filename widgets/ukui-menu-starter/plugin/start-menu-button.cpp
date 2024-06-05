@@ -26,6 +26,9 @@
 #include <QDebug>
 #include <QAction>
 #include <QDBusReply>
+#include <KWindowSystem>
+#include <QGSettings>
+#include <app-launcher.h>
 
 StartMenuButton::StartMenuButton(QObject *parent) : QObject(parent)
 {
@@ -38,6 +41,11 @@ void StartMenuButton::openStartMenu()
 {
     QDBusInterface interface("org.ukui.menu", "/org/ukui/menu", "org.ukui.menu", QDBusConnection::sessionBus());
     interface.asyncCall(QStringLiteral("WinKeyResponse"));
+}
+
+void StartMenuButton::showDesktop()
+{
+    KWindowSystem::setShowingDesktop(!KWindowSystem::showingDesktop());
 }
 
 void StartMenuButton::execSessionAction(const QString &action)
@@ -55,7 +63,15 @@ void StartMenuButton::loadUserAction()
     QDBusInterface sessionManager("org.gnome.SessionManager", "/org/gnome/SessionManager",
                                   "org.gnome.SessionManager", QDBusConnection::sessionBus());
 
-    QDBusReply<bool> reply = sessionManager.call(QStringLiteral("canSwitch"));
+    QDBusReply<bool> reply = sessionManager.call(QStringLiteral("canLockscreen"));
+    if (reply.isValid() && reply.value()) {
+        m_userActions << new QAction(QIcon::fromTheme("system-lock-screen-symbolic"), tr("Lock Screen"), this);
+        connect(m_userActions.last(), &QAction::triggered, this, [this] {
+            UkuiQuick::AppLauncher::instance()->runCommand("ukui-screensaver-command -l");
+        });
+    }
+
+    reply = sessionManager.call(QStringLiteral("canSwitch"));
     canSwitch = (reply.isValid() && reply.value());
 
     if (canSwitch) {
@@ -65,7 +81,7 @@ void StartMenuButton::loadUserAction()
         hasMultipleUsers = (reply.isValid() && reply.value());
 
         if (hasMultipleUsers) {
-            m_userActions << new QAction(tr("Switch user"), this);
+            m_userActions << new QAction(QIcon::fromTheme("user-available-symbolic"), tr("Switch User"), this);
             connect(m_userActions.last(), &QAction::triggered, this, [this] {
                 execSessionAction(QStringLiteral("switchUser"));
             });
@@ -74,7 +90,7 @@ void StartMenuButton::loadUserAction()
 
     reply = sessionManager.call(QStringLiteral("canLogout"));
     if (reply.isValid() && reply.value()) {
-        m_userActions << new QAction(tr("Log Out"), this);
+        m_userActions << new QAction(QIcon::fromTheme("ukui-system-logout-symbolic"), tr("Log Out"), this);
         connect(m_userActions.last(), &QAction::triggered, this, [this] {
             execSessionAction(QStringLiteral("logout"));
         });
@@ -86,33 +102,41 @@ void StartMenuButton::loadPowerAction()
     QDBusInterface sessionManager("org.gnome.SessionManager", "/org/gnome/SessionManager",
                                   "org.gnome.SessionManager", QDBusConnection::sessionBus());
 
-    QDBusReply<bool> reply = sessionManager.call(QStringLiteral("canHibernate"));
+    QDBusReply<bool> reply = sessionManager.call(QStringLiteral("canSuspend"));
     if (reply.isValid() && reply.value()) {
-        m_powerActions << new QAction(tr("Hibernate"), this);
-        connect(m_powerActions.last(), &QAction::triggered, this, [this] {
-            execSessionAction(QStringLiteral("hibernate"));
-        });
-    }
-
-    reply = sessionManager.call(QStringLiteral("canSuspend"));
-    if (reply.isValid() && reply.value()) {
-        m_powerActions << new QAction(tr("Suspend"), this);
+        m_powerActions << new QAction(QIcon::fromTheme("ukui-sleep-symbolic"), tr("Suspend"), this);
         connect(m_powerActions.last(), &QAction::triggered, this, [this] {
             execSessionAction(QStringLiteral("suspend"));
         });
     }
 
+    reply = sessionManager.call(QStringLiteral("canHibernate"));
+    if (reply.isValid() && reply.value()) {
+        m_powerActions << new QAction(QIcon::fromTheme("ukui-hebernate-symbolic"), tr("Hibernate"), this);
+        connect(m_powerActions.last(), &QAction::triggered, this, [this] {
+            execSessionAction(QStringLiteral("hibernate"));
+        });
+    }
+
     reply = sessionManager.call(QStringLiteral("canReboot"));
     if (reply.isValid() && reply.value()) {
-        m_powerActions << new QAction(tr("Reboot"), this);
+        m_powerActions << new QAction(QIcon::fromTheme("ukui-system-restart-symbolic"), tr("Reboot"), this);
         connect(m_powerActions.last(), &QAction::triggered, this, [this] {
             execSessionAction(QStringLiteral("reboot"));
         });
     }
 
+    const QByteArray id("org.ukui.time-shutdown.settings");
+    if (QGSettings::isSchemaInstalled(id)) {
+        m_powerActions << new QAction(QIcon::fromTheme("ukui-shutdown-timer-symbolic"), tr("Time Shutdown"), this);
+        connect(m_powerActions.last(), &QAction::triggered, this, [this] {
+            UkuiQuick::AppLauncher::instance()->runCommand("time-shutdown");
+        });
+    }
+
     reply = sessionManager.call(QStringLiteral("canPowerOff"));
     if (reply.isValid() && reply.value()) {
-        m_powerActions << new QAction(tr("Power Off"), this);
+        m_powerActions << new QAction(QIcon::fromTheme("system-shutdown-symbolic"), tr("Power Off"), this);
         connect(m_powerActions.last(), &QAction::triggered, this, [this] {
             execSessionAction(QStringLiteral("powerOff"));
         });

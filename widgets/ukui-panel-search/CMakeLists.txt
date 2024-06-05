@@ -20,7 +20,7 @@ set(PROJECT_SOURCES
         plugin/search-plugin.cpp
         plugin/search-button.cpp
 )
-set(TS_FILES translations/org.ukui.panel.search_zh_CN.ts)
+file(GLOB TS_FILES translations/*.ts)
 set(SEARCH_WIDGET_DIR "/usr/share/ukui/widgets/org.ukui.panel.search")
 set(TRANSLATION_FILE_DIR "${SEARCH_WIDGET_DIR}/translations")
 add_compile_definitions(TRANSLATION_FILE_DIR="${TRANSLATION_FILE_DIR}"

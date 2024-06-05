@@ -350,7 +350,7 @@ DropArea {
                         width: taskItemView.taskItemSize
                         height: taskItemView.taskItemSize
                         appBackgroud.alpha: mouseArea.containsPress ? 0.10 : mouseArea.containsMouse ? 0.05 : 0
-                        appIcon.source: taskItemData.Icon
+                        appIcon.source: taskItemData.Icon === "" ? "application-x-desktop" : taskItemData.Icon
                         appIcon.scale: mouseArea.containsPress ? 0.9 : 1.0
                     }
                 }

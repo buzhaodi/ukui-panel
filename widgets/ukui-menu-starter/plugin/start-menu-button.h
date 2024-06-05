@@ -34,6 +34,7 @@ public:
     explicit StartMenuButton(QObject *parent=nullptr);
 
     Q_INVOKABLE void openStartMenu();
+    Q_INVOKABLE void showDesktop();
 
 public Q_SLOTS:
     void execSessionAction(const QString &action);

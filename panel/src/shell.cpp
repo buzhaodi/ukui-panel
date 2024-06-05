@@ -24,6 +24,8 @@
 #include <QScreen>
 #include <QGuiApplication>
 #include <config-loader.h>
+#include <QDBusInterface>
+#include <QDBusReply>
 
 using namespace UkuiPanel;
 
@@ -46,6 +48,8 @@ void Shell::start()
     }
 
     initRemoteConfig();
+    initDbus();
+
     connect(m_screenManager, &ScreensManager::screenAdded, this, [&](Screen *screen){
         if(!m_panels.contains(screen)) {
             panel = new Panel(screen, QString("panel%1").arg(m_panels.size()));
@@ -66,4 +70,32 @@ void Shell::initRemoteConfig()
     QUrl address(QStringLiteral("local:ukui-panel-config-")  + QString(qgetenv("USER")) + display);
     m_qroHost.setHostUrl(address);
     qDebug() << "Init remote status object:" << m_qroHost.enableRemoting<RemoteConfigSourceAPI>(m_remoteConfig);
+}
+
+void Shell::initDbus()
+{
+    //dbus
+    const QString statusManagerService = "com.kylin.statusmanager.interface";
+    QDBusInterface statusManagerDBus(statusManagerService, "/" , statusManagerService,
+                                     QDBusConnection::sessionBus(), this);
+
+    if (statusManagerDBus.isValid()) {
+        QDBusReply<bool> message = statusManagerDBus.call("get_current_tabletmode");
+        if (message.isValid()) {
+            m_isTabletMode = message.value();
+        }
+    }
+
+    onTabletModeChanged(m_isTabletMode);
+    //平板模式切换信号
+    QDBusConnection::sessionBus().connect(statusManagerService, "/", statusManagerService,
+                                          "mode_change_signal", this, SLOT(onTabletModeChanged(bool)));
+}
+
+void Shell::onTabletModeChanged(bool isTabletMode)
+{
+    m_isTabletMode = isTabletMode;
+    for (const auto &panel : m_panels) {
+        panel->setVisible(!m_isTabletMode);
+    }
 }

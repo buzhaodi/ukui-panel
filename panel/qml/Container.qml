@@ -71,6 +71,12 @@ WidgetContainerItem {
 
     StyleBackground {
         anchors.fill: parent
+        anchors {
+            leftMargin: containerItem.WidgetContainer.margin.left
+            topMargin: containerItem.WidgetContainer.margin.top
+            rightMargin: containerItem.WidgetContainer.margin.right
+            bottomMargin: containerItem.WidgetContainer.margin.bottom
+        }
         borderColor: Theme.ButtonText
         borderAlpha: 0.25
         border.width: 1
