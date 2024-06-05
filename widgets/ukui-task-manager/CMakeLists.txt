@@ -32,7 +32,7 @@ foreach(external_lib IN ITEMS ${UKUI_TASK_MANAGER_PC_PKGS})
     endif()
 endforeach()
 
-file(GLOB TS_FILES *.ts)
+set(TS_FILES libukui-task-manager_zh_CN.ts)
 
 set(TRANSLATION_FILE_DIR "/usr/share/ukui-task-manager/translations")
 add_compile_definitions(TRANSLATION_FILE_DIR="${TRANSLATION_FILE_DIR}"

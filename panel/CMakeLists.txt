@@ -23,7 +23,7 @@ include_directories(3rd-parties/qtsingleapplication/src)
 include_directories(src)
 include_directories(src/view)
 
-file(GLOB TS_FILES translations/*.ts)
+set(TS_FILES translations/panel_zh_CN.ts)
 set(QRC_FILES qml/qml.qrc)
 
 set(UKUI_PANEL_EXTERNAL_LIBS "")
