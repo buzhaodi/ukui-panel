@@ -98,7 +98,6 @@ private Q_SLOTS:
 private:
     void initConfig();
     void initPanelConfig();
-    void loadContainerItem();
     void loadWidgetsConfig();
     void initWidgets();
     void updateGeometry();

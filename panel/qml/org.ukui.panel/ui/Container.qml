@@ -259,7 +259,7 @@ WidgetContainerItem {
                 id: repeater
                 model: Panel.WidgetSortModel {
                     // TODO: use config
-                    widgetOrder: widgetsOrder
+                    widgetOrder: containerItem.WidgetContainer.config.widgetsOrder
                     sourceModel: containerItem.widgetItemModel
                 }
                 delegate: widgetLoaderComponent
