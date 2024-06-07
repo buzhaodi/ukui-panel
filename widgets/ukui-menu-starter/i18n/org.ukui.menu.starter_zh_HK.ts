@@ -5,90 +5,90 @@
     <name>StartMenuButton</name>
     <message>
         <source>Lock Screen</source>
-        <translation type="unfinished"></translation>
+        <translation>鎖定荧幕</translation>
     </message>
     <message>
         <source>Switch User</source>
-        <translation type="unfinished"></translation>
+        <translation>切換使用者</translation>
     </message>
     <message>
         <source>Log Out</source>
-        <translation type="unfinished"></translation>
+        <translation>註銷</translation>
     </message>
     <message>
         <source>Suspend</source>
-        <translation type="unfinished"></translation>
+        <translation>睡眠</translation>
     </message>
     <message>
         <source>Hibernate</source>
-        <translation type="unfinished"></translation>
+        <translation>休眠</translation>
     </message>
     <message>
         <source>Reboot</source>
-        <translation type="unfinished"></translation>
+        <translation>重新啟動</translation>
     </message>
     <message>
         <source>Time Shutdown</source>
-        <translation type="unfinished"></translation>
+        <translation>定時關機</translation>
     </message>
     <message>
         <source>Power Off</source>
-        <translation type="unfinished"></translation>
+        <translation>關閉電源</translation>
     </message>
 </context>
 <context>
     <name>main</name>
     <message>
         <source>Start Menu</source>
-        <translation type="unfinished"></translation>
+        <translation>開始菜單</translation>
     </message>
     <message>
         <source>Power Manager</source>
-        <translation type="unfinished"></translation>
+        <translation>電源管理</translation>
     </message>
     <message>
         <source>About This Computer</source>
-        <translation type="unfinished"></translation>
+        <translation>關於本機</translation>
     </message>
     <message>
         <source>Network Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>網絡設置</translation>
     </message>
     <message>
         <source>System Monitor</source>
-        <translation type="unfinished"></translation>
+        <translation>系統監視器</translation>
     </message>
     <message>
         <source>Control Center</source>
-        <translation type="unfinished"></translation>
+        <translation>控制面板</translation>
     </message>
     <message>
         <source>File Manager</source>
-        <translation type="unfinished"></translation>
+        <translation>檔管理員</translation>
     </message>
     <message>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>搜索</translation>
     </message>
     <message>
         <source>Open Terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>打開終端</translation>
     </message>
     <message>
         <source>Switch User or Log Out</source>
-        <translation type="unfinished"></translation>
+        <translation>切換用戶或註銷</translation>
     </message>
     <message>
         <source>Power Options</source>
-        <translation type="unfinished"></translation>
+        <translation>電源選項</translation>
     </message>
     <message>
         <source>Show Desktop</source>
-        <translation type="unfinished"></translation>
+        <translation>顯示桌面</translation>
     </message>
     <message>
         <source>All Applications</source>
-        <translation type="unfinished"></translation>
+        <translation>所有應用</translation>
     </message>
 </context>
 </TS>
