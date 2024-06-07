@@ -5,7 +5,7 @@
     <name>UkuiPanel::Panel</name>
     <message>
         <source>Show Desktop</source>
-        <translation type="unfinished"></translation>
+        <translation>ئۈستەل يۈزىنى كۆرسىتىش</translation>
     </message>
     <message>
         <source>System Monitor</source>
@@ -25,19 +25,19 @@
     </message>
     <message>
         <source>Large</source>
-        <translation type="unfinished"></translation>
+        <translation>چوڭ</translation>
     </message>
     <message>
         <source>Medium</source>
-        <translation type="unfinished"></translation>
+        <translation>ئوتتۇراھال</translation>
     </message>
     <message>
         <source>Small</source>
-        <translation type="unfinished"></translation>
+        <translation>كىچىك</translation>
     </message>
     <message>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>ئۆز تەڭشەك</translation>
     </message>
     <message>
         <source>Panel Position</source>
@@ -45,19 +45,19 @@
     </message>
     <message>
         <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation>ئەڭ ئۈستى</translation>
     </message>
     <message>
         <source>Bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>ئەڭ ئاستى</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation type="unfinished"></translation>
+        <translation>سول</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="unfinished"></translation>
+        <translation>ئوڭ</translation>
     </message>
     <message>
         <source>Lock Panel</source>
