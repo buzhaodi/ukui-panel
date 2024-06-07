@@ -1,0 +1,25 @@
+From: kiberbook <ztx159@163.com>
+Date: Fri, 7 Jun 2024 03:23:17 +0000
+Subject: Translated using Weblate (Russian)
+
+Currently translated at 6.6% (1 of 15 strings)
+
+Translation: openkylin-nile-new/ukui-panel
+Translate-URL: http://weblate.openkylin.top/projects/openkylin-nile-new/ukui-panel/ru/
+---
+ panel/translations/panel_ru.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/panel/translations/panel_ru.ts b/panel/translations/panel_ru.ts
+index e2f8c01..2c89e37 100644
+--- a/panel/translations/panel_ru.ts
++++ b/panel/translations/panel_ru.ts
+@@ -5,7 +5,7 @@
+     <name>UkuiPanel::Panel</name>
+     <message>
+         <source>Top</source>
+-        <translation type="unfinished"></translation>
++        <translation>test</translation>
+     </message>
+     <message>
+         <source>Bottom</source>
