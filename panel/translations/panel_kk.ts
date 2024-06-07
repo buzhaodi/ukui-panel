@@ -5,7 +5,7 @@
     <name>UkuiPanel::Panel</name>
     <message>
         <source>Show Desktop</source>
-        <translation type="unfinished"></translation>
+        <translation>Жұмыс үстелін көрсету</translation>
     </message>
     <message>
         <source>System Monitor</source>
@@ -21,23 +21,23 @@
     </message>
     <message>
         <source>Panel Size</source>
-        <translation type="unfinished"></translation>
+        <translation>Панель өлшемі</translation>
     </message>
     <message>
         <source>Large</source>
-        <translation type="unfinished"></translation>
+        <translation>Үлкен</translation>
     </message>
     <message>
         <source>Medium</source>
-        <translation type="unfinished"></translation>
+        <translation>Орташа</translation>
     </message>
     <message>
         <source>Small</source>
-        <translation type="unfinished"></translation>
+        <translation>Кіші</translation>
     </message>
     <message>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>Реттелетін</translation>
     </message>
     <message>
         <source>Panel Position</source>
@@ -45,23 +45,23 @@
     </message>
     <message>
         <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation>Жоғарғы</translation>
     </message>
     <message>
         <source>Bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>Төменгі жағы</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Сол жақта</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Оң жақта</translation>
     </message>
     <message>
         <source>Lock Panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Бұғаттау панелі</translation>
     </message>
 </context>
 </TS>
