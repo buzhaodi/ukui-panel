@@ -1,0 +1,176 @@
+From: xcdust <xtchxf@139.com>
+Date: Fri, 7 Jun 2024 01:38:28 +0000
+Subject: Translated using Weblate (Chinese (Traditional, Hong Kong))
+
+Currently translated at 100.0% (21 of 21 strings)
+
+Translation: openkylin-nile-new/ukui-menu-starter
+Translate-URL: http://weblate.openkylin.top/projects/openkylin-nile-new/ukui-menu-starter/zh_Hant_HK/
+---
+ .../i18n/org.ukui.menu.starter_tr.ts               | 14 ++++----
+ .../i18n/org.ukui.menu.starter_zh_HK.ts            | 42 +++++++++++-----------
+ 2 files changed, 28 insertions(+), 28 deletions(-)
+
+diff --git a/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_tr.ts b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_tr.ts
+index d390cea..36be012 100644
+--- a/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_tr.ts
++++ b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_tr.ts
+@@ -13,19 +13,19 @@
+     </message>
+     <message>
+         <source>Hibernate</source>
+-        <translation type="unfinished"></translation>
++        <translation>DerinUyku</translation>
+     </message>
+     <message>
+         <source>Suspend</source>
+-        <translation type="unfinished"></translation>
++        <translation>Askıya Al</translation>
+     </message>
+     <message>
+         <source>Reboot</source>
+-        <translation type="unfinished"></translation>
++        <translation>Yeniden Başlat</translation>
+     </message>
+     <message>
+         <source>Power Off</source>
+-        <translation type="unfinished"></translation>
++        <translation>Bilgisayarı Kapat</translation>
+     </message>
+ </context>
+ <context>
+@@ -36,15 +36,15 @@
+     </message>
+     <message>
+         <source>Search</source>
+-        <translation type="unfinished"></translation>
++        <translation>Ara</translation>
+     </message>
+     <message>
+         <source>File Manager</source>
+-        <translation type="unfinished"></translation>
++        <translation>Dosya Yöneticisi</translation>
+     </message>
+     <message>
+         <source>Terminal</source>
+-        <translation type="unfinished"></translation>
++        <translation>Uçbirim</translation>
+     </message>
+     <message>
+         <source>Control Center</source>
+diff --git a/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_zh_HK.ts b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_zh_HK.ts
+index 783a0cc..1aeca58 100644
+--- a/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_zh_HK.ts
++++ b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_zh_HK.ts
+@@ -5,90 +5,90 @@
+     <name>StartMenuButton</name>
+     <message>
+         <source>Lock Screen</source>
+-        <translation type="unfinished"></translation>
++        <translation>鎖定荧幕</translation>
+     </message>
+     <message>
+         <source>Switch User</source>
+-        <translation type="unfinished"></translation>
++        <translation>切換使用者</translation>
+     </message>
+     <message>
+         <source>Log Out</source>
+-        <translation type="unfinished"></translation>
++        <translation>註銷</translation>
+     </message>
+     <message>
+         <source>Suspend</source>
+-        <translation type="unfinished"></translation>
++        <translation>睡眠</translation>
+     </message>
+     <message>
+         <source>Hibernate</source>
+-        <translation type="unfinished"></translation>
++        <translation>休眠</translation>
+     </message>
+     <message>
+         <source>Reboot</source>
+-        <translation type="unfinished"></translation>
++        <translation>重新啟動</translation>
+     </message>
+     <message>
+         <source>Time Shutdown</source>
+-        <translation type="unfinished"></translation>
++        <translation>定時關機</translation>
+     </message>
+     <message>
+         <source>Power Off</source>
+-        <translation type="unfinished"></translation>
++        <translation>關閉電源</translation>
+     </message>
+ </context>
+ <context>
+     <name>main</name>
+     <message>
+         <source>Start Menu</source>
+-        <translation type="unfinished"></translation>
++        <translation>開始菜單</translation>
+     </message>
+     <message>
+         <source>Power Manager</source>
+-        <translation type="unfinished"></translation>
++        <translation>電源管理</translation>
+     </message>
+     <message>
+         <source>About This Computer</source>
+-        <translation type="unfinished"></translation>
++        <translation>關於本機</translation>
+     </message>
+     <message>
+         <source>Network Settings</source>
+-        <translation type="unfinished"></translation>
++        <translation>網絡設置</translation>
+     </message>
+     <message>
+         <source>System Monitor</source>
+-        <translation type="unfinished"></translation>
++        <translation>系統監視器</translation>
+     </message>
+     <message>
+         <source>Control Center</source>
+-        <translation type="unfinished"></translation>
++        <translation>控制面板</translation>
+     </message>
+     <message>
+         <source>File Manager</source>
+-        <translation type="unfinished"></translation>
++        <translation>檔管理員</translation>
+     </message>
+     <message>
+         <source>Search</source>
+-        <translation type="unfinished"></translation>
++        <translation>搜索</translation>
+     </message>
+     <message>
+         <source>Open Terminal</source>
+-        <translation type="unfinished"></translation>
++        <translation>打開終端</translation>
+     </message>
+     <message>
+         <source>Switch User or Log Out</source>
+-        <translation type="unfinished"></translation>
++        <translation>切換用戶或註銷</translation>
+     </message>
+     <message>
+         <source>Power Options</source>
+-        <translation type="unfinished"></translation>
++        <translation>電源選項</translation>
+     </message>
+     <message>
+         <source>Show Desktop</source>
+-        <translation type="unfinished"></translation>
++        <translation>顯示桌面</translation>
+     </message>
+     <message>
+         <source>All Applications</source>
+-        <translation type="unfinished"></translation>
++        <translation>所有應用</translation>
+     </message>
+ </context>
+ </TS>
