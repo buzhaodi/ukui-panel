@@ -55,6 +55,9 @@ MouseArea {
     }
 
     function determineListViewSize() {
+        if (!currentWinIdList) {
+            return;
+        }
         if (isHorizontal) {
             var listPreHeight = listViewBase.determineHeight(currentWinIdList).height;
             if (listPreHeight < 124) {
@@ -315,7 +318,7 @@ MouseArea {
 
             isList: baseMouseArea.isList
             spacing: layoutSpacing
-            containerIcon: icon === "" ? "application-x-desktop" : icon
+            containerIcon: icon
             containerTitle: title === undefined ? "" : title
             containsMouse: mouseAreaContainsMouse
             containsPress: mouseAreaContainsPress

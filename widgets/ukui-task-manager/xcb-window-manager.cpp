@@ -276,5 +276,3 @@ void XcbWindowManager::setMinimizedGeometry(const QString &wid, QQuickItem *item
 void XcbWindowManager::unsetMinimizedGeometry(const QString &wid, QQuickItem *item)
 {
 }
-
-

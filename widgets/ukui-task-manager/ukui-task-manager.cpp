@@ -385,8 +385,12 @@ QVariant UkuiTaskManager::data(const QModelIndex &index, int role) const
     switch (role) {
         case Qt::DisplayRole:
             return item->name();
-        case Icon:
+        case Icon: {
+            if (item->icon().isNull()) {
+                return "application-x-desktop";
+            }
             return item->icon();
+        }
         case Id:
             return item->ID();
         case Name:
