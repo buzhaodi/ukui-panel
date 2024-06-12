@@ -323,6 +323,7 @@ UkuiTaskManager::UkuiTaskManager(QObject *parent) : QAbstractListModel(parent), 
     d->loadSettings();
     //加载当前打开的窗口
     d->loadWindows();
+    connect(Utils::getApplicationInfo(), &UkuiSearch::ApplicationInfo::appDBItems2BDelete, this, &UkuiTaskManager::onAppUninstalled);
     connect(WindowManager::self(), &WindowManager::windowAdded, this, [&](const QString &winId) {
         d->windowAdded(winId);
     });
@@ -736,6 +737,15 @@ void UkuiTaskManager::setQuickLauncher(const QString &desktopFile, int order)
         order = quickLauncherCountBeforeRow(order);
     }
     addQuickLauncher(desktopFile, order);
+}
+
+void UkuiTaskManager::onAppUninstalled(const QStringList &desktopFiles)
+{
+    for(const QString &desktopFile : desktopFiles) {
+        if(d->m_quickLaunchersOrder.contains(desktopFile)) {
+            addQuickLauncher(desktopFile, -1);
+        }
+    }
 }
 }
 #include "moc_ukui-task-manager.cpp"

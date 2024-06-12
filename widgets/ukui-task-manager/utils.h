@@ -19,18 +19,15 @@
  *
  */
 
-//
-// Created by zpf on 2023/6/28.
-//
-
 #ifndef UKUI_TASK_MANAGER_UTILS_H
 #define UKUI_TASK_MANAGER_UTILS_H
 #include <QString>
 #include <QIcon>
-
+#include <application-info.h>
 class Utils
 {
 public:
+    static UkuiSearch::ApplicationInfo *getApplicationInfo();
     static QString desktopFileFromPid(uint pid);
     static QString desktopFileFromWid(const QString &wid);
 };
