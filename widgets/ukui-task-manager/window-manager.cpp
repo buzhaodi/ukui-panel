@@ -197,3 +197,8 @@ void WindowManager::setMinimizedGeometry(const QStringList &widList, QQuickItem 
         WindowManagerPrivate::interface()->setMinimizedGeometry(wid, item);
     }
 }
+
+void WindowManager::activateWindowView(const QStringList &wids)
+{
+    WindowManagerPrivate::interface()->activateWindowView(wids);
+}

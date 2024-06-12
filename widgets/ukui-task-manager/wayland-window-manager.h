@@ -68,6 +68,8 @@ public:
     void setMinimizedGeometry(const QString& wid, QQuickItem *item) override;
     void unsetMinimizedGeometry(const QString& wid, QQuickItem *item) override;
 
+    void activateWindowView(const QStringList &wids) override;
+
 private:
     void addWindow(UkuiWindow *window);
     void desktopCreated(const QString &id, quint32 position);

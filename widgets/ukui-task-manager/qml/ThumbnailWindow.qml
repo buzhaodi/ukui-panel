@@ -253,7 +253,7 @@ MouseArea {
                     activeTimer.start();
                 } else {
                     activeTimer.stop();
-                    UkuiTaskManager.TaskManager.activateWindowView("");
+                    UkuiTaskManager.TaskManager.activateWindowView([]);
                 }
             }
 

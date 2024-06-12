@@ -43,9 +43,7 @@
 
 static const QString QUICK_LAUNCHERS_KEY("quickLaunchers");
 
-static const QString HIGHLIGHT_WINDOW_SERVICE = QStringLiteral("org.kde.KWin.HighlightWindow");
-static const QString HIGHLIGHT_WINDOW_PATH = QStringLiteral("/org/kde/KWin/HighlightWindow");
-static const QString &HIGHLIGHT_WINDOW_INTERFACE = HIGHLIGHT_WINDOW_SERVICE;
+
 static const QString NOTIFICATION_SERVICE = QStringLiteral("org.freedesktop.Notifications");
 static const QString NOTIFICATION_PATH = QStringLiteral("/org/freedesktop/Notifications");
 static const QString NOTIFICATION_INTERFACE = QStringLiteral("org.ukui.NotificationServer");
@@ -570,9 +568,7 @@ void UkuiTaskManager::setOrder(const QModelIndex &index, int order)
 
 void UkuiTaskManager::activateWindowView(const QStringList &winIds)
 {
-    auto message = QDBusMessage::createMethodCall(HIGHLIGHT_WINDOW_SERVICE, HIGHLIGHT_WINDOW_PATH, HIGHLIGHT_WINDOW_INTERFACE, QStringLiteral("highlightWindows"));
-    message << winIds;
-    QDBusConnection::sessionBus().asyncCall(message);
+    WindowManager::self()->activateWindowView(winIds);
 }
 
 void UkuiTaskManager::activateWindow(const QString &winId)
