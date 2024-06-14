@@ -175,7 +175,7 @@ void TaskManagerItem::addWinID(const QString &winId)
     if(icon.isNull()) {
         icon = d->m_icon;
     }
-    d->m_widToIcon.insert(winId, icon.isNull() ? "application-x-desktop" : icon);
+    d->m_widToIcon.insert(winId, icon.isNull() ? QVariant("application-x-desktop") : icon);
     Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WindowTitles, UkuiTaskManager::WindowIcons});
 }
 
@@ -308,7 +308,7 @@ QStringList TaskManagerItem::demandsAttentionWinIDs() const
 void TaskManagerItem::iconChanged(const QString &windowId)
 {
     if(d->m_winIDs.contains(windowId)) {
-        d->m_widToIcon.insert(windowId, WindowManager::windowIcon(windowId).isNull() ? "application-x-desktop" : WindowManager::windowIcon(windowId));
+        d->m_widToIcon.insert(windowId, WindowManager::windowIcon(windowId).isNull() ? QVariant("application-x-desktop") : WindowManager::windowIcon(windowId));
         Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WindowIcons});
         if(d->m_icon.isNull() && windowId == winIDs().first()) {
             d->m_icon = WindowManager::windowIcon(winIDs().at(0));
@@ -421,7 +421,7 @@ void TaskManagerItem::refreshWindowTitlesAndIcons()
         if(icon.isNull()) {
             icon = d->m_icon;
         }
-        d->m_widToIcon.insert(wid, icon.isNull() ? "application-x-desktop" : icon);
+        d->m_widToIcon.insert(wid, icon.isNull() ? QVariant("application-x-desktop") : icon);
     }
 }
 
