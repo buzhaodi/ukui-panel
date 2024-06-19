@@ -85,18 +85,13 @@ WidgetItem {
         id: mouseArea
         anchors.fill: backGround
         hoverEnabled: true
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
 
         SearchButton {
             id: searchButton
         }
 
         onClicked: {
-            if (mouse.button === Qt.RightButton) {
-                menu.open();
-            } else {
-                searchButton.openUkuiSearch();
-            }
+            searchButton.openUkuiSearch();
         }
         Tooltip {
             id: tooltip
@@ -118,14 +113,16 @@ WidgetItem {
             margin: 6
         }
     }
-    Menu {
-        id:menu
-        content: [
-            MenuItem {
-                icon: "document-page-setup-symbolic"
-                text: qsTr("Search settings")
-                onClicked: searchButton.openSearchSetting();
+
+    Widget.actions:[
+        Action {
+            iconName: "document-page-setup-symbolic"
+            text: qsTr("Search settings")
+            onTriggered: function () {
+                searchButton.openSearchSetting();
             }
-        ]
-    }
+        }
+    ]
+
+
 }

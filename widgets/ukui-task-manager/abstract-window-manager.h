@@ -62,6 +62,8 @@ public:
     virtual void setMinimizedGeometry(const QString& wid, QQuickItem *item)  = 0;
     virtual void unsetMinimizedGeometry(const QString& wid, QQuickItem *item) = 0;
 
+    virtual void activateWindowView(const QStringList &wids);
+
 
 Q_SIGNALS:
     void currentDesktopChanged();

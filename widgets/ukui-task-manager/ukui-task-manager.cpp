@@ -43,9 +43,7 @@
 
 static const QString QUICK_LAUNCHERS_KEY("quickLaunchers");
 
-static const QString HIGHLIGHT_WINDOW_SERVICE = QStringLiteral("org.kde.KWin.HighlightWindow");
-static const QString HIGHLIGHT_WINDOW_PATH = QStringLiteral("/org/kde/KWin/HighlightWindow");
-static const QString &HIGHLIGHT_WINDOW_INTERFACE = HIGHLIGHT_WINDOW_SERVICE;
+
 static const QString NOTIFICATION_SERVICE = QStringLiteral("org.freedesktop.Notifications");
 static const QString NOTIFICATION_PATH = QStringLiteral("/org/freedesktop/Notifications");
 static const QString NOTIFICATION_INTERFACE = QStringLiteral("org.ukui.NotificationServer");
@@ -323,6 +321,7 @@ UkuiTaskManager::UkuiTaskManager(QObject *parent) : QAbstractListModel(parent), 
     d->loadSettings();
     //加载当前打开的窗口
     d->loadWindows();
+    connect(Utils::getApplicationInfo(), &UkuiSearch::ApplicationInfo::appDBItems2BDelete, this, &UkuiTaskManager::onAppUninstalled);
     connect(WindowManager::self(), &WindowManager::windowAdded, this, [&](const QString &winId) {
         d->windowAdded(winId);
     });
@@ -384,8 +383,12 @@ QVariant UkuiTaskManager::data(const QModelIndex &index, int role) const
     switch (role) {
         case Qt::DisplayRole:
             return item->name();
-        case Icon:
+        case Icon: {
+            if (item->icon().isNull()) {
+                return "application-x-desktop";
+            }
             return item->icon();
+        }
         case Id:
             return item->ID();
         case Name:
@@ -565,9 +568,7 @@ void UkuiTaskManager::setOrder(const QModelIndex &index, int order)
 
 void UkuiTaskManager::activateWindowView(const QStringList &winIds)
 {
-    auto message = QDBusMessage::createMethodCall(HIGHLIGHT_WINDOW_SERVICE, HIGHLIGHT_WINDOW_PATH, HIGHLIGHT_WINDOW_INTERFACE, QStringLiteral("highlightWindows"));
-    message << winIds;
-    QDBusConnection::sessionBus().asyncCall(message);
+    WindowManager::self()->activateWindowView(winIds);
 }
 
 void UkuiTaskManager::activateWindow(const QString &winId)
@@ -736,6 +737,15 @@ void UkuiTaskManager::setQuickLauncher(const QString &desktopFile, int order)
         order = quickLauncherCountBeforeRow(order);
     }
     addQuickLauncher(desktopFile, order);
+}
+
+void UkuiTaskManager::onAppUninstalled(const QStringList &desktopFiles)
+{
+    for(const QString &desktopFile : desktopFiles) {
+        if(d->m_quickLaunchersOrder.contains(desktopFile)) {
+            addQuickLauncher(desktopFile, -1);
+        }
+    }
 }
 }
 #include "moc_ukui-task-manager.cpp"

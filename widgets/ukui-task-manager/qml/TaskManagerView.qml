@@ -103,7 +103,7 @@ TaskManager {
     Items.Dialog {
         id: thumbnailView
         mainItem: viewContent
-        type: Platform.WindowType.SystemWindow
+        type: Platform.WindowType.AppletPopup
         flags: Qt.WindowDoesNotAcceptFocus | Qt.FramelessWindowHint
 
         function updatePosition() {

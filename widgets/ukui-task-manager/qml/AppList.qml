@@ -137,8 +137,7 @@ Item {
                         Layout.maximumWidth: height
                         Layout.fillHeight: true
 
-                        property var icon: taskItemData.WindowIcons[modelData]
-                        source: icon === "" ? "application-x-desktop" : icon
+                        source: taskItemData.WindowIcons[modelData]
                         Behavior on scale {
                             NumberAnimation { duration: 200 }
                         }

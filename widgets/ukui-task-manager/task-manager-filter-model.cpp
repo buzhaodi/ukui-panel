@@ -20,6 +20,7 @@
 
 #include "task-manager-filter-model.h"
 #include <QQuickWindow>
+#include <QTimer>
 #include "ukui-task-manager.h"
 #include "window-manager.h"
 namespace TaskManager {
@@ -69,7 +70,11 @@ void TaskManagerFilterModel::setOrder(const QModelIndex &index, int order)
     if(order < 0) {
         order = 0;
     }
-    m_sourceModel->setOrder(mapToSource(index), mapToSource(this->index(order, 0)).row());
+
+    // 将setOrder操作放到下一次消息循环，避免wlcom上事件double free崩溃问题
+    QTimer::singleShot(0, this, [this, index, order] {
+        m_sourceModel->setOrder(mapToSource(index), mapToSource(this->index(order, 0)).row());
+    });
 }
 
 void TaskManagerFilterModel::addQuickLauncher(const QString &desktopFile, int order)

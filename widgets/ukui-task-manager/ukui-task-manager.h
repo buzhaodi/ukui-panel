@@ -124,6 +124,7 @@ private:
 
     void addQuickLauncher(const QString &desktopFile, int order);
     int quickLauncherCountBeforeRow(int row) const;
+    void onAppUninstalled(const QStringList &desktopFiles);
     class Private;
     Private *d = nullptr;
 };

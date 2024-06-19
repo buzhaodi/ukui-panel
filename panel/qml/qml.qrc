@@ -1,5 +1,6 @@
 <RCC>
-    <qresource prefix="/">
-        <file>Container.qml</file>
+    <qresource prefix="/ukui-panel">
+        <file>org.ukui.panel/metadata.json</file>
+        <file>org.ukui.panel/ui/Container.qml</file>
     </qresource>
 </RCC>

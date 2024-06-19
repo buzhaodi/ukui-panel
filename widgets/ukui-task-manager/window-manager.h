@@ -62,6 +62,7 @@ public:
     Q_INVOKABLE void setMinimizedGeometry(const QString& wid, QQuickItem *item);
     Q_INVOKABLE void setMinimizedGeometry(const QStringList& winds, QQuickItem *item);
     Q_INVOKABLE void unsetMinimizedGeometry(const QString& wid, QQuickItem *item);
+    Q_INVOKABLE void activateWindowView(const QStringList &wids);
 
 Q_SIGNALS:
     void currentDesktopChanged();
