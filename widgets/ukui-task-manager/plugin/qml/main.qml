@@ -145,10 +145,4 @@ WidgetItem {
             }
         }
     }
-    Component.onCompleted: {
-        // init
-        if (Widget.globalConfig.mergeIcons === undefined) {
-            Widget.globalConfig.mergeIcons = 0;
-        }
-    }
 }

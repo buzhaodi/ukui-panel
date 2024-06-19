@@ -19,17 +19,13 @@
  *
  */
 
-//
-// Created by zpf on 2023/6/28.
-//
-
 #include "utils.h"
 #include <mutex>
-#include <application-info.h>
+
 #include "window-manager.h"
 static UkuiSearch::ApplicationInfo *applicationInfo = nullptr;
 static std::once_flag flag;
-UkuiSearch::ApplicationInfo *getApplicationInfo()
+UkuiSearch::ApplicationInfo *Utils::getApplicationInfo()
 {
     std::call_once(flag, [ & ] {
         applicationInfo = new UkuiSearch::ApplicationInfo();

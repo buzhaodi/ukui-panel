@@ -315,3 +315,22 @@ void WaylandWindowManager::unsetMinimizedGeometry(const QString &wid, QQuickItem
     delete s;
 }
 
+void WaylandWindowManager::activateWindowView(const QStringList &wids)
+{
+    if(qgetenv("XDG_SESSION_DESKTOP") == "kylin-wlcom" || qgetenv("DESKTOP_SESSION") == "kylin-wlcom") {
+        if(wids.isEmpty()) {
+            for(auto window : m_windows) {
+                if(window->isHighlight()) {
+                    window->unsetHightlight();
+                }
+            }
+        } else {
+            //wlcom只能高亮1个窗口
+            if(m_uuidToWindow.contains(wids.first().toUtf8())) {
+                return m_uuidToWindow.value(wids.first().toUtf8())->setHighlight();
+            }
+        }
+    }
+    AbstractWindowManager::activateWindowView(wids);
+}
+

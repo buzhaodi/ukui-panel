@@ -187,6 +187,12 @@ WidgetContainerItem {
                     }
 
                 } else {
+                    if (Math.abs(startPoint.x - globalPos.x) < 20 || Math.abs(startPoint.y - globalPos.y) < 20) {
+                        panelPosIndicator.newPanelPos = containerItem.WidgetContainer.position;
+                        panelPosIndicator.hideIndicator = true;
+                        return;
+                    }
+
                     // move
                     let screenRect = containerItem.WidgetContainer.screen.geometry;
                     let b = globalPos.x - screenRect.x;
@@ -259,7 +265,7 @@ WidgetContainerItem {
                 id: repeater
                 model: Panel.WidgetSortModel {
                     // TODO: use config
-                    widgetOrder: widgetsOrder
+                    widgetOrder: containerItem.WidgetContainer.config.widgetsOrder
                     sourceModel: containerItem.widgetItemModel
                 }
                 delegate: widgetLoaderComponent
