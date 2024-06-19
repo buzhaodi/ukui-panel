@@ -1,3 +1,16 @@
+ukui-panel (4.10.1.5-ok0) nile; urgency=medium
+
+  * Issue: 无
+  * 其他：
+    - 修复wlcom任务栏拖拽图标崩溃问题
+    - 应用卸载时移除固定的快速启动按钮
+    - 修复初次加载图标重叠和icon报错问题
+    - 修复全局搜索按钮右键菜单显示位置不对的问题
+    - 适配wlcom下highlight window接口
+    - 修复任务栏换位操作容易被触发问题
+
+ -- hewenfei <hewenfei@kylinos.cn>  Wed, 19 Jun 2024 15:22:00 +0800
+
 ukui-panel (4.10.1.4-ok0) nile; urgency=medium
 
   * Issue: 无
