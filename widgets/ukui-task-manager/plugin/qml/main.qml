@@ -31,6 +31,16 @@ WidgetItem {
     Layout.fillHeight: true
     Layout.fillWidth: true
 
+    onWidgetWindowChanged: {
+        if (widgetWindow) {
+            widgetWindow.onVisibleChanged.connect(updateWindowVisible);
+        }
+    }
+
+    function updateWindowVisible() {
+        taskManagerView.view.windowVisible = widgetWindow.visible;
+    }
+
     GridLayout {
         id: gridLayout
         anchors.fill: parent
