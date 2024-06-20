@@ -407,6 +407,7 @@ DropArea {
         // width: childrenRect.width
         // height: parent.height
 
+        property bool windowVisible: false
         property bool isMergeStatus: {
             var status = Widget.globalConfig.mergeIcons;
             return (status === undefined) || (status === 0) ;
@@ -435,7 +436,9 @@ DropArea {
             positionViewAtBeginning();
             updateIconGeometryTimer.restart();
         }
-
+        onWindowVisibleChanged: {
+            updateIconGeometryTimer.restart();
+        }
         function updateIconState() {
             for (let i = 0; i < taskItemDelegateModel.count; ++i) {
                 taskItemView.itemAtIndex(i).iconNeedsUpdate = true;
