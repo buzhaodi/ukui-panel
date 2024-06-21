@@ -171,6 +171,11 @@ QString WindowManager::appId(const QString &wid)
     return WindowManagerPrivate::interface()->appId(wid);
 }
 
+bool WindowManager::isWaylandSession()
+{
+    return QString(getenv("XDG_SESSION_TYPE")) == "wayland";
+}
+
 QRect WindowManager::geometry(const QString &wid)
 {
     return WindowManagerPrivate::interface()->geometry(wid);
