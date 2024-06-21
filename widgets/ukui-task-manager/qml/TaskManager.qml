@@ -367,35 +367,29 @@ DropArea {
              */
             property var currentWinIdList: model.CurrentWinIdList
             property int itemIndex: DelegateModel.itemsIndex
-            property Component iconGeometryTimer: Component {
-                Timer {
-                    id: timer
-                    interval: 500
-                    running: true
-                    onTriggered: {
-                        taskItemRoot.updateIconGeometry();
-                        timer.destroy();
-                    }
-                }
-            }
+            property bool invisibleOfFront: (x < taskItemView.contentX) || (y < taskItemView.contentY)
+            property bool invisibleOfBack: (x > taskItemView.width + taskItemView.contentX) || (y > taskItemView.height + taskItemView.contentY)
+
             function updateIconGeometry() {
                 if (taskItemLoader.item && !taskItemRoot.DelegateModel.inTempItems) {
                     taskItemLoader.item.updateIconGeometry();
                 }
             }
 
-            Component.onCompleted: {
+            function addIndexToGeometryList() {
                 if (model.CurrentWinIdList) {
-                    if (model.CurrentWinIdList.length > 0) {
-                        iconGeometryTimer.createObject(taskItemRoot);
+                    if (model.CurrentWinIdList.length > 0 && !taskItemView.pendingUpdatesList.includes(itemIndex)) {
+                        taskItemView.pendingUpdatesList.push(itemIndex);
+                        updateGeometryList.restart();
                     }
                 }
             }
-            onItemIndexChanged: {
-                updateIconGeometryTimer.restart();
+            Component.onCompleted: {
+                //初始化、拖拽后更新model、切换任务栏方向，都会触发
+                addIndexToGeometryList();
             }
             onCurrentWinIdListChanged: {
-                updateIconGeometry();
+                addIndexToGeometryList();
             }
         }
     }
@@ -424,20 +418,28 @@ DropArea {
         onCountChanged: {
             positionViewAtBeginning();
         }
+
         onOrientationChanged: {
             positionViewAtBeginning();
-            updateIconGeometryTimer.restart();
         }
         onTaskItemSizeChanged: {
             positionViewAtBeginning();
-            updateIconGeometryTimer.restart();
+            pushAllIndex();
         }
         onIsMergeStatusChanged: {
             positionViewAtBeginning();
-            updateIconGeometryTimer.restart();
+            pushAllIndex();
         }
         onWindowVisibleChanged: {
-            updateIconGeometryTimer.restart();
+            if(UkuiTaskManager.WindowManager.isWaylandSession) {
+                pushAllIndex();
+            }
+        }
+        onContentXChanged: {
+            pushAllIndex();
+        }
+        onContentYChanged: {
+            pushAllIndex();
         }
         function updateIconState() {
             for (let i = 0; i < taskItemDelegateModel.count; ++i) {
@@ -452,17 +454,61 @@ DropArea {
             }
         }
 
+        /**
+         * iconGeometry
+         */
+        property var pendingUpdatesList: []
+
+        Connections {
+            target: Widget.container
+            function onPositionChanged() {
+                taskItemView.pushAllIndex();
+            }
+        }
+
+        function pushAllIndex() {
+            pendingUpdatesList.length = 0;
+            for (var i = 0; i < taskItemView.count; ++i) {
+                pendingUpdatesList.push(i);
+            }
+            if (pendingUpdatesList.length > 0) {
+                updateGeometryList.restart();
+            }
+        }
+
         Timer {
-            id: updateIconGeometryTimer
-            interval: 500
+            id: updateGeometryList
+            interval: 1000
+
             onTriggered: {
-                for (var i = 0; i < taskItemView.count; ++i) {
-                    let item = taskItemView.itemAtIndex(i);
+                for (let i = 0; i < taskItemView.pendingUpdatesList.length; ++i) {
+                    let index = taskItemView.pendingUpdatesList[i];
+                    let item = taskItemView.itemAtIndex(index);
                     if (item) {
-                        item.updateIconGeometry();
+                        if (item.invisibleOfFront) {
+                            UkuiTaskManager.WindowManager.setMinimizedGeometry(item.currentWinIdList, virtualFrontItem);
+                        } else if (item.invisibleOfBack) {
+                            UkuiTaskManager.WindowManager.setMinimizedGeometry(item.currentWinIdList, virtualBackItem);
+                        } else {
+                            item.updateIconGeometry();
+                        }
                     }
                 }
+                taskItemView.pendingUpdatesList.length = 0;
             }
+        }
+
+        Item {
+            id: virtualFrontItem
+            x: 0; y: 0
+            width: 10
+            height: 10
+        }
+        Item {
+            id: virtualBackItem
+            x: taskItemView.width - width; y: taskItemView.height - height
+            width: 10
+            height: 10
         }
 
         displaced: Transition {

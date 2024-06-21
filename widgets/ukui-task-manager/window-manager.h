@@ -28,6 +28,7 @@ class WindowManagerPrivate;
 class WindowManager : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(bool isWaylandSession READ isWaylandSession CONSTANT)
 public:
     static WindowManager *self();
 
@@ -57,6 +58,7 @@ public:
     static bool isDemandsAttention(const QString& wid);
     static quint32 pid(const QString& wid);
     static QString appId(const QString& wid);
+    static bool isWaylandSession();
     Q_INVOKABLE static QRect geometry(const QString& wid);
     Q_INVOKABLE void setStartupGeometry(const QString& wid, QQuickItem *item);
     Q_INVOKABLE void setMinimizedGeometry(const QString& wid, QQuickItem *item);

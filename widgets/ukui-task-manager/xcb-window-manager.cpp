@@ -265,7 +265,7 @@ void XcbWindowManager::setStartupGeometry(const QString &wid, QQuickItem *item)
         return;
     }
     NETWinInfo info(QX11Info::connection(), wid.toInt(), item->window()->winId(), NET::WMIconGeometry, {}, NET::Client);
-    info.setIconGeometry(QRect(item->mapToGlobal({item->x(), item->y()}).toPoint(), item->size().toSize()));
+    info.setIconGeometry(QRect(item->mapToGlobal({0, 0}).toPoint(), item->size().toSize()));
 }
 
 void XcbWindowManager::setMinimizedGeometry(const QString &wid, QQuickItem *item)
