@@ -9,19 +9,19 @@
     </message>
     <message>
         <source>System Monitor</source>
-        <translation type="unfinished"></translation>
+        <translation>سىستېما كۆزەتكۈچ</translation>
     </message>
     <message>
         <source>Auto Hide</source>
-        <translation type="unfinished"></translation>
+        <translation>ئاپتوماتىك يوشۇرۇش</translation>
     </message>
     <message>
         <source>Panel Setting</source>
-        <translation type="unfinished"></translation>
+        <translation>تاختا تەڭشىكى</translation>
     </message>
     <message>
         <source>Panel Size</source>
-        <translation type="unfinished"></translation>
+        <translation>ۋەزىپە ئىستونىنىڭ چوڭ-كىچىكلىكى</translation>
     </message>
     <message>
         <source>Large</source>
@@ -29,7 +29,7 @@
     </message>
     <message>
         <source>Medium</source>
-        <translation>ئوتتۇراھال</translation>
+        <translation>ئوتتۇرا</translation>
     </message>
     <message>
         <source>Small</source>
@@ -37,11 +37,11 @@
     </message>
     <message>
         <source>Custom</source>
-        <translation>ئۆز تەڭشەك</translation>
+        <translation>ئۆرپ-ئادەت</translation>
     </message>
     <message>
         <source>Panel Position</source>
-        <translation type="unfinished"></translation>
+        <translation>تاختا ئورنى</translation>
     </message>
     <message>
         <source>Top</source>
@@ -49,7 +49,7 @@
     </message>
     <message>
         <source>Bottom</source>
-        <translation>ئەڭ ئاستى</translation>
+        <translation>ئاستىنقى</translation>
     </message>
     <message>
         <source>Left</source>
@@ -57,11 +57,11 @@
     </message>
     <message>
         <source>Right</source>
-        <translation>ئوڭ</translation>
+        <translation>توغرىسى</translation>
     </message>
     <message>
         <source>Lock Panel</source>
-        <translation type="unfinished"></translation>
+        <translation>ۋەزىپە ئىستونىنى قۇلۇپلاش</translation>
     </message>
 </context>
 </TS>
