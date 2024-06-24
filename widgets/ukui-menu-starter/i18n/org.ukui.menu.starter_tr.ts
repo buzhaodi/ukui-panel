@@ -5,11 +5,11 @@
     <name>StartMenuButton</name>
     <message>
         <source>Switch user</source>
-        <translation type="unfinished"></translation>
+        <translation>Kullanıcı değiştirme</translation>
     </message>
     <message>
         <source>Log Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Log Out</translation>
     </message>
     <message>
         <source>Hibernate</source>
