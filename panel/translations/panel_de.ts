@@ -21,7 +21,7 @@
     </message>
     <message>
         <source>Panel Size</source>
-        <translation type="unfinished"></translation>
+        <translation>Panel-Größe</translation>
     </message>
     <message>
         <source>Large</source>
@@ -61,7 +61,7 @@
     </message>
     <message>
         <source>Lock Panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Bedienfeld sperren</translation>
     </message>
 </context>
 </TS>
