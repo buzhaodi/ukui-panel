@@ -1,0 +1,86 @@
+From: KevinDuan <duankaiwen@kylinos.cn>
+Date: Mon, 24 Jun 2024 03:01:46 +0000
+Subject: Translated using Weblate (Uyghur)
+
+Currently translated at 100.0% (15 of 15 strings)
+
+Translation: openkylin-nile-new/ukui-panel
+Translate-URL: http://weblate.openkylin.top/projects/openkylin-nile-new/ukui-panel/ug/
+---
+ panel/translations/panel_ug.ts | 20 ++++++++++----------
+ 1 file changed, 10 insertions(+), 10 deletions(-)
+
+diff --git a/panel/translations/panel_ug.ts b/panel/translations/panel_ug.ts
+index 5d3fb50..f0a3d77 100644
+--- a/panel/translations/panel_ug.ts
++++ b/panel/translations/panel_ug.ts
+@@ -9,19 +9,19 @@
+     </message>
+     <message>
+         <source>System Monitor</source>
+-        <translation type="unfinished"></translation>
++        <translation>سىستېما كۆزەتكۈچ</translation>
+     </message>
+     <message>
+         <source>Auto Hide</source>
+-        <translation type="unfinished"></translation>
++        <translation>ئاپتوماتىك يوشۇرۇش</translation>
+     </message>
+     <message>
+         <source>Panel Setting</source>
+-        <translation type="unfinished"></translation>
++        <translation>تاختا تەڭشىكى</translation>
+     </message>
+     <message>
+         <source>Panel Size</source>
+-        <translation type="unfinished"></translation>
++        <translation>ۋەزىپە ئىستونىنىڭ چوڭ-كىچىكلىكى</translation>
+     </message>
+     <message>
+         <source>Large</source>
+@@ -29,7 +29,7 @@
+     </message>
+     <message>
+         <source>Medium</source>
+-        <translation>ئوتتۇراھال</translation>
++        <translation>ئوتتۇرا</translation>
+     </message>
+     <message>
+         <source>Small</source>
+@@ -37,11 +37,11 @@
+     </message>
+     <message>
+         <source>Custom</source>
+-        <translation>ئۆز تەڭشەك</translation>
++        <translation>ئۆرپ-ئادەت</translation>
+     </message>
+     <message>
+         <source>Panel Position</source>
+-        <translation type="unfinished"></translation>
++        <translation>تاختا ئورنى</translation>
+     </message>
+     <message>
+         <source>Top</source>
+@@ -49,7 +49,7 @@
+     </message>
+     <message>
+         <source>Bottom</source>
+-        <translation>ئەڭ ئاستى</translation>
++        <translation>ئاستىنقى</translation>
+     </message>
+     <message>
+         <source>Left</source>
+@@ -57,11 +57,11 @@
+     </message>
+     <message>
+         <source>Right</source>
+-        <translation>ئوڭ</translation>
++        <translation>توغرىسى</translation>
+     </message>
+     <message>
+         <source>Lock Panel</source>
+-        <translation type="unfinished"></translation>
++        <translation>ۋەزىپە ئىستونىنى قۇلۇپلاش</translation>
+     </message>
+ </context>
+ </TS>
