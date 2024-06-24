@@ -5,42 +5,42 @@
     <name>TaskManager::TaskManagerItem</name>
     <message>
         <source>Remove launcher from panel</source>
-        <translation type="unfinished"></translation>
+        <translation>قوزغاتقۇچنى تاختىدىن چىقىرىۋېتىش</translation>
     </message>
     <message>
         <source>Add launcher to panel</source>
-        <translation type="unfinished"></translation>
+        <translation>تاختىغا قوزغىتقۇچ قوشۇش</translation>
     </message>
     <message>
         <source>Exit</source>
-        <translation type="unfinished"></translation>
+        <translation>چىقىش ئېغىزى</translation>
     </message>
 </context>
 <context>
     <name>TaskManager::UkuiTaskManager</name>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>ئىتىش</translation>
     </message>
     <message>
         <source>Restore</source>
-        <translation type="unfinished"></translation>
+        <translation>ئەسلىگە كەلتۈرۈش</translation>
     </message>
     <message>
         <source>Maximize</source>
-        <translation type="unfinished"></translation>
+        <translation>ئەڭ چوڭ چەككە</translation>
     </message>
     <message>
         <source>Minimize</source>
-        <translation type="unfinished"></translation>
+        <translation>كىچىكلىتىش</translation>
     </message>
     <message>
         <source>Keep above</source>
-        <translation type="unfinished"></translation>
+        <translation>يۇقىرىدا ساقلاش</translation>
     </message>
     <message>
         <source>Unset keep above</source>
-        <translation type="unfinished"></translation>
+        <translation>Unset نى يۇقىرىدا ساقلاش</translation>
     </message>
 </context>
 </TS>
