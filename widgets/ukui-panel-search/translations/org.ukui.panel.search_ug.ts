@@ -5,11 +5,11 @@
     <name>main</name>
     <message>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>ئىزدە</translation>
     </message>
     <message>
         <source>Search settings</source>
-        <translation type="unfinished"></translation>
+        <translation>ئىزدەش تەڭشەكلىرى</translation>
     </message>
 </context>
 </TS>
