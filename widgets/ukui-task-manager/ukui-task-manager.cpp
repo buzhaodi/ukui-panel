@@ -297,7 +297,7 @@ void UkuiTaskManager::Private::connectToNotificationServer()
                                                                             NOTIFICATION_INTERFACE,
                                                                             QStringLiteral("UnreadMessagesNumberUpdated"),
                                                                             q,
-                                                                            SLOT(unReadMessagesNumberUpdate));
+                                                                            SLOT(unReadMessagesNumberUpdate(const QString &, uint)));
 }
 
 QModelIndex UkuiTaskManager::Private::indexOf(const QString &desktopFile)

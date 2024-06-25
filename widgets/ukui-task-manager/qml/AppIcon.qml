@@ -21,6 +21,7 @@
 
 import QtQuick 2.12
 import QtQuick.Layouts 1.12
+import QtGraphicalEffects 1.12
 import org.ukui.quick.items 1.0 as UkuiItems
 import org.ukui.quick.platform 1.0 as Platform
 import org.ukui.panel.taskManager 1.0 as UkuiTaskManager
@@ -28,6 +29,7 @@ import org.ukui.panel.taskManager 1.0 as UkuiTaskManager
 Item {
     property alias appIcon: icon
     property alias appBackgroud: backgroud
+    property bool isOpenGL: true
 
     function updateIconGeometry() {
         if (taskItemData.CurrentWinIdList) {
@@ -68,6 +70,51 @@ Item {
             anchors.fill: parent
             Behavior on scale {
                 NumberAnimation { duration: 200 }
+            }
+        }
+
+        Loader {
+            anchors.right: icon.right
+            anchors.rightMargin: -3
+            anchors.top: icon.top
+            anchors.topMargin: -3
+            active: taskItemData.UnreadMessagesNum > 0
+            sourceComponent: Rectangle {
+                id: unreadMessagesBase
+                height: unreadMessagesNum.contentHeight
+                width: height + additionalWidth
+                radius: height / 2
+                property int additionalWidth: {
+                    if (taskItemData.UnreadMessagesNum < 10) {
+                        return 0;
+                    } else if (taskItemData.UnreadMessagesNum < 100){
+                        return 6;
+                    } else {
+                        return 12;
+                    }
+                }
+                color: "#F3222D"
+                opacity: 0.75
+                layer.enabled: isOpenCV
+                layer.effect: DropShadow {
+                    radius: 2
+                    samples: 5
+                    color: Platform.Theme.color(Platform.Theme.Shadow, Platform.Theme.Active, 1)
+                }
+                UkuiItems.StyleText {
+                    id: unreadMessagesNum
+                    anchors.fill: parent
+                    horizontalAlignment: Text.AlignHCenter
+                    paletteRole: Platform.Theme.Light
+                    pointSizeOffset: -2
+                    text: {
+                        if (taskItemData.UnreadMessagesNum < 100) {
+                            return taskItemData.UnreadMessagesNum;
+                        } else {
+                            return "99+"
+                        }
+                    }
+                }
             }
         }
     }
