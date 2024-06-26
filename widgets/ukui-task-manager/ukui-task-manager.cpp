@@ -692,11 +692,13 @@ void UkuiTaskManager::minimizeWindow(const QVariant &wid)
 void UkuiTaskManager::maximizeWindow(const QVariant &wid)
 {
     WindowManager::maximizeWindow(wid.toString());
+    WindowManager::activateWindow(wid.toString());
 }
 
 void UkuiTaskManager::restoreWindow(const QVariant &wid)
 {
     WindowManager::restoreWindow(wid.toString());
+    WindowManager::activateWindow(wid.toString());
 }
 
 void UkuiTaskManager::keepAbove(const QVariant &wid)
