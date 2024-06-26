@@ -100,7 +100,6 @@ bool XcbWindowManager::isMaximized(const QString &wid)
 void XcbWindowManager::maximizeWindow(const QString &wid)
 {
     KWindowSystem::setState(wid.toUInt(), NET::Max);
-    KWindowSystem::activateWindow(wid.toInt());
 }
 
 bool XcbWindowManager::isMinimized(const QString &wid)
@@ -172,7 +171,6 @@ void XcbWindowManager::closeWindow(const QString& wid)
 void XcbWindowManager::restoreWindow(const QString &wid)
 {
     KWindowSystem::clearState(wid.toUInt(), NET::Max);
-    KWindowSystem::activateWindow(wid.toUInt());
 }
 
 void XcbWindowManager::windowChangedProxy(WId wid, NET::Properties prop1, NET::Properties2 prop2)
