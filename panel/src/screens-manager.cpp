@@ -110,6 +110,9 @@ void ScreensManager::onScreenAdded(QScreen *screen)
 {
     auto s = new Screen(screen, this);
     m_screens.append(s);
+    connect(s, &Screen::enableChanged, this, [&, s](bool enable){
+        onEnableChanged(s, enable);
+    });
     if(s->enable()) {
         Q_EMIT screenAdded(s);
     }
