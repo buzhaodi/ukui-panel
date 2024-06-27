@@ -67,7 +67,7 @@ TaskManager {
                 ScriptAction {
                     script: {
                         if (thumbnailView.visible) {
-                            UkuiTaskManager.TaskManager.activateWindowView("");
+                            UkuiTaskManager.TaskManager.activateWindowView([]);
                             thumbnailView.hide();
                         }
                     }
