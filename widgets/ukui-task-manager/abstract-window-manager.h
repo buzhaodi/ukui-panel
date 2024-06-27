@@ -36,9 +36,11 @@ public:
     virtual bool skipTaskBar(const QString &wid) = 0;
     virtual QString windowGroup(const QString &wid) = 0;
 
+    virtual bool isMaximizable(const QString& wid) = 0;
     virtual bool isMaximized(const QString& wid) = 0;
     virtual void maximizeWindow(const QString& wid) = 0;
 
+    virtual bool isMinimizable(const QString& wid) = 0;
     virtual bool isMinimized(const QString& wid) = 0;
     virtual void minimizeWindow(const QString& wid) = 0;
 

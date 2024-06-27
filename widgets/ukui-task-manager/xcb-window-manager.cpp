@@ -274,3 +274,21 @@ void XcbWindowManager::setMinimizedGeometry(const QString &wid, QQuickItem *item
 void XcbWindowManager::unsetMinimizedGeometry(const QString &wid, QQuickItem *item)
 {
 }
+
+bool XcbWindowManager::isMinimizable(const QString &wid)
+{
+    const KWindowInfo winfo(wid.toUInt(), NET::WMState);
+    if(winfo.valid()) {
+        return winfo.actionSupported(NET::ActionMax);
+    }
+    return false;
+}
+
+bool XcbWindowManager::isMaximizable(const QString &wid)
+{
+    const KWindowInfo winfo(wid.toUInt(), NET::WMState);
+    if(winfo.valid()) {
+        return winfo.actionSupported(NET::ActionMinimize);
+    }
+    return false;
+}
