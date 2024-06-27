@@ -207,3 +207,13 @@ void WindowManager::activateWindowView(const QStringList &wids)
 {
     WindowManagerPrivate::interface()->activateWindowView(wids);
 }
+
+bool WindowManager::isMaximizable(const QString &wid)
+{
+    return WindowManagerPrivate::interface()->isMaximizable(wid);
+}
+
+bool WindowManager::isMinimizable(const QString &wid)
+{
+    return WindowManagerPrivate::interface()->isMinimizable(wid);
+}

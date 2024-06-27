@@ -41,9 +41,11 @@ public:
     bool skipTaskBar(const QString &wid) override;
     QString windowGroup(const QString &wid) override;
 
+    bool isMaximizable(const QString &wid) override;
     bool isMaximized(const QString& wid) override;
     void maximizeWindow(const QString& wid) override;
 
+    bool isMinimizable(const QString &wid) override;
     bool isMinimized(const QString& wid) override;
     void minimizeWindow(const QString& wid) override;
 
