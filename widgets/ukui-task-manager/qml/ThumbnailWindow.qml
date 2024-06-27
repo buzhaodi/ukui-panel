@@ -325,7 +325,7 @@ MouseArea {
             viewIsHorizontal: isListViewHorizontal
 
             onCloseButtonClicked: {
-                UkuiTaskManager.TaskManager.activateWindowView("");
+                UkuiTaskManager.TaskManager.activateWindowView([]);
                 UkuiTaskManager.TaskManager.execSpecifiedAction(UkuiTaskManager.Action.Close, modelData);
             }
         }
@@ -349,7 +349,7 @@ MouseArea {
                 containsMouse: mouseAreaContainsMouse
                 windowRadius: parent.radius
                 onCloseButtonClicked: {
-                    UkuiTaskManager.TaskManager.activateWindowView("");
+                    UkuiTaskManager.TaskManager.activateWindowView([]);
                     UkuiTaskManager.TaskManager.execSpecifiedAction(UkuiTaskManager.Action.Close, modelData);
                 }
             }
@@ -438,7 +438,7 @@ MouseArea {
                                 source: "window-close-symbolic"
                             }
                             onClicked: {
-                                UkuiTaskManager.TaskManager.activateWindowView("");
+                                UkuiTaskManager.TaskManager.activateWindowView([]);
                                 UkuiTaskManager.TaskManager.execSpecifiedAction(UkuiTaskManager.Action.Close, modelData);
                             }
                         }
