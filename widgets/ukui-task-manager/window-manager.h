@@ -38,9 +38,11 @@ public:
     static bool skipTaskBar(const QString &wid);
     static QString windowGroup(const QString &wid);
 
+    static bool isMaximizable(const QString& wid);
     static bool isMaximized(const QString& wid);
     static void maximizeWindow(const QString& wid);
 
+    static bool isMinimizable(const QString& wid);
     static bool isMinimized(const QString& wid);
     static void minimizeWindow(const QString& wid);
 

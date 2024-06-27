@@ -333,3 +333,19 @@ void WaylandWindowManager::activateWindowView(const QStringList &wids)
     }
     AbstractWindowManager::activateWindowView(wids);
 }
+
+bool WaylandWindowManager::isMaximizable(const QString &wid)
+{
+    if(m_uuidToWindow.contains(wid.toUtf8())) {
+        return m_uuidToWindow.value(wid.toUtf8())->isMaximizeable();
+    }
+    return false;
+}
+
+bool WaylandWindowManager::isMinimizable(const QString &wid)
+{
+    if(m_uuidToWindow.contains(wid.toUtf8())) {
+        return m_uuidToWindow.value(wid.toUtf8())->isMinimizeable();
+    }
+    return false;
+}

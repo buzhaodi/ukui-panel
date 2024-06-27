@@ -629,10 +629,10 @@ TaskManager::Actions UkuiTaskManager::windowActions(const QString &winId)
             case Action::Close:
                 break;
             case Action::Minimize:
-                action->setEnabled(!WindowManager::isMinimized(winId));
+                action->setEnabled(WindowManager::isMinimizable(winId) && !WindowManager::isMinimized(winId));
                 break;
             case Action::Maximize:
-                action->setEnabled(!WindowManager::isMaximized(winId) || WindowManager::isMinimized(winId));
+                action->setEnabled(WindowManager::isMaximizable(winId) && (!WindowManager::isMaximized(winId) || WindowManager::isMinimized(winId)));
                 break;
             case Action::Restore:
                 action->setEnabled(WindowManager::isMaximized(winId) || WindowManager::isMinimized(winId));
