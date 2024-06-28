@@ -90,7 +90,7 @@ void StartMenuButton::loadUserAction()
 
     reply = sessionManager.call(QStringLiteral("canLogout"));
     if (reply.isValid() && reply.value()) {
-        m_userActions << new QAction(QIcon::fromTheme("ukui-system-logout-symbolic"), tr("Log Out"), this);
+        m_userActions << new QAction(QIcon::fromTheme("system-logout-symbolic"), tr("Log Out"), this);
         connect(m_userActions.last(), &QAction::triggered, this, [this] {
             execSessionAction(QStringLiteral("logout"));
         });
