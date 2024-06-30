@@ -1,0 +1,73 @@
+From: KevinDuan <duankaiwen@kylinos.cn>
+Date: Sun, 30 Jun 2024 15:21:44 +0000
+Subject: Translated using Weblate (Mongolian)
+
+Currently translated at 50.0% (3 of 6 strings)
+
+Translation: openkylin-nile-new/ukui-panel-calendar
+Translate-URL: http://weblate.openkylin.top/projects/openkylin-nile-new/ukui-panel-calendar/mn/
+---
+ widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_kk.ts | 4 ++--
+ widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_ky.ts | 4 ++--
+ widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_mn.ts | 6 +++---
+ 3 files changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_kk.ts b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_kk.ts
+index f280ad7..ade3701 100644
+--- a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_kk.ts
++++ b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_kk.ts
+@@ -20,11 +20,11 @@
+     <name>main</name>
+     <message>
+         <source>Time and Date Setting</source>
+-        <translation type="unfinished"></translation>
++        <translation>ۋاقىت، چيسىلا بەلگٸلەۋ</translation>
+     </message>
+     <message>
+         <source>Open</source>
+-        <translation type="unfinished"></translation>
++        <translation>ٸشٸۋ</translation>
+     </message>
+     <message>
+         <source>Set up notification center</source>
+diff --git a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_ky.ts b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_ky.ts
+index 9134104..6a14e31 100644
+--- a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_ky.ts
++++ b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_ky.ts
+@@ -20,11 +20,11 @@
+     <name>main</name>
+     <message>
+         <source>Time and Date Setting</source>
+-        <translation type="unfinished"></translation>
++        <translation>ۇباقىت، چىسلا  بەلگىلۅۅ</translation>
+     </message>
+     <message>
+         <source>Open</source>
+-        <translation type="unfinished"></translation>
++        <translation>اچۇۇ</translation>
+     </message>
+     <message>
+         <source>Set up notification center</source>
+diff --git a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_mn.ts b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_mn.ts
+index 963b6ec..d745ab6 100644
+--- a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_mn.ts
++++ b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_mn.ts
+@@ -20,15 +20,15 @@
+     <name>main</name>
+     <message>
+         <source>Time and Date Setting</source>
+-        <translation type="unfinished"></translation>
++        <translation>ᠴᠠᠭ ᠡᠳᠦᠷ ᠰᠠᠷ᠎ᠠ᠎ᠶᠢᠨ ᠳᠤᠬᠢᠷᠠᠭᠤᠯᠤᠯᠳᠠ</translation>
+     </message>
+     <message>
+         <source>Open</source>
+-        <translation type="unfinished"></translation>
++        <translation>ᠨᠡᠬᠡᠬᠡᠬᠦ</translation>
+     </message>
+     <message>
+         <source>Set up notification center</source>
+-        <translation type="unfinished"></translation>
++        <translation>ᠮᠡᠳᠡᠭᠳᠡᠬᠦ ᠲᠦᠪ᠎ᠢ᠋ ᠳᠤᠬᠢᠷᠠᠭᠤᠯᠬᠤ</translation>
+     </message>
+ </context>
+ </TS>
