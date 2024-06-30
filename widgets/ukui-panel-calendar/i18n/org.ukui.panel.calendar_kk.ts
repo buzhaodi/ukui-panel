@@ -20,11 +20,11 @@
     <name>main</name>
     <message>
         <source>Time and Date Setting</source>
-        <translation type="unfinished"></translation>
+        <translation>ۋاقىت، چيسىلا بەلگٸلەۋ</translation>
     </message>
     <message>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation>ٸشٸۋ</translation>
     </message>
     <message>
         <source>Set up notification center</source>
