@@ -5,7 +5,7 @@
     <name>UkuiPanel::Panel</name>
     <message>
         <source>Show Desktop</source>
-        <translation>ᠰᠢᠷᠡᠭᠡᠨ ᠨᠢᠭᠤᠷ᠎ᠢ᠋ ᠢᠯᠡᠷᠡᠭᠦᠯᠬᠦ</translation>
+        <translation>ᠰᠢᠷᠡᠭᠡᠨ ᠨᠢᠭᠤᠷ ᠢ᠋ ᠢᠯᠡᠷᠡᠬᠦᠯᠬᠦ</translation>
     </message>
     <message>
         <source>System Monitor</source>
@@ -21,23 +21,23 @@
     </message>
     <message>
         <source>Panel Size</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠬᠠᠪᠲᠠᠰᠤ ᠶᠢᠨ ᠨᠤᠮᠤ᠃</translation>
     </message>
     <message>
         <source>Large</source>
-        <translation>ᠶᠡᠬᠡ</translation>
+        <translation>ᠶᠡᠬᠡ ᠃</translation>
     </message>
     <message>
         <source>Medium</source>
-        <translation>ᠳᠤᠮᠳᠠ ᠵᠡᠷᠭᠡ</translation>
+        <translation>ᠳᠤᠮᠳᠠ</translation>
     </message>
     <message>
         <source>Small</source>
-        <translation>ᠪᠠᠭ᠎ᠠ</translation>
+        <translation>ᠪᠠᠭ᠎ᠠ ᠃</translation>
     </message>
     <message>
         <source>Custom</source>
-        <translation>Custom</translation>
+        <translation>ᠦᠪᠡᠷᠳᠡᠬᠡᠨ ᠳᠤᠭᠳᠠᠭᠠᠬᠤ</translation>
     </message>
     <message>
         <source>Panel Position</source>
@@ -49,19 +49,19 @@
     </message>
     <message>
         <source>Bottom</source>
-        <translation>ᠢᠷᠤᠭᠠᠷ</translation>
+        <translation>ᠰᠠᠭᠤᠷᠢ ᠃</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation>ᠵᠡᠭᠦᠨ ᠲᠠᠯ᠎ᠠ</translation>
+        <translation>ᠬᠡᠷᠡᠭ᠌ᠯᠡᠵᠦ᠍ ᠪᠤᠯᠤᠨ᠎ᠠ</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation>ᠪᠠᠷᠠᠭᠤᠨ</translation>
+        <translation>ᠪᠠᠶᠠᠨ ᠃</translation>
     </message>
     <message>
         <source>Lock Panel</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠣᠨᠢᠰᠤᠨ ᠬᠠᠪᠲᠠᠰᠤ᠃</translation>
     </message>
 </context>
 </TS>
