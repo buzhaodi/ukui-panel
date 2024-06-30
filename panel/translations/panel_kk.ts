@@ -5,7 +5,7 @@
     <name>UkuiPanel::Panel</name>
     <message>
         <source>Show Desktop</source>
-        <translation>Жұмыс үстелін көрсету</translation>
+        <translation>ۇستەل بەتىن كورسەتۋ</translation>
     </message>
     <message>
         <source>System Monitor</source>
@@ -21,23 +21,23 @@
     </message>
     <message>
         <source>Panel Size</source>
-        <translation>Панель өлшемі</translation>
+        <translation>مىندەتتى ستوننىڭ ۇلكەن-كشىلگى</translation>
     </message>
     <message>
         <source>Large</source>
-        <translation>Үлкен</translation>
+        <translation>ۇلكەن</translation>
     </message>
     <message>
         <source>Medium</source>
-        <translation>Орташа</translation>
+        <translation>ورتا</translation>
     </message>
     <message>
         <source>Small</source>
-        <translation>Кіші</translation>
+        <translation>كشكەنە</translation>
     </message>
     <message>
         <source>Custom</source>
-        <translation>Реттелетін</translation>
+        <translation>عۇرىپ-ادەت</translation>
     </message>
     <message>
         <source>Panel Position</source>
@@ -45,23 +45,23 @@
     </message>
     <message>
         <source>Top</source>
-        <translation>Жоғарғы</translation>
+        <translation>ەڭ ٷستٸن</translation>
     </message>
     <message>
         <source>Bottom</source>
-        <translation>Төменгі жағы</translation>
+        <translation>استٸ</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation>Сол жақта</translation>
+        <translation>سول</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation>Оң жақта</translation>
+        <translation>وڭ</translation>
     </message>
     <message>
         <source>Lock Panel</source>
-        <translation>Бұғаттау панелі</translation>
+        <translation>مىندەتتى ستونى قۇلپىلاۋ</translation>
     </message>
 </context>
 </TS>
