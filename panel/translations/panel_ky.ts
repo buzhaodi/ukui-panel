@@ -5,7 +5,7 @@
     <name>UkuiPanel::Panel</name>
     <message>
         <source>Show Desktop</source>
-        <translation>Иш столун көрсөтүү</translation>
+        <translation>شىرە  بەتىن كۅرسۅتۉۉ</translation>
     </message>
     <message>
         <source>System Monitor</source>
@@ -21,23 +21,23 @@
     </message>
     <message>
         <source>Panel Size</source>
-        <translation type="unfinished"></translation>
+        <translation>مىلدەت قۇرۇنۇن  چوڭ-كىچىكتىگى</translation>
     </message>
     <message>
         <source>Large</source>
-        <translation>Чоң</translation>
+        <translation>چوڭ</translation>
     </message>
     <message>
         <source>Medium</source>
-        <translation>Орто</translation>
+        <translation>ورتوسۇ</translation>
     </message>
     <message>
         <source>Small</source>
-        <translation type="unfinished"></translation>
+        <translation>كىچىك</translation>
     </message>
     <message>
         <source>Custom</source>
-        <translation>Салт</translation>
+        <translation>ئۆرپ-ادات</translation>
     </message>
     <message>
         <source>Panel Position</source>
@@ -45,23 +45,23 @@
     </message>
     <message>
         <source>Top</source>
-        <translation>Жогорку</translation>
+        <translation>ەڭ ۉستۉ</translation>
     </message>
     <message>
         <source>Bottom</source>
-        <translation>Төмөнкү</translation>
+        <translation>الدى</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation>Солдо</translation>
+        <translation>سول</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation>Туура</translation>
+        <translation>وڭ</translation>
     </message>
     <message>
         <source>Lock Panel</source>
-        <translation type="unfinished"></translation>
+        <translation>مىلدەت  ىستونۇن قۇلۇپتوو</translation>
     </message>
 </context>
 </TS>
