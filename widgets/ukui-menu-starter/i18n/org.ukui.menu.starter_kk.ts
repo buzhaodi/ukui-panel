@@ -5,27 +5,27 @@
     <name>StartMenuButton</name>
     <message>
         <source>Lock Screen</source>
-        <translation type="unfinished"></translation>
+        <translation>ەكىراندى قۇلپىلاۋ</translation>
     </message>
     <message>
         <source>Switch User</source>
-        <translation type="unfinished"></translation>
+        <translation>تۇتٸنۋشٸنٸ سايكەستىرۋ</translation>
     </message>
     <message>
         <source>Log Out</source>
-        <translation type="unfinished"></translation>
+        <translation>شەگىنۋ</translation>
     </message>
     <message>
         <source>Suspend</source>
-        <translation type="unfinished"></translation>
+        <translation>توقتاتٸپ قويۋ</translation>
     </message>
     <message>
         <source>Hibernate</source>
-        <translation type="unfinished"></translation>
+        <translation>ئۇخلادش</translation>
     </message>
     <message>
         <source>Reboot</source>
-        <translation type="unfinished"></translation>
+        <translation>دەرەۋ قاتە قوزعالتۋ</translation>
     </message>
     <message>
         <source>Time Shutdown</source>
@@ -33,7 +33,7 @@
     </message>
     <message>
         <source>Power Off</source>
-        <translation type="unfinished"></translation>
+        <translation>توك قاينارىنا ۇزىپ تاستاۋ</translation>
     </message>
 </context>
 <context>
@@ -44,7 +44,7 @@
     </message>
     <message>
         <source>Power Manager</source>
-        <translation type="unfinished"></translation>
+        <translation>توك باسقارۋشى</translation>
     </message>
     <message>
         <source>About This Computer</source>
@@ -64,11 +64,11 @@
     </message>
     <message>
         <source>File Manager</source>
-        <translation type="unfinished"></translation>
+        <translation>حۇجات باسقارۋشى</translation>
     </message>
     <message>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>ٸزدەمەكشٸ بولعان مازمۇندى كىرگىزىڭىز</translation>
     </message>
     <message>
         <source>Open Terminal</source>
@@ -84,7 +84,7 @@
     </message>
     <message>
         <source>Show Desktop</source>
-        <translation type="unfinished"></translation>
+        <translation>ۇستەل بەتىن كورسەتۋ</translation>
     </message>
     <message>
         <source>All Applications</source>
