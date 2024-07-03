@@ -77,8 +77,8 @@ void StartMenuButton::loadUserAction()
     if (canSwitch) {
         QDBusInterface interface("org.freedesktop.Accounts", "/org/freedesktop/Accounts",
                                  "org.freedesktop.DBus.Properties", QDBusConnection::systemBus());
-        reply = interface.call(QStringLiteral("Get"), QStringLiteral("org.freedesktop.Accounts"), QStringLiteral("HasMultipleUsers"));
-        hasMultipleUsers = (reply.isValid() && reply.value());
+        QDBusReply<QVariant> getReply = interface.call(QStringLiteral("Get"), QStringLiteral("org.freedesktop.Accounts"), QStringLiteral("HasMultipleUsers"));
+        hasMultipleUsers = (getReply.isValid() && getReply.value().toBool());
 
         if (hasMultipleUsers) {
             m_userActions << new QAction(QIcon::fromTheme("user-available-symbolic"), tr("Switch User"), this);
