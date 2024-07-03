@@ -1,3 +1,15 @@
+ukui-panel (4.10.1.7-ok0) nile; urgency=medium
+
+  * Issue: https://gitee.com/openkylin/ukui-panel/issues/IA4PTX?from=project-issue
+  * Issue: https://gitee.com/openkylin/ukui-menu/issues/IA66XE?from=project-issue
+  * 其他：
+    - 解决由仅单屏显示切换到扩展，任务栏消失问题
+    - Task manager支持未读消息角标显示
+    - Task manager对无法最大化窗口屏蔽最大化选项
+    - 修复悬浮预览图激活窗口时，右键操作后，激活状态不会消失问题
+
+ -- zhangpengfei <zhangpengfei@kylinos.cn>  Wed, 03 Jul 2024 14:42:07 +0800
+
 ukui-panel (4.10.1.6-ok0.1) nile; urgency=medium
 
   * Issue: 无
