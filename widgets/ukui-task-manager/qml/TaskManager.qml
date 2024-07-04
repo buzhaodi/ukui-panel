@@ -128,6 +128,7 @@ DropArea {
             Drag.hotSpot: Qt.point(taskItemView.taskItemSize/2, taskItemView.taskItemSize/2)
             // 处理拖拽完成信号
             Drag.onDragFinished: function (dropAction) {
+                taskItemListRoot.taskManagerActived = false;
                 // 拖拽被取消，仅处理内部拖拽
                 if (DelegateModel.inPersistedItems) {
                     const myPObj = taskItemDelegateModel.persistedItems.get(DelegateModel.persistedItemsIndex);
@@ -206,6 +207,7 @@ DropArea {
                 drag.onActiveChanged: {
                     taskItemListRoot.requestThumbnailView(false, null);
                     if (drag.active) {
+                        taskItemListRoot.taskManagerActived = true;
                         taskItemRoot.startDrag();
                     } else {
                         mouseArea.x = 0;
@@ -216,6 +218,7 @@ DropArea {
                 onClicked: (mouse) => {
                     if (mouse.button === Qt.RightButton) {
                         taskItemProxyModel.openMenu(false, model.Actions, taskItemView);
+                        taskManagerActived = true;
                     } else {
                         if (CurrentWinIdList.length === 0) {
                             taskItemDelegateModel.model.launch(taskItemDelegateModel.model.index(model.index, 0));
@@ -715,5 +718,6 @@ DropArea {
         } else {
             // 外部事件，执行外部操作
         }
+        taskItemListRoot.taskManagerActived = false;
     }
 }

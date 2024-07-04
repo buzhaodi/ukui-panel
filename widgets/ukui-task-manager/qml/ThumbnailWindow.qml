@@ -43,17 +43,6 @@ MouseArea {
     width: 272
     height: 192
 
-    function menuAboutToHide() {
-        baseMouseArea.menuVisible = false;
-    }
-
-    Component.onCompleted: {
-        taskManager.viewModel.menuAboutToHide.connect(menuAboutToHide)
-    }
-    Component.onDestruction: {
-        taskManager.viewModel.menuAboutToHide.disconnect(menuAboutToHide)
-    }
-
     function determineListViewSize() {
         if (!currentWinIdList) {
             return;
