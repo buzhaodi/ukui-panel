@@ -31,8 +31,20 @@ import org.ukui.quick.platform 1.0 as Platform
 // taskManager全部界面显示（包括预览图）
 TaskManager {
     id: taskManager
-    // 任务栏是否激活： 预览图是否显示、是否有高亮显示、是否有拖拽事件
+    // 任务栏是否激活： 预览图是否显示、是否有高亮显示、是否有拖拽事件、是否打开右键菜单
     Widget.active: taskManagerActived || thumbnailView.visible
+
+    function menuAboutToHide() {
+        viewContent.menuVisible = false;
+        taskManagerActived = false;
+    }
+
+    Component.onCompleted: {
+        taskManager.viewModel.menuAboutToHide.connect(menuAboutToHide)
+    }
+    Component.onDestruction: {
+        taskManager.viewModel.menuAboutToHide.disconnect(menuAboutToHide)
+    }
 
     state: ""
     states: [
