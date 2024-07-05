@@ -130,6 +130,7 @@ private:
     QTimer *m_hideTimer = nullptr;
     UnavailableArea m_unavailableArea;
     UkuiQuick::WindowProxy *m_windowProxy = nullptr;
+    bool m_containsMouse = false;
 };
 
 } // UkuiPanel
