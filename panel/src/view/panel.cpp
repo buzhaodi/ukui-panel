@@ -26,7 +26,6 @@
 #include <KWindowEffects>
 #include <utility>
 #include <QMenu>
-#include <QCursor>
 #include <QGuiApplication>
 #include <QGSettings>
 
@@ -739,12 +738,14 @@ bool Panel::event(QEvent *e)
 {
     switch (e->type()) {
         case QEvent::Leave: {
+            m_containsMouse = false;
             if (m_autoHide && !m_isHidden && !mainView()->active()) {
                 activeHideTimer();
             }
             break;
         }
         case QEvent::Enter: {
+            m_containsMouse = true;
             if (m_autoHide) {
                 activeHideTimer(false);
                 setHidden(false);
@@ -832,7 +833,7 @@ void Panel::onContainerActiveChanged()
         activeHideTimer(false);
         setHidden(false);
     } else {
-        if (m_autoHide && !geometry().contains(QCursor::pos())) {
+        if (m_autoHide && !m_containsMouse) {
             activeHideTimer();
         }
     }
