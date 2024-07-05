@@ -40,7 +40,9 @@ WaylandWindowManager::WaylandWindowManager(QObject *parent) : AbstractWindowMana
         connect(m_windowManagement, &UkuiWindowManagement::activeWindowChanged, [&](){
             auto w = m_windowManagement->activeWindow();
             if(w) {
-                Q_EMIT activeWindowChanged(w->uuid());
+                if(m_windows.contains(w)) {
+                    Q_EMIT activeWindowChanged(w->uuid());
+                }
             } else {
                 Q_EMIT activeWindowChanged("");
             }
@@ -85,6 +87,9 @@ void WaylandWindowManager::addWindow(UkuiWindow *window)
     connect(window, &UkuiWindow::demandsAttentionChanged, this, [&, window](){Q_EMIT demandsAttentionChanged(window->uuid());});
     connect(window, &UkuiWindow::geometryChanged, this, [&, window](){Q_EMIT geometryChanged(window->uuid());});
     Q_EMIT windowAdded(window->uuid());
+    if(m_windowManagement->activeWindow() == window) {
+        Q_EMIT activeWindowChanged(window->uuid());
+    }
 }
 
 QStringList WaylandWindowManager::windows()
