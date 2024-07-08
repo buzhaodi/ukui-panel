@@ -279,12 +279,10 @@ MouseArea {
                 // mprisModel.count > 0为mpris音视频预览图
                 sourceComponent: {
                     if (mprisModel.count > 0) {
-                        if (mprisModel.isCurrentMediaVideo) {
-                            return videoThumbnailComponent;
-                        } else if (mprisModel.isCurrentMediaAudio) {
+                        if (mprisModel.isCurrentMediaAudio) {
                             return musicThumbanilComponent;
                         } else {
-                            return thumbnailComponent;
+                            return videoThumbnailComponent;
                         }
                     } else {
                         return thumbnailComponent;
