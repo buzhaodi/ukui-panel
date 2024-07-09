@@ -53,6 +53,12 @@ set(PROJECT_SOURCES
         src/view/common.h
         src/data-collector.h
         src/data-collector.cpp
+        src/view/panel-next.cpp
+        src/view/panel-next.h
+        src/view/blur-region-helper.cpp
+        src/view/blur-region-helper.h
+        src/view/panel-top-bar.cpp
+        src/view/panel-top-bar.h
 )
 qt5_generate_repc(PROJECT_SOURCES src/remote-config.rep SOURCE)
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)

@@ -2,5 +2,15 @@
     <qresource prefix="/ukui-panel">
         <file>org.ukui.panel/metadata.json</file>
         <file>org.ukui.panel/ui/Container.qml</file>
+        <file>org.ukui.panelNext/metadata.json</file>
+        <file>org.ukui.panelNext/ui/MainContainer.qml</file>
+        <file>org.ukui.dataIsland/metadata.json</file>
+        <file>org.ukui.dataIsland/ui/DataIsland.qml</file>
+        <file>org.ukui.appIsland/metadata.json</file>
+        <file>org.ukui.appIsland/ui/ApplicationsIsland.qml</file>
+        <file>org.ukui.settingsIsland/metadata.json</file>
+        <file>org.ukui.settingsIsland/ui/SettingsIsland.qml</file>
+        <file>org.ukui.panelTopBar/ui/PanelTopBarContainer.qml</file>
+        <file>org.ukui.panelTopBar/metadata.json</file>
     </qresource>
 </RCC>

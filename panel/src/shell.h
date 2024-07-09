@@ -32,33 +32,49 @@ class QScreen;
 namespace UkuiPanel {
 
 class Panel;
+class PanelNext;
+class PanelTopBar;
 
 class Shell : public QObject
 {
     Q_OBJECT
 public:
-    explicit Shell(QObject *parent=nullptr);
+    enum PanelType {
+        Version4,
+        Version5
+    };
+    static Shell* self();
     void start();
-protected:
-    bool event(QEvent* e);
+    void switchTo(PanelType type);
+    PanelType currentVersion();
+
+Q_SIGNALS:
+    void islandRemovedFromPanel(const QString &id);
+    void islandRemovedFromTopBar(const QString &id);
+
+
 private Q_SLOTS:
     void onTabletModeChanged(bool);
 
 private:
+    explicit Shell(QObject *parent=nullptr);
+
     void initRemoteConfig();
     void initDbus();
-    void initPanelConfig();
+    void startVersion4panel();
+    void startVersion5Panel();
 
 private:
     bool m_isTabletMode {false};
-    QMap<Screen*, Panel*> m_panels;
+    QMap<Screen*, Panel*> m_panelsVersion4;
+    QMap<Screen*, PanelNext*> m_panelsVersion5;
+    QMap<Screen*, PanelTopBar*> m_panelTopBars;
     RemoteConfig *m_remoteConfig = nullptr;
     QRemoteObjectHost m_qroHost;
     ScreensManager *m_screenManager = nullptr;
-    //是否在所有屏幕上显示任务栏
-    bool m_showPanelOnAllScreens = true;
-    UkuiQuick::Config *m_panelConfig = nullptr;
-    bool m_configDataChange = false;
+    bool m_started = false;
+    PanelType m_currentVersion;
+    UkuiQuick::Config *m_config = nullptr;
 };
 
 } // UkuiPanel
