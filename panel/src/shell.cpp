@@ -20,68 +20,54 @@
 
 #include "shell.h"
 #include "panel.h"
+#include "panel-next.h"
 
 #include <QScreen>
 #include <QGuiApplication>
 #include <config-loader.h>
 #include <QDBusInterface>
 #include <QDBusReply>
+#include <config-loader.h>
+
+#include "panel-top-bar.h"
 
 using namespace UkuiPanel;
+static Shell *s_shell = nullptr;
+
+Shell *Shell::self()
+{
+    if(!s_shell) {
+        s_shell = new Shell;
+    }
+    return s_shell;
+}
 
 Shell::Shell(QObject *parent) : QObject(parent)
 {
     qRegisterMetaType<QScreen*>();
     m_screenManager = new ScreensManager(this);
+    initRemoteConfig();
+    initDbus();
+    m_config = UkuiQuick::ConfigLoader::getConfig(QStringLiteral("panel"), UkuiQuick::ConfigLoader::Local, QStringLiteral("ukui-panel"));
+    if(m_config->getValue(QStringLiteral("currentPanelVersion")).isNull()) {
+        m_config->setValue(QStringLiteral("currentPanelVersion"), Version4);
+        m_currentVersion = Version4;
+    } else {
+        m_currentVersion = static_cast<PanelType>(m_config->getValue(QStringLiteral("currentPanelVersion")).toInt());
+    }
 }
 
 void Shell::start()
 {
-    //在创建任务栏之前读配置文件
-    initPanelConfig();
-
-    Screen *primary = m_screenManager->primaryScreen();
-    auto panel = new Panel(primary, "panel0");
-    connect(m_screenManager, &ScreensManager::primaryScreenChanged, panel, &Panel::primaryScreenChanged);
-    m_panels.insert(primary, panel);
-    //如果设置为在所有屏幕上显示任务栏再创建副屏的任务栏，否则不创建
-    if(m_showPanelOnAllScreens) {
-        for(Screen * screen : m_screenManager->screens()) {
-            if(screen != primary) {
-                panel = new Panel(screen, QString("panel%1").arg(m_panels.size()));
-                connect(m_screenManager, &ScreensManager::primaryScreenChanged, panel, &Panel::primaryScreenChanged);
-                m_panels.insert(screen, panel);
-            }
-        }
+    switch (m_currentVersion) {
+        case Version4:
+            startVersion4panel();
+            break;
+        case Version5:
+            startVersion5Panel();
+            break;
     }
-
-    initDbus();
-    initRemoteConfig();
-
-    connect(m_screenManager, &ScreensManager::screenAdded, this, [&](Screen *screen){
-        if(!m_showPanelOnAllScreens) {
-            return;
-        }
-        if(!m_panels.contains(screen)) {
-            panel = new Panel(screen, QString("panel%1").arg(m_panels.size()));
-            connect(m_screenManager, &ScreensManager::primaryScreenChanged, panel, &Panel::primaryScreenChanged);
-            m_panels.insert(screen, panel);
-        }
-    });
-    connect(m_screenManager, &ScreensManager::screenRemoved, this, [&](Screen *screen){
-        if(m_panels.contains(screen)) {
-            delete m_panels.take(screen);
-        }
-    });
-    //主屏变化时，如果为只在主屏上显示任务栏，将主屏任务栏重新setscreen
-    connect(m_screenManager, &ScreensManager::primaryScreenChanged, this, [&](Screen *screen){
-        if(!m_showPanelOnAllScreens) {
-            auto panel = m_panels.first();
-            m_panels.clear();
-            panel->setPanelScreen(screen);
-            m_panels.insert(screen, panel);
-        }
-    });
+    m_started = true;
 }
 
 void Shell::initRemoteConfig()
@@ -116,62 +102,98 @@ void Shell::initDbus()
 void Shell::onTabletModeChanged(bool isTabletMode)
 {
     m_isTabletMode = isTabletMode;
-    for (const auto &panel : m_panels) {
+    for (const auto &panel : m_panelsVersion4) {
+        panel->setVisible(!m_isTabletMode);
+    }
+    for (const auto &panel : m_panelsVersion5) {
         panel->setVisible(!m_isTabletMode);
     }
 }
 
-void Shell::initPanelConfig()
+void Shell::switchTo(Shell::PanelType type)
 {
-    if(!m_panelConfig) {
-        m_panelConfig = UkuiQuick::ConfigLoader::getConfig("panel", UkuiQuick::ConfigLoader::Local, "ukui-panel");
+    if(m_started) {
+        qDeleteAll(m_panelsVersion4);
+        m_panelsVersion4.clear();
+        qDeleteAll(m_panelsVersion5);
+        m_panelsVersion5.clear();
     }
-    if(m_panelConfig->contains("showPanelOnAllScreens")) {
-        m_showPanelOnAllScreens = m_panelConfig->getValue(QStringLiteral("showPanelOnAllScreens")).toBool();
-    } else {
-        m_showPanelOnAllScreens = true;
-        m_panelConfig->setValue(QStringLiteral("showPanelOnAllScreens"), m_showPanelOnAllScreens);
+    m_currentVersion = type;
+    m_config->setValue(QStringLiteral("currentPanelVersion"), m_currentVersion);
+    start();
+}
+
+void Shell::startVersion4panel()
+{
+    qDebug() << "startVersion4panel!";
+    Screen *primary = m_screenManager->primaryScreen();
+    auto panel = new Panel(primary, "panel0");
+    m_panelsVersion4.insert(primary, panel);
+    for(Screen * screen : m_screenManager->screens()) {
+        if(screen != primary) {
+            panel = new Panel(screen, QString("panel%1").arg(m_panelsVersion4.size()));
+            m_panelsVersion4.insert(screen, panel);
+        }
     }
-    connect(m_panelConfig, &UkuiQuick::Config::configChanged, this, [&](QString key) {
-        if(key == "showPanelOnAllScreens") {
-            auto value = m_panelConfig->getValue(QStringLiteral("showPanelOnAllScreens")).toBool();
-            if(value == m_showPanelOnAllScreens) {
-                return;
-            }
-            m_showPanelOnAllScreens = value;
-            if (!m_configDataChange) {
-                m_configDataChange = true;
-                auto ev = new QEvent(QEvent::UpdateRequest);
-                QCoreApplication::postEvent(this, ev);
-            }
+
+    connect(m_screenManager, &ScreensManager::screenAdded, this, [&](Screen *screen){
+        if(!m_panelsVersion4.contains(screen)) {
+            auto panel = new Panel(screen, QString("panel%1").arg(m_panelsVersion4.size()));
+            m_panelsVersion4.insert(screen, panel);
+        }
+    });
+    connect(m_screenManager, &ScreensManager::screenRemoved, this, [&](Screen *screen){
+        if(m_panelsVersion4.contains(screen)) {
+            delete m_panelsVersion4.take(screen);
         }
     });
 }
 
-bool Shell::event(QEvent* e)
+void Shell::startVersion5Panel()
 {
-    if (e->type() == QEvent::UpdateRequest) {
-        //是否在所有屏幕上显示任务栏，变为true时
-        //创建副屏的任务栏
-        if(m_showPanelOnAllScreens) {
-            for(Screen * screen : m_screenManager->screens()) {
-                if(!m_panels.contains(screen)) {
-                    auto panel = new Panel(screen, QString("panel%1").arg(m_panels.size()));
-                    connect(m_screenManager, &ScreensManager::primaryScreenChanged, panel, &Panel::primaryScreenChanged);
-                    m_panels.insert(screen, panel);
-                }
-            }
-        } else {
-            //是否在所有屏幕上显示任务栏，变为false时
-            //删除不是主屏任务栏的所有任务栏
-            for(Screen * screen : m_screenManager->screens()) {
-                if(m_panels.contains(screen) && screen != m_screenManager->primaryScreen()) {
-                    delete m_panels.take(screen);
-                }
-            }
+    Screen *primary = m_screenManager->primaryScreen();
+    auto panel = new PanelNext(primary, "panel0");
+    connect(panel, &PanelNext::islandRemoved, this, &Shell::islandRemovedFromPanel);
+    connect(this, &Shell::islandRemovedFromTopBar, panel, &PanelNext::addIsland);
+    m_panelsVersion5.insert(primary, panel);
+
+    auto panelTopBar = new PanelTopBar(primary, "panelTopBar0");
+    connect(panelTopBar, &PanelTopBar::islandRemoved, this, &Shell::islandRemovedFromTopBar);
+    connect(this, &Shell::islandRemovedFromPanel, panelTopBar, &PanelTopBar::addIsland);
+    m_panelTopBars.insert(primary, panelTopBar);
+
+    for(Screen * screen : m_screenManager->screens()) {
+        if(screen != primary) {
+            panel = new PanelNext(screen, QString("panel%1").arg(m_panelsVersion5.size()));
+            connect(panel, &PanelNext::islandRemoved, this, &Shell::islandRemovedFromPanel);
+            connect(this, &Shell::islandRemovedFromTopBar, panel, &PanelNext::addIsland);
+            m_panelsVersion5.insert(screen, panel);
+            panelTopBar = new PanelTopBar(screen, QString("panelTopBar%1").arg(m_panelTopBars.size()));
+            connect(panelTopBar, &PanelTopBar::islandRemoved, this, &Shell::islandRemovedFromTopBar);
+            connect(this, &Shell::islandRemovedFromPanel, panelTopBar, &PanelTopBar::addIsland);
+            m_panelTopBars.insert(screen, panelTopBar);
         }
-        m_configDataChange = false;
-        e->accept();
     }
-    return QObject::event(e);
+
+    connect(m_screenManager, &ScreensManager::screenAdded, this, [&](Screen *screen){
+        if(!m_panelsVersion5.contains(screen)) {
+            auto panel = new PanelNext(screen, QString("panel%1").arg(m_panelsVersion5.size()));
+            m_panelsVersion5.insert(screen, panel);
+            auto panelTopBar = new PanelTopBar(screen, QString("panelTopBar%1").arg(m_panelTopBars.size()));
+            m_panelTopBars.insert(screen, panelTopBar);
+        }
+    });
+    connect(m_screenManager, &ScreensManager::screenRemoved, this, [&](Screen *screen){
+        if (m_panelsVersion5.contains(screen)) {
+            delete m_panelsVersion5.take(screen);
+        }
+        if (m_panelTopBars.contains(screen)) {
+            delete m_panelTopBars.take(screen);
+        }
+    });
+}
+
+Shell::PanelType Shell::currentVersion()
+{
+    return m_currentVersion;
 }

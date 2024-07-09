@@ -87,9 +87,7 @@ int main(int argc, char *argv[])
     QCoreApplication::instance()->setProperty("displayEnv", displayEnv);
 
     loadTranslation();
-
-    UkuiPanel::Shell *shell = new UkuiPanel::Shell;
-    shell->start();
+    UkuiPanel::Shell::self()->start();
 
     return QtSingleApplication::exec();
 }
