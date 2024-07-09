@@ -32,27 +32,49 @@ class QScreen;
 namespace UkuiPanel {
 
 class Panel;
+class PanelNext;
+class PanelTopBar;
 
 class Shell : public QObject
 {
     Q_OBJECT
 public:
-    explicit Shell(QObject *parent=nullptr);
+    enum PanelType {
+        Version4,
+        Version5
+    };
+    static Shell* self();
     void start();
+    void switchTo(PanelType type);
+    PanelType currentVersion();
+
+Q_SIGNALS:
+    void islandRemovedFromPanel(const QString &id);
+    void islandRemovedFromTopBar(const QString &id);
+
 
 private Q_SLOTS:
     void onTabletModeChanged(bool);
 
 private:
+    explicit Shell(QObject *parent=nullptr);
+
     void initRemoteConfig();
     void initDbus();
+    void startVersion4panel();
+    void startVersion5Panel();
 
 private:
     bool m_isTabletMode {false};
-    QMap<Screen*, Panel*> m_panels;
+    QMap<Screen*, Panel*> m_panelsVersion4;
+    QMap<Screen*, PanelNext*> m_panelsVersion5;
+    QMap<Screen*, PanelTopBar*> m_panelTopBars;
     RemoteConfig *m_remoteConfig = nullptr;
     QRemoteObjectHost m_qroHost;
     ScreensManager *m_screenManager = nullptr;
+    bool m_started = false;
+    PanelType m_currentVersion;
+    UkuiQuick::Config *m_config = nullptr;
 };
 
 } // UkuiPanel

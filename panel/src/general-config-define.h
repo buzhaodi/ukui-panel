@@ -43,10 +43,16 @@ public:
         Large,
         Custom
     };
+    enum IslandsForm
+    {
+        Island = 0,
+        TopBar
+    };
 
     Q_ENUM(MergeIcons)
     Q_ENUM(PanelLocation)
     Q_ENUM(PanelSizePolicy)
+    Q_ENUM(IslandsForm)
 
 };
 #endif //UKUI_PANEL_GENERALCONFIGDEFINE_H

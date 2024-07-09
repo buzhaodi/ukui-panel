@@ -39,10 +39,6 @@
 <context>
     <name>main</name>
     <message>
-        <source>Start Menu</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Power Manager</source>
         <translation type="unfinished"></translation>
     </message>

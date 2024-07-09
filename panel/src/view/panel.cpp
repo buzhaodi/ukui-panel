@@ -575,13 +575,13 @@ void Panel::loadActions()
 
     actions << m_autoHideAction;
 
-    // auto switchPanel = new QAction(tr("Switch to New Panel"), this);
-    // connect(switchPanel, &QAction::triggered, this, [] {
-    //     QTimer::singleShot(1, [](){
-    //         Shell::self()->switchTo(Shell::PanelType::Version5);
-    //     });
-    // });
-    // actions << switchPanel;
+    auto switchPanel = new QAction(tr("Switch to New Panel"), this);
+    connect(switchPanel, &QAction::triggered, this, [] {
+        QTimer::singleShot(1, [](){
+            Shell::self()->switchTo(Shell::PanelType::Version5);
+        });
+    });
+    actions << switchPanel;
 
     auto panelSetting = new QAction(tr("Panel Setting"), this);
     connect(panelSetting, &QAction::triggered, this, [] {

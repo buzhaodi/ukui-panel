@@ -1,0 +1,882 @@
+/*
+ * Copyright (C) 2024, KylinSoft Co., Ltd.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * Authors: iaom <zhangpengfei@kylinos.cn>
+ */
+
+
+#include <config-loader.h>
+#include <KWindowSystem>
+#include <KWindowEffects>
+#include <QGSettings>
+#include <QMenu>
+#include <app-launcher.h>
+#include "panel-next.h"
+#include "widget-model.h"
+#include "shell.h"
+
+#define DEFAULT_PANEL_SIZE 48
+
+namespace UkuiPanel {
+PanelNext::PanelNext(Screen* screen, const QString&id, QWindow* parent): UkuiQuick::IslandView(
+                                                                             QStringLiteral("panel"),
+                                                                             QStringLiteral("ukui-panel")),
+                                                                         m_id(id)
+{
+    qRegisterMetaType<QList<int>>();
+    qmlRegisterType<UkuiPanel::WidgetSortModel>("org.ukui.panel.impl", 1, 0, "WidgetSortModel");
+    rootContext()->setContextProperty("panel", this);
+    m_blurHelper = new BlurRegionHelper();
+    connect(m_blurHelper, &BlurRegionHelper::regionUpdated, this, &PanelNext::onBlurRegionChanged);
+    rootContext()->setContextProperty("blurRegionHelper", m_blurHelper);
+    setColor(Qt::transparent);
+    setFlags(flags() | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | Qt::WindowDoesNotAcceptFocus);
+    m_windowProxy = new UkuiQuick::WindowProxy(this);
+    m_windowProxy->setWindowType(UkuiQuick::WindowType::Dock);
+    initMainContainer();
+    setPanelScreen(screen);
+    initConfig();
+    initIslandsConfig();
+    initPanelConfig();
+    loadActions();
+    loadMainViewItem();
+    // 用于执行隐藏的定时器
+    m_hideTimer = new QTimer(this);
+    m_hideTimer->setSingleShot(true);
+    m_hideTimer->setInterval(500);
+    connect(m_hideTimer, &QTimer::timeout, this, [this] {
+        setHidden(true);
+    });
+}
+
+PanelNext::~PanelNext()
+{
+    qDeleteAll(m_menus);
+}
+
+void PanelNext::initMainContainer()
+{
+    const QString defaultViewId = QStringLiteral("org.ukui.panelNext");
+    // 添加panel包所在的qrc路径
+    UkuiQuick::WidgetContainer::widgetLoader().addWidgetSearchPath(QStringLiteral(":/ukui-panel"));
+
+    // TODO: 配置错误检查
+    if (!loadMainViewWithoutItem(defaultViewId)) {
+        // 全部使用默认配置
+        auto metadata = UkuiQuick::WidgetMetadata(QStringLiteral(":/ukui-panel/org.ukui.panelNext"));
+        auto cont = new UkuiQuick::WidgetContainer(metadata, this);
+        cont->setConfig(UkuiQuick::ConfigLoader::getConfig(QStringLiteral("panel")));
+        setMainView(cont);
+    }
+}
+
+void PanelNext::initIslandsConfig()
+{
+    auto mainViewConfig = mainView()->config();
+    mainViewConfig->addGroupInfo(QStringLiteral("widgets"), QStringLiteral("instanceId"));
+
+    //三岛默认配置
+    if (mainViewConfig->numberOfChildren(QStringLiteral("widgets")) == 0) {
+        QVariantList order;
+        QVariantMap wData;
+        //数据岛
+        wData.insert(QStringLiteral("id"), "org.ukui.dataIsland");
+        wData.insert(QStringLiteral("instanceId"), 0);
+        wData.insert(QStringLiteral("type"), "data");
+        wData.insert(QStringLiteral("minimumWidth"), 64);
+        wData.insert(QStringLiteral("maximumWidth"), 208);
+        wData.insert(QStringLiteral("defaultHeight"), 56);
+        mainViewConfig->addChild(QStringLiteral("widgets"), wData);
+        order << 0;
+
+        //应用岛
+        wData.clear();
+        wData.insert(QStringLiteral("id"), "org.ukui.appIsland");
+        wData.insert(QStringLiteral("instanceId"), 1);
+        wData.insert(QStringLiteral("type"), "app");
+        wData.insert(QStringLiteral("minimumWidth"), 64);
+        wData.insert(QStringLiteral("maximumWidth"), QWINDOWSIZE_MAX);
+        wData.insert(QStringLiteral("defaultHeight"), 56);
+        mainViewConfig->addChild(QStringLiteral("widgets"), wData);
+        order << 1;
+
+        //配置岛
+        wData.clear();
+        wData.insert(QStringLiteral("id"), "org.ukui.settingsIsland");
+        wData.insert(QStringLiteral("instanceId"), 2);
+        wData.insert(QStringLiteral("type"), "settings");
+        wData.insert(QStringLiteral("minimumWidth"), 192);
+        wData.insert(QStringLiteral("maximumWidth"), QWINDOWSIZE_MAX);
+        wData.insert(QStringLiteral("defaultHeight"), 56);
+        mainViewConfig->addChild(QStringLiteral("widgets"), wData);
+        order << 2;
+
+        mainViewConfig->setValue(QStringLiteral("widgetsOrder"), order);
+
+        UkuiQuick::ConfigList islandsConfig = mainView()->config()->children(QStringLiteral("widgets"));
+        for (const auto config: islandsConfig) {
+            config->addGroupInfo(QStringLiteral("widgets"), QStringLiteral("instanceId"));
+            //每个岛中的widgets默认配置
+            if (config->numberOfChildren(QStringLiteral("widgets")) == 0) {
+                // 默认加载widgets
+                QStringList defaultWidgets;
+                QString type = config->getValue(QStringLiteral("type")).toString();
+                if (type == "data") {
+                    defaultWidgets << QStringLiteral("org.ukui.menu.starter");
+                    defaultWidgets << QStringLiteral("org.ukui.panel.taskView");
+                }
+                else if (type == "app") {
+                    defaultWidgets << QStringLiteral("org.ukui.panel.taskManager");
+                    defaultWidgets << QStringLiteral("org.ukui.panel.search");
+                }
+                else {
+                    defaultWidgets << QStringLiteral("org.ukui.systemTray");
+                    defaultWidgets << QStringLiteral("org.ukui.panel.calendar");
+                }
+                qDebug() << "defaultWidgets" << type << defaultWidgets;
+                QVariantList order;
+                for (const auto&widget: defaultWidgets) {
+                    int instanceId = order.count();
+                    order << instanceId;
+
+                    QVariantMap wData;
+                    wData.insert(QStringLiteral("id"), widget);
+                    wData.insert(QStringLiteral("instanceId"), instanceId);
+
+                    config->addChild(QStringLiteral("widgets"), wData);
+                }
+
+                config->setValue(QStringLiteral("widgetsOrder"), order);
+                config->setValue(QStringLiteral("disabledWidgets"), QStringList());
+            }
+
+            mainView()->addWidget(config->getValue(QStringLiteral("id")).toString(),
+                                  config->getValue(QStringLiteral("instanceId")).toInt());
+        }
+    }
+    for (UkuiQuick::Widget* w: mainView()->widgets()) {
+        m_islands.insert(w->id(), dynamic_cast<UkuiQuick::WidgetContainer *>(w));
+    }
+}
+
+void PanelNext::setPanelScreen(Screen* screen)
+{
+    if (!screen || screen == m_screen) {
+        return;
+    }
+
+    if (m_screen) {
+        m_screen->disconnect(this);
+    }
+
+    m_screen = screen;
+    setScreen(screen->internal());
+    mainView()->setScreen(screen->internal());
+    updateGeometry();
+    connect(screen, &Screen::geometryChanged, this, &PanelNext::onScreenGeometryChanged);
+}
+
+bool PanelNext::lockPanel() const
+{
+    return m_lockPanel;
+}
+
+bool PanelNext::enableCustomSize() const
+{
+    return m_sizePolicy == GeneralConfigDefine::Custom;
+}
+
+void PanelNext::addIsland(const QString& id)
+{
+    changeForm(id, GeneralConfigDefine::Island);
+    updateIslandFormAction();
+}
+
+void PanelNext::onScreenGeometryChanged(const QRect&geometry)
+{
+    Q_UNUSED(geometry)
+    updateGeometry();
+}
+
+void PanelNext::updateGeometry()
+{
+    refreshRect();
+    updateMask();
+    resetWorkArea(true);
+}
+
+void PanelNext::initConfig()
+{
+    QMap<QString, int> defaultList;
+    defaultList.insert(QStringLiteral("leftMargin"), 8);
+    defaultList.insert(QStringLiteral("topMargin"), 0);
+    defaultList.insert(QStringLiteral("rightMargin"), 8);
+    defaultList.insert(QStringLiteral("bottomMargin"), 8);
+    defaultList.insert(QStringLiteral("leftPadding"), 2);
+    defaultList.insert(QStringLiteral("topPadding"), 2);
+    defaultList.insert(QStringLiteral("rightPadding"), 2);
+    defaultList.insert(QStringLiteral("bottomPadding"), 2);
+    defaultList.insert(QStringLiteral("panelMinimumSize"), 48);
+    defaultList.insert(QStringLiteral("panelMaximumSize"), 80);
+    defaultList.insert(QStringLiteral("panelSize"), DEFAULT_PANEL_SIZE);
+    defaultList.insert(QStringLiteral("panelDefaultSize"), DEFAULT_PANEL_SIZE);
+
+    QString version = config()->getValue(QStringLiteral("panelConfigVersion")).toString();
+    if (PANEL_CONFIG_VERSION != version) {
+        config()->setValue(QStringLiteral("panelConfigVersion"), PANEL_CONFIG_VERSION);
+    }
+
+    auto config = mainView()->config();
+    for (const auto&key: defaultList.keys()) {
+        if (config->getValue(key).isNull()) {
+            config->setValue(key, defaultList.value(key));
+        }
+    }
+
+    // panelSize
+    m_panelSize = config->getValue(QStringLiteral("panelSize")).isNull()
+                      ? DEFAULT_PANEL_SIZE
+                      : config->getValue(QStringLiteral("panelSize")).toInt();
+    int policy = config->getValue(QStringLiteral("panelSizePolicy")).isNull()
+                     ? GeneralConfigDefine::Medium
+                     : config->getValue(QStringLiteral("panelSizePolicy")).toInt();
+    setPanelPolicy(static_cast<GeneralConfigDefine::PanelSizePolicy>(policy));
+
+    // container
+    auto cont = mainView();
+    cont->setHost(UkuiQuick::WidgetMetadata::Host::Panel);
+
+    auto margin = cont->margin();
+    auto padding = cont->padding();
+    margin->setLeft(config->getValue(QStringLiteral("leftMargin")).toInt());
+    margin->setTop(config->getValue(QStringLiteral("topMargin")).toInt());
+    margin->setRight(config->getValue(QStringLiteral("rightMargin")).toInt());
+    margin->setBottom(config->getValue(QStringLiteral("bottomMargin")).toInt());
+    padding->setLeft(config->getValue(QStringLiteral("leftPadding")).toInt());
+    padding->setTop(config->getValue(QStringLiteral("topPadding")).toInt());
+    padding->setRight(config->getValue(QStringLiteral("rightPadding")).toInt());
+    padding->setBottom(config->getValue(QStringLiteral("bottomPadding")).toInt());
+
+    // position
+    int position = config->getValue(QStringLiteral("position")).isNull()
+                       ? UkuiQuick::Types::Pos::Bottom
+                       : config->getValue(QStringLiteral("position")).toInt();
+    setPosition(static_cast<UkuiQuick::Types::Pos>(position));
+    connect(cont, &UkuiQuick::WidgetContainer::activeChanged, this, &PanelNext::onContainerActiveChanged);
+}
+
+void PanelNext::setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy)
+{
+    if (sizePolicy != m_sizePolicy) {
+        switch (sizePolicy) {
+            default:
+            case GeneralConfigDefine::Small:
+                m_sizePolicy = GeneralConfigDefine::Small;
+                setPanelSize(48);
+                break;
+            case GeneralConfigDefine::Medium:
+                m_sizePolicy = GeneralConfigDefine::Medium;
+                setPanelSize(56);
+                break;
+            case GeneralConfigDefine::Large:
+                m_sizePolicy = GeneralConfigDefine::Large;
+                setPanelSize(64);
+                break;
+            case GeneralConfigDefine::Custom:
+                m_sizePolicy = GeneralConfigDefine::Custom;
+                break;
+        }
+
+        mainView()->config()->setValue(QStringLiteral("panelSizePolicy"), m_sizePolicy);
+        emit enableCustomSizeChanged();
+    }
+}
+
+void PanelNext::setPosition(UkuiQuick::Types::Pos position)
+{
+    auto container = PanelNext::mainView();
+    if (position != container->position()) {
+        // 任务栏位置与屏幕：上: 1, 下: 0, 左: 2, 右: 3, 如果为其他值，则说明任务栏不存在
+        int panelPosition = 0;
+        switch (position) {
+            case UkuiQuick::Types::Left:
+                panelPosition = 2;
+                break;
+            case UkuiQuick::Types::Top:
+                panelPosition = 1;
+                break;
+            case UkuiQuick::Types::Right:
+                panelPosition = 3;
+                break;
+            default:
+            case UkuiQuick::Types::Bottom:
+                panelPosition = 0;
+                position = UkuiQuick::Types::Pos::Bottom;
+                break;
+        }
+
+        container->setPosition(position);
+        updateGeometry();
+
+        if (position == UkuiQuick::Types::Left || position == UkuiQuick::Types::Right) {
+            container->setOrientation(UkuiQuick::Types::Vertical);
+        } else {
+            container->setOrientation(UkuiQuick::Types::Horizontal);
+        }
+
+        mainView()->config()->setValue(QStringLiteral("position"), position);
+        // 仅同步到gsetting
+        QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
+        settings.set(QStringLiteral("panelposition"), panelPosition);
+    }
+}
+
+void PanelNext::onContainerActiveChanged()
+{
+}
+
+void PanelNext::refreshRect()
+{
+    int panelSize = m_panelSize;
+    auto container = PanelNext::mainView();
+    const auto margin = container->margin();
+
+    // panelRect 为实际占用的区域，包括外边距（margin）
+    QRect screenGeometry = container->screen()->geometry(), panelRect;
+    UnavailableArea unavailableArea;
+    switch (container->position()) {
+        default:
+        case UkuiQuick::Types::Pos::Bottom:
+            panelSize += (margin->top() + margin->bottom());
+            panelRect = screenGeometry.adjusted(0, screenGeometry.height() - panelSize, 0, 0);
+
+            unavailableArea.bottomWidth = panelRect.height();
+            unavailableArea.bottomStart = panelRect.left();
+            unavailableArea.bottomEnd = panelRect.right();
+
+            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::BottomEdge);
+            break;
+        case UkuiQuick::Types::Pos::Left:
+            panelSize += (margin->left() + margin->right());
+            panelRect = screenGeometry.adjusted(0, 0, panelSize - screenGeometry.width(), 0);
+
+            unavailableArea.leftWidth = panelRect.width();
+            unavailableArea.leftStart = panelRect.top();
+            unavailableArea.leftEnd = panelRect.bottom();
+
+            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::LeftEdge);
+            break;
+        case UkuiQuick::Types::Pos::Top:
+            panelSize += (margin->top() + margin->bottom());
+            panelRect = screenGeometry.adjusted(0, 0, 0, panelSize - screenGeometry.height());
+
+            unavailableArea.topWidth = panelRect.height();
+            unavailableArea.topStart = panelRect.left();
+            unavailableArea.topEnd = panelRect.right();
+
+            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::TopEdge);
+            break;
+        case UkuiQuick::Types::Pos::Right:
+            panelSize += (margin->left() + margin->right());
+            panelRect = screenGeometry.adjusted(screenGeometry.width() - panelSize, 0, 0, 0);
+
+            unavailableArea.rightWidth = panelRect.width();
+            unavailableArea.rightStart = panelRect.top();
+            unavailableArea.rightEnd = panelRect.bottom();
+
+            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::RightEdge);
+            break;
+    }
+
+    QRect rect = panelRect.adjusted(margin->left(), margin->top(), -margin->right(), -margin->bottom());
+    container->setGeometry(rect);
+
+    m_windowProxy->setGeometry(panelRect);
+
+    m_unavailableArea = unavailableArea;
+}
+
+void PanelNext::resetWorkArea(bool cut)
+{
+    if (cut) {
+        // 为窗管添加不可显示区域
+        KWindowSystem::setExtendedStrut(winId(),
+                                        m_unavailableArea.leftWidth, m_unavailableArea.leftStart,
+                                        m_unavailableArea.leftEnd,
+                                        m_unavailableArea.rightWidth, m_unavailableArea.rightStart,
+                                        m_unavailableArea.rightEnd,
+                                        m_unavailableArea.topWidth, m_unavailableArea.topStart,
+                                        m_unavailableArea.topEnd,
+                                        m_unavailableArea.bottomWidth, m_unavailableArea.bottomStart,
+                                        m_unavailableArea.bottomEnd
+        );
+
+        m_windowProxy->setPanelAutoHide(false);
+    }
+    else {
+        // 为窗管移除不可显示区域
+        KWindowSystem::setExtendedStrut(winId(), 0, 0, 0, 0, 0, 0,
+                                        0, 0, 0, 0, 0, 0
+        );
+
+        m_windowProxy->setPanelAutoHide(true);
+    }
+}
+
+void PanelNext::updateMask()
+{
+    QRegion mask;
+    if (m_isHidden) {
+        const int maskSize = 4;
+        switch (mainView()->position()) {
+            case UkuiQuick::Types::Left:
+                mask = QRegion(0, 0, maskSize, geometry().height());
+                break;
+            case UkuiQuick::Types::Top:
+                mask = QRegion(0, 0, geometry().width(), maskSize);
+                break;
+            case UkuiQuick::Types::Right:
+                mask = QRegion(geometry().width() - maskSize, 0, maskSize, geometry().height());
+                break;
+            case UkuiQuick::Types::Bottom:
+                mask = QRegion(0, geometry().height() - maskSize, geometry().width(), maskSize);
+                break;
+            default:
+                break;
+        }
+        KWindowEffects::enableBlurBehind(this, false);
+    }
+    else {
+        KWindowEffects::enableBlurBehind(this, true, m_blurHelper->region());
+    }
+
+    setMask(mask);
+}
+
+void PanelNext::setPanelSize(int size)
+{
+    if (size == m_panelSize) {
+        return;
+    }
+
+    if (size < DEFAULT_PANEL_SIZE) {
+        size = DEFAULT_PANEL_SIZE;
+    }
+    else if (size > 92) {
+        size = 92;
+    }
+
+    m_panelSize = size;
+    updateGeometry();
+    mainView()->config()->setValue(QStringLiteral("panelSize"), m_panelSize);
+    // 仅同步到gsetting
+    QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
+    // TODO: 修改任务栏尺寸m_panelSize为实际占用大小
+    if (mainView()->orientation() == UkuiQuick::Types::Horizontal) {
+        settings.set(
+            QStringLiteral("panelsize"), m_panelSize + mainView()->margin()->top() + mainView()->margin()->bottom());
+    }
+    else {
+        settings.set(
+            QStringLiteral("panelsize"), m_panelSize + mainView()->margin()->right() + mainView()->margin()->left());
+    }
+}
+
+void PanelNext::initPanelConfig()
+{
+    auto config = mainView()->config();
+    QVariant value = config->getValue(QStringLiteral("lockPanel"));
+    if (!value.isValid()) {
+        value = false;
+        config->setValue(QStringLiteral("lockPanel"), value);
+    }
+    setLockPanel(value.toBool(), true);
+
+    value = config->getValue(QStringLiteral("panelAutoHide"));
+    if (!value.isValid()) {
+        value = false;
+        config->setValue(QStringLiteral("panelAutoHide"), value);
+    }
+    setAutoHide(value.toBool());
+    show();
+
+    connect(config, &UkuiQuick::Config::configChanged, this, [this, config](const QString&key) {
+        if (key == QStringLiteral("position")) {
+            setPosition(UkuiQuick::Types::Pos(config->getValue(key).toInt()));
+        }
+        else if (key == QStringLiteral("panelSize")) {
+            auto panelSize = config->getValue(key).value<int>();
+            setPanelSize(panelSize);
+        }
+        else if (key == QStringLiteral("panelSizePolicy")) {
+            auto policy = config->getValue(key).value<GeneralConfigDefine::PanelSizePolicy>();
+            setPanelPolicy(policy);
+        }
+        else if (key == QStringLiteral("panelAutoHide")) {
+            setAutoHide(config->getValue(key).toBool());
+        }
+        else if (key == QStringLiteral("lockPanel")) {
+            setLockPanel(config->getValue(key).toBool());
+        }
+    });
+}
+
+void PanelNext::loadActions()
+{
+    auto settings = new QAction(tr("Panel Settings"), this);
+    connect(settings, &QAction::triggered, this, [] {
+        UkuiQuick::AppLauncher::instance()->launchAppWithArguments(
+            QStringLiteral("/usr/share/applications/ukui-control-center.desktop"), {"-m", "Panel"});
+    });
+    m_dataIslandActions << settings;
+    m_appIslandActions << settings;
+    m_settingsIslandActions << settings;
+
+    auto showDesktop = new QAction(tr("Show Desktop"), this);
+    connect(showDesktop, &QAction::triggered, this, [] {
+        KWindowSystem::setShowingDesktop(!KWindowSystem::showingDesktop());
+    });
+    m_dataIslandActions << showDesktop;
+    m_appIslandActions << showDesktop;
+    m_settingsIslandActions << showDesktop;
+
+    auto systemMonitor = new QAction(tr("System Monitor"), this);
+    connect(systemMonitor, &QAction::triggered, this, [] {
+        UkuiQuick::AppLauncher::instance()->launchApp(
+            QStringLiteral("/usr/share/applications/ukui-system-monitor.desktop"));
+    });
+    m_dataIslandActions << systemMonitor;
+    m_appIslandActions << systemMonitor;
+    m_settingsIslandActions << systemMonitor;
+
+    // 分割线
+    auto* separator1 = new QAction(this);
+    separator1->setSeparator(true);
+    m_dataIslandActions << separator1;
+    m_appIslandActions << separator1;
+    m_settingsIslandActions << separator1;
+
+    // actions
+    initSizeAction();
+    // initPositionAction();
+    // 调整大小
+    m_dataIslandActions << m_sizeAction;
+    m_appIslandActions << m_sizeAction;
+    m_settingsIslandActions << m_sizeAction;
+
+    initIslandFormAction();
+    m_dataIslandActions << m_dataIslandFormAction;
+    m_settingsIslandActions << m_settingsIslandFormAction;
+
+    // 自动隐藏
+    m_autoHideAction = new QAction(tr("Auto Hide"), this);
+    m_autoHideAction->setCheckable(true);
+    m_autoHideAction->setChecked(m_autoHide);
+    connect(m_autoHideAction, &QAction::triggered, this, [this] {
+        setAutoHide(m_autoHideAction->isChecked());
+    });
+
+    m_dataIslandActions << m_autoHideAction;
+    m_appIslandActions << m_autoHideAction;
+    m_settingsIslandActions << m_autoHideAction;
+
+    m_lockPanelAction = new QAction(tr("Lock Panel"), this);
+    m_lockPanelAction->setCheckable(true);
+    m_lockPanelAction->setChecked(m_lockPanel);
+    connect(m_lockPanelAction, &QAction::triggered, this, [this] {
+        setLockPanel(m_lockPanelAction->isChecked());
+    });
+    m_dataIslandActions << m_lockPanelAction;
+    m_appIslandActions << m_lockPanelAction;
+    m_settingsIslandActions << m_lockPanelAction;
+
+    auto switchPanel = new QAction(tr("Switch to Classical Panel"), this);
+    connect(switchPanel, &QAction::triggered, this, [] {
+        QTimer::singleShot(1, []() {
+            Shell::self()->switchTo(Shell::PanelType::Version4);
+        });
+    });
+    m_dataIslandActions << switchPanel;
+    m_appIslandActions << switchPanel;
+    m_settingsIslandActions << switchPanel;
+
+    for (auto island: m_islands) {
+        if (island->id() == QStringLiteral("org.ukui.dataIsland")) {
+            island->setActions(m_dataIslandActions);
+        } else if (island->id() == QStringLiteral("org.ukui.appIsland")) {
+            island->setActions(m_appIslandActions);
+        } else if (island->id() == QStringLiteral("org.ukui.settingsIsland")) {
+            island->setActions(m_settingsIslandActions);
+        }
+    }
+}
+
+void PanelNext::initSizeAction()
+{
+    auto* sizeAction = new QAction(tr("Panel Size"), this);
+    sizeAction->setMenu(new QMenu());
+    m_menus.append(sizeAction->menu());
+    auto group = new QActionGroup(sizeAction);
+
+    QAction* action = sizeAction->menu()->addAction(tr("Large"));
+    action->setProperty("sizePolicy", GeneralConfigDefine::Large);
+    group->addAction(action);
+
+    action = sizeAction->menu()->addAction(tr("Medium"));
+    action->setProperty("sizePolicy", GeneralConfigDefine::Medium);
+    group->addAction(action);
+
+    action = sizeAction->menu()->addAction(tr("Small"));
+    action->setProperty("sizePolicy", GeneralConfigDefine::Small);
+    group->addAction(action);
+
+    action = sizeAction->menu()->addAction(tr("Custom"));
+    action->setProperty("sizePolicy", GeneralConfigDefine::Custom);
+    group->addAction(action);
+
+    connect(group, &QActionGroup::triggered, this, [this](QAction* action) {
+        auto sizePolicy = action->property("sizePolicy").value<GeneralConfigDefine::PanelSizePolicy>();
+        setPanelPolicy(sizePolicy);
+    });
+
+    m_sizeAction = sizeAction;
+    updateSizeAction();
+}
+
+void PanelNext::updateSizeAction()
+{
+    for (const auto&action: m_sizeAction->menu()->actions()) {
+        action->setCheckable(true);
+        auto sp = action->property("sizePolicy").value<GeneralConfigDefine::PanelSizePolicy>();
+        action->setChecked(sp == m_sizePolicy);
+    }
+}
+
+void PanelNext::setLockPanel(bool locked, bool noEmit)
+{
+    if (locked == m_lockPanel) {
+        return;
+    }
+
+    m_lockPanel = locked;
+    if (!noEmit) {
+        updatePositionAction();
+        emit lockPanelChanged();
+    }
+
+    mainView()->config()->setValue(QStringLiteral("lockPanel"), m_lockPanel);
+    QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
+    settings.set(QStringLiteral("lockpanel"), m_lockPanel);
+}
+
+void PanelNext::initPositionAction()
+{
+    m_lockPanelAction = new QAction(tr("Lock Panel"), this);
+    m_lockPanelAction->setCheckable(true);
+    m_lockPanelAction->setChecked(m_lockPanel);
+    connect(m_lockPanelAction, &QAction::triggered, this, [this] {
+        setLockPanel(m_lockPanelAction->isChecked());
+    });
+
+    updatePositionAction();
+}
+
+void PanelNext::updatePositionAction()
+{
+    m_lockPanelAction->setChecked(m_lockPanel);
+}
+
+void PanelNext::initIslandFormAction()
+{
+    //数据岛特有aciton
+    m_dataIslandFormAction = new QAction(tr("Data Island Form"), this);
+    m_dataIslandFormAction->setMenu(new QMenu());
+    m_menus.append(m_dataIslandFormAction->menu());
+
+    auto group0 = new QActionGroup(m_dataIslandFormAction);
+    QAction* action = m_dataIslandFormAction->menu()->addAction(tr("Islands"));
+    action->setCheckable(true);
+    group0->addAction(action);
+    action->setProperty("form", GeneralConfigDefine::IslandsForm::Island);
+
+    action = m_dataIslandFormAction->menu()->addAction(tr("Top Bar"));
+    action->setCheckable(true);
+    group0->addAction(action);
+    action->setProperty("form", GeneralConfigDefine::IslandsForm::TopBar);
+
+    connect(group0, &QActionGroup::triggered, this, [this](QAction* action) {
+        auto form = action->property("form").value<GeneralConfigDefine::IslandsForm>();
+        changeForm(QStringLiteral("org.ukui.dataIsland"), form);
+    });
+
+    //配置岛特有action
+    m_settingsIslandFormAction = new QAction(tr("Settings Island Form"), this);
+    m_settingsIslandFormAction->setMenu(new QMenu());
+    m_menus.append(m_settingsIslandFormAction->menu());
+
+    auto group1 = new QActionGroup(m_dataIslandFormAction);
+    action = m_settingsIslandFormAction->menu()->addAction(tr("Islands"));
+    action->setCheckable(true);
+    group1->addAction(action);
+    action->setProperty("form", GeneralConfigDefine::IslandsForm::Island);
+
+    action = m_settingsIslandFormAction->menu()->addAction(tr("Top Bar"));
+    action->setCheckable(true);
+    group1->addAction(action);
+    action->setProperty("form", GeneralConfigDefine::IslandsForm::TopBar);
+
+    connect(group1, &QActionGroup::triggered, this, [this](QAction* action) {
+        auto form = action->property("form").value<GeneralConfigDefine::IslandsForm>();
+        changeForm(QStringLiteral("org.ukui.settingsIsland"), form);
+    });
+    updateIslandFormAction();
+}
+
+void PanelNext::updateIslandFormAction()
+{
+    bool containDataIsland = false;
+    bool containSettingsIsland = false;
+    for(auto island : m_islands) {
+        if(island->id() == QStringLiteral("org.ukui.dataIsland")) {
+            containDataIsland = true;
+        } else if(island->id() == QStringLiteral("org.ukui.settingsIsland")) {
+            containSettingsIsland = true;
+        }
+    }
+    for(auto action : m_dataIslandFormAction->menu()->actions()) {
+        auto form = action->property("form").value<GeneralConfigDefine::IslandsForm>();
+        action->setChecked(form == GeneralConfigDefine::IslandsForm::Island && containDataIsland);
+    }
+    for(auto action : m_settingsIslandFormAction->menu()->actions()) {
+        auto form = action->property("form").value<GeneralConfigDefine::IslandsForm>();
+        action->setChecked(form == GeneralConfigDefine::IslandsForm::Island && containSettingsIsland);
+    }
+}
+
+void PanelNext::setAutoHide(bool autoHide)
+{
+    if(m_autoHide == autoHide) {
+        return;
+    }
+    m_autoHide = autoHide;
+
+    activeHideTimer(false);
+    setHidden(m_autoHide);
+    resetWorkArea(!m_autoHide);
+
+    if (m_autoHideAction) {
+        m_autoHideAction->setChecked(m_autoHide);
+    }
+
+    mainView()->config()->setValue(QStringLiteral("panelAutoHide"), m_autoHide);
+    QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
+    if (settings.keys().contains(QStringLiteral("hidepanel"))) {
+        settings.set(QStringLiteral("hidepanel"), m_autoHide);
+    }
+}
+
+void PanelNext::setHidden(bool hidden)
+{
+    auto panelContent = rootItem();
+    if (!panelContent || m_isHidden == hidden) {
+        return;
+    }
+
+    m_isHidden = hidden;
+
+    hide();
+    panelContent->setVisible(!m_isHidden);
+    updateMask();
+    show();
+}
+
+void PanelNext::activeHideTimer(bool active)
+{
+    if (!m_hideTimer) {
+        return;
+    }
+
+    if (active) {
+        m_hideTimer->start();
+    }
+    else {
+        m_hideTimer->stop();
+    }
+}
+
+bool PanelNext::event(QEvent* e)
+{
+    switch (e->type()) {
+        case QEvent::Leave: {
+            if (m_autoHide && !m_isHidden && !mainView()->active()) {
+                activeHideTimer();
+            }
+            break;
+        }
+        case QEvent::Enter: {
+            if (m_autoHide) {
+                activeHideTimer(false);
+                setHidden(false);
+            }
+            break;
+        }
+        default:
+            break;
+    }
+
+    return QQuickWindow::event(e);
+}
+
+void PanelNext::onBlurRegionChanged(QRegion region)
+{
+    if (!m_isHidden) {
+        KWindowEffects::enableBlurBehind(this, true, region);
+    }
+}
+
+void PanelNext::changeForm(const QString& id, GeneralConfigDefine::IslandsForm form)
+{
+    if(form == GeneralConfigDefine::IslandsForm::TopBar) {
+        if(m_islands.contains(id)) {
+            mainView()->addDisableInstance(m_islands.value(id)->config()->id().toInt());
+            m_islands.remove(id);
+            Q_EMIT islandRemoved(id);
+        }
+    } else {
+        if(!m_islands.contains(id)) {
+            for (auto config : mainView()->config()->children(QStringLiteral("widgets"))) {
+                if(config->getValue(QStringLiteral("id")).toString() == id) {
+                    mainView()->removeDisableInstance(config->id().toInt());
+                    mainView()->addWidget(id, config->id().toInt());
+                    for (UkuiQuick::Widget* w: mainView()->widgets()) {
+                        if(w->id() == id) {
+                            if (id == QStringLiteral("org.ukui.dataIsland")) {
+                                w->setActions(m_dataIslandActions);
+                            } else if (id == QStringLiteral("org.ukui.settingsIsland")) {
+                                w->setActions(m_settingsIslandActions);
+                            }
+                            m_islands.insert(w->id(), dynamic_cast<UkuiQuick::WidgetContainer *>(w));
+                            break;
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+
+    }
+}
+} // UkuiPanel
