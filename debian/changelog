@@ -1,3 +1,12 @@
+ukui-panel (4.10.1.8-ok0) nile; urgency=medium
+
+  * Issue: https://gitee.com/openkylin/ukui-panel/issues/IA4KWW?from=project-issue
+  * 其他：
+    - 规避wlcom下，第一次打开应用无激活状态颜色显示问题
+    - 修复mpris预览图根据类型加载错误问题
+
+ -- zhangpengfei <zhangpengfei@kylinos.cn>  Tue, 09 Jul 2024 09:27:54 +0800
+
 ukui-panel (4.10.1.7-ok0) nile; urgency=medium
 
   * Issue: https://gitee.com/openkylin/ukui-panel/issues/IA4PTX?from=project-issue
