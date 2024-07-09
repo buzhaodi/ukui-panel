@@ -1,0 +1,138 @@
+/*
+ * Copyright (C) 2024, KylinSoft Co., Ltd.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * Authors: iaom <zhangpengfei@kylinos.cn>
+ */
+
+#ifndef UKUI_PANEL_PANEL_NEXT_H
+#define UKUI_PANEL_PANEL_NEXT_H
+#include <QTimer>
+#include <types.h>
+#include <window-helper.h>
+#include <island-view.h>
+#include <widget-container.h>
+#include "screens-manager.h"
+#include "common.h"
+#include "general-config-define.h"
+#include "blur-region-helper.h"
+
+namespace UkuiPanel {
+class PanelNext : public UkuiQuick::IslandView
+{
+    Q_OBJECT
+    Q_PROPERTY(bool lockPanel READ lockPanel NOTIFY lockPanelChanged)
+    Q_PROPERTY(bool enableCustomSize READ enableCustomSize NOTIFY enableCustomSizeChanged)
+
+public:
+    PanelNext(Screen* screen, const QString&id, QWindow* parent = nullptr);
+    ~PanelNext();
+
+    void setPanelScreen(Screen* screen);
+    bool lockPanel() const;
+    bool enableCustomSize() const;
+    void addIsland(const QString &id);
+
+Q_SIGNALS:
+    void lockPanelChanged();
+    void enableCustomSizeChanged();
+    void islandRemoved(const QString &id);
+
+protected:
+    bool event(QEvent* e) override;
+
+private Q_SLOTS:
+    void onScreenGeometryChanged(const QRect&geometry);
+
+    void setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy);
+
+    void setPosition(UkuiQuick::Types::Pos position);
+
+    void onContainerActiveChanged();
+
+    void resetWorkArea(bool cut);
+
+    void setPanelSize(int size);
+
+    void setLockPanel(bool locked, bool noEmit = false);
+
+    void setAutoHide(bool autoHide);
+
+    void setHidden(bool hidden);
+
+    void activeHideTimer(bool active = true);
+
+    void onBlurRegionChanged(QRegion region);
+
+    void changeForm(const QString &id, GeneralConfigDefine::IslandsForm form);
+
+private:
+    void initMainContainer();
+
+    void initIslandsConfig();
+
+    void updateGeometry();
+
+    void initConfig();
+
+    void refreshRect();
+
+    void updateMask();
+
+    void initPanelConfig();
+
+    void loadActions();
+
+    void initSizeAction();
+
+    void updateSizeAction();
+
+    void initPositionAction();
+
+    void updatePositionAction();
+
+    void initIslandFormAction();
+
+    void updateIslandFormAction();
+
+private:
+    QString m_id;
+    UkuiQuick::WindowProxy* m_windowProxy = nullptr;
+    Screen* m_screen{nullptr};
+    int m_panelSize{56};
+    UnavailableArea m_unavailableArea;
+    GeneralConfigDefine::PanelSizePolicy m_sizePolicy{GeneralConfigDefine::Small};
+
+    QAction* m_sizeAction{nullptr};
+    QAction* m_lockPanelAction{nullptr};
+    QAction* m_autoHideAction{nullptr};
+    QAction* m_dataIslandFormAction{nullptr};
+    QAction* m_settingsIslandFormAction{nullptr};
+
+    bool m_isHidden = false;
+    bool m_autoHide = false;
+    bool m_lockPanel = false;
+    QTimer* m_hideTimer = nullptr;
+    QMap<QString, UkuiQuick::WidgetContainer *> m_islands;
+    BlurRegionHelper* m_blurHelper = nullptr;
+    QList<QAction *> m_dataIslandActions;
+    QList<QAction *> m_appIslandActions;
+    QList<QAction *> m_settingsIslandActions;
+    QList<QMenu *> m_menus; //用于QMenu的统一销毁
+
+};
+} // UkuiPanel
+
+#endif //UKUI_PANEL_PANEL_NEXT_H

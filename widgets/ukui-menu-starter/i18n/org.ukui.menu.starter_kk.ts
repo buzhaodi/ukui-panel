@@ -40,7 +40,7 @@
     <name>main</name>
     <message>
         <source>Start Menu</source>
-        <translation>تاعام كەستە</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Power Manager</source>
