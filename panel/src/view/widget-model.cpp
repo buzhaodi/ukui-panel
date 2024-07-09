@@ -33,8 +33,8 @@ WidgetSortModel::WidgetSortModel(QObject *parent) : QSortFilterProxyModel(parent
 
 bool WidgetSortModel::lessThan(const QModelIndex &source_left, const QModelIndex &source_right) const
 {
-    auto leftItem = source_left.data(UkuiQuick::WidgetItemModel::WidgetItemRole).value<UkuiQuick::WidgetItem *>();
-    auto rightItem = source_right.data(UkuiQuick::WidgetItemModel::WidgetItemRole).value<UkuiQuick::WidgetItem *>();
+    auto leftItem = source_left.data(UkuiQuick::WidgetItemModel::WidgetItemRole).value<UkuiQuick::WidgetQuickItem *>();
+    auto rightItem = source_right.data(UkuiQuick::WidgetItemModel::WidgetItemRole).value<UkuiQuick::WidgetQuickItem *>();
 
     int lIdx = m_widgetOrder.indexOf(leftItem->widget()->instanceId());
     int rIdx = m_widgetOrder.indexOf(rightItem->widget()->instanceId());

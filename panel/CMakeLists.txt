@@ -50,6 +50,7 @@ set(PROJECT_SOURCES
         src/screens-manager.h
         src/view/widget-model.cpp
         src/view/widget-model.h
+        src/view/common.h
 )
 qt5_generate_repc(PROJECT_SOURCES src/remote-config.rep SOURCE)
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
