@@ -30,31 +30,11 @@
 #include <island-view.h>
 #include "screens-manager.h"
 #include "general-config-define.h"
+#include "common.h"
 
 class QAction;
 
 namespace UkuiPanel {
-
-/**
- * 屏幕不可用区域
- * 一般存在于屏幕四周
- */
-class UnavailableArea
-{
-public:
-    int leftWidth = 0;
-    int leftStart = 0;
-    int leftEnd = 0;
-    int rightWidth = 0;
-    int rightStart = 0;
-    int rightEnd = 0;
-    int topWidth = 0;
-    int topStart = 0;
-    int topEnd = 0;
-    int bottomWidth = 0;
-    int bottomStart = 0;
-    int bottomEnd = 0;
-};
 
 class Panel : public UkuiQuick::IslandView
 {
@@ -99,7 +79,6 @@ private:
     void initConfig();
     void initPanelConfig();
     void loadWidgetsConfig();
-    void initWidgets();
     void updateGeometry();
     void refreshRect();
 
@@ -131,6 +110,8 @@ private:
     UnavailableArea m_unavailableArea;
     UkuiQuick::WindowProxy *m_windowProxy = nullptr;
     bool m_containsMouse = false;
+    int m_panelMaxSize = 92;
+    int m_panelMinSize = 48;
 };
 
 } // UkuiPanel
