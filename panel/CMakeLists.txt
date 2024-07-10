@@ -27,7 +27,7 @@ file(GLOB TS_FILES translations/*.ts)
 set(QRC_FILES qml/qml.qrc)
 
 set(UKUI_PANEL_EXTERNAL_LIBS "")
-set(UKUI_PANEL_PC_PKGS gsettings-qt kysdk-waylandhelper)
+set(UKUI_PANEL_PC_PKGS gsettings-qt kysdk-waylandhelper kysdk-datacollect)
 
 foreach(PC_LIB IN ITEMS ${UKUI_PANEL_PC_PKGS})
     pkg_check_modules(${PC_LIB} REQUIRED IMPORTED_TARGET ${PC_LIB})
@@ -51,6 +51,8 @@ set(PROJECT_SOURCES
         src/view/widget-model.cpp
         src/view/widget-model.h
         src/view/common.h
+        src/data-collector.h
+        src/data-collector.cpp
 )
 qt5_generate_repc(PROJECT_SOURCES src/remote-config.rep SOURCE)
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)

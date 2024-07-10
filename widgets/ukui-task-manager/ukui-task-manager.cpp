@@ -40,6 +40,7 @@
 #include "actions.h"
 #include "config.h"
 #include "taskmanageradaptor.h"
+#include <kysdk/diagnosetest/libkydatacollect.h>
 
 static const QString QUICK_LAUNCHERS_KEY("quickLaunchers");
 
@@ -488,6 +489,8 @@ void UkuiTaskManager::addQuickLauncher(const QString &desktopFile, int order)
                 endRemoveRows();
             }
             d->m_quickLaunchersOrder.removeAt(oldOrder);
+            //上传埋点数据
+            addQuickLauncherEvent(desktopFile, "unpin from taskbar");
         } else {
             if (order > d->m_quickLaunchersOrder.size() - 1) {
                 order = d->m_quickLaunchersOrder.size() - 1;
@@ -524,6 +527,8 @@ void UkuiTaskManager::addQuickLauncher(const QString &desktopFile, int order)
         }
         d->m_quickLaunchersOrder.insert(order, desktopFile);
         d->save();
+        //上传埋点数据
+        addQuickLauncherEvent(desktopFile, "pin to taskbar");
     }
 }
 
@@ -748,6 +753,24 @@ void UkuiTaskManager::onAppUninstalled(const QStringList &desktopFiles)
             addQuickLauncher(desktopFile, -1);
         }
     }
+}
+
+void UkuiTaskManager::addQuickLauncherEvent(const QString &applicationName, const QString &operate )
+{
+    KCustomProperty *property = new KCustomProperty[2];
+    property[0].key = strdup(QStringLiteral("AppliciationName").toLocal8Bit().data());
+    property[0].value = strdup(applicationName.toLocal8Bit().data());
+    property[1].key = strdup(QStringLiteral("EventType").toLocal8Bit().data());
+    property[1].value = strdup(operate.toLocal8Bit().data());
+    KTrackData *node = kdk_dia_data_init(KEVENTSOURCE_DESKTOP, KEVENT_CLICK);
+    kdk_dia_append_custom_property(node, property, 2);
+    kdk_dia_upload_default(node, strdup(QStringLiteral("pin_to_taskbar_event").toLocal8Bit().data()),strdup(QStringLiteral("ukui-panel").toLocal8Bit().data()));
+    kdk_dia_data_free(node);
+    free(property[0].key);
+    free(property[0].value);
+    free(property[1].key);
+    free(property[1].value);
+    delete []property;
 }
 }
 #include "moc_ukui-task-manager.cpp"
