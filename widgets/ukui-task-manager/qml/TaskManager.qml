@@ -157,6 +157,12 @@ DropArea {
                 delegateModel.dragedObject = delegateModel.items.get(itemsIndex);
                 // 将被拖拽的项添加到持久化组中
                 delegateModel.items.addGroups(itemsIndex, 1, [delegateModel.persistedItems.name]);
+                // 从界面移除当前被拖动的项目
+                let draggedObj = taskItemDelegateModel.persistedItems.get(0);
+                // 如果在items组中，那么从可见列表移除
+                if (draggedObj.inItems) {
+                    taskItemDelegateModel.items.removeGroups(draggedObj.itemsIndex, 1, ["items"]);
+                }
 
                 taskItemRoot.isDragStatus = true;
                 const modelIndex = delegateModel.dragedObject.model.index;
@@ -615,14 +621,7 @@ DropArea {
          * 2.外部事件，将桌面图标拖拽到任务栏上。
          */
         const internal = isInternalEvent();
-        if (internal) {
-            // 从界面移除当前被拖动的项目
-            let draggedObj = taskItemDelegateModel.persistedItems.get(0);
-            // 如果在items组中，那么从可见列表移除
-            if (draggedObj.inItems) {
-                taskItemDelegateModel.items.removeGroups(draggedObj.itemsIndex, 1, ["items"]);
-            }
-        } else {
+        if (!internal) {
             // 暂不支持外部拖拽
             dragEvent.accepted = false;
             return;
