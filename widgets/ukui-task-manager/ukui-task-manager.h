@@ -125,6 +125,11 @@ private:
     void addQuickLauncher(const QString &desktopFile, int order);
     int quickLauncherCountBeforeRow(int row) const;
     void onAppUninstalled(const QStringList &desktopFiles);
+    /**
+     * 固定到任务栏/取消固定操作上传埋点数据
+     * @param applicationName 目标desktop文件
+     */
+    void addQuickLauncherEvent(const QString &applicationName, const QString &operate);
     class Private;
     Private *d = nullptr;
 };
