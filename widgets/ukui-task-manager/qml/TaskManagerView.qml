@@ -32,7 +32,7 @@ import org.ukui.quick.platform 1.0 as Platform
 TaskManager {
     id: taskManager
     // 任务栏是否激活： 预览图是否显示、是否有高亮显示、是否有拖拽事件、是否打开右键菜单
-    Widget.active: taskManagerActived || thumbnailView.visible
+    Widget.active: taskManagerActived || thumbnailView.visible || isDragging
 
     function menuAboutToHide() {
         viewContent.menuVisible = false;
