@@ -35,6 +35,7 @@ DropArea {
     property alias view: taskItemView
     property alias viewModel: taskItemProxyModel
     property bool taskManagerActived: false
+    property bool isDragging: false
 
     // 请求显示预览图
     signal requestThumbnailView(bool show, TaskItemData data)
@@ -128,7 +129,7 @@ DropArea {
             Drag.hotSpot: Qt.point(taskItemView.taskItemSize/2, taskItemView.taskItemSize/2)
             // 处理拖拽完成信号
             Drag.onDragFinished: function (dropAction) {
-                taskItemListRoot.taskManagerActived = false;
+                taskItemListRoot.isDragging = false;
                 // 拖拽被取消，仅处理内部拖拽
                 if (DelegateModel.inPersistedItems) {
                     const myPObj = taskItemDelegateModel.persistedItems.get(DelegateModel.persistedItemsIndex);
@@ -213,7 +214,7 @@ DropArea {
                 drag.onActiveChanged: {
                     taskItemListRoot.requestThumbnailView(false, null);
                     if (drag.active) {
-                        taskItemListRoot.taskManagerActived = true;
+                        taskItemListRoot.isDragging = true;
                         taskItemRoot.startDrag();
                     } else {
                         mouseArea.x = 0;
@@ -423,20 +424,10 @@ DropArea {
         spacing: 4
         orientation: (Widget.orientation === Items.Types.Horizontal) ? ListView.Horizontal : ListView.Vertical
         model: taskItemDelegateModel
-
-        onCountChanged: {
-            positionViewAtBeginning();
-        }
-
-        onOrientationChanged: {
-            positionViewAtBeginning();
-        }
         onTaskItemSizeChanged: {
-            positionViewAtBeginning();
             pushAllIndex();
         }
         onIsMergeStatusChanged: {
-            positionViewAtBeginning();
             pushAllIndex();
         }
         onWindowVisibleChanged: {
@@ -717,6 +708,6 @@ DropArea {
         } else {
             // 外部事件，执行外部操作
         }
-        taskItemListRoot.taskManagerActived = false;
+        taskItemListRoot.isDragging = false;
     }
 }
