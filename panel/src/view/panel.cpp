@@ -36,6 +36,7 @@
 #include "general-config-define.h"
 #include "widget-model.h"
 #include "shell.h"
+#include "data-collector.h"
 
 namespace UkuiPanel {
 #define DEFAULT_PANEL_SIZE 48
@@ -273,6 +274,8 @@ void Panel::setPosition(UkuiQuick::Types::Pos position)
         // 仅同步到gsetting
         QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
         settings.set(QStringLiteral("panelposition"), panelPosition);
+        //上传埋点数据
+        DataCollector::setPanelPositionEvent(panelPosition);
     }
 
     if (m_positionAction) {
@@ -303,6 +306,8 @@ void Panel::setPanelSize(int size)
     } else {
         settings.set(QStringLiteral("panelsize"), m_panelSize + mainView()->margin()->right() + mainView()->margin()->left());
     }
+    //上传埋点数据
+    DataCollector::setPanelSizeEvent(size);
 }
 
 void Panel::loadWidgetsConfig()
