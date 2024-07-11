@@ -1,3 +1,11 @@
+ukui-panel (4.10.2.1-ok0) nile; urgency=medium
+
+  * Issue: 无
+  * 其他：
+    - fix(task-manager):解决当desktop都为空的应用会被分到一组的问题（现在会按照windowgroup分组）
+
+ -- zhangpengfei <zhangpengfei@kylinos.cn>  Thu, 11 Jul 2024 19:24:48 +0800
+
 ukui-panel (4.10.2.0-ok0.1) nile; urgency=medium
 
   * 重新传包
