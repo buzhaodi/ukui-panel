@@ -5,19 +5,19 @@
     <name>PanelUkccPlugin</name>
     <message>
         <source>Panel</source>
-        <translation type="unfinished"></translation>
+        <translation>مىلدەت ىستونۇ</translation>
     </message>
     <message>
         <source>Merge icons on the taskbar</source>
-        <translation type="unfinished"></translation>
+        <translation>مىلدەت ىستونۇنداعى شارتتۇۇ بەلگىلەردى  بىرلەشتىرىپ</translation>
     </message>
     <message>
         <source>Always</source>
-        <translation type="unfinished"></translation>
+        <translation>باشتان ارقاسى</translation>
     </message>
     <message>
         <source>Never</source>
-        <translation type="unfinished"></translation>
+        <translation>ارگىز</translation>
     </message>
     <message>
         <source>Panel location</source>
@@ -25,19 +25,19 @@
     </message>
     <message>
         <source>Bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>الدى</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Солдо</translation>
     </message>
     <message>
         <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation>ەڭ ۉستۉ</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Туура</translation>
     </message>
     <message>
         <source>Panel size</source>
@@ -45,19 +45,19 @@
     </message>
     <message>
         <source>Small</source>
-        <translation type="unfinished"></translation>
+        <translation>كىچىك</translation>
     </message>
     <message>
         <source>Medium</source>
-        <translation type="unfinished"></translation>
+        <translation>ورتوسۇ</translation>
     </message>
     <message>
         <source>Large</source>
-        <translation type="unfinished"></translation>
+        <translation>چوڭ</translation>
     </message>
     <message>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>Салт</translation>
     </message>
     <message>
         <source>Panel auto hide</source>
@@ -77,19 +77,19 @@
     </message>
     <message>
         <source>Volume</source>
-        <translation type="unfinished"></translation>
+        <translation>Том</translation>
     </message>
     <message>
         <source>Network</source>
-        <translation type="unfinished"></translation>
+        <translation>تور</translation>
     </message>
     <message>
         <source>Power</source>
-        <translation type="unfinished"></translation>
+        <translation>تۅك كەلۉۉ قاينارىن  باشقارىش</translation>
     </message>
     <message>
         <source>Bluetooth</source>
-        <translation type="unfinished"></translation>
+        <translation>كۆكچىش</translation>
     </message>
     <message>
         <source>Icons showed on system tray</source>
