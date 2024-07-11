@@ -1,3 +1,22 @@
+ukui-panel (4.10.2.0-ok0.1) nile; urgency=medium
+
+  * 重新传包
+
+ -- zhangpengfei <zhangpengfei@kylinos.cn>  Thu, 11 Jul 2024 18:02:00 +0800
+
+ukui-panel (4.10.2.0-ok0) nile; urgency=medium
+
+  * Issue: https://gitee.com/openkylin/ukui-panel/issues/IA4MJD?from=project-issue
+  * Issue: https://e.gitee.com/openkylin-enterprise/dashboard?issue=IA4K49
+  * Issue: https://gitee.com/openkylin/ukui-panel/issues/IA4MDU?from=project-issue
+  * 其他：
+    - 适配ukui-quick-framework自动加载配置文件功能
+    - 复x环境下预览图右键最大化最小化一直无法使用问题
+  * 其他改动影响域：
+    - panel插件加载机制，panel配置文件版本
+
+ -- zhangpengfei <zhangpengfei@kylinos.cn>  Thu, 11 Jul 2024 15:07:00 +0800
+
 ukui-panel (4.10.1.8-ok0) nile; urgency=medium
 
   * Issue: https://gitee.com/openkylin/ukui-panel/issues/IA4KWW?from=project-issue
