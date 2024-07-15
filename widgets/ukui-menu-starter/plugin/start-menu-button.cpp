@@ -112,7 +112,7 @@ void StartMenuButton::loadPowerAction()
 
     reply = sessionManager.call(QStringLiteral("canHibernate"));
     if (reply.isValid() && reply.value()) {
-        m_powerActions << new QAction(QIcon::fromTheme("ukui-hebernate-symbolic"), tr("Hibernate"), this);
+        m_powerActions << new QAction(QIcon::fromTheme("ukui-hibernate-symbolic"), tr("Hibernate"), this);
         connect(m_powerActions.last(), &QAction::triggered, this, [this] {
             execSessionAction(QStringLiteral("hibernate"));
         });
