@@ -557,6 +557,7 @@ void Panel::loadActions()
     // actions
     initSizeAction();
     initPositionAction();
+    initLockPanelAction();
 
     // 调整大小
     actions << m_sizeAction;
@@ -624,6 +625,8 @@ void Panel::updateSizeAction()
         auto sp = action->property("sizePolicy").value<GeneralConfigDefine::PanelSizePolicy>();
         action->setChecked(sp == m_sizePolicy);
     }
+
+    m_sizeAction->setEnabled(!m_lockPanel);
 }
 
 void Panel::initPositionAction()
@@ -650,13 +653,6 @@ void Panel::initPositionAction()
 
     m_positionAction = positionAction;
 
-    m_lockPanelAction = new QAction(tr("Lock Panel"), this);
-    m_lockPanelAction->setCheckable(true);
-    m_lockPanelAction->setChecked(m_lockPanel);
-    connect(m_lockPanelAction, &QAction::triggered, this, [this] {
-        setLockPanel(m_lockPanelAction->isChecked());
-    });
-
     updatePositionAction();
 }
 
@@ -667,7 +663,25 @@ void Panel::updatePositionAction()
         action->setChecked(action->property("position").value<UkuiQuick::Types::Pos>() == mainView()->position());
     }
 
+    m_positionAction->setEnabled(!m_lockPanel);
+}
+
+void Panel::initLockPanelAction()
+{
+    m_lockPanelAction = new QAction(tr("Lock Panel"), this);
+    m_lockPanelAction->setCheckable(true);
+
+    connect(m_lockPanelAction, &QAction::triggered, this, [this] {
+        setLockPanel(m_lockPanelAction->isChecked());
+    });
+
+    updateLockPanelAction();
+}
+
+void Panel::updateLockPanelAction()
+{
     m_lockPanelAction->setChecked(m_lockPanel);
+    m_sizeAction->setEnabled(!m_lockPanel);
     m_positionAction->setEnabled(!m_lockPanel);
 }
 
@@ -800,8 +814,9 @@ void Panel::setLockPanel(bool locked, bool noEmit)
     }
 
     m_lockPanel = locked;
+    updateLockPanelAction();
+
     if (!noEmit) {
-        updatePositionAction();
         emit lockPanelChanged();
     }
 

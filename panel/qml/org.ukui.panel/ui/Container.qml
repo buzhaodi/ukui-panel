@@ -85,7 +85,7 @@ WidgetContainerItem {
         MouseArea {
             anchors.fill: parent
             hoverEnabled: panel.enableCustomSize
-            enabled: panel.enableCustomSize || !panel.lockPanel
+            enabled: panel.enableCustomSize && !panel.lockPanel
 
             property point startPoint: "-1, -1"
             property bool isResize: false
