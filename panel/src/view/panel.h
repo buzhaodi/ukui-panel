@@ -87,6 +87,8 @@ private:
     void updateSizeAction();
     void initPositionAction();
     void updatePositionAction();
+    void initLockPanelAction();
+    void updateLockPanelAction();
     void updateMask();
     void initIsland();
 
