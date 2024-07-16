@@ -292,14 +292,14 @@ void PanelUkccPlugin::initData()
         m_configReplica->setPanelLocation(static_cast<GeneralConfigDefine::PanelLocation>(index));
     });
     connect(m_configReplica, &RemoteConfigReplica::panelLocationChanged, m_panelLocation, &QComboBox::setCurrentIndex, Qt::UniqueConnection);
-    m_panelLocation->setEnabled(true);
+    m_panelLocation->setEnabled(!m_configReplica->panelLock());
 
     m_panelSizePolicy->setCurrentIndex(m_configReplica->panelSizePolicy());
     connect(m_panelSizePolicy, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [&](int index){
         m_configReplica->setPanelSizePolicy(static_cast<GeneralConfigDefine::PanelSizePolicy>(index));
     });
     connect(m_configReplica, &RemoteConfigReplica::panelSizePolicyChanged, m_panelSizePolicy, &QComboBox::setCurrentIndex, Qt::UniqueConnection);
-    m_panelSizePolicy->setEnabled(true);
+    m_panelSizePolicy->setEnabled(!m_configReplica->panelLock());
 
     m_panelAutoHide->setChecked(m_configReplica->panelAutoHide());
     connect(m_panelAutoHide, &kdk::KSwitchButton::stateChanged, m_configReplica, &RemoteConfigReplica::setPanelAutoHide);
@@ -308,7 +308,11 @@ void PanelUkccPlugin::initData()
 
     m_panelLock->setChecked(m_configReplica->panelLock());
     connect(m_panelLock, &kdk::KSwitchButton::stateChanged, m_configReplica, &RemoteConfigReplica::setPanelLock);
-    connect(m_configReplica, &RemoteConfigReplica::panelLockChanged, m_panelLock, &kdk::KSwitchButton::setChecked, Qt::UniqueConnection);
+    connect(m_configReplica, &RemoteConfigReplica::panelLockChanged, this, [&](bool panelLock) {
+        m_panelLock->setChecked(panelLock);
+        m_panelLocation->setEnabled(!panelLock);
+        m_panelSizePolicy->setEnabled(!panelLock);
+    }, Qt::UniqueConnection);
     m_panelLock->setEnabled(true);
 
     m_showTaskView->setChecked(!m_configReplica->disabledWidgets().contains(QStringLiteral("org.ukui.panel.taskView")));
