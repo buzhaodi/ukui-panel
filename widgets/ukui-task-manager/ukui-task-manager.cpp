@@ -485,14 +485,15 @@ void UkuiTaskManager::addQuickLauncher(const QString &desktopFile, int order)
         //取消固定
         if (order < 0) {
             targetItem->setHasLauncher(false);
+            //上传埋点数据
+            addQuickLauncherEvent(desktopFile, "unpin from taskbar");
+
             if (targetItem->winIDs().isEmpty()) {
                 beginRemoveRows(QModelIndex(), modelIndex, modelIndex);
                 delete d->m_items.takeAt(modelIndex);
                 endRemoveRows();
             }
             d->m_quickLaunchersOrder.removeAt(oldOrder);
-            //上传埋点数据
-            addQuickLauncherEvent(desktopFile, "unpin from taskbar");
         } else {
             if (order > d->m_quickLaunchersOrder.size() - 1) {
                 order = d->m_quickLaunchersOrder.size() - 1;
