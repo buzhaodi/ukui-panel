@@ -1,3 +1,12 @@
+ukui-panel (4.10.2.2-ok0) nile; urgency=medium
+
+  * Issue: I9RM6T【任务栏】在任务栏设置中打开锁定任务栏开关，仍可修改任务栏位置和大小
+  * Issue: IA670L【开始菜单】睡眠和休眠的图标颠倒
+  * 其他：
+    - 解决点击取消固定到任务栏时偶现崩溃的问题
+
+ -- iaom <zhangpengfei@kylinos.cn>  Thu, 18 Jul 2024 15:17:40 +0800
+
 ukui-panel (4.10.2.1-ok0.1) nile; urgency=medium
 
   * Issue: 无
