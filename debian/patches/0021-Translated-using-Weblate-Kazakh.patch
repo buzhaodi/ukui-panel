@@ -1,0 +1,48 @@
+From: KevinDuan <duankaiwen@kylinos.cn>
+Date: Tue, 23 Jul 2024 11:57:31 +0000
+Subject: Translated using Weblate (Kazakh)
+
+Currently translated at 55.5% (5 of 9 strings)
+
+Translation: openkylin-nile-new/ukui-task-manager
+Translate-URL: http://weblate.openkylin.top/projects/openkylin-nile-new/ukui-task-manager/kk/
+---
+ widgets/ukui-task-manager/libukui-task-manager_kk.ts | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_kk.ts b/widgets/ukui-task-manager/libukui-task-manager_kk.ts
+index 76ec316..7ef5b2b 100644
+--- a/widgets/ukui-task-manager/libukui-task-manager_kk.ts
++++ b/widgets/ukui-task-manager/libukui-task-manager_kk.ts
+@@ -13,26 +13,26 @@
+     </message>
+     <message>
+         <source>Exit</source>
+-        <translation type="unfinished"></translation>
++        <translation>شەگىنۋ</translation>
+     </message>
+ </context>
+ <context>
+     <name>TaskManager::UkuiTaskManager</name>
+     <message>
+         <source>Close</source>
+-        <translation type="unfinished"></translation>
++        <translation>تاقاۋ</translation>
+     </message>
+     <message>
+         <source>Restore</source>
+-        <translation type="unfinished"></translation>
++        <translation>قالپىنا كەلتىرىلگەن</translation>
+     </message>
+     <message>
+         <source>Maximize</source>
+-        <translation type="unfinished"></translation>
++        <translation>ۇلكەيتۋ</translation>
+     </message>
+     <message>
+         <source>Minimize</source>
+-        <translation type="unfinished"></translation>
++        <translation>ەڭ كشكەنە بەينە</translation>
+     </message>
+     <message>
+         <source>Keep above</source>
