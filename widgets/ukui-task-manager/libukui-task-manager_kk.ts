@@ -13,26 +13,26 @@
     </message>
     <message>
         <source>Exit</source>
-        <translation type="unfinished"></translation>
+        <translation>شەگىنۋ</translation>
     </message>
 </context>
 <context>
     <name>TaskManager::UkuiTaskManager</name>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>تاقاۋ</translation>
     </message>
     <message>
         <source>Restore</source>
-        <translation type="unfinished"></translation>
+        <translation>قالپىنا كەلتىرىلگەن</translation>
     </message>
     <message>
         <source>Maximize</source>
-        <translation type="unfinished"></translation>
+        <translation>ۇلكەيتۋ</translation>
     </message>
     <message>
         <source>Minimize</source>
-        <translation type="unfinished"></translation>
+        <translation>ەڭ كشكەنە بەينە</translation>
     </message>
     <message>
         <source>Keep above</source>
