@@ -31,7 +31,8 @@ WidgetContainerItem {
     id: containerItem
     property int orientation: WidgetContainer.orientation
     property bool isHorizontal: orientation === Types.Horizontal
-
+    LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
+    LayoutMirroring.childrenInherit: true;
     onParentChanged: {
         anchors.fill = parent
     }
