@@ -1,3 +1,11 @@
+ukui-panel (4.10.2.3-ok0) nile; urgency=medium
+
+  * Issue: 无
+  * 其他：
+    - 根据qApp布局方向增加自动反向布局功能
+
+ -- iaom <zhangpengfei@kylinos.cn>  Wed, 24 Jul 2024 18:01:30 +0800
+
 ukui-panel (4.10.2.2-ok0) nile; urgency=medium
 
   * Issue: I9RM6T【任务栏】在任务栏设置中打开锁定任务栏开关，仍可修改任务栏位置和大小
