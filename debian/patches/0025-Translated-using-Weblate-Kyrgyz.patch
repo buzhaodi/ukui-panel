@@ -1,0 +1,265 @@
+From: KevinDuan <duankaiwen@kylinos.cn>
+Date: Mon, 29 Jul 2024 07:25:15 +0000
+Subject: Translated using Weblate (Kyrgyz)
+
+Currently translated at 100.0% (2 of 2 strings)
+
+Translation: openkylin-nile-new/ukui-panel-search
+Translate-URL: http://weblate.openkylin.top/projects/openkylin-nile-new/ukui-panel-search/ky/
+---
+ .../i18n/org.ukui.menu.starter_kk.ts                 | 20 ++++++++++----------
+ .../i18n/org.ukui.menu.starter_ky.ts                 | 20 ++++++++++----------
+ .../i18n/org.ukui.panel.calendar_kk.ts               |  8 ++++----
+ .../i18n/org.ukui.panel.calendar_ky.ts               |  8 ++++----
+ .../translations/org.ukui.panel.search_kk.ts         |  4 ++--
+ .../translations/org.ukui.panel.search_ky.ts         |  4 ++--
+ 6 files changed, 32 insertions(+), 32 deletions(-)
+
+diff --git a/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_kk.ts b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_kk.ts
+index b15c917..0dd816f 100644
+--- a/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_kk.ts
++++ b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_kk.ts
+@@ -29,7 +29,7 @@
+     </message>
+     <message>
+         <source>Time Shutdown</source>
+-        <translation type="unfinished"></translation>
++        <translation>دەر كەزىندە جاۋىپ تاستاۋ</translation>
+     </message>
+     <message>
+         <source>Power Off</source>
+@@ -40,7 +40,7 @@
+     <name>main</name>
+     <message>
+         <source>Start Menu</source>
+-        <translation type="unfinished"></translation>
++        <translation>تاعام كەستە</translation>
+     </message>
+     <message>
+         <source>Power Manager</source>
+@@ -48,19 +48,19 @@
+     </message>
+     <message>
+         <source>About This Computer</source>
+-        <translation type="unfinished"></translation>
++        <translation>حاقىندا</translation>
+     </message>
+     <message>
+         <source>Network Settings</source>
+-        <translation type="unfinished"></translation>
++        <translation>ورناتۋينتەرنەت</translation>
+     </message>
+     <message>
+         <source>System Monitor</source>
+-        <translation type="unfinished"></translation>
++        <translation>جۇيەنى باقىلاۋ</translation>
+     </message>
+     <message>
+         <source>Control Center</source>
+-        <translation type="unfinished"></translation>
++        <translation>باسقارۋ ورتالىعى</translation>
+     </message>
+     <message>
+         <source>File Manager</source>
+@@ -72,15 +72,15 @@
+     </message>
+     <message>
+         <source>Open Terminal</source>
+-        <translation type="unfinished"></translation>
++        <translation>اشۋتەرمينال</translation>
+     </message>
+     <message>
+         <source>Switch User or Log Out</source>
+-        <translation type="unfinished"></translation>
++        <translation>ەسەپ ٴتۇرىن اۋىستىرۋ نەمەسە كۇشىنەن قالدىرۋ</translation>
+     </message>
+     <message>
+         <source>Power Options</source>
+-        <translation type="unfinished"></translation>
++        <translation>ەلەكتر كوزى تالداما ق ش</translation>
+     </message>
+     <message>
+         <source>Show Desktop</source>
+@@ -88,7 +88,7 @@
+     </message>
+     <message>
+         <source>All Applications</source>
+-        <translation type="unfinished"></translation>
++        <translation>تۇگەل قولدانۋ</translation>
+     </message>
+ </context>
+ </TS>
+diff --git a/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_ky.ts b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_ky.ts
+index 07a3990..4d30059 100644
+--- a/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_ky.ts
++++ b/widgets/ukui-menu-starter/i18n/org.ukui.menu.starter_ky.ts
+@@ -29,7 +29,7 @@
+     </message>
+     <message>
+         <source>Time Shutdown</source>
+-        <translation type="unfinished"></translation>
++        <translation>دەر كەزىندە جاۋىپ تاستاۋ</translation>
+     </message>
+     <message>
+         <source>Power Off</source>
+@@ -40,7 +40,7 @@
+     <name>main</name>
+     <message>
+         <source>Start Menu</source>
+-        <translation type="unfinished"></translation>
++        <translation>تاعام كەستە</translation>
+     </message>
+     <message>
+         <source>Power Manager</source>
+@@ -48,19 +48,19 @@
+     </message>
+     <message>
+         <source>About This Computer</source>
+-        <translation type="unfinished"></translation>
++        <translation>حاقىندا</translation>
+     </message>
+     <message>
+         <source>Network Settings</source>
+-        <translation type="unfinished"></translation>
++        <translation>ورناتۋينتەرنەت</translation>
+     </message>
+     <message>
+         <source>System Monitor</source>
+-        <translation type="unfinished"></translation>
++        <translation>جۇيەنى باقىلاۋ</translation>
+     </message>
+     <message>
+         <source>Control Center</source>
+-        <translation type="unfinished"></translation>
++        <translation>باسقارۋ ورتالىعى</translation>
+     </message>
+     <message>
+         <source>File Manager</source>
+@@ -72,15 +72,15 @@
+     </message>
+     <message>
+         <source>Open Terminal</source>
+-        <translation type="unfinished"></translation>
++        <translation>اشۋتەرمينال</translation>
+     </message>
+     <message>
+         <source>Switch User or Log Out</source>
+-        <translation type="unfinished"></translation>
++        <translation>ەسەپ ٴتۇرىن اۋىستىرۋ نەمەسە كۇشىنەن قالدىرۋ</translation>
+     </message>
+     <message>
+         <source>Power Options</source>
+-        <translation type="unfinished"></translation>
++        <translation>ەلەكتر كوزى تالداما ق ش</translation>
+     </message>
+     <message>
+         <source>Show Desktop</source>
+@@ -88,7 +88,7 @@
+     </message>
+     <message>
+         <source>All Applications</source>
+-        <translation type="unfinished"></translation>
++        <translation>تۇگەل قولدانۋ</translation>
+     </message>
+ </context>
+ </TS>
+diff --git a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_kk.ts b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_kk.ts
+index ade3701..827f577 100644
+--- a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_kk.ts
++++ b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_kk.ts
+@@ -5,15 +5,15 @@
+     <name>Calendar</name>
+     <message>
+         <source> notification</source>
+-        <translation type="unfinished"></translation>
++        <translation> حابارلاۋ</translation>
+     </message>
+     <message>
+         <source> notifications</source>
+-        <translation type="unfinished"></translation>
++        <translation> حابارلاۋ</translation>
+     </message>
+     <message>
+         <source>Notification center</source>
+-        <translation type="unfinished"></translation>
++        <translation>حابارلاۋ كىندىك</translation>
+     </message>
+ </context>
+ <context>
+@@ -28,7 +28,7 @@
+     </message>
+     <message>
+         <source>Set up notification center</source>
+-        <translation type="unfinished"></translation>
++        <translation>سالۋ حابارلاۋ كىندىك</translation>
+     </message>
+ </context>
+ </TS>
+diff --git a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_ky.ts b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_ky.ts
+index 6a14e31..7dee351 100644
+--- a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_ky.ts
++++ b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_ky.ts
+@@ -5,15 +5,15 @@
+     <name>Calendar</name>
+     <message>
+         <source> notification</source>
+-        <translation type="unfinished"></translation>
++        <translation> حابارلاۋ</translation>
+     </message>
+     <message>
+         <source> notifications</source>
+-        <translation type="unfinished"></translation>
++        <translation> حابارلاۋ</translation>
+     </message>
+     <message>
+         <source>Notification center</source>
+-        <translation type="unfinished"></translation>
++        <translation>حابارلاۋ كىندىك</translation>
+     </message>
+ </context>
+ <context>
+@@ -28,7 +28,7 @@
+     </message>
+     <message>
+         <source>Set up notification center</source>
+-        <translation type="unfinished"></translation>
++        <translation>سالۋ حابارلاۋ كىندىك</translation>
+     </message>
+ </context>
+ </TS>
+diff --git a/widgets/ukui-panel-search/translations/org.ukui.panel.search_kk.ts b/widgets/ukui-panel-search/translations/org.ukui.panel.search_kk.ts
+index 5f50352..636e197 100644
+--- a/widgets/ukui-panel-search/translations/org.ukui.panel.search_kk.ts
++++ b/widgets/ukui-panel-search/translations/org.ukui.panel.search_kk.ts
+@@ -5,11 +5,11 @@
+     <name>main</name>
+     <message>
+         <source>Search</source>
+-        <translation>ٸزدەمەكشٸ بولعان مازمۇندى كىرگىزىڭىز</translation>
++        <translation>ٴتىنتۋ</translation>
+     </message>
+     <message>
+         <source>Search settings</source>
+-        <translation>ٸزدەمەكشٸ بولعان مازمۇندى كىرگىزىڭىز</translation>
++        <translation>ٴتىنتۋ سالۋ</translation>
+     </message>
+ </context>
+ </TS>
+diff --git a/widgets/ukui-panel-search/translations/org.ukui.panel.search_ky.ts b/widgets/ukui-panel-search/translations/org.ukui.panel.search_ky.ts
+index 3c1f8fd..b523509 100644
+--- a/widgets/ukui-panel-search/translations/org.ukui.panel.search_ky.ts
++++ b/widgets/ukui-panel-search/translations/org.ukui.panel.search_ky.ts
+@@ -5,11 +5,11 @@
+     <name>main</name>
+     <message>
+         <source>Search</source>
+-        <translation>ىزدەمەكچى بولعون مازمۇنۇن كىرگىزىڭ</translation>
++        <translation>ٴتىنتۋ</translation>
+     </message>
+     <message>
+         <source>Search settings</source>
+-        <translation>ىزدەمەكچى بولعون مازمۇنۇن كىرگىزىڭ</translation>
++        <translation>ٴتىنتۋ سالۋ</translation>
+     </message>
+ </context>
+ </TS>
