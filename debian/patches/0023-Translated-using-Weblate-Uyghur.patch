@@ -1,0 +1,146 @@
+From: KevinDuan <duankaiwen@kylinos.cn>
+Date: Mon, 29 Jul 2024 03:34:47 +0000
+Subject: Translated using Weblate (Uyghur)
+
+Currently translated at 78.2% (18 of 23 strings)
+
+Translation: openkylin-nile-new/ukcc-plugin
+Translate-URL: http://weblate.openkylin.top/projects/openkylin-nile-new/ukcc-plugin/ug/
+---
+ panel/ukcc-plugin/translations/kk.ts | 14 +++++++-------
+ panel/ukcc-plugin/translations/ky.ts | 14 +++++++-------
+ panel/ukcc-plugin/translations/ug.ts |  4 ++--
+ 3 files changed, 16 insertions(+), 16 deletions(-)
+
+diff --git a/panel/ukcc-plugin/translations/kk.ts b/panel/ukcc-plugin/translations/kk.ts
+index 3dea84e..457b049 100644
+--- a/panel/ukcc-plugin/translations/kk.ts
++++ b/panel/ukcc-plugin/translations/kk.ts
+@@ -21,7 +21,7 @@
+     </message>
+     <message>
+         <source>Panel location</source>
+-        <translation type="unfinished"></translation>
++        <translation>ەكراننان</translation>
+     </message>
+     <message>
+         <source>Bottom</source>
+@@ -41,7 +41,7 @@
+     </message>
+     <message>
+         <source>Panel size</source>
+-        <translation type="unfinished"></translation>
++        <translation>مىندەت ۇلكەن-كىشى</translation>
+     </message>
+     <message>
+         <source>Small</source>
+@@ -61,19 +61,19 @@
+     </message>
+     <message>
+         <source>Panel auto hide</source>
+-        <translation type="unfinished"></translation>
++        <translation>وزدىگىنەن جاسىرىنۋ مىندەت</translation>
+     </message>
+     <message>
+         <source>Panel lock</source>
+-        <translation type="unfinished"></translation>
++        <translation>بەكىتۋ مىندەت</translation>
+     </message>
+     <message>
+         <source>Widgets always showed on panel</source>
+-        <translation type="unfinished"></translation>
++        <translation>ۇنەمى مىندەت بەلگى</translation>
+     </message>
+     <message>
+         <source>Task view</source>
+-        <translation type="unfinished"></translation>
++        <translation>كوپ مىندەت</translation>
+     </message>
+     <message>
+         <source>Volume</source>
+@@ -93,7 +93,7 @@
+     </message>
+     <message>
+         <source>Icons showed on system tray</source>
+-        <translation type="unfinished"></translation>
++        <translation>كورسەتۋ تاباق جۇيەلىك تاڭبا</translation>
+     </message>
+ </context>
+ <context>
+diff --git a/panel/ukcc-plugin/translations/ky.ts b/panel/ukcc-plugin/translations/ky.ts
+index 1b08a84..1045aa4 100644
+--- a/panel/ukcc-plugin/translations/ky.ts
++++ b/panel/ukcc-plugin/translations/ky.ts
+@@ -21,7 +21,7 @@
+     </message>
+     <message>
+         <source>Panel location</source>
+-        <translation type="unfinished"></translation>
++        <translation>ەكراننان</translation>
+     </message>
+     <message>
+         <source>Bottom</source>
+@@ -41,7 +41,7 @@
+     </message>
+     <message>
+         <source>Panel size</source>
+-        <translation type="unfinished"></translation>
++        <translation>مىندەت ۇلكەن-كىشى</translation>
+     </message>
+     <message>
+         <source>Small</source>
+@@ -61,19 +61,19 @@
+     </message>
+     <message>
+         <source>Panel auto hide</source>
+-        <translation type="unfinished"></translation>
++        <translation>وزدىگىنەن جاسىرىنۋ مىندەت</translation>
+     </message>
+     <message>
+         <source>Panel lock</source>
+-        <translation type="unfinished"></translation>
++        <translation>بەكىتۋ مىندەت</translation>
+     </message>
+     <message>
+         <source>Widgets always showed on panel</source>
+-        <translation type="unfinished"></translation>
++        <translation>ۇنەمى مىندەت بەلگى</translation>
+     </message>
+     <message>
+         <source>Task view</source>
+-        <translation type="unfinished"></translation>
++        <translation>كوپ مىندەت</translation>
+     </message>
+     <message>
+         <source>Volume</source>
+@@ -93,7 +93,7 @@
+     </message>
+     <message>
+         <source>Icons showed on system tray</source>
+-        <translation type="unfinished"></translation>
++        <translation>كورسەتۋ تاباق جۇيەلىك تاڭبا</translation>
+     </message>
+ </context>
+ <context>
+diff --git a/panel/ukcc-plugin/translations/ug.ts b/panel/ukcc-plugin/translations/ug.ts
+index cb82d11..5362f9f 100644
+--- a/panel/ukcc-plugin/translations/ug.ts
++++ b/panel/ukcc-plugin/translations/ug.ts
+@@ -21,7 +21,7 @@
+     </message>
+     <message>
+         <source>Panel location</source>
+-        <translation type="unfinished"></translation>
++        <translation>ۋەزىپە ستونى ئېكراندىكى ئورنى</translation>
+     </message>
+     <message>
+         <source>Bottom</source>
+@@ -41,7 +41,7 @@
+     </message>
+     <message>
+         <source>Panel size</source>
+-        <translation type="unfinished"></translation>
++        <translation>ۋەزىپە ستونى چوڭ-كىچىكلىكى</translation>
+     </message>
+     <message>
+         <source>Small</source>
