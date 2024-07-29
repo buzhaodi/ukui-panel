@@ -115,7 +115,7 @@ TaskManager {
     Items.Dialog {
         id: thumbnailView
         mainItem: viewContent
-        type: Platform.WindowType.AppletPopup
+        type: Platform.Settings.platformName === "wayland" ? Platform.WindowType.Switcher : Platform.WindowType.PopupMenu
         flags: Qt.WindowDoesNotAcceptFocus | Qt.FramelessWindowHint
 
         function updatePosition() {
