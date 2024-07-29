@@ -61,19 +61,19 @@
     </message>
     <message>
         <source>Panel auto hide</source>
-        <translation type="unfinished"></translation>
+        <translation>ئاپتوماتىك يوشۇرۇن ۋەزىپە ستونى</translation>
     </message>
     <message>
         <source>Panel lock</source>
-        <translation type="unfinished"></translation>
+        <translation>قۇلۇپلاش ۋەزىپە ستونى</translation>
     </message>
     <message>
         <source>Widgets always showed on panel</source>
-        <translation type="unfinished"></translation>
+        <translation>باشتىن-ئاخىر كۆرسىتىش ۋەزىپە ستونى ئۈستىدىكى سىنبەلگە</translation>
     </message>
     <message>
         <source>Task view</source>
-        <translation type="unfinished"></translation>
+        <translation>كۆپ ۋەزىپىلىك كۆرۈنۈش</translation>
     </message>
     <message>
         <source>Volume</source>
@@ -93,7 +93,7 @@
     </message>
     <message>
         <source>Icons showed on system tray</source>
-        <translation type="unfinished"></translation>
+        <translation>پەتنۇس كۆرسىتىش سىستېمىسى سىنبەلگە</translation>
     </message>
 </context>
 <context>
