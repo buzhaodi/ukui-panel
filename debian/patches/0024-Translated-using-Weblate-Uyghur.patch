@@ -1,0 +1,49 @@
+From: KevinDuan <duankaiwen@kylinos.cn>
+Date: Mon, 29 Jul 2024 06:35:41 +0000
+Subject: Translated using Weblate (Uyghur)
+
+Currently translated at 100.0% (23 of 23 strings)
+
+Translation: openkylin-nile-new/ukcc-plugin
+Translate-URL: http://weblate.openkylin.top/projects/openkylin-nile-new/ukcc-plugin/ug/
+---
+ panel/ukcc-plugin/translations/ug.ts | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/panel/ukcc-plugin/translations/ug.ts b/panel/ukcc-plugin/translations/ug.ts
+index 5362f9f..602bb3b 100644
+--- a/panel/ukcc-plugin/translations/ug.ts
++++ b/panel/ukcc-plugin/translations/ug.ts
+@@ -61,19 +61,19 @@
+     </message>
+     <message>
+         <source>Panel auto hide</source>
+-        <translation type="unfinished"></translation>
++        <translation>ئاپتوماتىك يوشۇرۇن ۋەزىپە ستونى</translation>
+     </message>
+     <message>
+         <source>Panel lock</source>
+-        <translation type="unfinished"></translation>
++        <translation>قۇلۇپلاش ۋەزىپە ستونى</translation>
+     </message>
+     <message>
+         <source>Widgets always showed on panel</source>
+-        <translation type="unfinished"></translation>
++        <translation>باشتىن-ئاخىر كۆرسىتىش ۋەزىپە ستونى ئۈستىدىكى سىنبەلگە</translation>
+     </message>
+     <message>
+         <source>Task view</source>
+-        <translation type="unfinished"></translation>
++        <translation>كۆپ ۋەزىپىلىك كۆرۈنۈش</translation>
+     </message>
+     <message>
+         <source>Volume</source>
+@@ -93,7 +93,7 @@
+     </message>
+     <message>
+         <source>Icons showed on system tray</source>
+-        <translation type="unfinished"></translation>
++        <translation>پەتنۇس كۆرسىتىش سىستېمىسى سىنبەلگە</translation>
+     </message>
+ </context>
+ <context>
