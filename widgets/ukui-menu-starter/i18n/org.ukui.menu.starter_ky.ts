@@ -68,7 +68,7 @@
     </message>
     <message>
         <source>Search</source>
-        <translation>ىزدەمەكچى بولعون مازمۇنۇن كىرگىزىڭ</translation>
+        <translation>ٴتىنتۋ</translation>
     </message>
     <message>
         <source>Open Terminal</source>
