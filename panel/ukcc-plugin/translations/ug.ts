@@ -21,7 +21,7 @@
     </message>
     <message>
         <source>Panel location</source>
-        <translation type="unfinished"></translation>
+        <translation>ۋەزىپە ستونى ئېكراندىكى ئورنى</translation>
     </message>
     <message>
         <source>Bottom</source>
@@ -41,7 +41,7 @@
     </message>
     <message>
         <source>Panel size</source>
-        <translation type="unfinished"></translation>
+        <translation>ۋەزىپە ستونى چوڭ-كىچىكلىكى</translation>
     </message>
     <message>
         <source>Small</source>
