@@ -5,11 +5,11 @@
     <name>main</name>
     <message>
         <source>Search</source>
-        <translation>ٸزدەمەكشٸ بولعان مازمۇندى كىرگىزىڭىز</translation>
+        <translation>ٴتىنتۋ</translation>
     </message>
     <message>
         <source>Search settings</source>
-        <translation>ٸزدەمەكشٸ بولعان مازمۇندى كىرگىزىڭىز</translation>
+        <translation>ٴتىنتۋ سالۋ</translation>
     </message>
 </context>
 </TS>
