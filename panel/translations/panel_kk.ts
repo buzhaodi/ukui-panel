@@ -9,15 +9,15 @@
     </message>
     <message>
         <source>System Monitor</source>
-        <translation type="unfinished"></translation>
+        <translation>جۇيەنى باقىلاۋ</translation>
     </message>
     <message>
         <source>Auto Hide</source>
-        <translation type="unfinished"></translation>
+        <translation>اۆتوماتتى جاسىرۋ</translation>
     </message>
     <message>
         <source>Panel Setting</source>
-        <translation type="unfinished"></translation>
+        <translation>مىندەت باعاناسى</translation>
     </message>
     <message>
         <source>Panel Size</source>
@@ -41,7 +41,7 @@
     </message>
     <message>
         <source>Panel Position</source>
-        <translation type="unfinished"></translation>
+        <translation>مىندەت ورنى</translation>
     </message>
     <message>
         <source>Top</source>
