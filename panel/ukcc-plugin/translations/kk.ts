@@ -21,7 +21,7 @@
     </message>
     <message>
         <source>Panel location</source>
-        <translation type="unfinished"></translation>
+        <translation>ەكراننان</translation>
     </message>
     <message>
         <source>Bottom</source>
@@ -41,7 +41,7 @@
     </message>
     <message>
         <source>Panel size</source>
-        <translation type="unfinished"></translation>
+        <translation>مىندەت ۇلكەن-كىشى</translation>
     </message>
     <message>
         <source>Small</source>
@@ -61,19 +61,19 @@
     </message>
     <message>
         <source>Panel auto hide</source>
-        <translation type="unfinished"></translation>
+        <translation>وزدىگىنەن جاسىرىنۋ مىندەت</translation>
     </message>
     <message>
         <source>Panel lock</source>
-        <translation type="unfinished"></translation>
+        <translation>بەكىتۋ مىندەت</translation>
     </message>
     <message>
         <source>Widgets always showed on panel</source>
-        <translation type="unfinished"></translation>
+        <translation>ۇنەمى مىندەت بەلگى</translation>
     </message>
     <message>
         <source>Task view</source>
-        <translation type="unfinished"></translation>
+        <translation>كوپ مىندەت</translation>
     </message>
     <message>
         <source>Volume</source>
@@ -93,7 +93,7 @@
     </message>
     <message>
         <source>Icons showed on system tray</source>
-        <translation type="unfinished"></translation>
+        <translation>كورسەتۋ تاباق جۇيەلىك تاڭبا</translation>
     </message>
 </context>
 <context>
