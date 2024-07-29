@@ -29,7 +29,7 @@
     </message>
     <message>
         <source>Time Shutdown</source>
-        <translation type="unfinished"></translation>
+        <translation>دەر كەزىندە جاۋىپ تاستاۋ</translation>
     </message>
     <message>
         <source>Power Off</source>
@@ -40,7 +40,7 @@
     <name>main</name>
     <message>
         <source>Start Menu</source>
-        <translation type="unfinished"></translation>
+        <translation>تاعام كەستە</translation>
     </message>
     <message>
         <source>Power Manager</source>
@@ -48,19 +48,19 @@
     </message>
     <message>
         <source>About This Computer</source>
-        <translation type="unfinished"></translation>
+        <translation>حاقىندا</translation>
     </message>
     <message>
         <source>Network Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>ورناتۋينتەرنەت</translation>
     </message>
     <message>
         <source>System Monitor</source>
-        <translation type="unfinished"></translation>
+        <translation>جۇيەنى باقىلاۋ</translation>
     </message>
     <message>
         <source>Control Center</source>
-        <translation type="unfinished"></translation>
+        <translation>باسقارۋ ورتالىعى</translation>
     </message>
     <message>
         <source>File Manager</source>
@@ -72,15 +72,15 @@
     </message>
     <message>
         <source>Open Terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>اشۋتەرمينال</translation>
     </message>
     <message>
         <source>Switch User or Log Out</source>
-        <translation type="unfinished"></translation>
+        <translation>ەسەپ ٴتۇرىن اۋىستىرۋ نەمەسە كۇشىنەن قالدىرۋ</translation>
     </message>
     <message>
         <source>Power Options</source>
-        <translation type="unfinished"></translation>
+        <translation>ەلەكتر كوزى تالداما ق ش</translation>
     </message>
     <message>
         <source>Show Desktop</source>
@@ -88,7 +88,7 @@
     </message>
     <message>
         <source>All Applications</source>
-        <translation type="unfinished"></translation>
+        <translation>تۇگەل قولدانۋ</translation>
     </message>
 </context>
 </TS>
