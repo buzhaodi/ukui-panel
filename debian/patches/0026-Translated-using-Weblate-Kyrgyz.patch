@@ -1,0 +1,101 @@
+From: KevinDuan <duankaiwen@kylinos.cn>
+Date: Mon, 29 Jul 2024 07:31:11 +0000
+Subject: Translated using Weblate (Kyrgyz)
+
+Currently translated at 100.0% (9 of 9 strings)
+
+Translation: openkylin-nile-new/ukui-task-manager
+Translate-URL: http://weblate.openkylin.top/projects/openkylin-nile-new/ukui-task-manager/ky/
+---
+ widgets/ukui-task-manager/libukui-task-manager_kk.ts |  8 ++++----
+ widgets/ukui-task-manager/libukui-task-manager_ky.ts | 18 +++++++++---------
+ 2 files changed, 13 insertions(+), 13 deletions(-)
+
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_kk.ts b/widgets/ukui-task-manager/libukui-task-manager_kk.ts
+index 7ef5b2b..e6b661c 100644
+--- a/widgets/ukui-task-manager/libukui-task-manager_kk.ts
++++ b/widgets/ukui-task-manager/libukui-task-manager_kk.ts
+@@ -5,11 +5,11 @@
+     <name>TaskManager::TaskManagerItem</name>
+     <message>
+         <source>Remove launcher from panel</source>
+-        <translation type="unfinished"></translation>
++        <translation>كۇشىنەن قالدىرۋتۇراقتى</translation>
+     </message>
+     <message>
+         <source>Add launcher to panel</source>
+-        <translation type="unfinished"></translation>
++        <translation>تۇراقتى</translation>
+     </message>
+     <message>
+         <source>Exit</source>
+@@ -36,11 +36,11 @@
+     </message>
+     <message>
+         <source>Keep above</source>
+-        <translation type="unfinished"></translation>
++        <translation>توبەسىنە كوتەرۋ</translation>
+     </message>
+     <message>
+         <source>Unset keep above</source>
+-        <translation type="unfinished"></translation>
++        <translation>كۇشىنەن قالدىرۋتوبەسىنە كوتەرۋ</translation>
+     </message>
+ </context>
+ </TS>
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_ky.ts b/widgets/ukui-task-manager/libukui-task-manager_ky.ts
+index ef86e28..351ac0d 100644
+--- a/widgets/ukui-task-manager/libukui-task-manager_ky.ts
++++ b/widgets/ukui-task-manager/libukui-task-manager_ky.ts
+@@ -5,42 +5,42 @@
+     <name>TaskManager::TaskManagerItem</name>
+     <message>
+         <source>Remove launcher from panel</source>
+-        <translation type="unfinished"></translation>
++        <translation>كۇشىنەن قالدىرۋتۇراقتى</translation>
+     </message>
+     <message>
+         <source>Add launcher to panel</source>
+-        <translation type="unfinished"></translation>
++        <translation>تۇراقتى</translation>
+     </message>
+     <message>
+         <source>Exit</source>
+-        <translation type="unfinished"></translation>
++        <translation>جانىش ، قايتىش</translation>
+     </message>
+ </context>
+ <context>
+     <name>TaskManager::UkuiTaskManager</name>
+     <message>
+         <source>Close</source>
+-        <translation type="unfinished"></translation>
++        <translation>بەكىتىش</translation>
+     </message>
+     <message>
+         <source>Restore</source>
+-        <translation type="unfinished"></translation>
++        <translation>العاچىنا كەلتىرۉۉ</translation>
+     </message>
+     <message>
+         <source>Maximize</source>
+-        <translation type="unfinished"></translation>
++        <translation>چوڭويتۇش</translation>
+     </message>
+     <message>
+         <source>Minimize</source>
+-        <translation type="unfinished"></translation>
++        <translation>كىچىرەيتۉۉ</translation>
+     </message>
+     <message>
+         <source>Keep above</source>
+-        <translation type="unfinished"></translation>
++        <translation>توبەسىنە كوتەرۋ</translation>
+     </message>
+     <message>
+         <source>Unset keep above</source>
+-        <translation type="unfinished"></translation>
++        <translation>كۇشىنەن قالدىرۋتوبەسىنە كوتەرۋ</translation>
+     </message>
+ </context>
+ </TS>
