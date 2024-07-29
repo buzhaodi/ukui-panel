@@ -5,11 +5,11 @@
     <name>TaskManager::TaskManagerItem</name>
     <message>
         <source>Remove launcher from panel</source>
-        <translation type="unfinished"></translation>
+        <translation>كۇشىنەن قالدىرۋتۇراقتى</translation>
     </message>
     <message>
         <source>Add launcher to panel</source>
-        <translation type="unfinished"></translation>
+        <translation>تۇراقتى</translation>
     </message>
     <message>
         <source>Exit</source>
@@ -36,11 +36,11 @@
     </message>
     <message>
         <source>Keep above</source>
-        <translation type="unfinished"></translation>
+        <translation>توبەسىنە كوتەرۋ</translation>
     </message>
     <message>
         <source>Unset keep above</source>
-        <translation type="unfinished"></translation>
+        <translation>كۇشىنەن قالدىرۋتوبەسىنە كوتەرۋ</translation>
     </message>
 </context>
 </TS>
