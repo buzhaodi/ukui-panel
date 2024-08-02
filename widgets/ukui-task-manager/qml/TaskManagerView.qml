@@ -199,7 +199,7 @@ TaskManager {
             // 更新预览图model数据 && 更新毛玻璃区域
             onCurrentWinIdListChanged: {
                 updateBlurRegionTimer.stop();
-                updateThumbnailModel()
+                updateThumbnailModel();
                 updateBlurRegionTimer.restart();
                 viewContent.determineListViewSize();
 

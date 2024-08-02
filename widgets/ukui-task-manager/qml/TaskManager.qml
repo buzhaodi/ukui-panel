@@ -277,7 +277,7 @@ DropArea {
 
                 TaskItemData {
                     id: taskItemData
-                    windowIdList: taskItemView.isMergeStatus ? model.CurrentWinIdList : singleWinId
+                    windowIdList: model.CurrentWinIdList
                     windowIcons:  model.WindowIcons
                     windowTitles: model.WindowTitles
                 }
@@ -309,10 +309,9 @@ DropArea {
                     property var taskItemData: model
 
                     // 在非合并状态下，由loader里的item触发request信号和参数
-                    function loadedItemRequest(show, windId, item) {
-                        singleWinId = [windId];
-                        taskItemData.currentTaskItem = item;
-                        taskItemListRoot.requestThumbnailView(show, taskItemData, item);
+                    function loadedItemRequest(show, data, item) {
+                        data.currentTaskItem = item;
+                        taskItemListRoot.requestThumbnailView(show, data, item);
                     }
 
                     sourceComponent: {
