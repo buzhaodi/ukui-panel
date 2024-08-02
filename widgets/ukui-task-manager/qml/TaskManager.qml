@@ -35,10 +35,11 @@ DropArea {
     property alias view: taskItemView
     property alias viewModel: taskItemProxyModel
     property bool taskManagerActived: false
+    property bool isTaskMenuShow: false
     property bool isDragging: false
 
     // 请求显示预览图
-    signal requestThumbnailView(bool show, TaskItemData data)
+    signal requestThumbnailView(bool show, TaskItemData data, Item mouseArea)
 
     UkuiTaskManager.TaskManagerFilterModel {
         id: taskItemProxyModel
@@ -195,7 +196,7 @@ DropArea {
 
                 function activeWinId(winId) {
                     // 隐藏预览图
-                    taskItemListRoot.requestThumbnailView(false, null);
+                    taskItemListRoot.requestThumbnailView(false, null, null);
                     if (UkuiTaskManager.TaskManager.windowIsActivated(winId)) {
                         UkuiTaskManager.TaskManager.execSpecifiedAction(UkuiTaskManager.Action.Minimize, winId);
                     } else {
@@ -212,7 +213,7 @@ DropArea {
                 }
                 drag.target: mouseArea
                 drag.onActiveChanged: {
-                    taskItemListRoot.requestThumbnailView(false, null);
+                    taskItemListRoot.requestThumbnailView(false, null, null);
                     if (drag.active) {
                         taskItemListRoot.isDragging = true;
                         taskItemRoot.startDrag();
@@ -226,6 +227,7 @@ DropArea {
                     if (mouse.button === Qt.RightButton) {
                         taskItemProxyModel.openMenu(false, model.Actions, taskItemView);
                         taskManagerActived = true;
+                        isTaskMenuShow = true;
                     } else {
                         if (CurrentWinIdList.length === 0) {
                             taskItemDelegateModel.model.launch(taskItemDelegateModel.model.index(model.index, 0));
@@ -264,13 +266,13 @@ DropArea {
                     if (CurrentWinIdList !== undefined && CurrentWinIdList.length > 0) {
                         if (taskItemView.isMergeStatus) {
                             taskItemData.currentTaskItem = taskItemRoot;
-                            taskItemListRoot.requestThumbnailView(true, taskItemData);
+                            taskItemListRoot.requestThumbnailView(true, taskItemData, mouseArea);
                         }
                     }
                 }
 
                 onExited: {
-                    taskItemListRoot.requestThumbnailView(false, taskItemData);
+                    taskItemListRoot.requestThumbnailView(false, taskItemData, null);
                 }
 
                 TaskItemData {
@@ -306,10 +308,11 @@ DropArea {
                     id: taskItemLoader
                     property var taskItemData: model
 
+                    // 在非合并状态下，由loader里的item触发request信号和参数
                     function loadedItemRequest(show, windId, item) {
                         singleWinId = [windId];
                         taskItemData.currentTaskItem = item;
-                        taskItemListRoot.requestThumbnailView(show, taskItemData);
+                        taskItemListRoot.requestThumbnailView(show, taskItemData, item);
                     }
 
                     sourceComponent: {
