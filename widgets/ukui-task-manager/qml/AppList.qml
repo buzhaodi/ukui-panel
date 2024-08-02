@@ -36,7 +36,7 @@ Item {
 
     signal toNormalFinished()
     signal toDraggingFinished()
-    signal requestThumbnailView(bool show, string winId, Item item)
+    signal requestThumbnailView(bool show, TaskItemData data, Item item)
 
     function indexAt(x,  y) {
         let idx = normalView.normalViewItemIdx(x, y, normalView.spacing/2, true);
@@ -76,8 +76,15 @@ Item {
                 acceptedButtons: Qt.NoButton
                 hoverEnabled: true
 
+                TaskItemData {
+                    id: singleItemData
+                    windowIdList: [modelData]
+                    windowIcons:  taskItemData.WindowIcons
+                    windowTitles: taskItemData.WindowTitles
+                }
+
                 onContainsMouseChanged: {
-                    requestThumbnailView(containsMouse, modelData, this);
+                    requestThumbnailView(containsMouse, singleItemData, this);
                 }
 
                 onClicked: {
