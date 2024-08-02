@@ -37,6 +37,7 @@ TaskManager {
     function menuAboutToHide() {
         viewContent.menuVisible = false;
         taskManagerActived = false;
+        isTaskMenuShow = false;
     }
 
     Component.onCompleted: {
@@ -91,17 +92,21 @@ TaskManager {
     Timer {
         id: changedThumbnailData
         property var dataToBeChanged
+        property Item mouse
         interval: 400
         onTriggered: {
-            viewContent.thumbnailData = dataToBeChanged;
+            if (mouse.containsMouse) {
+                viewContent.thumbnailData = dataToBeChanged;
+            }
         }
     }
-    onRequestThumbnailView: (show, data) => {
-        if (show) {
+    onRequestThumbnailView: (show, data, mouse) => {
+        if (show && !isTaskMenuShow) {
             state = "aboutToShowThumbnail";
             if (thumbnailView.visible) {
                 // timer
                 changedThumbnailData.dataToBeChanged = data;
+                changedThumbnailData.mouse = mouse;
                 changedThumbnailData.start();
             } else {
                 viewContent.thumbnailData = data;
