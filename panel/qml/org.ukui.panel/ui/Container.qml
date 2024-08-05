@@ -33,6 +33,15 @@ WidgetContainerItem {
     property bool isHorizontal: orientation === Types.Horizontal
     LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
     LayoutMirroring.childrenInherit: true;
+    property int trayAreaMaxLength: containerItem.WidgetContainer.screen === null
+                              ? 0
+                              : isHorizontal
+                                ? containerItem.WidgetContainer.screen.size.width * 0.382
+                                : containerItem.WidgetContainer.screen.size.height * 0.382
+    property int calendarLength: 0
+    property int showDesktopLength: 0
+    property int systemTrayLength: trayAreaMaxLength - calendarLength - showDesktopLength
+
     onParentChanged: {
         anchors.fill = parent
     }
@@ -86,7 +95,7 @@ WidgetContainerItem {
         MouseArea {
             anchors.fill: parent
             hoverEnabled: panel.enableCustomSize
-            enabled: panel.enableCustomSize && !panel.lockPanel
+            enabled: !panel.lockPanel
 
             property point startPoint: "-1, -1"
             property bool isResize: false
@@ -282,13 +291,15 @@ WidgetContainerItem {
 
                 property int index: model.index
                 property Item widgetItem: model.widgetItem
+                property string itemId: widgetItem.Widget.id
+                property int trayMaxLength: containerItem.systemTrayLength
 
                 function computeFillWidth(w) {
-                    return w < 0 ? mainLayout.width : Math.min(w, mainLayout.width);
+                    return w < 0 ? mainLayout.width : itemId === "org.ukui.systemTray" ? Math.min(w, mainLayout.width, containerItem.systemTrayLength) : Math.min(w, mainLayout.width);
                 }
 
                 function computeFillHeight(h) {
-                    return h < 0 ? mainLayout.height : Math.min(h, mainLayout.height);
+                    return h < 0 ? mainLayout.height : itemId === "org.ukui.systemTray" ? Math.min(h, mainLayout.height, containerItem.systemTrayLength) : Math.min(h, mainLayout.height);
                 }
 
                 Layout.fillWidth: widgetItem && widgetItem.Layout.fillWidth
@@ -307,6 +318,17 @@ WidgetContainerItem {
                     if (widgetItem) {
                         widgetItem.parent = widgetParent
                         widgetItem.anchors.fill = widgetParent
+
+                        if (itemId === "org.ukui.panel.calendar") {
+                            containerItem.calendarLength = Qt.binding(function(){
+                                return containerItem.isHorizontal ? width : height;
+                            })
+                        }
+                        if (itemId === "org.ukui.panel.showDesktop") {
+                            containerItem.showDesktopLength = Qt.binding(function(){
+                                return containerItem.isHorizontal ? width : height;
+                            })
+                        }
                     }
                 }
             }
