@@ -1,3 +1,13 @@
+ukui-panel (4.10.2.4-ok0) nile; urgency=medium
+
+  * Issue: 无
+  * 其他：
+    - 预览图在x环境使用popup层级，wlcom环境使用switcher层级
+    - wlcom下图标右键菜单显示后，预览图不显示,优化预览图显示内容切换逻辑
+    - 解决非合并状态下，预览图错位和没有延时切换内容的问题
+
+ -- iaom <zhangpengfei@kylinos.cn>  Mon, 05 Aug 2024 14:32:31 +0800
+
 ukui-panel (4.10.2.3-ok0) nile; urgency=medium
 
   * Issue: 无
