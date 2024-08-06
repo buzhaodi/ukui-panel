@@ -1,3 +1,10 @@
+ukui-panel (4.10.2.6-ok0) nile; urgency=medium
+
+  * Issue: IAH6UA【wlcom】【纯wayland】【系统监视器】任务栏悬浮窗口点击还原后窗口未恢复，且窗口会置顶
+  * 其他：无
+
+ -- iaom <zhangpengfei@kylinos.cn>  Tue, 06 Aug 2024 17:50:28 +0800
+
 ukui-panel (4.10.2.5-ok0) nile; urgency=medium
 
   * Issue: 无
