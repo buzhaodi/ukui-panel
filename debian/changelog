@@ -1,3 +1,11 @@
+ukui-panel (4.10.2.5-ok0) nile; urgency=medium
+
+  * Issue: 无
+  * 其他：
+    - 增加托盘超长限制
+
+ -- iaom <zhangpengfei@kylinos.cn>  Tue, 06 Aug 2024 10:32:49 +0800
+
 ukui-panel (4.10.2.4-ok0) nile; urgency=medium
 
   * Issue: 无
