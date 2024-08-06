@@ -221,8 +221,11 @@ void WaylandWindowManager::closeWindow(const QString &wid)
 void WaylandWindowManager::restoreWindow(const QString &wid)
 {
     if(m_uuidToWindow.contains(wid.toUtf8())) {
-        m_uuidToWindow.value(wid.toUtf8())->requestToggleKeepAbove();
-        m_uuidToWindow.value(wid.toUtf8())->requestActivate();
+        auto window = m_uuidToWindow.value(wid.toUtf8());
+        window->requestActivate();
+        if (window->isMaximized()) {
+            window->requestToggleMaximized();
+        }
     }
 }
 
