@@ -863,13 +863,16 @@ void Panel::updateMask()
             default:
                 break;
         }
-
-        KWindowEffects::enableBlurBehind(this, false);
+        qDebug() << "disableBlurBehind";
+        // KWindowEffects::enableBlurBehind(this, false);
+        m_windowProxy->setBlurBehindWithStrength(false);
 
     } else {
         // TODO: region圆角
         auto blurRegion = QRegion(QRect{QPoint{mainView()->margin()->left(), mainView()->margin()->top()}, mainView()->geometry().size()});
-        KWindowEffects::enableBlurBehind(this, true, blurRegion);
+        qDebug() << "enableBlurBehind" << blurRegion;
+        // KWindowEffects::enableBlurBehind(this, true, blurRegion);
+        m_windowProxy->setBlurBehindWithStrength(true, blurRegion, 15);
     }
 
     setMask(mask);
