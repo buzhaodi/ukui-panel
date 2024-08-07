@@ -279,7 +279,7 @@ void TaskManagerItem::init()
         addQuickLauncherActionActive(param.toInt());
     });
     removeLauncher->setEnabled(hasLauncher());
-    addLauncher->setEnabled(!hasLauncher());
+    addLauncher->setEnabled(!hasLauncher() && !d->m_ID.isEmpty());
     d->m_actions.append(removeLauncher);
     d->m_actions.append(addLauncher);
 
