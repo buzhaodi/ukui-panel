@@ -441,7 +441,7 @@ MouseArea {
                         width: isListViewHorizontal ? itemWidth : viewLoader.preChildrenSize - 16
                         property real itemHeight
                         property real itemWidth
-                        winId: visible ? modelData : ""
+                        winId: windowVisible ? modelData : ""
                         playerData: windowThumbnailMprisModel
                         viewModel: view.model
                         onWinIdChanged: {
