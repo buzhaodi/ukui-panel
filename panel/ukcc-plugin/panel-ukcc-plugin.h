@@ -105,6 +105,12 @@ private:
     QLabel *m_showTaskViewLabel = nullptr;
     kdk::KSwitchButton *m_showTaskView = nullptr;
 
+    //show search
+    QFrame *m_showSearchFrame = nullptr;
+    QHBoxLayout *m_showSearchLayout = nullptr;
+    QLabel *m_showSearchLabel = nullptr;
+    kdk::KSwitchButton *m_showSearch = nullptr;
+
     //"widgets showed on panel"
     TitleLabel *m_titleLabel3{};
     QFrame *m_frame3{};

@@ -63,5 +63,9 @@
         <source>Lock Panel</source>
         <translation>鎖定任務欄</translation>
     </message>
+    <message>
+        <source>Show</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 </TS>

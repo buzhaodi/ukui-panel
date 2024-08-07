@@ -63,5 +63,9 @@
         <source>Panel Setting</source>
         <translation>任务栏设置</translation>
     </message>
+    <message>
+        <source>Show</source>
+        <translation>显示</translation>
+    </message>
 </context>
 </TS>

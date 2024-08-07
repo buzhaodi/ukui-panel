@@ -346,7 +346,7 @@ void Panel::loadWidgetsConfig()
     m_disabledWidgets = containerConfig->getValue(QStringLiteral("disabledWidgets")).toStringList();
     // 卸载插件选项
     QStringList canRemove;
-    //    canRemove << QStringLiteral("org.ukui.panel.search");
+    canRemove << QStringLiteral("org.ukui.panel.search");
     canRemove << QStringLiteral("org.ukui.panel.taskView");
 
     defaultWidgets.removeDuplicates();
@@ -356,8 +356,8 @@ void Panel::loadWidgetsConfig()
             if (!metadata.isValid()) {
                 continue;
             }
-
-            auto action = new QAction(metadata.name());
+            QString actionName = QString(tr("Show")) + metadata.name();
+            auto action = new QAction(actionName);
             action->setProperty("widget", wid);
             action->setCheckable(true);
             action->setChecked(!m_disabledWidgets.contains(wid));
