@@ -211,7 +211,6 @@ void PanelUkccPlugin::initUI()
     m_mainLayout->addWidget(m_titleLabel2);
 
     m_frame2 = new QFrame(m_widget);
-    m_frame2->setFixedHeight(56);
     m_frame2->setFrameShape(QFrame::Box);
     m_vLayout2 = new QVBoxLayout(m_frame2);
     m_vLayout2->setContentsMargins(0, 0, 0, 0);
@@ -232,6 +231,22 @@ void PanelUkccPlugin::initUI()
     m_showTaskViewLayout->addWidget(m_showTaskViewLabel);
     m_showTaskViewLayout->addWidget(m_showTaskView);
     m_vLayout2->addWidget(m_showTaskViewFrame);
+    m_vLayout2->addWidget(setLine(m_frame2));
+
+    //show search
+    m_showSearchFrame = new QFrame(m_frame2);
+    m_showSearchFrame->setFixedHeight(56);
+    m_showSearchLayout = new QHBoxLayout(m_showSearchFrame);
+    m_showSearchLayout->setContentsMargins(16, 0, 16, 0);
+    m_showSearchLabel = new QLabel(m_showSearchFrame);
+    m_showSearchLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    m_showSearchLabel->setText(tr("Search"));
+    m_showSearch = new kdk::KSwitchButton(m_showSearchFrame);
+    m_showSearch->setFixedSize(48,24);
+    m_showSearch->setEnabled(false);
+    m_showSearchLayout->addWidget(m_showSearchLabel);
+    m_showSearchLayout->addWidget(m_showSearch);
+    m_vLayout2->addWidget(m_showSearchFrame);
 
     m_mainLayout->addWidget(m_frame2);
     m_mainLayout->addSpacerItem(new QSpacerItem(40, 40, QSizePolicy::Fixed));
@@ -323,6 +338,16 @@ void PanelUkccPlugin::initData()
         m_configReplica->disableWidget(QStringLiteral("org.ukui.panel.taskView"), !show);
     });
     m_showTaskView->setEnabled(true);
+
+    //是否始终显示搜索
+    m_showSearch->setChecked(!m_configReplica->disabledWidgets().contains(QStringLiteral("org.ukui.panel.search")));
+    connect(m_configReplica, &RemoteConfigReplica::disabledWidgetsChanged, m_showSearch, [this] (const QStringList& list) {
+        m_showSearch->setChecked(!list.contains(QStringLiteral("org.ukui.panel.search")));
+    }, Qt::UniqueConnection);
+    connect(m_showSearch, &kdk::KSwitchButton::stateChanged, this, [&](bool show){
+        m_configReplica->disableWidget(QStringLiteral("org.ukui.panel.search"), !show);
+    });
+    m_showSearch->setEnabled(true);
 
     for(const QString &id : m_systemTrayIconId) {
         auto button = m_frame3->findChild<SwitchButton *>(id, Qt::FindDirectChildrenOnly);

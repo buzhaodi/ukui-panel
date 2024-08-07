@@ -95,6 +95,10 @@
         <source>Icons showed on system tray</source>
         <translation>显示在托盘的系统图标</translation>
     </message>
+    <message>
+        <source>Search</source>
+        <translation>搜索</translation>
+    </message>
 </context>
 <context>
     <name>SwitchButton</name>
