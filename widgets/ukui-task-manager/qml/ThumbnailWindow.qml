@@ -261,6 +261,7 @@ MouseArea {
                 WindowThumbnailMprisModel {
                     id: mprisModel
                     winID: model.winId
+                    pid: UkuiTaskManager.WindowManager.pid(model.winId)
                 }
                 property string modelData: model.winId
                 property var title: windowTitles ? windowTitles[model.winId] : ""
