@@ -47,7 +47,7 @@ public:
 
     bool lockPanel() const;
     bool enableCustomSize() const;
-    Q_INVOKABLE void customPanelSize(bool isAdd);
+    Q_INVOKABLE void customPanelSize(int distance);
     Q_INVOKABLE void changeCursor(const QString &type);
     Q_INVOKABLE void changePanelPos(UkuiQuick::Types::Pos pos);
 
