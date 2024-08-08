@@ -761,10 +761,10 @@ bool Panel::event(QEvent *e)
     return QQuickWindow::event(e);
 }
 
-void Panel::customPanelSize(bool isAdd)
+void Panel::customPanelSize(int distance)
 {
     if (m_sizePolicy == GeneralConfigDefine::Custom) {
-        setPanelSize(isAdd ? m_panelSize + 1 : m_panelSize - 1);
+        setPanelSize(m_panelSize + distance);
     }
 }
 
