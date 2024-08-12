@@ -300,7 +300,6 @@ void WaylandWindowManager::setStartupGeometry(const QString &wid, QQuickItem *it
     }
     KWayland::Client::Surface *s = KWayland::Client::Surface::fromWindow(item->window());
     m_uuidToWindow.value(wid.toUtf8())->setStartupGeometry(s, {item->mapToScene({0, 0}).toPoint(), item->size().toSize()});
-    delete s;
 }
 
 void WaylandWindowManager::setMinimizedGeometry(const QString &wid, QQuickItem *item)
@@ -310,7 +309,6 @@ void WaylandWindowManager::setMinimizedGeometry(const QString &wid, QQuickItem *
     }
     KWayland::Client::Surface *s = KWayland::Client::Surface::fromWindow(item->window());
     m_uuidToWindow.value(wid.toUtf8())->setMinimizedGeometry(s, {item->mapToScene({0, 0}).toPoint(), item->size().toSize()});
-    delete s;
 }
 
 void WaylandWindowManager::unsetMinimizedGeometry(const QString &wid, QQuickItem *item)
@@ -320,7 +318,6 @@ void WaylandWindowManager::unsetMinimizedGeometry(const QString &wid, QQuickItem
     }
     KWayland::Client::Surface *s = KWayland::Client::Surface::fromWindow(item->window());
     m_uuidToWindow.value(wid.toUtf8())->unsetMinimizedGeometry(s);
-    delete s;
 }
 
 void WaylandWindowManager::activateWindowView(const QStringList &wids)
