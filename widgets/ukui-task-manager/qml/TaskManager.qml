@@ -196,7 +196,7 @@ DropArea {
 
                 function activeWinId(winId) {
                     // 隐藏预览图
-                    taskItemListRoot.requestThumbnailView(false, null, null);
+                    taskItemListRoot.requestThumbnailView(false, null, mouseArea);
                     if (UkuiTaskManager.TaskManager.windowIsActivated(winId)) {
                         UkuiTaskManager.TaskManager.execSpecifiedAction(UkuiTaskManager.Action.Minimize, winId);
                     } else {
@@ -213,7 +213,7 @@ DropArea {
                 }
                 drag.target: mouseArea
                 drag.onActiveChanged: {
-                    taskItemListRoot.requestThumbnailView(false, null, null);
+                    taskItemListRoot.requestThumbnailView(false, null, mouseArea);
                     if (drag.active) {
                         taskItemListRoot.isDragging = true;
                         taskItemRoot.startDrag();
@@ -228,6 +228,8 @@ DropArea {
                         taskItemProxyModel.openMenu(false, model.Actions, taskItemView);
                         taskManagerActived = true;
                         isTaskMenuShow = true;
+                        taskItemListRoot.requestThumbnailView(false, null, mouseArea);
+
                     } else {
                         if (CurrentWinIdList.length === 0) {
                             taskItemDelegateModel.model.launch(taskItemDelegateModel.model.index(model.index, 0));
@@ -272,7 +274,7 @@ DropArea {
                 }
 
                 onExited: {
-                    taskItemListRoot.requestThumbnailView(false, taskItemData, null);
+                    taskItemListRoot.requestThumbnailView(false, taskItemData, mouseArea);
                 }
 
                 TaskItemData {
