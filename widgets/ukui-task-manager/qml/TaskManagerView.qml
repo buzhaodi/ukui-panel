@@ -64,7 +64,7 @@ TaskManager {
                 PauseAnimation { duration: 400 }
                 ScriptAction {
                     script: {
-                        if (!thumbnailView.visible) {
+                        if (!thumbnailView.visible && !isTaskMenuShow) {
                             thumbnailView.updatePosition();
                             thumbnailView.show();
                             updateBlurRegionTimer.restart();
@@ -79,7 +79,7 @@ TaskManager {
                 PauseAnimation { duration: 400 }
                 ScriptAction {
                     script: {
-                        if (thumbnailView.visible) {
+                        if (thumbnailView.visible && (!taskItemData.mouse.containsMouse || isTaskMenuShow)) {
                             UkuiTaskManager.TaskManager.activateWindowView([]);
                             thumbnailView.hide();
                         }
@@ -91,23 +91,21 @@ TaskManager {
 
     Timer {
         id: changedThumbnailData
-        property var dataToBeChanged
-        property Item mouse
         interval: 400
         onTriggered: {
-            if (mouse.containsMouse) {
-                viewContent.thumbnailData = dataToBeChanged;
+            if (taskItemData.mouse.containsMouse) {
+                viewContent.thumbnailData = taskItemData.dataToBeChanged;
             }
         }
     }
     onRequestThumbnailView: (show, data, mouse) => {
-        if (show && !isTaskMenuShow) {
+        taskItemData.mouse = mouse;
+        if (show) {
             state = "aboutToShowThumbnail";
             if (thumbnailView.visible) {
                 // timer
-                changedThumbnailData.dataToBeChanged = data;
-                changedThumbnailData.mouse = mouse;
-                changedThumbnailData.start();
+                taskItemData.dataToBeChanged = data;
+                changedThumbnailData.restart();
             } else {
                 viewContent.thumbnailData = data;
             }
@@ -115,6 +113,13 @@ TaskManager {
         } else {
             state = "aboutToHideThumbanil";
         }
+    }
+
+    QtObject {
+        id: taskItemData
+        // 当前预览图对应的taskItem，通过containsMouse判断是否数据更新 / 解决X下预览图尺寸变化会触发隐藏的bug
+        property Item mouse
+        property var dataToBeChanged
     }
 
     Items.Dialog {
