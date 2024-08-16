@@ -1,0 +1,301 @@
+From: iaom <zhangpengfei@kylinos.cn>
+Date: Fri, 16 Aug 2024 13:45:06 +0800
+Subject: Update changelog ukui-panel4.10.2.6-ok0.1
+
+---
+ panel/qml/org.ukui.panel/ui/Container.qml          | 20 ++++++++++++-----
+ panel/src/view/panel.cpp                           |  4 ++--
+ panel/src/view/panel.h                             |  2 +-
+ widgets/ukui-task-manager/qml/TaskManager.qml      |  8 ++++---
+ widgets/ukui-task-manager/qml/TaskManagerView.qml  | 25 +++++++++++++---------
+ widgets/ukui-task-manager/qml/ThumbnailWindow.qml  |  3 ++-
+ widgets/ukui-task-manager/task-manager-item.cpp    |  2 +-
+ .../ukui-task-manager/wayland-window-manager.cpp   |  3 ---
+ widgets/ukui-task-manager/window-manager.h         |  2 +-
+ 9 files changed, 42 insertions(+), 27 deletions(-)
+
+diff --git a/panel/qml/org.ukui.panel/ui/Container.qml b/panel/qml/org.ukui.panel/ui/Container.qml
+index ab72231..8201c61 100644
+--- a/panel/qml/org.ukui.panel/ui/Container.qml
++++ b/panel/qml/org.ukui.panel/ui/Container.qml
+@@ -100,6 +100,7 @@ WidgetContainerItem {
+             property point startPoint: "-1, -1"
+             property bool isResize: false
+             property real screenAngle: 0
++            property point prePoint: Qt.point(-1, -1)
+ 
+             // 计算夹角度数，对边b, 邻边a
+             function getAngle(b, a) {
+@@ -143,6 +144,7 @@ WidgetContainerItem {
+                 let localPos = Qt.point(event.x, event.y);
+                 // 按下的起始点
+                 startPoint = mapToGlobal(localPos);
++                prePoint = mapToGlobal(localPos);
+ 
+                 let opt = checkPointOpt(localPos);
+                 isResize = (opt !== "") && panel.enableCustomSize;
+@@ -172,31 +174,38 @@ WidgetContainerItem {
+                 }
+ 
+                 let globalPos = mapToGlobal(localPos);
++
+                 if (isResize) {
++                    // 拖拽自定义大小功能
+                     let distance = 0;
+                     switch (containerItem.WidgetContainer.position) {
+                         case Types.Left:
+-                            distance = globalPos.x - startPoint.x;
++                            distance = globalPos.x - prePoint.x;
+                             break;
+                         case Types.Right:
+-                            distance = startPoint.x - globalPos.x;
++                            distance = prePoint.x - globalPos.x;
+                             break;
+                         case Types.Top:
+-                            distance = globalPos.y - startPoint.y;
++                            distance = globalPos.y - prePoint.y;
+                             break;
+                         case Types.Bottom:
+-                            distance = startPoint.y - globalPos.y;
++                            distance = prePoint.y - globalPos.y;
+                             break;
+                         default:
+                             return;
+                     }
+ 
+                     if (distance !== 0) {
+-                        panel.customPanelSize(distance > 0);
++                        if (distance > 0) {
++                            panel.customPanelSize(Math.ceil(distance));
++                        } else if (distance < 0) {
++                            panel.customPanelSize(-Math.ceil(Math.abs(distance)));
++                        }
+                         startPoint = globalPos;
+                     }
+ 
+                 } else {
++                    // 拖拽换位功能
+                     if (Math.abs(startPoint.x - globalPos.x) < 20 || Math.abs(startPoint.y - globalPos.y) < 20) {
+                         panelPosIndicator.newPanelPos = containerItem.WidgetContainer.position;
+                         panelPosIndicator.hideIndicator = true;
+@@ -251,6 +260,7 @@ WidgetContainerItem {
+                         panelPosIndicator.position = pos;
+                     }
+                 }
++                prePoint = mapToGlobal(localPos);
+             }
+         }
+ 
+diff --git a/panel/src/view/panel.cpp b/panel/src/view/panel.cpp
+index 85fcfd3..1bc1374 100644
+--- a/panel/src/view/panel.cpp
++++ b/panel/src/view/panel.cpp
+@@ -761,10 +761,10 @@ bool Panel::event(QEvent *e)
+     return QQuickWindow::event(e);
+ }
+ 
+-void Panel::customPanelSize(bool isAdd)
++void Panel::customPanelSize(int distance)
+ {
+     if (m_sizePolicy == GeneralConfigDefine::Custom) {
+-        setPanelSize(isAdd ? m_panelSize + 1 : m_panelSize - 1);
++        setPanelSize(m_panelSize + distance);
+     }
+ }
+ 
+diff --git a/panel/src/view/panel.h b/panel/src/view/panel.h
+index 26954b1..da99c9a 100644
+--- a/panel/src/view/panel.h
++++ b/panel/src/view/panel.h
+@@ -47,7 +47,7 @@ public:
+ 
+     bool lockPanel() const;
+     bool enableCustomSize() const;
+-    Q_INVOKABLE void customPanelSize(bool isAdd);
++    Q_INVOKABLE void customPanelSize(int distance);
+     Q_INVOKABLE void changeCursor(const QString &type);
+     Q_INVOKABLE void changePanelPos(UkuiQuick::Types::Pos pos);
+ 
+diff --git a/widgets/ukui-task-manager/qml/TaskManager.qml b/widgets/ukui-task-manager/qml/TaskManager.qml
+index d9fbe1b..04d7137 100644
+--- a/widgets/ukui-task-manager/qml/TaskManager.qml
++++ b/widgets/ukui-task-manager/qml/TaskManager.qml
+@@ -196,7 +196,7 @@ DropArea {
+ 
+                 function activeWinId(winId) {
+                     // 隐藏预览图
+-                    taskItemListRoot.requestThumbnailView(false, null, null);
++                    taskItemListRoot.requestThumbnailView(false, null, mouseArea);
+                     if (UkuiTaskManager.TaskManager.windowIsActivated(winId)) {
+                         UkuiTaskManager.TaskManager.execSpecifiedAction(UkuiTaskManager.Action.Minimize, winId);
+                     } else {
+@@ -213,7 +213,7 @@ DropArea {
+                 }
+                 drag.target: mouseArea
+                 drag.onActiveChanged: {
+-                    taskItemListRoot.requestThumbnailView(false, null, null);
++                    taskItemListRoot.requestThumbnailView(false, null, mouseArea);
+                     if (drag.active) {
+                         taskItemListRoot.isDragging = true;
+                         taskItemRoot.startDrag();
+@@ -228,6 +228,8 @@ DropArea {
+                         taskItemProxyModel.openMenu(false, model.Actions, taskItemView);
+                         taskManagerActived = true;
+                         isTaskMenuShow = true;
++                        taskItemListRoot.requestThumbnailView(false, null, mouseArea);
++
+                     } else {
+                         if (CurrentWinIdList.length === 0) {
+                             taskItemDelegateModel.model.launch(taskItemDelegateModel.model.index(model.index, 0));
+@@ -272,7 +274,7 @@ DropArea {
+                 }
+ 
+                 onExited: {
+-                    taskItemListRoot.requestThumbnailView(false, taskItemData, null);
++                    taskItemListRoot.requestThumbnailView(false, taskItemData, mouseArea);
+                 }
+ 
+                 TaskItemData {
+diff --git a/widgets/ukui-task-manager/qml/TaskManagerView.qml b/widgets/ukui-task-manager/qml/TaskManagerView.qml
+index 332d613..3dc4841 100644
+--- a/widgets/ukui-task-manager/qml/TaskManagerView.qml
++++ b/widgets/ukui-task-manager/qml/TaskManagerView.qml
+@@ -64,7 +64,7 @@ TaskManager {
+                 PauseAnimation { duration: 400 }
+                 ScriptAction {
+                     script: {
+-                        if (!thumbnailView.visible) {
++                        if (!thumbnailView.visible && !isTaskMenuShow) {
+                             thumbnailView.updatePosition();
+                             thumbnailView.show();
+                             updateBlurRegionTimer.restart();
+@@ -79,7 +79,7 @@ TaskManager {
+                 PauseAnimation { duration: 400 }
+                 ScriptAction {
+                     script: {
+-                        if (thumbnailView.visible) {
++                        if (thumbnailView.visible && (!taskItemData.mouse.containsMouse || isTaskMenuShow)) {
+                             UkuiTaskManager.TaskManager.activateWindowView([]);
+                             thumbnailView.hide();
+                         }
+@@ -91,23 +91,21 @@ TaskManager {
+ 
+     Timer {
+         id: changedThumbnailData
+-        property var dataToBeChanged
+-        property Item mouse
+         interval: 400
+         onTriggered: {
+-            if (mouse.containsMouse) {
+-                viewContent.thumbnailData = dataToBeChanged;
++            if (taskItemData.mouse.containsMouse) {
++                viewContent.thumbnailData = taskItemData.dataToBeChanged;
+             }
+         }
+     }
+     onRequestThumbnailView: (show, data, mouse) => {
+-        if (show && !isTaskMenuShow) {
++        taskItemData.mouse = mouse;
++        if (show) {
+             state = "aboutToShowThumbnail";
+             if (thumbnailView.visible) {
+                 // timer
+-                changedThumbnailData.dataToBeChanged = data;
+-                changedThumbnailData.mouse = mouse;
+-                changedThumbnailData.start();
++                taskItemData.dataToBeChanged = data;
++                changedThumbnailData.restart();
+             } else {
+                 viewContent.thumbnailData = data;
+             }
+@@ -117,6 +115,13 @@ TaskManager {
+         }
+     }
+ 
++    QtObject {
++        id: taskItemData
++        // 当前预览图对应的taskItem，通过containsMouse判断是否数据更新 / 解决X下预览图尺寸变化会触发隐藏的bug
++        property Item mouse
++        property var dataToBeChanged
++    }
++
+     Items.Dialog {
+         id: thumbnailView
+         mainItem: viewContent
+diff --git a/widgets/ukui-task-manager/qml/ThumbnailWindow.qml b/widgets/ukui-task-manager/qml/ThumbnailWindow.qml
+index 234a1d3..4faac3f 100644
+--- a/widgets/ukui-task-manager/qml/ThumbnailWindow.qml
++++ b/widgets/ukui-task-manager/qml/ThumbnailWindow.qml
+@@ -261,6 +261,7 @@ MouseArea {
+                 WindowThumbnailMprisModel {
+                     id: mprisModel
+                     winID: model.winId
++                    pid: UkuiTaskManager.WindowManager.pid(model.winId)
+                 }
+                 property string modelData: model.winId
+                 property var title: windowTitles ? windowTitles[model.winId] : ""
+@@ -441,7 +442,7 @@ MouseArea {
+                         width: isListViewHorizontal ? itemWidth : viewLoader.preChildrenSize - 16
+                         property real itemHeight
+                         property real itemWidth
+-                        winId: visible ? modelData : ""
++                        winId: windowVisible ? modelData : ""
+                         playerData: windowThumbnailMprisModel
+                         viewModel: view.model
+                         onWinIdChanged: {
+diff --git a/widgets/ukui-task-manager/task-manager-item.cpp b/widgets/ukui-task-manager/task-manager-item.cpp
+index 107e95c..5722a3c 100644
+--- a/widgets/ukui-task-manager/task-manager-item.cpp
++++ b/widgets/ukui-task-manager/task-manager-item.cpp
+@@ -278,7 +278,7 @@ void TaskManagerItem::init()
+         addQuickLauncherActionActive(param.toInt());
+     });
+     removeLauncher->setEnabled(hasLauncher());
+-    addLauncher->setEnabled(!hasLauncher());
++    addLauncher->setEnabled(!hasLauncher() && !d->m_ID.isEmpty());
+     d->m_actions.append(removeLauncher);
+     d->m_actions.append(addLauncher);
+ 
+diff --git a/widgets/ukui-task-manager/wayland-window-manager.cpp b/widgets/ukui-task-manager/wayland-window-manager.cpp
+index 4178ceb..d8e25d3 100644
+--- a/widgets/ukui-task-manager/wayland-window-manager.cpp
++++ b/widgets/ukui-task-manager/wayland-window-manager.cpp
+@@ -300,7 +300,6 @@ void WaylandWindowManager::setStartupGeometry(const QString &wid, QQuickItem *it
+     }
+     KWayland::Client::Surface *s = KWayland::Client::Surface::fromWindow(item->window());
+     m_uuidToWindow.value(wid.toUtf8())->setStartupGeometry(s, {item->mapToScene({0, 0}).toPoint(), item->size().toSize()});
+-    delete s;
+ }
+ 
+ void WaylandWindowManager::setMinimizedGeometry(const QString &wid, QQuickItem *item)
+@@ -310,7 +309,6 @@ void WaylandWindowManager::setMinimizedGeometry(const QString &wid, QQuickItem *
+     }
+     KWayland::Client::Surface *s = KWayland::Client::Surface::fromWindow(item->window());
+     m_uuidToWindow.value(wid.toUtf8())->setMinimizedGeometry(s, {item->mapToScene({0, 0}).toPoint(), item->size().toSize()});
+-    delete s;
+ }
+ 
+ void WaylandWindowManager::unsetMinimizedGeometry(const QString &wid, QQuickItem *item)
+@@ -320,7 +318,6 @@ void WaylandWindowManager::unsetMinimizedGeometry(const QString &wid, QQuickItem
+     }
+     KWayland::Client::Surface *s = KWayland::Client::Surface::fromWindow(item->window());
+     m_uuidToWindow.value(wid.toUtf8())->unsetMinimizedGeometry(s);
+-    delete s;
+ }
+ 
+ void WaylandWindowManager::activateWindowView(const QStringList &wids)
+diff --git a/widgets/ukui-task-manager/window-manager.h b/widgets/ukui-task-manager/window-manager.h
+index 66be373..71513b8 100644
+--- a/widgets/ukui-task-manager/window-manager.h
++++ b/widgets/ukui-task-manager/window-manager.h
+@@ -58,9 +58,9 @@ public:
+     static void restoreWindow(const QString& wid);
+ 
+     static bool isDemandsAttention(const QString& wid);
+-    static quint32 pid(const QString& wid);
+     static QString appId(const QString& wid);
+     static bool isWaylandSession();
++    Q_INVOKABLE static quint32 pid(const QString&wid);
+     Q_INVOKABLE static QRect geometry(const QString& wid);
+     Q_INVOKABLE void setStartupGeometry(const QString& wid, QQuickItem *item);
+     Q_INVOKABLE void setMinimizedGeometry(const QString& wid, QQuickItem *item);

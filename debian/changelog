@@ -1,3 +1,16 @@
+ukui-panel (4.10.2.6-ok0.1) nile; urgency=medium
+
+  * Issue: IAI998【wlcom】【组件UI】【任务栏】调节透明度较低时，任务栏无毛玻璃特效可以看到下方组件
+  * 其他：
+    - 优化x环境下自定义任务栏大小时的拖拽效果
+    - 修复wlcom环境下,第一次打开支持mpris协议应用的预览图
+      时未正确显示控制按钮的问题
+    - 修复视频预览图隐藏后，预览图item不会销毁的问题
+    - 没有desktop文件的item右键菜单不显示'固定到任务栏'
+    - 修复x环境下,偶先第一此打开预览图时预览图意外隐藏的问题
+
+ -- iaom <zhangpengfei@kylinos.cn>  Fri, 16 Aug 2024 13:39:11 +0800
+
 ukui-panel (4.10.2.6-ok0) nile; urgency=medium
 
   * Issue: IAH6UA【wlcom】【纯wayland】【系统监视器】任务栏悬浮窗口点击还原后窗口未恢复，且窗口会置顶
