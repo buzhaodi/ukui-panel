@@ -62,11 +62,13 @@ Calendar::Calendar(QObject *parent) : QObject(parent)
     QDBusConnection::systemBus().connect(KYSDK_TIMER_SERVER, KYSDK_TIMER_PATH, KYSDK_TIMER_INTERFACE,
                                          "TimeChangeSignal",this, SLOT(timeSignalSlot()));
     QDBusConnection::sessionBus().connect(KYSDK_DATESERVER, KYSDK_DATEPATH, KYSDK_DATEINTERFACE,
-                                         "ShortDateSignal",this, SLOT(timeSignalSlot()));
+                                         "ShortDateSignal",this, SLOT(onShortDateSignal()));
 
     //get notification state
     QDBusConnection::sessionBus().connect(UKUI_SIDEBAR_SERVER, UKUI_SIDEBAR_PATH, UKUI_SIDEBAR_INTERFACE,
                                           "stateChange", this, SLOT(onStateChanged(QString,QVariantMap)));
+    //init shortformat date
+    updateShortformatDate();
 }
 
 void Calendar::initGSetting()
@@ -96,6 +98,21 @@ void Calendar::initGSetting()
                 Q_EMIT timeUpdated();
             }
         });
+    }
+}
+
+void Calendar::updateShortformatDate()
+{
+    m_shortDate = SDK2CPP(kdk_system_get_shortformat_date)();
+
+    if (m_shortDate.contains(QStringLiteral("/"))) {
+        m_separator = QStringLiteral("/");
+    } else if (m_shortDate.contains(QStringLiteral("-"))) {
+        m_separator = QStringLiteral("-");
+    } else if (m_shortDate.contains(QStringLiteral("."))) {
+        m_separator = QStringLiteral(".");
+    } else {
+        m_separator = m_dateFormat == QStringLiteral("cn") ? QStringLiteral("/") : QStringLiteral("-");
     }
 }
 
@@ -132,27 +149,30 @@ QString Calendar::week() const
 
 QString Calendar::year() const
 {
-    return QDateTime::currentDateTime().toString("yyyy");
+    QStringList dateParts = m_shortDate.split(separator());
+    if (dateParts.count() > 0 && !dateParts[0].isEmpty()) {
+        return dateParts[0];
+    } else {
+        qWarning() << "[ukui-panel] calendar short format date from sdk invalid, return format 'yyyy'.";
+        return QDateTime::currentDateTime().toString("yyyy");
+    }
 }
 
 QString Calendar::month() const
 {
-    QString fmt = "MM" + separator() + "dd";
-    return QDateTime::currentDateTime().toString(fmt);
+    QStringList dateParts = m_shortDate.split(separator());
+    if (m_shortDate.split(separator()).count() > 2 && !dateParts[1].isEmpty() && !dateParts[2].isEmpty()) {
+        return dateParts[1] + m_separator + dateParts[2];
+    } else {
+        qWarning() << "[ukui-panel] calendar short format date from sdk invalid, return format 'MM dd'.";
+        QString fmt = "MM" + separator() + "dd";
+        return QDateTime::currentDateTime().toString(fmt);
+    }
 }
 
 QString Calendar::separator() const
 {
-    QString dateStr = SDK2CPP(kdk_system_get_shortformat_date)();
-    if (dateStr.contains(QStringLiteral("/"))) {
-        return QStringLiteral("/");
-    } else if (dateStr.contains(QStringLiteral("-"))) {
-        return QStringLiteral("-");
-    } else if (dateStr.contains(QStringLiteral("."))) {
-        return QStringLiteral(".");
-    } else {
-        return m_dateFormat == QStringLiteral("cn") ? QStringLiteral("/") : QStringLiteral("-");
-    }
+    return m_separator;
 }
 
 QString Calendar::tooltipText() const
@@ -207,6 +227,12 @@ void Calendar::onStateChanged(const QString &module, const QVariantMap &data)
             Q_EMIT unreadMsgChanged();
         }
     }
+}
+
+void Calendar::onShortDateSignal()
+{
+    updateShortformatDate();
+    Q_EMIT timeUpdated();
 }
 
 void Calendar::activeCalendar()
