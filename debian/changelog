@@ -1,3 +1,9 @@
+ukui-panel (4.10.2.6-ok0.2) nile; urgency=medium
+
+  * 补充编译依赖
+
+ -- iaom <zhangpengfei@kylinos.cn>  Fri, 16 Aug 2024 13:48:07 +0800
+
 ukui-panel (4.10.2.6-ok0.1) nile; urgency=medium
 
   * Issue: IAI998【wlcom】【组件UI】【任务栏】调节透明度较低时，任务栏无毛玻璃特效可以看到下方组件
