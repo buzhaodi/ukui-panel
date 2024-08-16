@@ -62,12 +62,16 @@ Q_SIGNALS:
 private Q_SLOTS:
     void timeSignalSlot();
     void onStateChanged(const QString &module, const QVariantMap &data);
+    void onShortDateSignal();
 
 private:
     void initGSetting();
+    void updateShortformatDate();
 
     QString m_dateFormat {"cn"};
     QString m_hourSystem {"24"};
+    QString m_separator;
+    QString m_shortDate;
     int m_unreadmsgCount = 0;
 };
 
