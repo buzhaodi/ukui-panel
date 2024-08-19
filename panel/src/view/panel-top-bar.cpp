@@ -90,6 +90,14 @@ void PanelTopBar::addIsland(const QString& id)
     updateIslandFormAction();
 }
 
+void PanelTopBar::removeIsland(const QString& id)
+{
+    if(m_islands.contains(id)){
+        mainView()->addDisableInstance(m_islands.value(id)->instanceId());
+        m_islands.remove(id);
+    }
+}
+
 void PanelTopBar::onScreenGeometryChanged(const QRect&geometry)
 {
     Q_UNUSED(geometry)

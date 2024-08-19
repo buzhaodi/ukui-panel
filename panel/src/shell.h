@@ -63,6 +63,8 @@ private:
     void initDbus();
     void startVersion4panel();
     void startVersion5Panel();
+    PanelNext *createPanelNext(Screen *screen, const QString &id);
+    PanelTopBar *createPanelTopBar(Screen *screen, const QString &id);
 
 private:
     bool m_isTabletMode {false};

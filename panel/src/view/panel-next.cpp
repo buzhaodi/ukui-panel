@@ -22,7 +22,6 @@
 #include <KWindowSystem>
 #include <KWindowEffects>
 #include <QGSettings>
-#include <QMenu>
 #include <app-launcher.h>
 #include "panel-next.h"
 #include "widget-model.h"
@@ -203,6 +202,14 @@ void PanelNext::addIsland(const QString& id)
 {
     changeForm(id, GeneralConfigDefine::Island);
     updateIslandFormAction();
+}
+
+void PanelNext::removeIsland(const QString& id)
+{
+    if(m_islands.contains(id)){
+        mainView()->addDisableInstance(m_islands.value(id)->instanceId());
+        m_islands.remove(id);
+    }
 }
 
 void PanelNext::onScreenGeometryChanged(const QRect&geometry)
