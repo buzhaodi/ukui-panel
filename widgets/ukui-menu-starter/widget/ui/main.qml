@@ -36,7 +36,7 @@ WidgetItem {
     Layout.preferredHeight: isHorizontal ? height : width
 
     //  更新tooltip
-    Widget.tooltip: qsTr("Start Menu")
+    Widget.tooltip: Widget.tooltip
 
     MouseArea {
         anchors.fill: parent
