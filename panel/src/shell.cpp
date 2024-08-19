@@ -152,35 +152,20 @@ void Shell::startVersion4panel()
 void Shell::startVersion5Panel()
 {
     Screen *primary = m_screenManager->primaryScreen();
-    auto panel = new PanelNext(primary, "panel0");
-    connect(panel, &PanelNext::islandRemoved, this, &Shell::islandRemovedFromPanel);
-    connect(this, &Shell::islandRemovedFromTopBar, panel, &PanelNext::addIsland);
-    m_panelsVersion5.insert(primary, panel);
-
-    auto panelTopBar = new PanelTopBar(primary, "panelTopBar0");
-    connect(panelTopBar, &PanelTopBar::islandRemoved, this, &Shell::islandRemovedFromTopBar);
-    connect(this, &Shell::islandRemovedFromPanel, panelTopBar, &PanelTopBar::addIsland);
-    m_panelTopBars.insert(primary, panelTopBar);
+    m_panelsVersion5.insert(primary, createPanelNext(primary, "panel0"));
+    m_panelTopBars.insert(primary, createPanelTopBar(primary, "panelTopBar0"));
 
     for(Screen * screen : m_screenManager->screens()) {
         if(screen != primary) {
-            panel = new PanelNext(screen, QString("panel%1").arg(m_panelsVersion5.size()));
-            connect(panel, &PanelNext::islandRemoved, this, &Shell::islandRemovedFromPanel);
-            connect(this, &Shell::islandRemovedFromTopBar, panel, &PanelNext::addIsland);
-            m_panelsVersion5.insert(screen, panel);
-            panelTopBar = new PanelTopBar(screen, QString("panelTopBar%1").arg(m_panelTopBars.size()));
-            connect(panelTopBar, &PanelTopBar::islandRemoved, this, &Shell::islandRemovedFromTopBar);
-            connect(this, &Shell::islandRemovedFromPanel, panelTopBar, &PanelTopBar::addIsland);
-            m_panelTopBars.insert(screen, panelTopBar);
+            m_panelsVersion5.insert(screen, createPanelNext(screen, QString("panel%1").arg(m_panelsVersion5.size())));
+            m_panelTopBars.insert(screen, createPanelTopBar(screen, QString("panelTopBar%1").arg(m_panelTopBars.size())));
         }
     }
 
     connect(m_screenManager, &ScreensManager::screenAdded, this, [&](Screen *screen){
         if(!m_panelsVersion5.contains(screen)) {
-            auto panel = new PanelNext(screen, QString("panel%1").arg(m_panelsVersion5.size()));
-            m_panelsVersion5.insert(screen, panel);
-            auto panelTopBar = new PanelTopBar(screen, QString("panelTopBar%1").arg(m_panelTopBars.size()));
-            m_panelTopBars.insert(screen, panelTopBar);
+            m_panelsVersion5.insert(screen, createPanelNext(screen, QString("panel%1").arg(m_panelsVersion5.size())));
+            m_panelTopBars.insert(screen, createPanelTopBar(screen, QString("panelTopBar%1").arg(m_panelTopBars.size())));
         }
     });
     connect(m_screenManager, &ScreensManager::screenRemoved, this, [&](Screen *screen){
@@ -191,6 +176,23 @@ void Shell::startVersion5Panel()
             delete m_panelTopBars.take(screen);
         }
     });
+}
+
+PanelNext* Shell::createPanelNext(Screen *screen, const QString& id)
+{
+    auto panel = new PanelNext(screen, id);
+    connect(panel, &PanelNext::islandRemoved, this, &Shell::islandRemovedFromPanel);
+    connect(this, &Shell::islandRemovedFromTopBar, panel, &PanelNext::addIsland);
+    connect(this, &Shell::islandRemovedFromPanel, panel, &PanelNext::removeIsland);
+    return panel;
+}
+
+PanelTopBar* Shell::createPanelTopBar(Screen* screen, const QString& id)
+{
+    auto panelTopBar = new PanelTopBar(screen, id);
+    connect(panelTopBar, &PanelTopBar::islandRemoved, this, &Shell::islandRemovedFromTopBar);
+    connect(this, &Shell::islandRemovedFromPanel, panelTopBar, &PanelTopBar::addIsland);
+    connect(this, &Shell::islandRemovedFromTopBar, panelTopBar, &PanelTopBar::removeIsland);
 }
 
 Shell::PanelType Shell::currentVersion()
