@@ -36,6 +36,7 @@ public:
 
     void setTopBarScreen(Screen* screen);
     void addIsland(const QString &id);
+    void removeIsland(const QString &id);
 
 Q_SIGNALS:
     void islandRemoved(const QString &id);

@@ -20,6 +20,7 @@
 #ifndef UKUI_PANEL_PANEL_NEXT_H
 #define UKUI_PANEL_PANEL_NEXT_H
 #include <QTimer>
+#include <QMenu>
 #include <types.h>
 #include <window-helper.h>
 #include <island-view.h>
@@ -44,6 +45,7 @@ public:
     bool lockPanel() const;
     bool enableCustomSize() const;
     void addIsland(const QString &id);
+    void removeIsland(const QString &id);
 
 Q_SIGNALS:
     void lockPanelChanged();
