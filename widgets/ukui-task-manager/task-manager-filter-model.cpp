@@ -23,33 +23,10 @@
 #include <QTimer>
 #include "ukui-task-manager.h"
 #include <window-manager.h>
-#include <QGuiApplication>
 namespace TaskManager {
 TaskManagerFilterModel::TaskManagerFilterModel(QObject *parent) : QSortFilterProxyModel(parent)
 {
     setFilterRole(UkuiTaskManager::CurrentWinIdList);
-    //读取taskmanager配置文件中的任务栏图标显示在哪个任务栏taskBarIconsShowedOn项并保存
-    if (!m_config) {
-        m_config = UkuiQuick::ConfigLoader::getConfig("org.ukui.panel.taskManager");
-        if(m_config->data().contains("taskBarIconsShowedOn")) {
-            m_iconsShowedonScreen = m_config->getValue("taskBarIconsShowedOn").value<TaskBarIconsShowedOn>();
-        } else {
-            m_iconsShowedonScreen = TaskBarIconsShowedOn::PanelWhereWindowIsOpen;
-            m_config->setValue(QStringLiteral("taskBarIconsShowedOn"), TaskBarIconsShowedOn::PanelWhereWindowIsOpen);
-        }
-        //当taskBarIconsShowedOn变化时，更新筛选条件,并发送事件，更新数据
-        connect(m_config, &UkuiQuick::Config::configChanged, this, [&](QString key) {
-            if(key == "taskBarIconsShowedOn") {
-                m_iconsShowedonScreen = m_config->getValue(key).value<TaskBarIconsShowedOn>();
-                invalidateFilter();
-                m_sourceModel->requestDataChange();
-            }
-        });
-    }
-    //主屏改变时，发送事件，更新数据
-    connect(qApp, &QGuiApplication::primaryScreenChanged, this, [&]() {
-        m_sourceModel->requestDataChange();
-    });
 }
 
 void TaskManagerFilterModel::setSourceModel(QAbstractItemModel *sourceModel)
@@ -114,7 +91,6 @@ void TaskManagerFilterModel::setScreen(QScreen *screen)
 {
     m_screen = screen;
     invalidateFilter();
-    m_sourceModel->requestDataChange();
 }
 
 bool TaskManagerFilterModel::filterAcceptsRow(int source_row, const QModelIndex &source_parent) const
@@ -127,21 +103,8 @@ bool TaskManagerFilterModel::filterAcceptsRow(int source_row, const QModelIndex 
             return false;
         }
         for (const QString &wid: sourceIndex.data(UkuiTaskManager::CurrentDesktopWinIdList).toStringList()) {
-            switch(m_iconsShowedonScreen) {
-            case TaskBarIconsShowedOn::AllPanels:
+            if (widToScreen.value(wid) == m_screen) {
                 return true;
-            case TaskBarIconsShowedOn::PrimaryScreenPanelAndPanelWhereWindowIsOpen:
-                if (widToScreen.value(wid) == m_screen || m_screen == qApp->primaryScreen()) {
-                    return true;
-                }
-                break;
-            case TaskBarIconsShowedOn::PanelWhereWindowIsOpen:
-                if (widToScreen.value(wid) == m_screen) {
-                    return true;
-                }
-                break;
-            default:
-                return false;
             }
         }
         return false;
@@ -186,22 +149,8 @@ QStringList TaskManagerFilterModel::currentWinIdList(const QModelIndex &index) c
     QStringList wins;
     auto winIdOnScreen = mapToSource(index).data(UkuiTaskManager::WinIdsOnScreens).value<QMap<QString, QScreen *>>();
     for(const QString &wid : mapToSource(index).data(UkuiTaskManager::CurrentDesktopWinIdList).toStringList()) {
-        switch(m_iconsShowedonScreen) {
-        case TaskBarIconsShowedOn::AllPanels:
+        if(m_screen == winIdOnScreen.value(wid)) {
             wins.append(wid);
-            break;
-        case TaskBarIconsShowedOn::PrimaryScreenPanelAndPanelWhereWindowIsOpen:
-            if (winIdOnScreen.value(wid) == m_screen || m_screen == qApp->primaryScreen()) {
-                wins.append(wid);
-            }
-            break;
-        case TaskBarIconsShowedOn::PanelWhereWindowIsOpen:
-            if (winIdOnScreen.value(wid) == m_screen) {
-                wins.append(wid);
-            }
-            break;
-        default:
-            continue;
         }
     }
     return wins;
