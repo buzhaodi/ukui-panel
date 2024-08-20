@@ -433,7 +433,7 @@ DropArea {
             pushAllIndex();
         }
         onWindowVisibleChanged: {
-            if(UkuiTaskManager.WindowManager.isWaylandSession) {
+            if(Platform.WindowManager.isWaylandSession) {
                 pushAllIndex();
             }
         }
@@ -488,9 +488,9 @@ DropArea {
                     let item = taskItemView.itemAtIndex(index);
                     if (item) {
                         if (item.invisibleOfFront) {
-                            UkuiTaskManager.WindowManager.setMinimizedGeometry(item.currentWinIdList, virtualFrontItem);
+                            Platform.WindowManager.setMinimizedGeometry(item.currentWinIdList, virtualFrontItem);
                         } else if (item.invisibleOfBack) {
-                            UkuiTaskManager.WindowManager.setMinimizedGeometry(item.currentWinIdList, virtualBackItem);
+                            Platform.WindowManager.setMinimizedGeometry(item.currentWinIdList, virtualBackItem);
                         } else {
                             item.updateIconGeometry();
                         }

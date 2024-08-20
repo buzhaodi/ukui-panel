@@ -36,7 +36,7 @@
 #include "taskmanageradaptor.h"
 #include "utils.h"
 #include <config-loader.h>
-#include "window-manager.h"
+#include <window-manager.h>
 #include "actions.h"
 #include "config.h"
 #include "taskmanageradaptor.h"
@@ -56,6 +56,7 @@ static const QStringList DEFAULT_QUICK_LAUNCHERS = {"/usr/share/applications/peo
                                                     };
 namespace TaskManager
 {
+using WindowManager = UkuiQuick::WindowManager;
 
 class Q_DECL_HIDDEN UkuiTaskManager::Private
 {

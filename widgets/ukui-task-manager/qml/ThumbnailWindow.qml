@@ -99,7 +99,7 @@ MouseArea {
             }
 
             for (var i = 0; i < winIdList.length; i++) {
-                var itemGeometry = UkuiTaskManager.WindowManager.geometry(winIdList[i]);
+                var itemGeometry = Platform.WindowManager.geometry(winIdList[i]);
                 totalWidth = totalWidth + (itemGeometry.width * (thumbnailHeight / itemGeometry.height));
             }
 
@@ -123,7 +123,7 @@ MouseArea {
             }
 
             for (var i = 0; i < winIdList.length; i++) {
-                var itemGeometry = UkuiTaskManager.WindowManager.geometry(winIdList[i]);
+                var itemGeometry = Platform.WindowManager.geometry(winIdList[i]);
                 totalHeight = totalHeight + (itemGeometry.height * (thumbnailWidth / itemGeometry.width));
             }
 
@@ -448,7 +448,7 @@ MouseArea {
                             if (winId === "") {
                                 return;
                             }
-                            var itemGeometry = UkuiTaskManager.WindowManager.geometry(modelData);
+                            var itemGeometry = Platform.WindowManager.geometry(modelData);
                             if (isListViewHorizontal) {
                                 itemWidth = itemGeometry.width * ((viewLoader.preChildrenSize - 48) / itemGeometry.height);
                             } else {
