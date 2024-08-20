@@ -147,7 +147,7 @@ StyleBackground {
                     if (winId === "") {
                         return;
                     }
-                    var itemGeometry = UkuiTaskManager.WindowManager.geometry(winId);
+                    var itemGeometry = WindowManager.geometry(winId);
                     if (viewIsHorizontal) {
                         itemWidth = itemGeometry.width * ((viewLoader.preChildrenSize - 48 ) / itemGeometry.height);
                     } else {

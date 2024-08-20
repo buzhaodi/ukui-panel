@@ -23,7 +23,6 @@
 #include "window-thumbnail-view.h"
 #include "ukui-task-manager.h"
 #include "actions.h"
-#include "window-manager.h"
 #include "task-manager-filter-model.h"
 
 #include <QQmlEngine>
@@ -36,13 +35,10 @@ void TaskManagerPlugin::registerTypes(const char *uri)
     qmlRegisterSingletonType<TaskManager::UkuiTaskManager>(uri, 1, 0, "TaskManager", [] (QQmlEngine *, QJSEngine *) -> QObject* {
         return &TaskManager::UkuiTaskManager::self();
     });
-    qmlRegisterSingletonType<WindowManager>(uri, 1, 0, "WindowManager", [] (QQmlEngine *, QJSEngine *) -> QObject* {
-        return WindowManager::self();
-    });
+
     qmlRegisterType<TaskManager::TaskManagerFilterModel>(uri, 1, 0, "TaskManagerFilterModel");
     qmlRegisterUncreatableType<TaskManager::Action>(uri, 1, 0, "Action", "Only enumeration variables are required");
 
     qRegisterMetaType<TaskManager::Action::Type>("TaskManager::Action::Type");
     qRegisterMetaType<TaskManager::Actions>("TaskManager::Actions");
-
 }

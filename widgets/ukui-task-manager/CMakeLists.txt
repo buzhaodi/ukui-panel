@@ -45,10 +45,6 @@ set(ukuiTaskManager_SRC
         actions.cpp actions.h
         task-manager-plugin.cpp task-manager-plugin.h
         window-thumbnail-view.cpp window-thumbnail-view.h
-        abstract-window-manager.cpp abstract-window-manager.h
-        xcb-window-manager.cpp xcb-window-manager.h
-        window-manager.cpp window-manager.h
-        wayland-window-manager.cpp wayland-window-manager.h
         task-manager-filter-model.cpp
         task-manager-filter-model.h
 )

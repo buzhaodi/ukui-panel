@@ -33,6 +33,7 @@
 #include "ukui-task-manager.h"
 #include "utils.h"
 using namespace TaskManager;
+using namespace UkuiQuick;
 class TaskManager::TaskManagerItemPrivate
 {
 public:
