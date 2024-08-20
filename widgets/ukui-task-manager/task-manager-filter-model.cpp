@@ -22,7 +22,7 @@
 #include <QQuickWindow>
 #include <QTimer>
 #include "ukui-task-manager.h"
-#include "window-manager.h"
+#include <window-manager.h>
 namespace TaskManager {
 TaskManagerFilterModel::TaskManagerFilterModel(QObject *parent) : QSortFilterProxyModel(parent)
 {
@@ -43,7 +43,7 @@ QVariant TaskManagerFilterModel::data(const QModelIndex &index, int role) const
         return currentWinIdList(index);
     } else if(role == UkuiTaskManager::HasActiveWindow) {
         if(m_screen && mapToSource(index).data(role).toBool()) {
-            return currentWinIdList(index).contains(WindowManager::currentActiveWindow());
+            return currentWinIdList(index).contains(UkuiQuick::WindowManager::currentActiveWindow());
         }
         return false;
     } else if (role == UkuiTaskManager::Actions) {
