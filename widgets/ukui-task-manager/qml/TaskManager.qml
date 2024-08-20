@@ -701,7 +701,9 @@ DropArea {
             // 将存起来的Item放到items组中
             taskItemDelegateModel.persistedItems.addGroups(0, 1, ["items"])
             // 挪到正确位置
-            taskItemDelegateModel.items.move(persistedObj.itemsIndex, droppedIndex, 1);
+            if (persistedObj.itemsIndex !== droppedIndex) {
+                taskItemDelegateModel.items.move(persistedObj.itemsIndex, droppedIndex, 1);
+            }
             // 清空保存的Item
             taskItemDelegateModel.resetPersistedItems();
 
