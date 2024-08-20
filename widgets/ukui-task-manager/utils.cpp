@@ -42,9 +42,9 @@ QString Utils::desktopFileFromPid(uint pid)
 QString Utils::desktopFileFromWid(const QString &wid)
 {
     QString desktopFile;
-    getApplicationInfo()->desktopFilePathFromName(WindowManager::appId(wid), desktopFile);
+    getApplicationInfo()->desktopFilePathFromName(UkuiQuick::WindowManager::appId(wid), desktopFile);
     if(desktopFile.isEmpty()) {
-        getApplicationInfo()->tranPidToDesktopFp(WindowManager::pid(wid),desktopFile);
+        getApplicationInfo()->tranPidToDesktopFp(UkuiQuick::WindowManager::pid(wid),desktopFile);
     }
     return desktopFile;
 }

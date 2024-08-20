@@ -51,7 +51,7 @@ Item {
         for (var i = 0; i < normalView.count; i++) {
             let item = normalView.itemAtIndex(i);
             if (item) {
-                UkuiTaskManager.WindowManager.setMinimizedGeometry(model[i], item);
+                Platform.WindowManager.setMinimizedGeometry(model[i], item);
             }
         }
     }

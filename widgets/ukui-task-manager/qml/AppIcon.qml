@@ -34,7 +34,7 @@ Item {
     function updateIconGeometry() {
         if (taskItemData.CurrentWinIdList) {
             if (taskItemData.CurrentWinIdList.length > 0) {
-                UkuiTaskManager.WindowManager.setMinimizedGeometry(taskItemData.CurrentWinIdList, backgroud);
+                Platform.WindowManager.setMinimizedGeometry(taskItemData.CurrentWinIdList, backgroud);
             }
         }
     }
