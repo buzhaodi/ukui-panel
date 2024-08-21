@@ -193,6 +193,7 @@ PanelTopBar* Shell::createPanelTopBar(Screen* screen, const QString& id)
     connect(panelTopBar, &PanelTopBar::islandRemoved, this, &Shell::islandRemovedFromTopBar);
     connect(this, &Shell::islandRemovedFromPanel, panelTopBar, &PanelTopBar::addIsland);
     connect(this, &Shell::islandRemovedFromTopBar, panelTopBar, &PanelTopBar::removeIsland);
+    return panelTopBar;
 }
 
 Shell::PanelType Shell::currentVersion()
