@@ -31,6 +31,24 @@
 #include "blur-region-helper.h"
 
 namespace UkuiPanel {
+class AutoHideHelper : public QObject
+{
+    Q_OBJECT
+
+public:
+    explicit AutoHideHelper(Screen *screen, QObject* parent = nullptr);
+    void setScreen(Screen *screen);
+    bool needAutoHide();
+
+private:
+    void update();
+    Screen *m_screen = nullptr;
+    bool m_needAutoHide = false;
+    QString m_activeWindow;
+
+Q_SIGNALS:
+    void autoHideStateChanged(bool);
+};
 class PanelNext : public UkuiQuick::IslandView
 {
     Q_OBJECT
@@ -63,8 +81,6 @@ private Q_SLOTS:
     void setPosition(UkuiQuick::Types::Pos position);
 
     void onContainerActiveChanged();
-
-    void resetWorkArea(bool cut);
 
     void setPanelSize(int size);
 
@@ -123,8 +139,9 @@ private:
     QAction* m_dataIslandFormAction{nullptr};
     QAction* m_settingsIslandFormAction{nullptr};
 
-    bool m_isHidden = false;
-    bool m_autoHide = false;
+    bool m_isHidden = false;//当前是否已经隐藏
+    bool m_autoHide = false;//是否自动隐藏(鼠标离开任务栏区域即隐藏)
+    bool m_needHide = false;//当前是否有激活的最大化窗口需要任务栏隐藏
     bool m_lockPanel = false;
     QTimer* m_hideTimer = nullptr;
     QMap<QString, UkuiQuick::WidgetContainer *> m_islands;
@@ -133,6 +150,8 @@ private:
     QList<QAction *> m_appIslandActions;
     QList<QAction *> m_settingsIslandActions;
     QList<QMenu *> m_menus; //用于QMenu的统一销毁
+    AutoHideHelper *m_autoHideHelper = nullptr;
+    bool m_containsMouse = false;
 
 };
 } // UkuiPanel
