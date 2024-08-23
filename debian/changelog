@@ -1,3 +1,42 @@
+ukui-panel (4.10.3.1-ok0) nile; urgency=medium
+
+  * 重新传包
+
+ -- iaom <zhangpengfei@kylinos.cn>  Fri, 23 Aug 2024 17:01:41 +0800
+
+ukui-panel (4.10.3.0-ok0.3) nile; urgency=medium
+
+  * 重新传包
+
+ -- iaom <zhangpengfei@kylinos.cn>  Fri, 23 Aug 2024 16:14:42 +0800
+
+ukui-panel (4.10.3.0-ok0.2) nile; urgency=medium
+
+  * 重新传包
+
+ -- iaom <zhangpengfei@kylinos.cn>  Fri, 23 Aug 2024 16:10:39 +0800
+
+ukui-panel (4.10.3.0-ok0.1) nile; urgency=medium
+
+  * 重新传包
+
+ -- iaom <zhangpengfei@kylinos.cn>  Fri, 23 Aug 2024 15:46:19 +0800
+
+ukui-panel (4.10.3.0-ok0) nile; urgency=medium
+
+  * Issue:I9VAB0【次要】【区域语言】切换日期短格式为较短的三种，任务栏日期显示为对应较长的格式
+  * Issue:IA4W4X 【次要】【任务栏】往右拖动过任务栏最右侧图标，打开的其他应用会在最后一个应用的左侧
+  * 其他：
+    - 更新部分Tooltip翻译
+
+ -- iaom <zhangpengfei@kylinos.cn>  Fri, 23 Aug 2024 13:57:37 +0800
+
+ukui-panel (4.10.2.6-ok0.3) nile; urgency=medium
+
+  * 更新mn翻译
+
+ -- Kevin Duan <duankaiwen@kylinos.cn>  Fri, 16 Aug 2024 13:48:07 +0800
+
 ukui-panel (4.10.2.6-ok0.2) nile; urgency=medium
 
   * 补充编译依赖
