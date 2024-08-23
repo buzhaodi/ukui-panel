@@ -5,42 +5,42 @@
     <name>TaskManager::TaskManagerItem</name>
     <message>
         <source>Remove launcher from panel</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠬᠠᠪᠲᠠᠰᠤᠨ ᠳᠣᠲᠣᠷ᠎ᠠ ᠠᠴᠠ ᠬᠥᠳᠡᠯᠭᠡᠭᠦᠷ ᠢ ᠬᠠᠰᠤᠨ᠎ᠠ</translation>
     </message>
     <message>
         <source>Add launcher to panel</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠡᠬᠢᠯᠡᠭᠦᠯᠦᠭᠦᠷ ᠢ ᠬᠠᠪᠲᠠᠰᠤᠨ ᠳᠤ ᠨᠡᠮᠡ</translation>
     </message>
     <message>
         <source>Exit</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠤᠬᠤᠷᠢᠵᠤ ᠭᠠᠷᠤᠨ᠎ᠠ</translation>
     </message>
 </context>
 <context>
     <name>TaskManager::UkuiTaskManager</name>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠬᠠᠭᠠᠬᠤ</translation>
     </message>
     <message>
         <source>Restore</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠡᠬᠡᠬᠦᠯᠬᠦ</translation>
     </message>
     <message>
         <source>Maximize</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠬᠠᠮᠤᠭ ᠤ᠋ᠨ ᠶᠡᠬᠡᠴᠢᠯᠡᠯ</translation>
     </message>
     <message>
         <source>Minimize</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠬᠠᠮᠤᠭ᠎ᠤᠨ ᠪᠠᠭᠠᠴᠢᠯᠠᠯ</translation>
     </message>
     <message>
         <source>Keep above</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠳᠡᠭᠡᠷ᠎ᠡ ᠪᠠᠶᠢᠬᠤ ᠶᠢ ᠪᠠᠲᠤᠯᠠᠨ᠎ᠠ</translation>
     </message>
     <message>
         <source>Unset keep above</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠳᠡᠭᠡᠷ᠎ᠡ ᠲᠠᠯ᠎ᠠ ᠶᠢᠨ ᠪᠠᠢ᠌ᠷᠢᠯᠠᠭᠤᠯᠤᠯᠲᠠ ᠶᠢ ᠬᠦᠴᠦᠨ ᠦᠭᠡᠢ ᠪᠣᠯᠭᠠᠬᠤ ᠬᠡᠷᠡᠭ᠍ᠲᠡᠢ</translation>
     </message>
 </context>
 </TS>
