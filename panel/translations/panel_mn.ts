@@ -9,7 +9,7 @@
     </message>
     <message>
         <source>System Monitor</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠰᠢᠰᠲ᠋ᠧᠮᠲᠦ ᠬᠢᠨᠠᠨ ᠠᠵᠢᠭᠯᠠᠬᠤ ᠮᠠᠰᠢᠨ</translation>
     </message>
     <message>
         <source>Auto Hide</source>
@@ -21,11 +21,11 @@
     </message>
     <message>
         <source>Panel Size</source>
-        <translation>ᠬᠠᠪᠲᠠᠰᠤ ᠶᠢᠨ ᠨᠤᠮᠤ᠃</translation>
+        <translation>ᠬᠠᠪᠲᠠᠰᠤ ᠶᠢᠨ ᠨᠤᠮᠤ</translation>
     </message>
     <message>
         <source>Large</source>
-        <translation>ᠶᠡᠬᠡ ᠃</translation>
+        <translation>ᠶᠡᠬᠡ</translation>
     </message>
     <message>
         <source>Medium</source>
@@ -33,7 +33,7 @@
     </message>
     <message>
         <source>Small</source>
-        <translation>ᠪᠠᠭ᠎ᠠ ᠃</translation>
+        <translation>ᠪᠠᠭ᠎ᠠ</translation>
     </message>
     <message>
         <source>Custom</source>
@@ -49,19 +49,19 @@
     </message>
     <message>
         <source>Bottom</source>
-        <translation>ᠰᠠᠭᠤᠷᠢ ᠃</translation>
+        <translation>ᠰᠠᠭᠤᠷᠢ</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation>ᠬᠡᠷᠡᠭ᠌ᠯᠡᠵᠦ᠍ ᠪᠤᠯᠤᠨ᠎ᠠ</translation>
+        <translation>ᠵᠡᠬᠦᠨ</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation>ᠪᠠᠶᠠᠨ ᠃</translation>
+        <translation>ᠪᠠᠷᠠᠭᠤᠨ</translation>
     </message>
     <message>
         <source>Lock Panel</source>
-        <translation>ᠣᠨᠢᠰᠤᠨ ᠬᠠᠪᠲᠠᠰᠤ᠃</translation>
+        <translation>ᠣᠨᠢᠰᠤᠨ ᠬᠠᠪᠲᠠᠰᠤ</translation>
     </message>
 </context>
 </TS>
