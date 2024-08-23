@@ -502,3 +502,8 @@ const QMap<QString, QVariant> &TaskManagerItem::windowIcons() const
 {
     return d->m_widToIcon;
 }
+
+void TaskManagerItem::updateIconStatus()
+{
+    Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::HasActiveWindow, UkuiTaskManager::WinIdsOnScreens, UkuiTaskManager::CurrentWinIdList});
+}

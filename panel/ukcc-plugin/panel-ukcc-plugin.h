@@ -94,6 +94,12 @@ private:
     QLabel *m_panelLockLabel = nullptr;
     kdk::KSwitchButton *m_panelLock = nullptr;
 
+    //icons showed on witch panel
+    QFrame *m_iconsShowedOnFrame = nullptr;
+    QHBoxLayout *m_iconsShowedOnLayout = nullptr;
+    QLabel *m_iconsShowedOnLabel = nullptr;
+    QComboBox *m_iconsShowedOn = nullptr;
+
     //"widgets showed on panel"
     TitleLabel *m_titleLabel2{};
     QFrame *m_frame2{};

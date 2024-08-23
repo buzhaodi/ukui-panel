@@ -99,6 +99,22 @@
         <source>Search</source>
         <translation>搜索</translation>
     </message>
+    <message>
+        <source>When using mutiple screens, show window icons on</source>
+        <translation>多个显示器时，任务栏上的图标显示在</translation>
+    </message>
+    <message>
+        <source>All panels</source>
+        <translation>所有任务栏</translation>
+    </message>
+    <message>
+        <source>Primary screen panel and panel where window is open</source>
+        <translation>主屏任务栏和打开了窗口的任务栏</translation>
+    </message>
+    <message>
+        <source>Panel where window is open</source>
+        <translation>仅显示在打开了窗口的任务栏</translation>
+    </message>
 </context>
 <context>
     <name>SwitchButton</name>
