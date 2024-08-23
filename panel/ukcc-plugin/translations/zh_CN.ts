@@ -100,8 +100,8 @@
         <translation>搜索</translation>
     </message>
     <message>
-        <source>When existing multiple panels, show window icons on</source>
-        <translation>多个任务栏时，任务栏上的图标显示在</translation>
+        <source>When using mutiple screens, show window icons on</source>
+        <translation>多个显示器时，任务栏上的图标显示在</translation>
     </message>
     <message>
         <source>All panels</source>
@@ -114,27 +114,6 @@
     <message>
         <source>Panel where window is open</source>
         <translation>仅显示在打开了窗口的任务栏</translation>
-    </message>
-    <message>
-        <source>Show panel on all screens</source>
-        <translation>在所有显示器上显示任务栏</translation>
-        <extra-contents_path>/Panel/Show panel on all screens</extra-contents_path>
-    </message>
-    <message>
-        <source>Show system tray area on all panels </source>
-        <translation>在所有任务栏上显示托盘操作区域</translation>
-    </message>
-    <message>
-        <source>Virtual Keyboard</source>
-        <translation>虚拟键盘</translation>
-    </message>
-    <message>
-        <source>VPN</source>
-        <translation>VPN</translation>
-    </message>
-    <message>
-        <source>Fcitx</source>
-        <translation>输入法</translation>
     </message>
 </context>
 <context>
