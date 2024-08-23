@@ -202,6 +202,25 @@ void PanelUkccPlugin::initUI()
     m_panelLockLayout->addWidget(m_panelLock);
     m_vLayout1->addWidget(m_panelLockFrame);
 
+    //taskmanager icons showed on
+    m_iconsShowedOnFrame = new QFrame(m_frame1);
+    m_iconsShowedOnFrame->setFixedHeight(56);
+    m_iconsShowedOnLayout = new QHBoxLayout(m_iconsShowedOnFrame);
+    m_iconsShowedOnLayout->setContentsMargins(16, 0, 16, 0);
+    m_iconsShowedOnLabel = new QLabel(m_iconsShowedOnFrame);
+    m_iconsShowedOnLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    m_iconsShowedOnLabel->setText(tr("When using mutiple screens, show window icons on"));
+    m_iconsShowedOn = new QComboBox(m_iconsShowedOnFrame);
+    m_iconsShowedOn->setEnabled(false);
+    m_iconsShowedOn->setMinimumWidth(320);
+    m_iconsShowedOn->addItem(tr("All panels"), GeneralConfigDefine::TaskBarIconsShowedOn::AllPanels);
+    m_iconsShowedOn->addItem(tr("Primary screen panel and panel where window is open"), GeneralConfigDefine::TaskBarIconsShowedOn::PrimaryScreenPanelAndPanelWhereWindowIsOpen);
+    m_iconsShowedOn->addItem(tr("Panel where window is open"), GeneralConfigDefine::TaskBarIconsShowedOn::PanelWhereWindowIsOpen);
+    m_iconsShowedOnLayout->addWidget(m_iconsShowedOnLabel);
+    m_iconsShowedOnLayout->addWidget(m_iconsShowedOn);
+    m_vLayout1->addWidget(m_iconsShowedOnFrame);
+    m_vLayout1->addWidget(setLine(m_frame1));
+
     m_mainLayout->addWidget(m_frame1);
     m_mainLayout->addSpacerItem(new QSpacerItem(40, 40, QSizePolicy::Fixed));
 
@@ -329,6 +348,13 @@ void PanelUkccPlugin::initData()
         m_panelSizePolicy->setEnabled(!panelLock);
     }, Qt::UniqueConnection);
     m_panelLock->setEnabled(true);
+
+    m_iconsShowedOn->setCurrentIndex(m_configReplica->taskBarIconsShowedOn());
+    connect(m_iconsShowedOn, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [&](int index){
+        m_configReplica->setTaskBarIconsShowedOn(static_cast<GeneralConfigDefine::TaskBarIconsShowedOn>(index));
+    });
+    connect(m_configReplica, &RemoteConfigReplica::taskBarIconsShowedOnChanged, m_iconsShowedOn, &QComboBox::setCurrentIndex, Qt::UniqueConnection);
+    m_iconsShowedOn->setEnabled(true);
 
     m_showTaskView->setChecked(!m_configReplica->disabledWidgets().contains(QStringLiteral("org.ukui.panel.taskView")));
     connect(m_configReplica, &RemoteConfigReplica::disabledWidgetsChanged, m_showTaskView, [this] (const QStringList& list) {

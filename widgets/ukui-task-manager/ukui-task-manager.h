@@ -104,6 +104,8 @@ public:
     */
     Q_INVOKABLE static void execSpecifiedAction(const TaskManager::Action::Type &type, const QString &wid);
     void launch(const QModelIndex &index);
+    bool event(QEvent* ev) override;
+    void requestDataChange();
 
 Q_SIGNALS:
     void unReadMessagesNumberUpdate(const QString &desktopFile, uint num);
@@ -132,6 +134,7 @@ private:
     void addQuickLauncherEvent(const QString &applicationName, const QString &operate);
     class Private;
     Private *d = nullptr;
+    bool m_requestDataChange {false};
 };
 }
 #endif // UKUITASKMANAGER_H
