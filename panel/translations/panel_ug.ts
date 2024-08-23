@@ -5,63 +5,63 @@
     <name>UkuiPanel::Panel</name>
     <message>
         <source>Show Desktop</source>
-        <translation type="unfinished"></translation>
+        <translation>ئۈستەل يۈزىنى كۆرسىتىش</translation>
     </message>
     <message>
         <source>System Monitor</source>
-        <translation type="unfinished"></translation>
+        <translation>سىستېما كۆزەتكۈچ</translation>
     </message>
     <message>
         <source>Auto Hide</source>
-        <translation type="unfinished"></translation>
+        <translation>ئاپتوماتىك يوشۇرۇش</translation>
     </message>
     <message>
         <source>Panel Setting</source>
-        <translation type="unfinished"></translation>
+        <translation>تاختا تەڭشىكى</translation>
     </message>
     <message>
         <source>Panel Size</source>
-        <translation type="unfinished"></translation>
+        <translation>ۋەزىپە ئىستونىنىڭ چوڭ-كىچىكلىكى</translation>
     </message>
     <message>
         <source>Large</source>
-        <translation type="unfinished"></translation>
+        <translation>چوڭ</translation>
     </message>
     <message>
         <source>Medium</source>
-        <translation type="unfinished"></translation>
+        <translation>ئوتتۇرا</translation>
     </message>
     <message>
         <source>Small</source>
-        <translation type="unfinished"></translation>
+        <translation>كىچىك</translation>
     </message>
     <message>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>ئۆرپ-ئادەت</translation>
     </message>
     <message>
         <source>Panel Position</source>
-        <translation type="unfinished"></translation>
+        <translation>تاختا ئورنى</translation>
     </message>
     <message>
         <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation>ئەڭ ئۈستى</translation>
     </message>
     <message>
         <source>Bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>ئاستىنقى</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation type="unfinished"></translation>
+        <translation>سول</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="unfinished"></translation>
+        <translation>توغرىسى</translation>
     </message>
     <message>
         <source>Lock Panel</source>
-        <translation type="unfinished"></translation>
+        <translation>ۋەزىپە ئىستونىنى قۇلۇپلاش</translation>
     </message>
     <message>
         <source>Show</source>

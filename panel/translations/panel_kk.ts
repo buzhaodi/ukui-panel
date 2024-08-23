@@ -5,63 +5,63 @@
     <name>UkuiPanel::Panel</name>
     <message>
         <source>Show Desktop</source>
-        <translation type="unfinished"></translation>
+        <translation>ۇستەل بەتىن كورسەتۋ</translation>
     </message>
     <message>
         <source>System Monitor</source>
-        <translation type="unfinished"></translation>
+        <translation>جۇيەنى باقىلاۋ</translation>
     </message>
     <message>
         <source>Auto Hide</source>
-        <translation type="unfinished"></translation>
+        <translation>اۆتوماتتى جاسىرۋ</translation>
     </message>
     <message>
         <source>Panel Setting</source>
-        <translation type="unfinished"></translation>
+        <translation>مىندەت باعاناسى</translation>
     </message>
     <message>
         <source>Panel Size</source>
-        <translation type="unfinished"></translation>
+        <translation>مىندەتتى ستوننىڭ ۇلكەن-كشىلگى</translation>
     </message>
     <message>
         <source>Large</source>
-        <translation type="unfinished"></translation>
+        <translation>ۇلكەن</translation>
     </message>
     <message>
         <source>Medium</source>
-        <translation type="unfinished"></translation>
+        <translation>ورتا</translation>
     </message>
     <message>
         <source>Small</source>
-        <translation type="unfinished"></translation>
+        <translation>كشكەنە</translation>
     </message>
     <message>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>عۇرىپ-ادەت</translation>
     </message>
     <message>
         <source>Panel Position</source>
-        <translation type="unfinished"></translation>
+        <translation>مىندەت ورنى</translation>
     </message>
     <message>
         <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation>ەڭ ٷستٸن</translation>
     </message>
     <message>
         <source>Bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>استٸ</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation type="unfinished"></translation>
+        <translation>سول</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="unfinished"></translation>
+        <translation>وڭ</translation>
     </message>
     <message>
         <source>Lock Panel</source>
-        <translation type="unfinished"></translation>
+        <translation>مىندەتتى ستونى قۇلپىلاۋ</translation>
     </message>
     <message>
         <source>Show</source>

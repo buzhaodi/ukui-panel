@@ -5,30 +5,30 @@
     <name>Calendar</name>
     <message>
         <source> notification</source>
-        <translation type="unfinished"></translation>
+        <translation> ئۇقتۇرۇش</translation>
     </message>
     <message>
         <source> notifications</source>
-        <translation type="unfinished"></translation>
+        <translation> ئۇقتۇرۇش</translation>
     </message>
     <message>
         <source>Notification center</source>
-        <translation type="unfinished"></translation>
+        <translation>ئۇقتۇرۇش مەركىزى</translation>
     </message>
 </context>
 <context>
     <name>main</name>
     <message>
         <source>Time and Date Setting</source>
-        <translation type="unfinished"></translation>
+        <translation>ۋاقىت، چېسلا بەلگىلەش</translation>
     </message>
     <message>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation>ئېچىش</translation>
     </message>
     <message>
         <source>Set up notification center</source>
-        <translation type="unfinished"></translation>
+        <translation>ئۇقتۇرۇش مەركىزى تەسىس قىلىش</translation>
     </message>
 </context>
 </TS>
