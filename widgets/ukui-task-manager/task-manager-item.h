@@ -66,6 +66,7 @@ public:
     const QString &display() const;
     uint unReadMessagesNum();
     void init();
+    void updateIconStatus();
 
 public Q_SLOTS:
     void updateUnreadMessagesNum(const QString &desktopFile, uint num);

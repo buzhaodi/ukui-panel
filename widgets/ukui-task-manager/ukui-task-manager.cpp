@@ -776,5 +776,25 @@ void UkuiTaskManager::addQuickLauncherEvent(const QString &applicationName, cons
     free(property[1].value);
     delete []property;
 }
+
+bool UkuiTaskManager::event(QEvent *event)
+{
+    if (event->type() == QEvent::UpdateRequest) {
+        for(auto item : d->m_items) {
+            item->updateIconStatus();
+        }
+        m_requestDataChange = false;
+    }
+    return QObject::event(event);
+}
+
+void UkuiTaskManager::requestDataChange()
+{
+    if (!m_requestDataChange) {
+        m_requestDataChange = true;
+        auto ev = new QEvent(QEvent::UpdateRequest);
+        QCoreApplication::postEvent(this, ev);
+    }
+}
 }
 #include "moc_ukui-task-manager.cpp"

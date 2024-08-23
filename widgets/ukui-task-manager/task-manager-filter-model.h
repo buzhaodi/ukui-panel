@@ -28,6 +28,7 @@
 #include <QQuickItem>
 #include "actions.h"
 #include "ukui-task-manager.h"
+#include "config-loader.h"
 
 namespace TaskManager {
 class TaskManagerFilterModel : public QSortFilterProxyModel
@@ -52,6 +53,16 @@ public:
 
     QScreen *screen() const;
     void setScreen(QScreen *screen);
+    /**
+     * 多屏时，任务栏图标显示在哪个任务栏 枚举值
+     * 0-所有屏幕，1-主屏和打开了窗口的任务栏 2-只显示在打开了窗口的任务栏
+     */
+    enum TaskBarIconsShowedOn {
+        AllPanels = 0,
+        PrimaryScreenPanelAndPanelWhereWindowIsOpen,
+        PanelWhereWindowIsOpen
+    };
+    Q_ENUM(TaskBarIconsShowedOn)
 
 protected:
     bool filterAcceptsRow(int source_row, const QModelIndex &source_parent) const override;
@@ -62,6 +73,10 @@ private:
     UkuiTaskManager *m_sourceModel = nullptr;
     QScreen *m_screen = nullptr;
     QPointer<QMenu> m_contextMenu;
+
+    //任务栏图标显示在哪个任务栏
+    TaskBarIconsShowedOn m_iconsShowedonScreen;
+    UkuiQuick::Config *m_config {nullptr};
 
 Q_SIGNALS:
     void menuAboutToHide();
