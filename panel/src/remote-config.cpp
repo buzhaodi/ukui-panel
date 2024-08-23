@@ -30,15 +30,19 @@ RemoteConfig::RemoteConfig(QObject *parent) : RemoteConfigSource(parent)
         , m_panelSizePolicy(GeneralConfigDefine::PanelSizePolicy::Small)
         , m_panelAutoHide(false)
         , m_panelLock(false)
+        , m_taskBarIconsShowedOn(GeneralConfigDefine::TaskBarIconsShowedOn::PanelWhereWindowIsOpen)
 {
     qRegisterMetaType<GeneralConfigDefine::MergeIcons>("GeneralConfigDefine::MergeIcons");
     qRegisterMetaType<GeneralConfigDefine::PanelLocation>("GeneralConfigDefine::PanelLocation");
     qRegisterMetaType<GeneralConfigDefine::PanelSizePolicy>("GeneralConfigDefine::PanelSizePolicy");
+    qRegisterMetaType<GeneralConfigDefine::TaskBarIconsShowedOn>("GeneralConfigDefine::TaskBarIconsShowedOn");
 
     m_taskManagerConfig = UkuiQuick::ConfigLoader::getConfig("org.ukui.panel.taskManager");
     m_systemTrayConfig = UkuiQuick::ConfigLoader::getConfig("org.ukui.systemTray");
     m_mergeIcons = m_taskManagerConfig->getValue(QStringLiteral("mergeIcons")).value<GeneralConfigDefine::MergeIcons>();
     m_trayIconsInhibited = m_systemTrayConfig->getValue(QStringLiteral("trayIconsInhibited")).toStringList();
+
+    m_taskBarIconsShowedOn = m_taskManagerConfig->getValue(QStringLiteral("taskBarIconsShowedOn")).value<GeneralConfigDefine::TaskBarIconsShowedOn>();
 
     connect(m_mainViewConfig, &UkuiQuick::Config::configChanged, this, &RemoteConfig::onPanelConfigChanged);
     connect(m_taskManagerConfig, &UkuiQuick::Config::configChanged, this, &RemoteConfig::onTaskManagerConfigChanged);
@@ -202,6 +206,12 @@ void RemoteConfig::onTaskManagerConfigChanged(const QString &key)
             m_mergeIcons = value;
             Q_EMIT mergeIconsChanged(m_mergeIcons);
         }
+    } else if (key == "taskBarIconsShowedOn") {
+        auto value = m_taskManagerConfig->getValue(QStringLiteral("taskBarIconsShowedOn")).value<GeneralConfigDefine::TaskBarIconsShowedOn>();
+        if(value != m_taskBarIconsShowedOn) {
+            m_taskBarIconsShowedOn = value;
+            Q_EMIT taskBarIconsShowedOnChanged(m_taskBarIconsShowedOn);
+        }
     }
 }
 
@@ -258,4 +268,15 @@ void RemoteConfig::disableWidget(const QString &id, bool disable)
     }
 
     m_mainViewConfig->setValue(QStringLiteral("disabledWidgets"), m_disabledWidgets);
+}
+
+void RemoteConfig::setTaskBarIconsShowedOn(GeneralConfigDefine::TaskBarIconsShowedOn taskBarIconsShowedOn)
+{
+    if (taskBarIconsShowedOn != m_taskBarIconsShowedOn) {
+        m_taskBarIconsShowedOn = taskBarIconsShowedOn;
+        if(m_taskManagerConfig) {
+            m_taskManagerConfig->setValue(QStringLiteral("taskBarIconsShowedOn"), taskBarIconsShowedOn);
+        }
+        Q_EMIT taskBarIconsShowedOnChanged(m_taskBarIconsShowedOn);
+    }
 }

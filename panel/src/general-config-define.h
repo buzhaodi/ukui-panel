@@ -44,9 +44,20 @@ public:
         Custom
     };
 
+    /**
+     * 多屏时，任务栏图标显示在哪个任务栏 枚举值
+     * 0-所有屏幕，1-主屏和打开了窗口的任务栏 2-只显示在打开了窗口的任务栏
+     */
+    enum TaskBarIconsShowedOn {
+        AllPanels = 0,
+        PrimaryScreenPanelAndPanelWhereWindowIsOpen,
+        PanelWhereWindowIsOpen
+    };
+
     Q_ENUM(MergeIcons)
     Q_ENUM(PanelLocation)
     Q_ENUM(PanelSizePolicy)
+    Q_ENUM(TaskBarIconsShowedOn)
 
 };
 #endif //UKUI_PANEL_GENERALCONFIGDEFINE_H
