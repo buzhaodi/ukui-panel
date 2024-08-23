@@ -5,15 +5,15 @@
     <name>Calendar</name>
     <message>
         <source> notification</source>
-        <translation type="unfinished"></translation>
+        <translation> ᠮᠡᠳᠡᠭᠳᠡᠯ</translation>
     </message>
     <message>
         <source> notifications</source>
-        <translation type="unfinished"></translation>
+        <translation> ᠮᠡᠳᠡᠭᠳᠡᠯ</translation>
     </message>
     <message>
         <source>Notification center</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠮᠡᠳᠡᠭᠳᠡᠯ</translation>
     </message>
 </context>
 <context>
