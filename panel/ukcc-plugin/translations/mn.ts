@@ -5,11 +5,11 @@
     <name>PanelUkccPlugin</name>
     <message>
         <source>Panel</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠬᠠᠪᠲᠠᠰᠤ</translation>
     </message>
     <message>
         <source>Merge icons on the taskbar</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠡᠭᠦᠷᠭᠡ ᠶᠢᠨ ᠪᠤᠯᠤᠩ ᠳᠡᠭᠡᠷᠡᠬᠢ ᠨᠡᠶᠢᠯᠡᠭᠦᠯᠬᠦ ᠵᠢᠷᠤᠭ</translation>
     </message>
     <message>
         <source>Always</source>
@@ -17,7 +17,7 @@
     </message>
     <message>
         <source>Never</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠶᠡᠷᠦ ᠡᠴᠡ ᠥᠬᠡᠢ</translation>
     </message>
     <message>
         <source>Panel location</source>
@@ -25,19 +25,19 @@
     </message>
     <message>
         <source>Bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠰᠠᠭᠤᠷᠢ</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠵᠡᠬᠦᠨ</translation>
     </message>
     <message>
         <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠣᠷᠣᠢ᠎ᠶ᠋ᠢᠨ ᠬᠡᠰᠡᠭ</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠪᠠᠷᠠᠭᠤᠨ</translation>
     </message>
     <message>
         <source>Panel size</source>
@@ -45,19 +45,19 @@
     </message>
     <message>
         <source>Small</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠪᠠᠭ᠎ᠠ</translation>
     </message>
     <message>
         <source>Medium</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠳᠤᠮᠳᠠ</translation>
     </message>
     <message>
         <source>Large</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠶᠡᠬᠡ</translation>
     </message>
     <message>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠦᠪᠡᠷᠳᠡᠬᠡᠨ ᠳᠤᠭᠳᠠᠭᠠᠬᠤ</translation>
     </message>
     <message>
         <source>Panel auto hide</source>
@@ -77,19 +77,19 @@
     </message>
     <message>
         <source>Volume</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠳᠠᠭᠤᠨ ᠤ᠋ ᠬᠡᠮᠵᠢᠶ᠎ᠡ</translation>
     </message>
     <message>
         <source>Network</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠰᠦᠯᠵᠢᠶ᠎ᠡ</translation>
     </message>
     <message>
         <source>Power</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠭᠦᠰᠭᠡᠭᠴᠢ</translation>
     </message>
     <message>
         <source>Bluetooth</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠬᠥᠬᠡ ᠰᠢᠳᠦ</translation>
     </message>
     <message>
         <source>Icons showed on system tray</source>
