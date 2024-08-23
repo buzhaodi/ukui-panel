@@ -5,11 +5,11 @@
     <name>main</name>
     <message>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠡᠷᠢᠬᠦ</translation>
     </message>
     <message>
         <source>Search settings</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠡᠷᠢᠵᠦ ᠪᠠᠶᠢᠷᠢᠯᠠᠭᠤᠯᠬᠤ</translation>
     </message>
 </context>
 </TS>

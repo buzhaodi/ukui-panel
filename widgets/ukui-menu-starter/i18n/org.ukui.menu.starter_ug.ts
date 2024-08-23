@@ -5,90 +5,90 @@
     <name>StartMenuButton</name>
     <message>
         <source>Lock Screen</source>
-        <translation type="unfinished"></translation>
+        <translation>ئېكراننى قۇلۇپلاش</translation>
     </message>
     <message>
         <source>Switch User</source>
-        <translation type="unfinished"></translation>
+        <translation>ئابونت ئالماشتۇرۇش</translation>
     </message>
     <message>
         <source>Log Out</source>
-        <translation type="unfinished"></translation>
+        <translation>بىكار قىلىۋەتمەك</translation>
     </message>
     <message>
         <source>Suspend</source>
-        <translation type="unfinished"></translation>
+        <translation>ئۇيقۇ</translation>
     </message>
     <message>
         <source>Hibernate</source>
-        <translation type="unfinished"></translation>
+        <translation>ئۇيقۇ</translation>
     </message>
     <message>
         <source>Reboot</source>
-        <translation type="unfinished"></translation>
+        <translation>قايتىدىن قوزغىتىش</translation>
     </message>
     <message>
         <source>Time Shutdown</source>
-        <translation type="unfinished"></translation>
+        <translation>ۋاقىتنى تاقاش</translation>
     </message>
     <message>
         <source>Power Off</source>
-        <translation type="unfinished"></translation>
+        <translation>تېلېفوننى ئېتىۋېتىش</translation>
     </message>
 </context>
 <context>
     <name>main</name>
     <message>
         <source>Start Menu</source>
-        <translation type="unfinished"></translation>
+        <translation>باشلان تىزىملىكى</translation>
     </message>
     <message>
         <source>Power Manager</source>
-        <translation type="unfinished"></translation>
+        <translation>توك باشقۇرغۇچ</translation>
     </message>
     <message>
         <source>About This Computer</source>
-        <translation type="unfinished"></translation>
+        <translation>بۇ كومپيۇتېر ھەققىدە</translation>
     </message>
     <message>
         <source>Network Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>تور تەڭشەكلىرى</translation>
     </message>
     <message>
         <source>System Monitor</source>
-        <translation type="unfinished"></translation>
+        <translation>سىستېما كۆزەتكۈچ</translation>
     </message>
     <message>
         <source>Control Center</source>
-        <translation type="unfinished"></translation>
+        <translation>كونترول مەركىزى</translation>
     </message>
     <message>
         <source>File Manager</source>
-        <translation type="unfinished"></translation>
+        <translation>ھۆججەت باشقۇرغۇچ</translation>
     </message>
     <message>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>ئىزدەش</translation>
     </message>
     <message>
         <source>Open Terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>ئېچىش تېرمىنالى</translation>
     </message>
     <message>
         <source>Switch User or Log Out</source>
-        <translation type="unfinished"></translation>
+        <translation>ئىشلەتكۈچىنى ئالماشتۇرۇش ياكى چېكىنىش</translation>
     </message>
     <message>
         <source>Power Options</source>
-        <translation type="unfinished"></translation>
+        <translation>ھوقۇق تاللانمىلىرى</translation>
     </message>
     <message>
         <source>Show Desktop</source>
-        <translation type="unfinished"></translation>
+        <translation>ئۈستەل يۈزىنى كۆرسىتىش</translation>
     </message>
     <message>
         <source>All Applications</source>
-        <translation type="unfinished"></translation>
+        <translation>بارلىق قوللىنىشچان پروگراممىلار</translation>
     </message>
 </context>
 </TS>

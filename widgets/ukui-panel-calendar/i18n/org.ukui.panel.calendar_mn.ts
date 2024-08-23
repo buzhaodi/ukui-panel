@@ -5,30 +5,30 @@
     <name>Calendar</name>
     <message>
         <source> notification</source>
-        <translation type="unfinished"></translation>
+        <translation> ᠮᠡᠳᠡᠭᠳᠡᠯ</translation>
     </message>
     <message>
         <source> notifications</source>
-        <translation type="unfinished"></translation>
+        <translation> ᠮᠡᠳᠡᠭᠳᠡᠯ</translation>
     </message>
     <message>
         <source>Notification center</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠮᠡᠳᠡᠭᠳᠡᠯ</translation>
     </message>
 </context>
 <context>
     <name>main</name>
     <message>
         <source>Time and Date Setting</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠴᠠᠭ ᠡᠳᠦᠷ ᠰᠠᠷ᠎ᠠ᠎ᠶᠢᠨ ᠳᠤᠬᠢᠷᠠᠭᠤᠯᠤᠯᠳᠠ</translation>
     </message>
     <message>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠨᠡᠬᠡᠬᠡᠬᠦ</translation>
     </message>
     <message>
         <source>Set up notification center</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠮᠡᠳᠡᠭᠳᠡᠬᠦ ᠲᠦᠪ᠎ᠢ᠋ ᠳᠤᠬᠢᠷᠠᠭᠤᠯᠬᠤ</translation>
     </message>
 </context>
 </TS>
