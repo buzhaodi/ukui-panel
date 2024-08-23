@@ -9,7 +9,7 @@
     </message>
     <message>
         <source>Search settings</source>
-        <translation>ᠡᠷᠢᠵᠦ ᠪᠠᠶᠢᠷᠢᠯᠠᠭᠤᠯᠬᠤ ᠃</translation>
+        <translation>ᠡᠷᠢᠵᠦ ᠪᠠᠶᠢᠷᠢᠯᠠᠭᠤᠯᠬᠤ</translation>
     </message>
 </context>
 </TS>
