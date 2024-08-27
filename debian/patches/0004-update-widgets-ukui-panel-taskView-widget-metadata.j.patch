@@ -1,0 +1,33 @@
+From: KevinDuan <duankaiwen@kylinos.cn>
+Date: Tue, 27 Aug 2024 14:23:19 +0000
+Subject: update widgets/ukui-panel-taskView/widget/metadata.json.
+
+Signed-off-by: KevinDuan <duankaiwen@kylinos.cn>
+---
+ widgets/ukui-panel-taskView/widget/metadata.json | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/widgets/ukui-panel-taskView/widget/metadata.json b/widgets/ukui-panel-taskView/widget/metadata.json
+index ea8cd4e..fa78fb2 100644
+--- a/widgets/ukui-panel-taskView/widget/metadata.json
++++ b/widgets/ukui-panel-taskView/widget/metadata.json
+@@ -12,16 +12,19 @@
+   "Name[ug_CN]": "كۆپ ۋەزىپە ۋىدېيوسى",
+   "Name[kk_KZ]": "كوپ مىندەتتى ۋىدېيوسى",
+   "Name[ky_KG]": "كۅپ مىلدەت ۋىدېيوسى",
++  "Name[mn_MN]": "ᠣᠯᠠᠨ ᠡᠭᠦᠷᠭᠡ ᠶᠢᠨ ᠵᠢᠷᠤᠭ ᠢ ᠦᠵᠡᠨ᠎ᠡ",
+   "Tooltip": "Show task view",
+   "Tooltip[zh_CN]": "显示多任务视图",
+   "Tooltip[ug_CN]": "كۆپ ۋەزىپە كۆرۈنۈشىنى كۆرسىتىش",
+   "Tooltip[kk_KZ]": "كوپ مىندەتتى كورىنۋدى كورسەتۋ",
+   "Tooltip[ky_KG]": "كۅپ مىلدەت گۅرۉنۉشۉن   كۅرسۅتۉۉ",
++  "Tooltip[mn_MN]": "ᠣᠯᠠᠨ ᠡᠭᠦᠷᠭᠡ ᠶᠢᠨ ᠵᠢᠷᠤᠭ ᠢ ᠦᠵᠡᠨ᠎ᠡ",
+   "Description": "Show task view",
+   "Description[zh_CN]": "显示多任务视图",
+   "Description[ug_CN]": "كۆپ ۋەزىپە كۆرۈنۈشىنى كۆرسىتىش",
+   "Description[kk_KZ]": "كوپ مىندەتتى كورىنۋدى كورسەتۋ",
+   "Description[ky_KG]": "كۅپ مىلدەت گۅرۉنۉشۉن   كۅرسۅتۉۉ",
++  "Description[mn_MN]": "ᠣᠯᠠᠨ ᠡᠭᠦᠷᠭᠡ ᠶᠢᠨ ᠵᠢᠷᠤᠭ ᠢ ᠦᠵᠡᠨ᠎ᠡ",
+   "Version": "1.0",
+   "Website": "https://ukui.org",
+   "BugReport": "https://gitee.com/openkylin/ukui-panel/issues",
