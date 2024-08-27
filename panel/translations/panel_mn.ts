@@ -13,11 +13,11 @@
     </message>
     <message>
         <source>Auto Hide</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠠᠦᠢᠲ᠋ᠣ᠋ ᠨᠢᠭᠤᠨ ᠬᠠᠳᠠᠭᠠᠯᠠ</translation>
     </message>
     <message>
         <source>Panel Setting</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠡᠭᠦᠷᠭᠡ ᠶᠢᠨ ᠪᠤᠯᠤᠩ ᠲᠣᠬᠢᠷᠠᠭᠤᠯᠬᠤ</translation>
     </message>
     <message>
         <source>Panel Size</source>
@@ -41,7 +41,7 @@
     </message>
     <message>
         <source>Panel Position</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠡᠭᠦᠷᠭᠡ ᠶᠢᠨ ᠪᠤᠯᠤᠩ ᠤᠨ ᠪᠠᠶᠢᠷᠢ</translation>
     </message>
     <message>
         <source>Top</source>
