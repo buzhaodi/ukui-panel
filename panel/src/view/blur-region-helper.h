@@ -38,12 +38,18 @@ public:
 Q_SIGNALS:
     void regionUpdated(QRegion region);
 
+protected:
+    bool event(QEvent* event) override;
+
 private Q_SLOTS:
-    void onItemChanged(QQuickItem *item);
+    void requestUpdate(QQuickItem *item);
+    void updateRegion(QQuickItem *item);
+    void notifyRegionUpdated();
 
 private:
     QMap<QQuickItem*, int> m_items;
     QMap<QQuickItem*, QRegion> m_region;
+    QList<QQuickItem*> m_pendingUpdateItems;
 };
 
 } // UkuiPanel
