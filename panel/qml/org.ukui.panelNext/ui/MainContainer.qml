@@ -64,9 +64,6 @@ WidgetContainerItem {
             property bool fillWidth: false
             property double ratio: containerItem.WidgetContainer.config.panelSize / containerItem.WidgetContainer.config.panelDefaultSize
 
-            // onSettingsIslandWidthChanged: {
-            //     console.log("onSettingsIslandWidthChanged---", settingsIslandWidth)
-            // }
             Component.onCompleted: {
                 fillWidth = Qt.binding(function () {
                     for (var i = 0; i < repeater.count; i++) {
@@ -94,7 +91,6 @@ WidgetContainerItem {
                 id: repeater
                 model: Panel.WidgetSortModel
                 {
-                    // TODO: use config
                     widgetOrder: containerItem.WidgetContainer.config.widgetsOrder
                     sourceModel: containerItem.widgetItemModel
                 }
@@ -137,8 +133,6 @@ WidgetContainerItem {
                     const type = widgetItem.WidgetContainer.config.type
                     if (widgetItem) {
                         widgetItem.parent = widgetParent
-                        widgetParent.onRatioChanged.connect(function () {blurRegionHelper.addItem(widgetItem, Theme.windowRadius * ratio);})
-                        blurRegionHelper.addItem(widgetItem, Theme.windowRadius * ratio);
                         widgetItem.anchors.fill = Qt.binding(function () {return widgetParent})
                         if(type === "data") {
                             mainLayout.dataIslandWidth = Qt.binding(function () {return widgetItem.widgetsWidth;});
@@ -153,6 +147,10 @@ WidgetContainerItem {
                                 })
                         }
                     }
+                }
+                Component.onCompleted: {
+                    blurRegionHelper.addItem(widgetParent, Theme.windowRadius * ratio);
+                    widgetParent.onRatioChanged.connect(function () {blurRegionHelper.addItem(widgetParent, Theme.windowRadius * ratio);})
                 }
 
             }
