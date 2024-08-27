@@ -78,7 +78,7 @@ PanelNext::PanelNext(Screen* screen, const QString&id, QWindow* parent): UkuiQui
     qRegisterMetaType<QList<int>>();
     qmlRegisterType<UkuiPanel::WidgetSortModel>("org.ukui.panel.impl", 1, 0, "WidgetSortModel");
     rootContext()->setContextProperty("panel", this);
-    m_blurHelper = new BlurRegionHelper();
+    m_blurHelper = new BlurRegionHelper(this);
     connect(m_blurHelper, &BlurRegionHelper::regionUpdated, this, &PanelNext::onBlurRegionChanged);
     rootContext()->setContextProperty("blurRegionHelper", m_blurHelper);
     setColor(Qt::transparent);

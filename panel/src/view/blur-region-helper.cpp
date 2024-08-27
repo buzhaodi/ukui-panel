@@ -28,28 +28,33 @@ BlurRegionHelper::BlurRegionHelper(QObject *parent) : QObject(parent)
 BlurRegionHelper::~BlurRegionHelper()
 {
 }
-
+//TODO: find a better way to set blur behind effect
 void BlurRegionHelper::addItem(QQuickItem *item, int radius )
 {
     if(!item || (m_items.contains(item) && m_items.value(item) == radius)) {
         return;
     }
     m_items.insert(item, radius);
-    connect(item, &QQuickItem::xChanged, this, [&, item](){
-        onItemChanged(item);
-    });
-    connect(item, &QQuickItem::yChanged, this, [&, item](){
-        onItemChanged(item);
-    });
-    connect(item, &QQuickItem::widthChanged, this, [&, item](){
-        onItemChanged(item);
-    });
-    connect(item, &QQuickItem::heightChanged, this, [&, item](){
-        onItemChanged(item);
-    });
-    connect(item, &QQuickItem::destroyed, this, [&, item](){
+    connect(item, &QQuickItem::destroyed, this, [&, item]() {
         removeItem(item);
     });
+    auto parentItem = item;
+    while(parentItem) {
+        connect(parentItem, &QQuickItem::xChanged, this, [&, item]() {
+            requestUpdate(item);
+        });
+        connect(parentItem, &QQuickItem::yChanged, this, [&, item]() {
+            requestUpdate(item);
+        });
+        connect(parentItem, &QQuickItem::widthChanged, this, [&, item]() {
+            requestUpdate(item);
+        });
+        connect(parentItem, &QQuickItem::heightChanged, this, [&, item]() {
+            requestUpdate(item);
+        });
+        parentItem = parentItem->parentItem();
+    }
+    requestUpdate(item);
 }
 
 void BlurRegionHelper::removeItem(QQuickItem *item)
@@ -57,30 +62,57 @@ void BlurRegionHelper::removeItem(QQuickItem *item)
     if(!item) {
         return;
     }
+    item->disconnect(this);
     m_items.remove(item);
     m_region.remove(item);
-    onItemChanged(nullptr);
+    m_pendingUpdateItems.removeAll(item);
+    notifyRegionUpdated();
 }
 
-void BlurRegionHelper::onItemChanged(QQuickItem *item)
+bool BlurRegionHelper::event(QEvent* event)
+{
+    if (event->type() == QEvent::UpdateRequest) {
+        if(!m_pendingUpdateItems.isEmpty()) {
+            for(auto item : m_pendingUpdateItems) {
+                updateRegion(item);
+            }
+            m_pendingUpdateItems.clear();
+            notifyRegionUpdated();
+        }
+    }
+
+    return QObject::event(event);
+}
+
+void BlurRegionHelper::requestUpdate(QQuickItem* item)
+{
+    if(item) {
+        if(!m_pendingUpdateItems.contains(item)) {
+            m_pendingUpdateItems.append(item);
+            QCoreApplication::postEvent(this, new QEvent(QEvent::UpdateRequest));
+        }
+    }
+}
+
+void BlurRegionHelper::updateRegion(QQuickItem* item)
 {
     if(item) {
         QPainterPath path;
         path.addRoundedRect(item->mapToScene(QPointF(0, 0)).x(),  item->mapToScene(QPointF(0, 0)).y(), item->width(), item->height(), m_items.value(item), m_items.value(item));
         m_region.insert(item, path.toFillPolygon().toPolygon());
     }
-    QRegion region;
-    for(const QRegion &r : m_region) {
-        region += r;
-    }
-    Q_EMIT regionUpdated(region);
+}
+
+void BlurRegionHelper::notifyRegionUpdated()
+{
+    Q_EMIT regionUpdated(region());
 }
 
 QRegion BlurRegionHelper::region()
 {
     QRegion region;
     for(const QRegion &r : m_region) {
-        region += r;
+        region = region.united(r);
     }
     return region;
 }
