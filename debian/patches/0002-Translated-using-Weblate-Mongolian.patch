@@ -1,0 +1,39 @@
+From: KevinDuan <duankaiwen@kylinos.cn>
+Date: Tue, 27 Aug 2024 13:52:02 +0000
+Subject: Translated using Weblate (Mongolian)
+
+Currently translated at 100.0% (15 of 15 strings)
+
+Translation: openkylin-nile-new/ukui-panel
+Translate-URL: http://weblate.openkylin.top/projects/openkylin-nile-new/ukui-panel/mn/
+---
+ panel/translations/panel_mn.ts | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/panel/translations/panel_mn.ts b/panel/translations/panel_mn.ts
+index 5905506..ada18d1 100644
+--- a/panel/translations/panel_mn.ts
++++ b/panel/translations/panel_mn.ts
+@@ -13,11 +13,11 @@
+     </message>
+     <message>
+         <source>Auto Hide</source>
+-        <translation type="unfinished"></translation>
++        <translation>ᠠᠦᠢᠲ᠋ᠣ᠋ ᠨᠢᠭᠤᠨ ᠬᠠᠳᠠᠭᠠᠯᠠ</translation>
+     </message>
+     <message>
+         <source>Panel Setting</source>
+-        <translation type="unfinished"></translation>
++        <translation>ᠡᠭᠦᠷᠭᠡ ᠶᠢᠨ ᠪᠤᠯᠤᠩ ᠲᠣᠬᠢᠷᠠᠭᠤᠯᠬᠤ</translation>
+     </message>
+     <message>
+         <source>Panel Size</source>
+@@ -41,7 +41,7 @@
+     </message>
+     <message>
+         <source>Panel Position</source>
+-        <translation type="unfinished"></translation>
++        <translation>ᠡᠭᠦᠷᠭᠡ ᠶᠢᠨ ᠪᠤᠯᠤᠩ ᠤᠨ ᠪᠠᠶᠢᠷᠢ</translation>
+     </message>
+     <message>
+         <source>Top</source>
