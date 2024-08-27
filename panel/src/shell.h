@@ -39,13 +39,15 @@ class Shell : public QObject
 public:
     explicit Shell(QObject *parent=nullptr);
     void start();
-
+protected:
+    bool event(QEvent* e);
 private Q_SLOTS:
     void onTabletModeChanged(bool);
 
 private:
     void initRemoteConfig();
     void initDbus();
+    void initPanelConfig();
 
 private:
     bool m_isTabletMode {false};
@@ -53,6 +55,10 @@ private:
     RemoteConfig *m_remoteConfig = nullptr;
     QRemoteObjectHost m_qroHost;
     ScreensManager *m_screenManager = nullptr;
+    //是否在所有屏幕上显示任务栏
+    bool m_showPanelOnAllScreens = true;
+    UkuiQuick::Config *m_panelConfig = nullptr;
+    bool m_configDataChange = false;
 };
 
 } // UkuiPanel

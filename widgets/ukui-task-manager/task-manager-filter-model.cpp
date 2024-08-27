@@ -46,6 +46,10 @@ TaskManagerFilterModel::TaskManagerFilterModel(QObject *parent) : QSortFilterPro
             }
         });
     }
+    //主屏改变时，发送事件，更新数据
+    connect(qApp, &QGuiApplication::primaryScreenChanged, this, [&]() {
+        m_sourceModel->requestDataChange();
+    });
 }
 
 void TaskManagerFilterModel::setSourceModel(QAbstractItemModel *sourceModel)
@@ -110,6 +114,7 @@ void TaskManagerFilterModel::setScreen(QScreen *screen)
 {
     m_screen = screen;
     invalidateFilter();
+    m_sourceModel->requestDataChange();
 }
 
 bool TaskManagerFilterModel::filterAcceptsRow(int source_row, const QModelIndex &source_parent) const

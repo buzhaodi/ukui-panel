@@ -202,6 +202,23 @@ void PanelUkccPlugin::initUI()
     m_panelLockLayout->addWidget(m_panelLock);
     m_vLayout1->addWidget(m_panelLockFrame);
 
+    //show panel on all screens
+    m_showPanelOnAllScreensFrame = new QFrame(m_frame1);
+    m_showPanelOnAllScreensFrame->setFixedHeight(56);
+    m_showPanelOnAllScreensLayout = new QHBoxLayout(m_showPanelOnAllScreensFrame);
+    m_showPanelOnAllScreensLayout->setContentsMargins(16, 0, 16, 0);
+    m_showPanelOnAllScreensLabel = new QLabel(m_showPanelOnAllScreensFrame);
+    m_showPanelOnAllScreensLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    //~ contents_path /Panel/Show panel on all screens
+    m_showPanelOnAllScreensLabel->setText(tr("Show panel on all screens"));
+    m_showPanelOnAllScreens = new kdk::KSwitchButton(m_showPanelOnAllScreensFrame);
+    m_showPanelOnAllScreens->setFixedSize(48,24);
+    m_showPanelOnAllScreens->setEnabled(false);
+    m_showPanelOnAllScreensLayout->addWidget(m_showPanelOnAllScreensLabel);
+    m_showPanelOnAllScreensLayout->addWidget(m_showPanelOnAllScreens);
+    m_vLayout1->addWidget(m_showPanelOnAllScreensFrame);
+    m_vLayout1->addWidget(setLine(m_frame1));
+
     //taskmanager icons showed on
     m_iconsShowedOnFrame = new QFrame(m_frame1);
     m_iconsShowedOnFrame->setFixedHeight(56);
@@ -209,7 +226,7 @@ void PanelUkccPlugin::initUI()
     m_iconsShowedOnLayout->setContentsMargins(16, 0, 16, 0);
     m_iconsShowedOnLabel = new QLabel(m_iconsShowedOnFrame);
     m_iconsShowedOnLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    m_iconsShowedOnLabel->setText(tr("When using mutiple screens, show window icons on"));
+    m_iconsShowedOnLabel->setText(tr("When existing multiple panels, show window icons on"));
     m_iconsShowedOn = new QComboBox(m_iconsShowedOnFrame);
     m_iconsShowedOn->setEnabled(false);
     m_iconsShowedOn->setMinimumWidth(320);
@@ -356,6 +373,21 @@ void PanelUkccPlugin::initData()
     connect(m_configReplica, &RemoteConfigReplica::taskBarIconsShowedOnChanged, m_iconsShowedOn, &QComboBox::setCurrentIndex, Qt::UniqueConnection);
     m_iconsShowedOn->setEnabled(true);
 
+    //show panel on all screens
+    m_showPanelOnAllScreens->setChecked(m_configReplica->showPanelOnAllScreens());
+    connect(m_showPanelOnAllScreens, &kdk::KSwitchButton::stateChanged, m_configReplica, &RemoteConfigReplica::setShowPanelOnAllScreens);
+    connect(m_configReplica, &RemoteConfigReplica::showPanelOnAllScreensChanged, this, [&](bool showPanelOnAllScreens) {
+        m_showPanelOnAllScreens->setChecked(showPanelOnAllScreens);
+        //不在所有屏幕显示任务栏时，将任务栏图标选项设置为在主屏和打开了窗口的任务栏显示
+        if(!showPanelOnAllScreens) {
+            if(m_iconsShowedOn->currentIndex() == GeneralConfigDefine::TaskBarIconsShowedOn::PanelWhereWindowIsOpen) {
+                m_iconsShowedOn->setCurrentIndex(GeneralConfigDefine::TaskBarIconsShowedOn::AllPanels);
+            }
+        }
+        m_iconsShowedOn->setEnabled(showPanelOnAllScreens);
+    }, Qt::UniqueConnection);
+    m_showPanelOnAllScreens->setEnabled(true);
+
     m_showTaskView->setChecked(!m_configReplica->disabledWidgets().contains(QStringLiteral("org.ukui.panel.taskView")));
     connect(m_configReplica, &RemoteConfigReplica::disabledWidgetsChanged, m_showTaskView, [this] (const QStringList& list) {
         m_showTaskView->setChecked(!list.contains(QStringLiteral("org.ukui.panel.taskView")));
@@ -414,6 +446,9 @@ void PanelUkccPlugin::sourceStateChanged(QRemoteObjectReplica::State state, QRem
         m_panelLock->disconnect(m_configReplica);
         m_showTaskView->setEnabled(false);
         m_showTaskView->disconnect(this);
+        m_showPanelOnAllScreens->disconnect(m_configReplica);
+        m_showPanelOnAllScreens->disconnect(this);
+        m_showPanelOnAllScreens->setEnabled(false);
         for(const QString &id : m_systemTrayIconId) {
             auto button = m_frame3->findChild<SwitchButton *>(id, Qt::FindDirectChildrenOnly);
             if(button) {
