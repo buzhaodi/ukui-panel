@@ -139,7 +139,7 @@ private:
     QAction* m_dataIslandFormAction{nullptr};
     QAction* m_settingsIslandFormAction{nullptr};
 
-    bool m_isHidden = false;//当前是否已经隐藏
+    bool m_isHidden = true;//当前是否已经隐藏
     bool m_autoHide = false;//是否自动隐藏(鼠标离开任务栏区域即隐藏)
     bool m_needHide = false;//当前是否有激活的最大化窗口需要任务栏隐藏
     bool m_lockPanel = false;
