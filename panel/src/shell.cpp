@@ -117,6 +117,8 @@ void Shell::switchTo(Shell::PanelType type)
         m_panelsVersion4.clear();
         qDeleteAll(m_panelsVersion5);
         m_panelsVersion5.clear();
+        qDeleteAll(m_panelTopBars);
+        m_panelTopBars.clear();
     }
     m_currentVersion = type;
     m_config->setValue(QStringLiteral("currentPanelVersion"), m_currentVersion);
