@@ -216,6 +216,7 @@ void Calendar::openSidebar()
 
 void Calendar::timeSignalSlot()
 {
+    m_shortDate = SDK2CPP(kdk_system_get_shortformat_date)();
     Q_EMIT timeUpdated();
 }
 
