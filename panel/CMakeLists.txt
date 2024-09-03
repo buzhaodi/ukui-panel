@@ -59,6 +59,8 @@ set(PROJECT_SOURCES
         src/view/blur-region-helper.h
         src/view/panel-top-bar.cpp
         src/view/panel-top-bar.h
+        src/view/island-drag-helper.cpp
+        src/view/island-drag-helper.h
 )
 qt5_generate_repc(PROJECT_SOURCES src/remote-config.rep SOURCE)
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)

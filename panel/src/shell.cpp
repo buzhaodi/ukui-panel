@@ -30,6 +30,7 @@
 #include <config-loader.h>
 
 #include "panel-top-bar.h"
+#include "island-drag-helper.h"
 
 using namespace UkuiPanel;
 static Shell *s_shell = nullptr;
@@ -45,6 +46,9 @@ Shell *Shell::self()
 Shell::Shell(QObject *parent) : QObject(parent)
 {
     qRegisterMetaType<QScreen*>();
+    qmlRegisterSingletonType<IslandDragHelper>("org.ukui.panel.shell", 1, 0, "IslandDragHelper", [](QQmlEngine*, QJSEngine*) -> QObject* {
+    return IslandDragHelper::self();
+});
     m_screenManager = new ScreensManager(this);
     initRemoteConfig();
     initDbus();
@@ -79,6 +83,7 @@ Shell::Shell(QObject *parent) : QObject(parent)
             }
         }
     });
+
 }
 
 void Shell::start()
@@ -198,6 +203,7 @@ void Shell::startVersion4panel()
 
 void Shell::startVersion5Panel()
 {
+    qDebug() << "startVersion5panel!";
     Screen *primary = m_screenManager->primaryScreen();
     m_panelsVersion5.insert(primary, createPanelNext(primary, "panel0"));
     m_panelTopBars.insert(primary, createPanelTopBar(primary, "panelTopBar0"));
@@ -247,8 +253,11 @@ void Shell::startVersion5Panel()
 PanelNext* Shell::createPanelNext(Screen *screen, const QString& id)
 {
     auto panel = new PanelNext(screen, id);
+    //island从任务栏移除
     connect(panel, &PanelNext::islandRemoved, this, &Shell::islandRemovedFromPanel);
+    //island从顶栏移除，增加到任务栏上
     connect(this, &Shell::islandRemovedFromTopBar, panel, &PanelNext::addIsland);
+    //island从任务栏移除，同步给所有任务栏
     connect(this, &Shell::islandRemovedFromPanel, panel, &PanelNext::removeIsland);
     return panel;
 }
@@ -256,9 +265,13 @@ PanelNext* Shell::createPanelNext(Screen *screen, const QString& id)
 PanelTopBar* Shell::createPanelTopBar(Screen* screen, const QString& id)
 {
     auto panelTopBar = new PanelTopBar(screen, id);
+    //island从顶移除
     connect(panelTopBar, &PanelTopBar::islandRemoved, this, &Shell::islandRemovedFromTopBar);
+    //island从任务栏移除，添加到顶栏上
     connect(this, &Shell::islandRemovedFromPanel, panelTopBar, &PanelTopBar::addIsland);
+    //island从顶栏移除，同步给所有顶栏
     connect(this, &Shell::islandRemovedFromTopBar, panelTopBar, &PanelTopBar::removeIsland);
+
     return panelTopBar;
 }
 

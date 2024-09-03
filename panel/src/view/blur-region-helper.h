@@ -33,6 +33,7 @@ public:
     ~BlurRegionHelper();
     Q_INVOKABLE void addItem(QQuickItem *item, int radius = 0);
     Q_INVOKABLE void removeItem(QQuickItem *item);
+    Q_INVOKABLE void requestUpdate(QQuickItem *item = nullptr);
     QRegion region();
 
 Q_SIGNALS:
@@ -42,7 +43,6 @@ protected:
     bool event(QEvent* event) override;
 
 private Q_SLOTS:
-    void requestUpdate(QQuickItem *item);
     void updateRegion(QQuickItem *item);
     void notifyRegionUpdated();
 
