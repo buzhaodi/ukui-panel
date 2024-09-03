@@ -59,7 +59,7 @@ const QString PanelUkccPlugin::name() const
 
 QString PanelUkccPlugin::translationPath() const
 {
-    return TRANSLATIONS_INSTALL_PATH;
+    return QStringLiteral("/usr/share/ukui-panel/panel-ukcc-plugin/translations/%1.ts");;
 }
 
 bool PanelUkccPlugin::isShowOnHomePage() const
@@ -99,6 +99,7 @@ void PanelUkccPlugin::initUI()
 
     // panel
     m_titleLabel1 = new TitleLabel(m_widget);
+    //~ contents_path /Panel/Panel
     m_titleLabel1->setText(tr("Panel"));
     m_mainLayout->addWidget(m_titleLabel1);
 
@@ -116,6 +117,7 @@ void PanelUkccPlugin::initUI()
 
     m_mergeIconsLabel = new QLabel(m_mergeIconsFrame);
     m_mergeIconsLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    //~ contents_path /Panel/Merge icons on the taskbar
     m_mergeIconsLabel->setText(tr("Merge icons on the taskbar"));
     m_mergeIcons = new QComboBox(m_mergeIconsFrame);
     m_mergeIcons->setEnabled(false);
@@ -135,6 +137,7 @@ void PanelUkccPlugin::initUI()
 
     m_panelLocationLabel = new QLabel(m_panelLocationFrame);
     m_panelLocationLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    //~ contents_path /Panel/Panel location
     m_panelLocationLabel->setText(tr("Panel location"));
     m_panelLocation = new QComboBox(m_panelLocationFrame);
     m_panelLocation->setEnabled(false);
@@ -156,6 +159,7 @@ void PanelUkccPlugin::initUI()
 
     m_panelSizePolicyLabel = new QLabel(m_panelSizePolicyFrame);
     m_panelSizePolicyLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    //~ contents_path /Panel/Panel size
     m_panelSizePolicyLabel->setText(tr("Panel size"));
     m_panelSizePolicy = new QComboBox(m_panelSizePolicyFrame);
     m_panelSizePolicy->setEnabled(false);
@@ -176,6 +180,7 @@ void PanelUkccPlugin::initUI()
     m_panelAutoHideLayout->setContentsMargins(16, 0, 16, 0);
     m_panelAutoHideLabel = new QLabel(m_panelAutoHideFrame);
     m_panelAutoHideLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    //~ contents_path /Panel/Panel auto hide
     m_panelAutoHideLabel->setText(tr("Panel auto hide"));
     m_panelAutoHide = new kdk::KSwitchButton(m_panelAutoHideFrame);
     m_panelAutoHide->setFixedSize(48,24);
@@ -193,6 +198,7 @@ void PanelUkccPlugin::initUI()
     m_panelLockLayout->setContentsMargins(16, 0, 16, 0);
     m_panelLockLabel = new QLabel(m_panelLockFrame);
     m_panelLockLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    //~ contents_path /Panel/Panel lock
     m_panelLockLabel->setText(tr("Panel lock"));
     m_panelLock = new kdk::KSwitchButton(m_panelLockFrame);
     m_panelLock->setFixedSize(48,24);
@@ -226,6 +232,7 @@ void PanelUkccPlugin::initUI()
     m_showSystemTrayOnAllPanelsLayout->setContentsMargins(16, 0, 16, 0);
     m_showSystemTrayOnAllPanelsLabel = new QLabel(m_showSystemTrayOnAllPanelsFrame);
     m_showSystemTrayOnAllPanelsLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    //~ contents_path /Panel/Show system tray area on all panels
     m_showSystemTrayOnAllPanelsLabel->setText(tr("Show system tray area on all panels "));
     m_showSystemTrayOnAllPanels = new kdk::KSwitchButton(m_showSystemTrayOnAllPanelsFrame);
     m_showSystemTrayOnAllPanels->setFixedSize(48,24);
@@ -242,6 +249,7 @@ void PanelUkccPlugin::initUI()
     m_iconsShowedOnLayout->setContentsMargins(16, 0, 16, 0);
     m_iconsShowedOnLabel = new QLabel(m_iconsShowedOnFrame);
     m_iconsShowedOnLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    //~ contents_path /Panel/When existing multiple panels, show window icons on
     m_iconsShowedOnLabel->setText(tr("When existing multiple panels, show window icons on"));
     m_iconsShowedOn = new QComboBox(m_iconsShowedOnFrame);
     m_iconsShowedOn->setEnabled(false);
@@ -259,6 +267,7 @@ void PanelUkccPlugin::initUI()
 
     //widgets showed on panel
     m_titleLabel2 = new TitleLabel(m_widget);
+    //~ contents_path /Panel/Widgets always showed on panel
     m_titleLabel2->setText(tr("Widgets always showed on panel"));
     m_mainLayout->addWidget(m_titleLabel2);
 
@@ -305,6 +314,7 @@ void PanelUkccPlugin::initUI()
 
     //Icons showed on system tray
     m_titleLabel3 = new TitleLabel(m_widget);
+    //~ contents_path /Panel/Icons showed on system tray
     m_titleLabel3->setText(tr("Icons showed on system tray"));
     m_mainLayout->addWidget(m_titleLabel3);
 
