@@ -31,6 +31,7 @@ class RemoteConfig
     PROP(QStringList trayIconsInhibited READWRITE);
     PROP(GeneralConfigDefine::TaskBarIconsShowedOn taskBarIconsShowedOn READWRITE);
     PROP(bool showPanelOnAllScreens READWRITE);
+    PROP(bool showSystemTrayOnAllPanels READWRITE);
 
     SLOT(disableWidget(const QString &id, bool disable))
 };

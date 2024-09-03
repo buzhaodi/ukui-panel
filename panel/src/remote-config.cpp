@@ -32,6 +32,7 @@ RemoteConfig::RemoteConfig(QObject *parent) : RemoteConfigSource(parent)
         , m_panelLock(false)
         , m_taskBarIconsShowedOn(GeneralConfigDefine::TaskBarIconsShowedOn::PanelWhereWindowIsOpen)
         , m_showPanelOnAllScreens(true)
+        , m_showSystemTrayOnAllPanels(true)
 {
     qRegisterMetaType<GeneralConfigDefine::MergeIcons>("GeneralConfigDefine::MergeIcons");
     qRegisterMetaType<GeneralConfigDefine::PanelLocation>("GeneralConfigDefine::PanelLocation");
@@ -66,6 +67,7 @@ RemoteConfig::RemoteConfig(QObject *parent) : RemoteConfigSource(parent)
         m_panelAutoHide = m_mainViewConfig->getValue(QStringLiteral("panelAutoHide")).toBool();
         m_panelLock = m_mainViewConfig->getValue(QStringLiteral("lockPanel")).toBool();
         m_panelWidgets = m_mainViewConfig->getValue(QStringLiteral("widgets")).toStringList();
+        m_showSystemTrayOnAllPanels = m_mainViewConfig->getValue(QStringLiteral("showSystemTrayOnAllPanels")).toBool();
         connect(m_mainViewConfig, &UkuiQuick::Config::configChanged, this, &RemoteConfig::onPanelViewConfigChanged);
     }
 }
@@ -193,6 +195,12 @@ void RemoteConfig::onPanelViewConfigChanged(const QString &key)
     } else if (key == "position") {
         updatePanelLocation();
         Q_EMIT panelLocationChanged(m_panelLocation);
+    } else if (key == "showSystemTrayOnAllPanels") {
+        bool value = m_mainViewConfig->getValue(QStringLiteral("showSystemTrayOnAllPanels")).toBool();
+        if(value != m_showSystemTrayOnAllPanels) {
+            m_showSystemTrayOnAllPanels = value;
+            Q_EMIT showSystemTrayOnAllPanelsChanged(m_showSystemTrayOnAllPanels);
+        }
     }
 }
 
@@ -298,5 +306,16 @@ void RemoteConfig::setShowPanelOnAllScreens(bool showPanelOnAllScreens)
             m_panelConfig->setValue(QStringLiteral("showPanelOnAllScreens"), showPanelOnAllScreens);
         }
         Q_EMIT showPanelOnAllScreensChanged(m_showPanelOnAllScreens);
+    }
+}
+
+void RemoteConfig::setShowSystemTrayOnAllPanels(bool showSystemTrayOnAllPanels)
+{
+    if (showSystemTrayOnAllPanels != m_showSystemTrayOnAllPanels) {
+        m_showSystemTrayOnAllPanels = showSystemTrayOnAllPanels;
+        if(m_mainViewConfig) {
+            m_mainViewConfig->setValue(QStringLiteral("showSystemTrayOnAllPanels"), showSystemTrayOnAllPanels);
+        }
+        Q_EMIT showSystemTrayOnAllPanelsChanged(m_showSystemTrayOnAllPanels);
     }
 }
