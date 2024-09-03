@@ -50,7 +50,13 @@ public:
     Q_INVOKABLE void customPanelSize(int distance);
     Q_INVOKABLE void changeCursor(const QString &type);
     Q_INVOKABLE void changePanelPos(UkuiQuick::Types::Pos pos);
-
+public Q_SLOTS:
+    /**
+     * @brief primaryScreenChanged 主屏改变时修改托盘的显示状态
+     * @param screen 改变之后的主屏
+     * @return
+     */
+    void primaryScreenChanged(Screen *screen);
 Q_SIGNALS:
     void lockPanelChanged();
     void enableCustomSizeChanged();
@@ -74,7 +80,6 @@ private Q_SLOTS:
     void widgetActionTriggered(const QAction *);
     void disableWidget(const QString &id, bool disable);
     void onContainerActiveChanged();
-
 private:
     void initConfig();
     void initPanelConfig();
@@ -91,7 +96,8 @@ private:
     void updateLockPanelAction();
     void updateMask();
     void initIsland();
-
+    //初始化系统托盘是否显示
+    void setShowSystemTrayStatus();
 private:
     int m_panelSize {48};
     GeneralConfigDefine::PanelSizePolicy m_sizePolicy {GeneralConfigDefine::Small};
@@ -114,6 +120,7 @@ private:
     bool m_containsMouse = false;
     int m_panelMaxSize = 92;
     int m_panelMinSize = 48;
+    int m_systemTrayInstance = -1;
 };
 
 } // UkuiPanel
