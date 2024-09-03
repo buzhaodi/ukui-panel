@@ -1,3 +1,10 @@
+ukui-panel (4.10.4.1-ok0) nile; urgency=medium
+
+  * Issue: I9W0O9【次要】【设置】【任务栏】搜索框无任务栏界面详情列表
+  * 其他：无
+
+ -- iaom <zhangpengfei@kylinos.cn>  Tue, 03 Sep 2024 17:52:57 +0800
+
 ukui-panel (4.10.4.0-ok0) nile; urgency=medium
 
   * Issue:IAN7UF 【wlcom】日期不更新
