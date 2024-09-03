@@ -64,6 +64,8 @@ public:
     bool enableCustomSize() const;
     void addIsland(const QString &id);
     void removeIsland(const QString &id);
+    void dragRemove(const QString &id);
+    void dragAdding(const QString &id, bool addWhenDrop);
 
 Q_SIGNALS:
     void lockPanelChanged();

@@ -75,7 +75,7 @@ WidgetContainerItem {
                 property int index: model.index
                 property Item widgetItem: model.widgetItem
                 property double ratio: 1
-                property string containerType: "TopBar"
+                property string containerType: "topBar"
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true

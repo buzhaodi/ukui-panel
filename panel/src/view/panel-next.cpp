@@ -25,6 +25,8 @@
 #include <app-launcher.h>
 #include <window-manager.h>
 #include "panel-next.h"
+
+#include "island-drag-helper.h"
 #include "widget-model.h"
 #include "shell.h"
 
@@ -77,7 +79,7 @@ PanelNext::PanelNext(Screen* screen, const QString&id, QWindow* parent): UkuiQui
 {
     qRegisterMetaType<QList<int>>();
     qmlRegisterType<UkuiPanel::WidgetSortModel>("org.ukui.panel.impl", 1, 0, "WidgetSortModel");
-    rootContext()->setContextProperty("panel", this);
+    rootContext()->setContextProperty("panelNext", this);
     m_blurHelper = new BlurRegionHelper(this);
     connect(m_blurHelper, &BlurRegionHelper::regionUpdated, this, &PanelNext::onBlurRegionChanged);
     rootContext()->setContextProperty("blurRegionHelper", m_blurHelper);
@@ -117,6 +119,10 @@ PanelNext::PanelNext(Screen* screen, const QString&id, QWindow* parent): UkuiQui
         setHidden(true);
     });
     setAutoHide(m_autoHideHelper->needAutoHide());
+    //island从任务栏拖拽移除
+    connect(IslandDragHelper::self(), &IslandDragHelper::dragRemoveFromPanel, this, &PanelNext::dragRemove);
+    //island从顶栏拖拽中
+    connect(IslandDragHelper::self(), &IslandDragHelper::dragRemovingFromTopBar, this, &PanelNext::dragAdding);
 }
 
 PanelNext::~PanelNext()
@@ -259,7 +265,7 @@ bool PanelNext::enableCustomSize() const
 
 void PanelNext::addIsland(const QString&id)
 {
-    changeForm(id, GeneralConfigDefine::Island);
+    changeForm(id, GeneralConfigDefine::Panel);
     updateIslandFormAction();
 }
 
@@ -268,6 +274,22 @@ void PanelNext::removeIsland(const QString&id)
     if (m_islands.contains(id)) {
         mainView()->addDisableInstance(m_islands.value(id)->instanceId());
         m_islands.remove(id);
+    }
+}
+
+void PanelNext::dragRemove(const QString& id)
+{
+    QTimer::singleShot(0, this, [this, id]() {
+        changeForm(id, GeneralConfigDefine::TopBar);
+    });
+}
+
+void PanelNext::dragAdding(const QString& id, bool addWhenDrop)
+{
+    if(addWhenDrop) {
+        addIsland(id);
+    } else {
+        removeIsland(id);
     }
 }
 
@@ -756,7 +778,7 @@ void PanelNext::initIslandFormAction()
     QAction* action = m_dataIslandFormAction->menu()->addAction(tr("Islands"));
     action->setCheckable(true);
     group0->addAction(action);
-    action->setProperty("form", GeneralConfigDefine::IslandsForm::Island);
+    action->setProperty("form", GeneralConfigDefine::IslandsForm::Panel);
 
     action = m_dataIslandFormAction->menu()->addAction(tr("Top Bar"));
     action->setCheckable(true);
@@ -777,7 +799,7 @@ void PanelNext::initIslandFormAction()
     action = m_settingsIslandFormAction->menu()->addAction(tr("Islands"));
     action->setCheckable(true);
     group1->addAction(action);
-    action->setProperty("form", GeneralConfigDefine::IslandsForm::Island);
+    action->setProperty("form", GeneralConfigDefine::IslandsForm::Panel);
 
     action = m_settingsIslandFormAction->menu()->addAction(tr("Top Bar"));
     action->setCheckable(true);
@@ -804,11 +826,11 @@ void PanelNext::updateIslandFormAction()
     }
     for (auto action: m_dataIslandFormAction->menu()->actions()) {
         auto form = action->property("form").value<GeneralConfigDefine::IslandsForm>();
-        action->setChecked(form == GeneralConfigDefine::IslandsForm::Island && containDataIsland);
+        action->setChecked(form == GeneralConfigDefine::IslandsForm::Panel && containDataIsland);
     }
     for (auto action: m_settingsIslandFormAction->menu()->actions()) {
         auto form = action->property("form").value<GeneralConfigDefine::IslandsForm>();
-        action->setChecked(form == GeneralConfigDefine::IslandsForm::Island && containSettingsIsland);
+        action->setChecked(form == GeneralConfigDefine::IslandsForm::Panel && containSettingsIsland);
     }
 }
 
@@ -886,7 +908,7 @@ bool PanelNext::event(QEvent* e)
             break;
     }
 
-    return QQuickWindow::event(e);
+    return UkuiQuick::IslandView::event(e);
 }
 
 void PanelNext::onBlurRegionChanged(QRegion region)

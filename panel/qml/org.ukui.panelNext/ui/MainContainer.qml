@@ -20,12 +20,14 @@
 
 import QtQuick 2.15
 import QtQuick.Layouts 1.15
+import QtQml 2.15
 
 import org.ukui.quick.widgets 1.0
 import org.ukui.quick.container 1.0
 import org.ukui.quick.items 1.0
 import org.ukui.quick.platform 1.0
 import org.ukui.panel.impl 1.0 as Panel
+import org.ukui.panel.shell 1.0
 
 WidgetContainerItem {
     id: containerItem
@@ -34,6 +36,7 @@ WidgetContainerItem {
     onParentChanged: {
         anchors.fill = parent
     }
+
     Item {
         id: backGround
         anchors.horizontalCenter: parent.horizontalCenter
@@ -96,6 +99,9 @@ WidgetContainerItem {
                 }
                 delegate: widgetLoaderComponent
             }
+            onWidthChanged: {
+                blurRegionHelper.requestUpdate()
+            }
         }
         Component {
             id: widgetLoaderComponent
@@ -107,7 +113,8 @@ WidgetContainerItem {
                 property int index: model.index
                 property Item widgetItem: model.widgetItem
                 property double ratio: mainLayout.ratio
-                property string containerType: "Island"
+                property string containerType: "panel"
+                property string type: ""
 
                 Layout.fillWidth: widgetItem.fillWidth
                 Layout.fillHeight: true
@@ -132,7 +139,7 @@ WidgetContainerItem {
                 }
 
                 onWidgetItemChanged: {
-                    const type = widgetItem.WidgetContainer.config.type
+                    type = widgetItem.WidgetContainer.config.type
                     if (widgetItem) {
                         widgetItem.parent = widgetParent
                         widgetItem.anchors.fill = Qt.binding(function () {return widgetParent})
@@ -150,9 +157,43 @@ WidgetContainerItem {
                         }
                     }
                 }
+
+                Component.onDestruction: {
+                    if(type === "data") {
+                        mainLayout.dataIslandWidth = 0;
+                    }
+                    if(type === "settings") {
+                        mainLayout.settingsIslandWidth = 0;
+                    }
+                }
+
+                opacity: {
+                    if (IslandDragHelper.draggingIsland === widgetItem.WidgetContainer.id
+                        && IslandDragHelper.dragging
+                        && !IslandDragHelper.islandPendingAdd2Panel) {
+                        blurRegionHelper.removeItem(widgetParent);
+                        return 0;
+                    } else {
+                        blurRegionHelper.addItem(widgetParent, Theme.windowRadius * ratio);
+                        return 1;
+                    }
+                }
+
                 Component.onCompleted: {
                     blurRegionHelper.addItem(widgetParent, Theme.windowRadius * ratio);
                     widgetParent.onRatioChanged.connect(function () {blurRegionHelper.addItem(widgetParent, Theme.windowRadius * ratio);})
+                }
+                onXChanged: {
+                    blurRegionHelper.requestUpdate(widgetParent)
+                }
+                onYChanged: {
+                    blurRegionHelper.requestUpdate(widgetParent)
+                }
+                onWidthChanged: {
+                    blurRegionHelper.requestUpdate(widgetParent)
+                }
+                onHeightChanged: {
+                    blurRegionHelper.requestUpdate(widgetParent)
                 }
             }
         }

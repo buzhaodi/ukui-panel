@@ -26,12 +26,13 @@ import org.ukui.quick.container 1.0
 import org.ukui.quick.items 1.0
 import org.ukui.quick.platform 1.0
 import org.ukui.panel.impl 1.0 as Panel
-
+import org.ukui.panel.shell 1.0
+import QtGraphicalEffects 1.0
+import "../../"
 WidgetContainerItem {
     id: containerItem
-    property int orientation: WidgetContainer.orientation
-    property bool isHorizontal: orientation === Types.Horizontal
-    property int widgetsWidth : mainLayout.childrenRect.width + mainLayout.anchors.leftMargin + mainLayout.anchors.rightMargin
+    property bool isHorizontal: WidgetContainer.orientation === Types.Horizontal
+    property int widgetsWidth : controlRod.width + mainLayout.childrenRect.width + mainLayout.anchors.leftMargin + mainLayout.anchors.rightMargin
     property int widgetsHeight: mainLayout.height
     property double ratio: parent.ratio
     property bool fillWidth: false
@@ -47,6 +48,8 @@ WidgetContainerItem {
         });
     }
 
+    WidgetContainer.active: IslandDragHelper.dragging;
+
     StyleBackground {
         id: backGround
         property double ratio: containerItem.ratio
@@ -58,16 +61,33 @@ WidgetContainerItem {
         height: parent.height
         borderColor: Theme.ButtonText
         borderAlpha: 0.25
-        border.width: containerItem.containerType === "Island"? 1 : 0
-        radius: containerItem.containerType === "Island" ? Theme.windowRadius * ratio : 0
+        border.width: containerItem.containerType === "panel"? 1 : 0
+        radius: containerItem.containerType === "panel" ? Theme.windowRadius * ratio : 0
+        layer.enabled: true;
+        layer.effect: OpacityMask {
+            maskSource: Rectangle {
+                width: backGround.width
+                height: backGround.height;
+                radius: backGround.radius;
+            }
+        }
+
+        IslandDragControlRod {
+            id: controlRod
+            height: parent.height
+            anchors.left: parent.left
+            anchors.top: parent.top
+            targetIsland: containerItem
+            container: containerItem.containerType
+        }
 
         GridLayout {
             id: mainLayout
             z: 10
             height: parent.height
-            anchors.left: parent.left
+            anchors.left: controlRod.right
             anchors {
-                leftMargin: 16 * backGround.ratio
+                leftMargin: 0
                 topMargin: 0
                 rightMargin: 16 * backGround.ratio
                 bottomMargin: 0
@@ -76,6 +96,8 @@ WidgetContainerItem {
             columns: containerItem.isHorizontal ? repeater.count : 1
             rowSpacing: 16 * backGround.ratio
             columnSpacing: 16 * backGround.ratio
+            opacity: controlRod.Drag.active ? 0 :
+                    IslandDragHelper.dragging && IslandDragHelper.draggingIsland === WidgetContainer.id ? 0 : 1
 
             Repeater {
                 id: repeater

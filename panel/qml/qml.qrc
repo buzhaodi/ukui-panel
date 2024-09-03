@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/ukui-panel">
+        <file>IslandDragControlRod.qml</file>
         <file>org.ukui.panel/metadata.json</file>
         <file>org.ukui.panel/ui/Container.qml</file>
         <file>org.ukui.panelNext/metadata.json</file>
