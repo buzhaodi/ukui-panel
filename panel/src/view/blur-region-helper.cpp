@@ -38,22 +38,6 @@ void BlurRegionHelper::addItem(QQuickItem *item, int radius )
     connect(item, &QQuickItem::destroyed, this, [&, item]() {
         removeItem(item);
     });
-    auto parentItem = item;
-    while(parentItem) {
-        connect(parentItem, &QQuickItem::xChanged, this, [&, item]() {
-            requestUpdate(item);
-        });
-        connect(parentItem, &QQuickItem::yChanged, this, [&, item]() {
-            requestUpdate(item);
-        });
-        connect(parentItem, &QQuickItem::widthChanged, this, [&, item]() {
-            requestUpdate(item);
-        });
-        connect(parentItem, &QQuickItem::heightChanged, this, [&, item]() {
-            requestUpdate(item);
-        });
-        parentItem = parentItem->parentItem();
-    }
     requestUpdate(item);
 }
 
@@ -90,6 +74,10 @@ void BlurRegionHelper::requestUpdate(QQuickItem* item)
         if(!m_pendingUpdateItems.contains(item)) {
             m_pendingUpdateItems.append(item);
             QCoreApplication::postEvent(this, new QEvent(QEvent::UpdateRequest));
+        }
+    } else {
+        for(auto item : m_items.keys()) {
+            requestUpdate(item);
         }
     }
 }

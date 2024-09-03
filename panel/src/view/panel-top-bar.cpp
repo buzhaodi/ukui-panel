@@ -26,6 +26,8 @@
 #include <QTimer>
 #include <QMenu>
 #include <shell.h>
+
+#include "island-drag-helper.h"
 #include "widget-model.h"
 
 #define PANEL_TOP_BAR_SIZE 32
@@ -60,6 +62,10 @@ PanelTopBar::PanelTopBar(Screen* screen, const QString&id, QWindow* parent) : Uk
     connect(mainView(), &UkuiQuick::WidgetContainer::widgetRemoved, this, &PanelTopBar::updateVisbility);
     updateVisbility();
     loadMainViewItem();
+    //island从顶栏拖拽移除
+    connect(IslandDragHelper::self(), &IslandDragHelper::dragRemoveFromTopBar, this, &PanelTopBar::dragRemove);
+    //island从任务栏拖拽中
+    connect(IslandDragHelper::self(), &IslandDragHelper::dragRemovingFromPanel, this, &PanelTopBar::dragAdding);
 }
 
 PanelTopBar::~PanelTopBar()
@@ -96,6 +102,19 @@ void PanelTopBar::removeIsland(const QString& id)
         mainView()->addDisableInstance(m_islands.value(id)->instanceId());
         m_islands.remove(id);
     }
+}
+
+void PanelTopBar::dragRemove(const QString& id)
+{
+    QTimer::singleShot(0, this, [this, id]() {
+        removeIsland(id);
+        updateVisbility();
+    });
+}
+
+void PanelTopBar::dragAdding(const QString& id, bool addWhenDrop)
+{
+    updateVisbility();
 }
 
 void PanelTopBar::onScreenGeometryChanged(const QRect&geometry)
@@ -164,9 +183,10 @@ void PanelTopBar::setPosition(UkuiQuick::Types::Pos position)
 
 void PanelTopBar::updateVisbility()
 {
-    if(mainView()->widgets().count() > 0) {
+    m_dragAdding = IslandDragHelper::self()->dragging() && !IslandDragHelper::self()->islandPendingAdd2Panel();
+    if(mainView()->widgets().count() > 0 || m_dragAdding) {
         QTimer::singleShot(1, this, [&]() {
-            resetWorkArea(true);
+            resetWorkArea(mainView()->widgets().count() > 0);
             setHidden(false);
         });
     } else {
@@ -538,7 +558,7 @@ void PanelTopBar::initIslandFormAction()
     QAction* action = m_dataIslandFormAction->menu()->addAction(tr("Islands"));
     action->setCheckable(true);
     group0->addAction(action);
-    action->setProperty("form", GeneralConfigDefine::IslandsForm::Island);
+    action->setProperty("form", GeneralConfigDefine::IslandsForm::Panel);
 
     action = m_dataIslandFormAction->menu()->addAction(tr("Top Bar"));
     action->setCheckable(true);
@@ -559,7 +579,7 @@ void PanelTopBar::initIslandFormAction()
     action = m_settingsIslandFormAction->menu()->addAction(tr("Islands"));
     action->setCheckable(true);
     group1->addAction(action);
-    action->setProperty("form", GeneralConfigDefine::IslandsForm::Island);
+    action->setProperty("form", GeneralConfigDefine::IslandsForm::Panel);
 
     action = m_settingsIslandFormAction->menu()->addAction(tr("Top Bar"));
     action->setCheckable(true);

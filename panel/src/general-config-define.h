@@ -45,7 +45,7 @@ public:
     };
     enum IslandsForm
     {
-        Island = 0,
+        Panel = 0,
         TopBar
     };
 

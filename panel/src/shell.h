@@ -51,7 +51,7 @@ public:
 Q_SIGNALS:
     void islandRemovedFromPanel(const QString &id);
     void islandRemovedFromTopBar(const QString &id);
-
+    void dragRemovingFromPanel(const QString &id, bool );
 
 private Q_SLOTS:
     void onTabletModeChanged(bool);

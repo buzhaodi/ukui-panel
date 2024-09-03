@@ -37,6 +37,8 @@ public:
     void setTopBarScreen(Screen* screen);
     void addIsland(const QString &id);
     void removeIsland(const QString &id);
+    void dragRemove(const QString &id);
+    void dragAdding(const QString &id, bool addWhenDrop);
 
 Q_SIGNALS:
     void islandRemoved(const QString &id);
@@ -80,6 +82,8 @@ private:
     QList<QMenu *> m_menus; //用于QMenu的统一销毁
     QAction* m_dataIslandFormAction{nullptr};
     QAction* m_settingsIslandFormAction{nullptr};
+    bool m_dragAdding = false;
+
 };
 }
 
