@@ -1,3 +1,15 @@
+ukui-panel (4.10.4.0-ok0) nile; urgency=medium
+
+  * Issue:IAN7UF 【wlcom】日期不更新
+  * 其他：
+    - feat(taskmamager)任务栏taskmanager插件增加设置打开
+      的应用图标显示状态的功能
+    - feat(panel)任务栏支持设置仅在主屏显示或在所有屏都显示
+    - feat(panel)任务栏增加相关配置,可实现配置托盘仅在主屏显示或在所有显示器都显示功能
+    - 更新翻译
+
+ -- iaom <zhangpengfei@kylinos.cn>  Tue, 03 Sep 2024 14:36:03 +0800
+
 ukui-panel (4.10.3.1-ok1) nile; urgency=medium
 
   * 更新翻译
