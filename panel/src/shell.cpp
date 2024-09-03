@@ -42,12 +42,14 @@ void Shell::start()
 
     Screen *primary = m_screenManager->primaryScreen();
     auto panel = new Panel(primary, "panel0");
+    connect(m_screenManager, &ScreensManager::primaryScreenChanged, panel, &Panel::primaryScreenChanged);
     m_panels.insert(primary, panel);
     //如果设置为在所有屏幕上显示任务栏再创建副屏的任务栏，否则不创建
     if(m_showPanelOnAllScreens) {
         for(Screen * screen : m_screenManager->screens()) {
             if(screen != primary) {
                 panel = new Panel(screen, QString("panel%1").arg(m_panels.size()));
+                connect(m_screenManager, &ScreensManager::primaryScreenChanged, panel, &Panel::primaryScreenChanged);
                 m_panels.insert(screen, panel);
             }
         }
@@ -62,6 +64,7 @@ void Shell::start()
         }
         if(!m_panels.contains(screen)) {
             panel = new Panel(screen, QString("panel%1").arg(m_panels.size()));
+            connect(m_screenManager, &ScreensManager::primaryScreenChanged, panel, &Panel::primaryScreenChanged);
             m_panels.insert(screen, panel);
         }
     });
@@ -154,6 +157,7 @@ bool Shell::event(QEvent* e)
             for(Screen * screen : m_screenManager->screens()) {
                 if(!m_panels.contains(screen)) {
                     auto panel = new Panel(screen, QString("panel%1").arg(m_panels.size()));
+                    connect(m_screenManager, &ScreensManager::primaryScreenChanged, panel, &Panel::primaryScreenChanged);
                     m_panels.insert(screen, panel);
                 }
             }

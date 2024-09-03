@@ -219,6 +219,22 @@ void PanelUkccPlugin::initUI()
     m_vLayout1->addWidget(m_showPanelOnAllScreensFrame);
     m_vLayout1->addWidget(setLine(m_frame1));
 
+    //show system tray on all panel
+    m_showSystemTrayOnAllPanelsFrame = new QFrame(m_frame1);
+    m_showSystemTrayOnAllPanelsFrame->setFixedHeight(56);
+    m_showSystemTrayOnAllPanelsLayout = new QHBoxLayout(m_showSystemTrayOnAllPanelsFrame);
+    m_showSystemTrayOnAllPanelsLayout->setContentsMargins(16, 0, 16, 0);
+    m_showSystemTrayOnAllPanelsLabel = new QLabel(m_showSystemTrayOnAllPanelsFrame);
+    m_showSystemTrayOnAllPanelsLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    m_showSystemTrayOnAllPanelsLabel->setText(tr("Show system tray area on all panels "));
+    m_showSystemTrayOnAllPanels = new kdk::KSwitchButton(m_showSystemTrayOnAllPanelsFrame);
+    m_showSystemTrayOnAllPanels->setFixedSize(48,24);
+    m_showSystemTrayOnAllPanels->setEnabled(false);
+    m_showSystemTrayOnAllPanelsLayout->addWidget(m_showSystemTrayOnAllPanelsLabel);
+    m_showSystemTrayOnAllPanelsLayout->addWidget(m_showSystemTrayOnAllPanels);
+    m_vLayout1->addWidget(m_showSystemTrayOnAllPanelsFrame);
+    m_vLayout1->addWidget(setLine(m_frame1));
+
     //taskmanager icons showed on
     m_iconsShowedOnFrame = new QFrame(m_frame1);
     m_iconsShowedOnFrame->setFixedHeight(56);
@@ -388,6 +404,11 @@ void PanelUkccPlugin::initData()
     }, Qt::UniqueConnection);
     m_showPanelOnAllScreens->setEnabled(true);
 
+    m_showSystemTrayOnAllPanels->setChecked(m_configReplica->showSystemTrayOnAllPanels());
+    connect(m_showSystemTrayOnAllPanels, &kdk::KSwitchButton::stateChanged, m_configReplica, &RemoteConfigReplica::setShowSystemTrayOnAllPanels);
+    connect(m_configReplica, &RemoteConfigReplica::showSystemTrayOnAllPanelsChanged, m_showSystemTrayOnAllPanels, &kdk::KSwitchButton::setChecked, Qt::UniqueConnection);
+    m_showSystemTrayOnAllPanels->setEnabled(true);
+
     m_showTaskView->setChecked(!m_configReplica->disabledWidgets().contains(QStringLiteral("org.ukui.panel.taskView")));
     connect(m_configReplica, &RemoteConfigReplica::disabledWidgetsChanged, m_showTaskView, [this] (const QStringList& list) {
         m_showTaskView->setChecked(!list.contains(QStringLiteral("org.ukui.panel.taskView")));
@@ -449,6 +470,9 @@ void PanelUkccPlugin::sourceStateChanged(QRemoteObjectReplica::State state, QRem
         m_showPanelOnAllScreens->disconnect(m_configReplica);
         m_showPanelOnAllScreens->disconnect(this);
         m_showPanelOnAllScreens->setEnabled(false);
+        m_showSystemTrayOnAllPanels->disconnect(m_configReplica);
+        m_showSystemTrayOnAllPanels->disconnect(this);
+        m_showSystemTrayOnAllPanels->setEnabled(false);
         for(const QString &id : m_systemTrayIconId) {
             auto button = m_frame3->findChild<SwitchButton *>(id, Qt::FindDirectChildrenOnly);
             if(button) {
