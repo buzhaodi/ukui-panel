@@ -207,6 +207,7 @@ void PanelUkccPlugin::initUI()
     m_panelLockLayout->addWidget(m_panelLockLabel);
     m_panelLockLayout->addWidget(m_panelLock);
     m_vLayout1->addWidget(m_panelLockFrame);
+    m_vLayout1->addWidget(setLine(m_frame1));
 
     //show panel on all screens
     m_showPanelOnAllScreensFrame = new QFrame(m_frame1);
