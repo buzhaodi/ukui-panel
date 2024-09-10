@@ -157,7 +157,7 @@ void Panel::initPanelConfig()
     connect(config, &UkuiQuick::Config::configChanged, this, [this, config] (const QString &key) {
         if (key == QStringLiteral("position")) {
             setPosition(UkuiQuick::Types::Pos(config->getValue(key).toInt()));
-        } else if (key == QStringLiteral("panelSize")) {
+        } else if (key == QStringLiteral("customPanelSize")) {
             auto panelSize = config->getValue(key).value<int>();
             setPanelSize(panelSize);
         } else if (key == QStringLiteral("panelSizePolicy")) {
@@ -200,6 +200,7 @@ void Panel::initConfig()
     defaultList.insert(QStringLiteral("panelSizePolicy"), GeneralConfigDefine::Small);
     defaultList.insert(QStringLiteral("lockPanel"), false);
     defaultList.insert(QStringLiteral("panelAutoHide"), false);
+    defaultList.insert(QStringLiteral("customPanelSize"), DEFAULT_PANEL_SIZE);
 
     QString version = config()->getValue(QStringLiteral("panelConfigVersion")).toString();
     auto viewConfig = mainView()->config();
@@ -224,8 +225,13 @@ void Panel::initConfig()
     // panelSize
     m_panelMaxSize = viewConfig->getValue(QStringLiteral("panelMaximumSize")).isNull()? 92 : viewConfig->getValue(QStringLiteral("panelMaximumSize")).toInt();
     m_panelMinSize = viewConfig->getValue(QStringLiteral("panelMinimumSize")).isNull()? 48 : viewConfig->getValue(QStringLiteral("panelMinimumSize")).toInt();
-    m_panelSize = viewConfig->getValue(QStringLiteral("panelSize")).isNull()? DEFAULT_PANEL_SIZE : viewConfig->getValue(QStringLiteral("panelSize")).toInt();
+
     int policy = viewConfig->getValue(QStringLiteral("panelSizePolicy")).isNull()? GeneralConfigDefine::Medium : viewConfig->getValue(QStringLiteral("panelSizePolicy")).toInt();
+    if(policy == GeneralConfigDefine::Custom) {
+        m_panelSize = viewConfig->getValue(QStringLiteral("customPanelSize")).isNull()? DEFAULT_PANEL_SIZE : viewConfig->getValue(QStringLiteral("customPanelSize")).toInt();
+    } else {
+        m_panelSize = viewConfig->getValue(QStringLiteral("panelSize")).isNull()? DEFAULT_PANEL_SIZE : viewConfig->getValue(QStringLiteral("panelSize")).toInt();
+    }
     setPanelPolicy(static_cast<GeneralConfigDefine::PanelSizePolicy>(policy));
 
     // container
@@ -309,7 +315,12 @@ void Panel::setPanelSize(int size)
 
     m_panelSize = size;
     updateGeometry();
-    mainView()->config()->setValue(QStringLiteral("panelSize"), m_panelSize);
+    if(m_sizePolicy == GeneralConfigDefine::Custom) {
+        mainView()->config()->setValue(QStringLiteral("customPanelSize"), m_panelSize);
+    } else {
+        mainView()->config()->setValue(QStringLiteral("panelSize"), m_panelSize);
+    }
+
     // 仅同步到gsetting
     QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
     // TODO: 修改任务栏尺寸m_panelSize为实际占用大小
@@ -474,6 +485,7 @@ void Panel::setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy)
                 break;
             case GeneralConfigDefine::Custom:
                 m_sizePolicy = GeneralConfigDefine::Custom;
+                setPanelSize(mainView()->config()->getValue(QStringLiteral("customPanelSize")).toInt());
                 break;
         }
 
