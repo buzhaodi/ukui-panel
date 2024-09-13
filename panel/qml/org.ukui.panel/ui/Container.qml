@@ -87,9 +87,7 @@ WidgetContainerItem {
             rightMargin: containerItem.WidgetContainer.margin.right
             bottomMargin: containerItem.WidgetContainer.margin.bottom
         }
-        borderColor: Theme.ButtonText
-        borderAlpha: 0.25
-        border.width: 1
+        border.width: 0
         radius: containerItem.WidgetContainer.radius
 
         MouseArea {
