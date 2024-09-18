@@ -23,7 +23,6 @@
 
 #include <QSortFilterProxyModel>
 #include <QStringList>
-#include <QPair>
 #include <QPersistentModelIndex>
 
 namespace UkuiQuick{
@@ -36,11 +35,15 @@ class WidgetSortModel : public QSortFilterProxyModel
 {
     Q_OBJECT
     Q_PROPERTY(QList<int> widgetOrder READ widgetOrder WRITE setWidgetOrder NOTIFY widgetOrderChanged)
+    Q_PROPERTY(int layoutIndex READ layoutIndex WRITE setLayoutIndex NOTIFY layoutIndexChanged)
 public:
     explicit WidgetSortModel(QObject *parent = nullptr);
 
     QList<int> widgetOrder() const;
     void setWidgetOrder(const QList<int> &order);
+
+    int layoutIndex() const;
+    void setLayoutIndex(int index);
 
     void setSourceModel(QAbstractItemModel *sourceModel) override;
 
@@ -50,9 +53,11 @@ protected:
 
 Q_SIGNALS:
     void widgetOrderChanged();
+    void layoutIndexChanged();
 
 private:
     QList<int> m_widgetOrder;
+    int m_layoutIndex = -1;
 };
 
 } // UkuiPanel
