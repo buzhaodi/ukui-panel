@@ -274,19 +274,62 @@ WidgetContainerItem {
                 bottomMargin: containerItem.WidgetContainer.padding.bottom
             }
 
-            rows: containerItem.isHorizontal ? 1 : repeater.count
-            columns: containerItem.isHorizontal ? repeater.count : 1
+            rows: containerItem.isHorizontal ? 1 : children.length
+            columns: containerItem.isHorizontal ? children.length : 1
             rowSpacing: 4
             columnSpacing: 4
 
-            Repeater {
-                id: repeater
-                model: Panel.WidgetSortModel {
-                    // TODO: use config
-                    widgetOrder: containerItem.WidgetContainer.config.widgetsOrder
-                    sourceModel: containerItem.widgetItemModel
+            /**
+             * panel左侧 / 上侧
+             * appView: 包括 org.ukui.menu.starter/org.ukui.panel.search/org.ukui.panel.separator/org.ukui.panel.taskManager/org.ukui.panel.taskView插件
+             * layoutIndex: 0
+             */
+            GridLayout {
+                id: appView
+                z: 5
+                Layout.alignment: containerItem.isHorizontal ? Qt.AlignLeft : Qt.AlignTop
+                rows: containerItem.isHorizontal ? 1 : appRepeater.count
+                columns: containerItem.isHorizontal ? appRepeater.count : 1
+                rowSpacing: 4
+                columnSpacing: 4
+                Repeater {
+                    id: appRepeater
+                    model: Panel.WidgetSortModel
+                    {
+                        // TODO: use config
+                        layoutIndex: 0
+                        widgetOrder: containerItem.WidgetContainer.config.widgetsOrder
+                        sourceModel: containerItem.widgetItemModel
+                    }
+                    delegate: widgetLoaderComponent
                 }
-                delegate: widgetLoaderComponent
+            }
+
+            /**
+             *  panel右侧 / 下侧
+             *  configView: 包括org.ukui.systemTray\org.ukui.panel.calendar\org.ukui.panel.showDesktop插件
+             *  layoutIndex: 1
+             */
+            GridLayout {
+                id: configView
+                z: 5
+                Layout.alignment: containerItem.isHorizontal ? Qt.AlignRight : Qt.AlignBottom
+                rows: containerItem.isHorizontal ? 1 : configRepeater.count
+                columns: containerItem.isHorizontal ? configRepeater.count : 1
+                rowSpacing: 4
+                columnSpacing: 4
+
+                Repeater {
+                    id: configRepeater
+                    model: Panel.WidgetSortModel
+                    {
+                        // TODO: use config
+                        layoutIndex: 1
+                        widgetOrder: containerItem.WidgetContainer.config.widgetsOrder
+                        sourceModel: containerItem.widgetItemModel
+                    }
+                    delegate: widgetLoaderComponent
+                }
             }
         }
 
