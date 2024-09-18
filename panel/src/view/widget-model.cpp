@@ -20,8 +20,10 @@
 
 #include "widget-model.h"
 
+#include <island.h>
 #include <widget.h>
 #include <widget-item.h>
+#include <config-loader.h>
 #include <widget-container-item.h>
 
 namespace UkuiPanel {
@@ -48,7 +50,13 @@ bool WidgetSortModel::lessThan(const QModelIndex &source_left, const QModelIndex
 
 bool WidgetSortModel::filterAcceptsRow(int source_row, const QModelIndex &source_parent) const
 {
-    return QSortFilterProxyModel::filterAcceptsRow(source_row, source_parent);
+    if (m_layoutIndex == -1) {
+        return QSortFilterProxyModel::filterAcceptsRow(source_row, source_parent);
+    }
+
+    QModelIndex sourceIndex = sourceModel()->index(source_row, 0, source_parent);
+    auto widget = sourceIndex.data(UkuiQuick::WidgetItemModel::WidgetItemRole).value<UkuiQuick::WidgetQuickItem *>()->widget();
+    return widget->config()->getValue("layoutIndex").toInt() == m_layoutIndex;
 }
 
 void WidgetSortModel::setSourceModel(QAbstractItemModel *sourceModel)
@@ -70,4 +78,16 @@ void WidgetSortModel::setWidgetOrder(const QList<int> &order)
     Q_EMIT widgetOrderChanged();
 }
 
+int WidgetSortModel::layoutIndex() const
+{
+    return m_layoutIndex;
+}
+
+void WidgetSortModel::setLayoutIndex(int index)
+{
+    m_layoutIndex = index;
+    invalidate();
+
+    Q_EMIT layoutIndexChanged();
+}
 } // UkuiPanel
