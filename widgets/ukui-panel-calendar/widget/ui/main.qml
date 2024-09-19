@@ -61,6 +61,13 @@ WidgetItem {
     }
 
     function updateText() {
+        //单行显示
+        if (isTopBar()) {
+            dateText.text = textInOneline();
+            return;
+        }
+
+        //多行显示
         let text = calendar.time;
 
         //time ap
@@ -101,6 +108,19 @@ WidgetItem {
         return dateText.contentWidth >= (root.width - 4);
     }
 
+    function textInOneline() {
+        let text = calendar.time + " " + calendar.week + " " + calendar.year + calendar.separator + calendar.month;
+        return text;
+    }
+
+    function isTopBar() {
+        if (isHorizontal && root.height <= 36) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     Grid {
         id: layout
         anchors.centerIn: parent
@@ -118,9 +138,9 @@ WidgetItem {
             borderColor: Theme.BrightText
             borderAlpha: mouseArea.containsPress? 0.1 : mouseArea.containsMouse? 0.05 : 0
             border.width: 0
-            radius: Theme.normalRadius
-            width: isHorizontal ? dateText.contentWidth + 8 : root.width
-            height: isHorizontal ? root.height : dateText.contentHeight + 4
+            radius: iconBackGround.radius
+            width: isHorizontal ? dateText.contentWidth + 8 : iconBackGround.width
+            height: isHorizontal ? iconBackGround.height : dateText.contentHeight + 4
 
             StyleText {
                 id: dateText
@@ -185,24 +205,25 @@ WidgetItem {
 
         StyleBackground {
             id: iconBackGround
+            property bool isInTopBar: isTopBar()
             useStyleTransparency: false
             paletteRole: Theme.BrightText
             alpha: iconMouseArea.containsPress? 0.1 : iconMouseArea.containsMouse? 0.05 : 0
             borderColor: Theme.BrightText
             borderAlpha: iconMouseArea.containsPress? 0.1 : iconMouseArea.containsMouse? 0.05 : 0
             border.width: 0
-            radius: Theme.normalRadius
+            radius: isInTopBar ? 0 : Theme.normalRadius
 
             // 任务栏内容区域默认高度是44
             property real iconZoom: isHorizontal ? (root.height / 44) * 8 : (root.width / 44) * 8
-            width: isHorizontal ? Math.ceil(iconZoom * 4) : Math.ceil(iconZoom * 5)
-            height: isHorizontal ? Math.ceil(iconZoom * 5) : Math.ceil(iconZoom * 4)
+            width: isInTopBar ? root.height : (isHorizontal ? Math.ceil(iconZoom * 4) : Math.ceil(iconZoom * 5))
+            height: isInTopBar ? root.height : (isHorizontal ? Math.ceil(iconZoom * 5) : Math.ceil(iconZoom * 4))
 
             Icon {
                 id: icon
                 anchors.centerIn: parent
                 property bool isClearRedpoint: calendar.unreadMsgCount <= 0
-                width: Math.ceil(parent.iconZoom * 2)
+                width: parent.isInTopBar ? parent.width - 8 : Math.ceil(parent.iconZoom * 2)
                 height: width
                 source: isClearRedpoint ? "ukui-tool-symbolic" : "ukui-tool-box-null-symbolic"
                 mode: Icon.AutoHighlight
