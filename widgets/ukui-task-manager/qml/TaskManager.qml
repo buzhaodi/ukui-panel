@@ -106,14 +106,13 @@ DropArea {
             property var singleWinId: []
             property bool iconNeedsUpdate: true
 
-            width: taskItemView.isHorizontal ? taskItemLoader.width : taskItemView.width
-            height: taskItemView.isHorizontal ? taskItemView.height : taskItemLoader.height
+            width: taskItemView.isHorizontal ? taskItemLoader.width : taskItemView.taskItemSize
+            height: taskItemView.isHorizontal ? taskItemView.taskItemSize : taskItemLoader.height
             visible: DelegateModel.inItems || !isDragStatus
 
             onIconChanged: {
                 iconNeedsUpdate = true;
             }
-
             function generateDragImage() {
                 let icon = taskIconComponent.createObject(this, {width: taskItemView.taskItemSize, height: taskItemView.taskItemSize, source: model.Icon});
                 if (icon !== null) {
@@ -410,18 +409,14 @@ DropArea {
 
     ListView {
         id: taskItemView
-        anchors.fill: parent
-        // contentWidth: childrenRect.width
-        // width: childrenRect.width
-        // height: parent.height
-
+        // view的宽高 在main的view.width  view.height中定义
         property bool windowVisible: false
         property bool isMergeStatus: {
             var status = Widget.globalConfig.mergeIcons;
             return (status === undefined) || (status === 0) ;
         }
         property bool isHorizontal: orientation === ListView.Horizontal
-        property real taskItemSize: isHorizontal ? taskItemView.height : taskItemView.width
+        property real taskItemSize: isHorizontal ? taskItemListRoot.parent.height : taskItemListRoot.parent.width
         clip: true
         interactive: false
 

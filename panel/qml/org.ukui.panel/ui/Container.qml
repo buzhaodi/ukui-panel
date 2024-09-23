@@ -41,6 +41,7 @@ WidgetContainerItem {
     property int calendarLength: 0
     property int showDesktopLength: 0
     property int systemTrayLength: trayAreaMaxLength - calendarLength - showDesktopLength
+    property int layoutSpacing: 4
 
     onParentChanged: {
         anchors.fill = parent
@@ -278,8 +279,22 @@ WidgetContainerItem {
 
             rows: containerItem.isHorizontal ? 1 : children.length
             columns: containerItem.isHorizontal ? children.length : 1
-            rowSpacing: 4
-            columnSpacing: 4
+            rowSpacing: layoutSpacing
+            columnSpacing: layoutSpacing
+
+            property var otherPluginsLength: {"": 0}
+            property int otherPluginsTotalLength: 0
+
+            function computePluginsLength() {
+                otherPluginsTotalLength = 0;
+                for (var key in mainLayout.otherPluginsLength) {
+                    var length = mainLayout.otherPluginsLength[key];
+                    if (typeof length === 'number') {
+                        otherPluginsTotalLength += length;
+                    }
+                }
+                otherPluginsTotalLength += layoutSpacing * (appRepeater.count + configRepeater.count)
+            }
 
             /**
              * panel左侧 / 上侧
@@ -289,11 +304,16 @@ WidgetContainerItem {
             GridLayout {
                 id: appView
                 z: 5
+                Layout.fillWidth: !containerItem.isHorizontal
+                Layout.fillHeight: containerItem.isHorizontal
+                Layout.maximumWidth: containerItem.isHorizontal ? (mainLayout.width - configView.width - layoutSpacing) : mainLayout.width
+                Layout.maximumHeight: containerItem.isHorizontal ? mainLayout.height : (mainLayout.height - configView.height - layoutSpacing)
+
                 Layout.alignment: containerItem.isHorizontal ? Qt.AlignLeft : Qt.AlignTop
                 rows: containerItem.isHorizontal ? 1 : appRepeater.count
                 columns: containerItem.isHorizontal ? appRepeater.count : 1
-                rowSpacing: 4
-                columnSpacing: 4
+                rowSpacing: layoutSpacing
+                columnSpacing: layoutSpacing
                 Repeater {
                     id: appRepeater
                     model: Panel.WidgetSortModel
@@ -315,11 +335,16 @@ WidgetContainerItem {
             GridLayout {
                 id: configView
                 z: 5
+                Layout.fillWidth: !containerItem.isHorizontal
+                Layout.fillHeight: containerItem.isHorizontal
+                Layout.maximumWidth: containerItem.isHorizontal ? trayAreaMaxLength : mainLayout.width
+                Layout.maximumHeight: containerItem.isHorizontal ? mainLayout.height : trayAreaMaxLength
+
                 Layout.alignment: containerItem.isHorizontal ? Qt.AlignRight : Qt.AlignBottom
                 rows: containerItem.isHorizontal ? 1 : configRepeater.count
                 columns: containerItem.isHorizontal ? configRepeater.count : 1
-                rowSpacing: 4
-                columnSpacing: 4
+                rowSpacing: layoutSpacing
+                columnSpacing: layoutSpacing
 
                 Repeater {
                     id: configRepeater
@@ -347,26 +372,35 @@ WidgetContainerItem {
                 property string itemId: widgetItem.Widget.id
                 property int trayMaxLength: containerItem.systemTrayLength
 
-                function computeFillWidth(w) {
-                    return w < 0 ? mainLayout.width : itemId === "org.ukui.systemTray" ? Math.min(w, mainLayout.width, containerItem.systemTrayLength) : Math.min(w, mainLayout.width);
-                }
-
-                function computeFillHeight(h) {
-                    return h < 0 ? mainLayout.height : itemId === "org.ukui.systemTray" ? Math.min(h, mainLayout.height, containerItem.systemTrayLength) : Math.min(h, mainLayout.height);
-                }
-
                 Layout.fillWidth: widgetItem && widgetItem.Layout.fillWidth
                 Layout.fillHeight: widgetItem && widgetItem.Layout.fillHeight
 
-                Layout.minimumWidth: widgetItem ? computeFillWidth(widgetItem.Layout.minimumWidth) : mainLayout.width
-                Layout.minimumHeight: widgetItem ? computeFillHeight(widgetItem.Layout.minimumHeight) : mainLayout.height
+                Layout.minimumWidth: widgetItem.Layout.minimumWidth
+                Layout.minimumHeight: widgetItem.Layout.minimumHeight
+                Layout.preferredWidth: widgetItem.Layout.preferredWidth
+                Layout.preferredHeight: widgetItem.Layout.preferredHeight
+                Layout.maximumWidth: (itemId === "org.ukui.panel.taskManager" && isHorizontal) ? (mainLayout.width - mainLayout.otherPluginsTotalLength)
+                                                                               : widgetItem.Layout.maximumWidth
+                Layout.maximumHeight: (itemId === "org.ukui.panel.taskManager" && !isHorizontal) ? (mainLayout.height - mainLayout.otherPluginsTotalLength)
+                                                                               : widgetItem.Layout.maximumHeight
 
-                Layout.maximumWidth: widgetItem ? computeFillWidth(widgetItem.Layout.maximumWidth) : mainLayout.width
-                Layout.maximumHeight: widgetItem ? computeFillHeight(widgetItem.Layout.maximumHeight) : mainLayout.height
+                onWidthChanged: {
+                    if (isHorizontal) {
+                        if (itemId !== "org.ukui.panel.taskManager") {
+                            mainLayout.otherPluginsLength[widgetItem.Widget.instanceId] = width;
+                        }
+                        mainLayout.computePluginsLength();
+                    }
+                }
 
-                Layout.preferredWidth: widgetItem ? computeFillWidth(widgetItem.Layout.preferredWidth) : mainLayout.width
-                Layout.preferredHeight: widgetItem ? computeFillHeight(widgetItem.Layout.preferredHeight) : mainLayout.height
-
+                onHeightChanged: {
+                    if (!isHorizontal) {
+                        if (itemId !== "org.ukui.panel.taskManager") {
+                            mainLayout.otherPluginsLength[widgetItem.Widget.instanceId] = height;
+                        }
+                        mainLayout.computePluginsLength();
+                    }
+                }
                 onWidgetItemChanged: {
                     if (widgetItem) {
                         widgetItem.parent = widgetParent
