@@ -28,8 +28,26 @@ import org.ukui.panel.taskManager 1.0 as UkuiTaskManager
 
 WidgetItem {
     Layout.objectName: "layout"
-    Layout.fillHeight: true
-    Layout.fillWidth: true
+
+    property bool isHorizontal: Widget.orientation === Types.Horizontal
+    property int maxLength: {
+        if (isHorizontal) {
+            return parent.Layout.maximumWidth ? parent.Layout.maximumWidth : parent.width;
+        } else {
+            return parent.Layout.maximumHeight ? parent.Layout.maximumHeight : parent.height;
+        }
+    }
+    property bool isIntervactive: {
+        if (isHorizontal) {
+            return taskManagerView.view.contentWidth > taskManagerView.view.width
+        } else {
+            return taskManagerView.view.contentHeight > taskManagerView.view.height
+        }
+    }
+    Layout.fillWidth: !isHorizontal
+    Layout.fillHeight: isHorizontal
+    Layout.preferredWidth: isHorizontal ? childrenRect.width : width
+    Layout.preferredHeight: isHorizontal ? height : childrenRect.height
 
     onWidgetWindowChanged: {
         if (widgetWindow) {
@@ -43,7 +61,8 @@ WidgetItem {
 
     GridLayout {
         id: gridLayout
-        anchors.fill: parent
+        width: isHorizontal ? (isIntervactive ? maxLength : taskManagerView.width) : parent.width
+        height: isHorizontal ? parent.height : (isIntervactive ? maxLength : taskManagerView.height)
         columnSpacing: 5
         rowSpacing: 5
         columns: taskManagerView.view.isHorizontal ? 2 : 1
@@ -52,15 +71,10 @@ WidgetItem {
         // taskManager
         MouseArea {
             id: wheelArea
-            Layout.fillHeight: true
-            Layout.fillWidth: true
-            enabled: {
-                if (taskManagerView.view.isHorizontal) {
-                    taskManagerView.view.contentWidth > taskManagerView.view.width
-                } else {
-                    taskManagerView.view.contentHeight > taskManagerView.view.height
-                }
-            }
+            Layout.preferredWidth: isHorizontal ? taskManagerView.width : parent.width
+            Layout.preferredHeight: isHorizontal ? parent.height : taskManagerView.height
+
+            enabled: isIntervactive
             onWheel: (wheel) => {
                 if (taskManagerView.view.isHorizontal) {
                     taskManagerView.view.flick(wheel.angleDelta.y * 5, 0)
@@ -71,7 +85,12 @@ WidgetItem {
 
             UkuiTaskManager.TaskManagerView {
                 id: taskManagerView
-                anchors.fill: parent
+                width: isHorizontal ? childrenRect.width : parent.width
+                height: isHorizontal ? parent.height : childrenRect.height
+                view.width: maxLength < view.contentItem.childrenRect.width ? (maxLength - buttonBase.width - gridLayout.columnSpacing)
+                                                                            : view.contentItem.childrenRect.width
+                view.height: maxLength < view.contentItem.childrenRect.height ? (maxLength - buttonBase.height - gridLayout.rowSpacing)
+                                                                            : view.contentItem.childrenRect.height
             }
         }
 
@@ -82,18 +101,12 @@ WidgetItem {
             Layout.preferredWidth: taskManagerView.view.isHorizontal ? 80 : 40 // TODO
             Layout.alignment: taskManagerView.view.isHorizontal ? Qt.AlignVCenter : Qt.AlignHCenter
             Layout.margins: 2
+            visible: isIntervactive
 
             paletteRole: Theme.Text
             useStyleTransparency: false
             alpha: 0.1
             radius: 12
-            visible: {
-                if (taskManagerView.view.isHorizontal) {
-                    taskManagerView.view.contentWidth > taskManagerView.view.width
-                } else {
-                    taskManagerView.view.contentHeight > taskManagerView.view.height
-                }
-            }
 
             RowLayout {
                 spacing: 0
