@@ -115,7 +115,9 @@ WidgetContainerItem {
                 Layout.minimumHeight: backGround.height;
                 Layout.maximumHeight: backGround.height;
                 Layout.minimumWidth : widgetItem.WidgetContainer.config.minimumWidth * ratio
-                Layout.maximumWidth : widgetItem.WidgetContainer.config.maximumWidth * ratio
+                Layout.maximumWidth : (widgetItem.WidgetContainer.config.type === "app") ?
+                                    (containerItem.width - mainLayout.settingsIslandWidth - mainLayout.dataIslandWidth - mainLayout.columnSpacing*repeater.count)
+                                    : widgetItem.WidgetContainer.config.maximumWidth * ratio
 
                 Layout.preferredHeight: mainLayout.height
                 Layout.preferredWidth: {
@@ -143,7 +145,7 @@ WidgetContainerItem {
                         if(type === "app") {
                             mainLayout.appIslandWidth = Qt.binding(function ()
                                 {
-                                    return backGround.width - mainLayout.dataIslandWidth - mainLayout.settingsIslandWidth;
+                                    return widgetItem.Layout.preferredWidth;
                                 })
                         }
                     }
@@ -152,9 +154,7 @@ WidgetContainerItem {
                     blurRegionHelper.addItem(widgetParent, Theme.windowRadius * ratio);
                     widgetParent.onRatioChanged.connect(function () {blurRegionHelper.addItem(widgetParent, Theme.windowRadius * ratio);})
                 }
-
             }
-
         }
     }
 }

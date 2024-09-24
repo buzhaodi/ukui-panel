@@ -33,6 +33,9 @@ WidgetContainerItem {
     property bool isHorizontal: orientation === Types.Horizontal
     property bool fillWidth: false
     property double ratio: parent.ratio
+    Layout.preferredWidth: backGround.width
+    Layout.maximumWidth: parent.Layout.maximumWidth
+
     Component.onCompleted: {
         fillWidth = Qt.binding(function (){
             for (var i = 0; i < repeater.count; i++) {
@@ -44,15 +47,12 @@ WidgetContainerItem {
         });
     }
 
-    onParentChanged: {
-        // anchors.fill = parent
-    }
     StyleBackground {
         id: backGround
         property double ratio: containerItem.ratio
         Binding on width {
             value: {
-                if(containerItem.fillWidth) {
+                if (containerItem.fillWidth) {
                     return containerItem.width
                 } else {
                     return mainLayout.childrenRect.width + mainLayout.anchors.leftMargin + mainLayout.anchors.rightMargin
@@ -80,7 +80,19 @@ WidgetContainerItem {
             columns: containerItem.isHorizontal ? repeater.count : 1
             rowSpacing: 4 * backGround.ratio
             columnSpacing: 4 * backGround.ratio
+            property var otherPluginsWidth: {"": 0}
 
+            function otherPluginsTotalWidth() {
+                let sum = 0;
+
+                for (var key in mainLayout.otherPluginsWidth) {
+                    var width = mainLayout.otherPluginsWidth[key];
+                    if (typeof width === 'number') {
+                        sum += width;
+                    }
+                }
+                return sum;
+            }
             Repeater {
                 id: repeater
                 model: Panel.WidgetSortModel {
@@ -101,19 +113,28 @@ WidgetContainerItem {
 
                 property int index: model.index
                 property Item widgetItem: model.widgetItem
-
+                property string itemId: widgetItem.Widget.id
                 Layout.fillWidth: widgetItem.Layout.fillWidth
                 Layout.fillHeight: widgetItem.Layout.fillHeight
 
                 Layout.minimumWidth: widgetItem.Layout.minimumWidth
                 Layout.minimumHeight: widgetItem.Layout.minimumHeight
 
-                Layout.maximumWidth: widgetItem.Layout.maximumWidth
+                Layout.maximumWidth: (itemId === "org.ukui.panel.taskManager") ?
+                                     (containerItem.Layout.maximumWidth - mainLayout.otherPluginsTotalWidth()
+                                     - mainLayout.rowSpacing*repeater.count - mainLayout.anchors.leftMargin - mainLayout.anchors.rightMargin)
+                                     : widgetItem.Layout.maximumWidth
+
                 Layout.maximumHeight: widgetItem.Layout.maximumHeight
 
                 Layout.preferredWidth: widgetItem.Layout.preferredWidth
                 Layout.preferredHeight: widgetItem.Layout.preferredHeight
 
+                onWidthChanged: {
+                    if (itemId !== "org.ukui.panel.taskManager") {
+                        mainLayout.otherPluginsWidth[widgetItem.Widget.instanceId] = width;
+                    }
+                }
                 onWidgetItemChanged: {
                     if (widgetItem) {
                         widgetItem.parent = widgetParent
