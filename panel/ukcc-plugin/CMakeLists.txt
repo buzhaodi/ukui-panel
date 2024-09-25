@@ -29,9 +29,14 @@ set(UKCC_PLUGIN_SRC
         panel-ukcc-plugin.h
         ../src/general-config-define.h
 )
+
+# qrc文件
+set(QRC_FILES resource/res.qrc)
+
 qt5_generate_repc(UKCC_PLUGIN_SRC ../src/remote-config.rep REPLICA)
 add_library(panel-ukcc-plugin MODULE
         ${UKCC_PLUGIN_SRC}
+        ${QRC_FILES}
         ${UKCC_PLUGIN_QM_FILES}
 )
 set(TRANSLATIONS_INSTALL_PATH /usr/share/ukui-panel/panel-ukcc-plugin/translations/)
@@ -55,3 +60,4 @@ install(TARGETS panel-ukcc-plugin
 install(FILES
         ${UKCC_PLUGIN_QM_FILES}
         DESTINATION ${TRANSLATIONS_INSTALL_PATH})
+
