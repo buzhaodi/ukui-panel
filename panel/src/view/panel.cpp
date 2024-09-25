@@ -64,6 +64,7 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
     loadWidgetsConfig();
     loadActions();
 
+    loadMainViewItem();
     // 加载任务栏设置
     initPanelConfig();
 
@@ -101,7 +102,7 @@ void Panel::initIsland()
     UkuiQuick::WidgetContainer::widgetLoader().addWidgetSearchPath(QStringLiteral(":/ukui-panel"));
 
     // TODO: 配置错误检查
-    if (!loadMainView(defaultViewId)) {
+    if (!loadMainViewWithoutItem(defaultViewId)) {
         // 全部使用默认配置
         auto metadata = UkuiQuick::WidgetMetadata(QStringLiteral(":/ukui-panel/org.ukui.panel"));
         auto cont = new UkuiQuick::WidgetContainer(metadata, this);
