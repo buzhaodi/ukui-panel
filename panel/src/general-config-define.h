@@ -59,11 +59,17 @@ public:
         PanelWhereWindowIsOpen
     };
 
+    enum PanelType {
+        Version4,
+        Version5
+    };
+
     Q_ENUM(MergeIcons)
     Q_ENUM(PanelLocation)
     Q_ENUM(PanelSizePolicy)
     Q_ENUM(IslandsForm)
     Q_ENUM(TaskBarIconsShowedOn)
+    Q_ENUM(PanelType)
 
 };
 #endif //UKUI_PANEL_GENERALCONFIGDEFINE_H

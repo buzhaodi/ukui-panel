@@ -115,6 +115,18 @@
         <source>Panel where window is open</source>
         <translation>仅显示在打开了窗口的任务栏</translation>
     </message>
+    <message>
+        <source>Panel Appearance</source>
+        <translation>任务栏外观</translation>
+    </message>
+    <message>
+        <source>classic</source>
+        <translation>经典</translation>
+    </message>
+    <message>
+        <source>threeIsland</source>
+        <translation>三岛</translation>
+    </message>
 </context>
 <context>
     <name>SwitchButton</name>
