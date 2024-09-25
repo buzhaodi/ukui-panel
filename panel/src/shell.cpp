@@ -55,6 +55,13 @@ Shell::Shell(QObject *parent) : QObject(parent)
     } else {
         m_currentVersion = static_cast<PanelType>(m_config->getValue(QStringLiteral("currentPanelVersion")).toInt());
     }
+    connect(m_config, &UkuiQuick::Config::configChanged, this, [&](QString key){
+        if(key == "currentPanelVersion") {
+            if(m_currentVersion != static_cast<PanelType>(m_config->getValue(QStringLiteral("currentPanelVersion")).toInt())) {
+                switchTo(static_cast<PanelType>(m_config->getValue(QStringLiteral("currentPanelVersion")).toInt()));
+            }
+        }
+    });
 }
 
 void Shell::start()
@@ -112,6 +119,9 @@ void Shell::onTabletModeChanged(bool isTabletMode)
 
 void Shell::switchTo(Shell::PanelType type)
 {
+    if(type == m_currentVersion) {
+        return;
+    }
     if(m_started) {
         qDeleteAll(m_panelsVersion4);
         m_panelsVersion4.clear();

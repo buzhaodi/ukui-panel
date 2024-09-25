@@ -24,6 +24,7 @@
 #include <QApplication>
 #include "general-config-define.h"
 #include "switch-button.h"
+#include <QButtonGroup>
 
 PanelUkccPlugin::PanelUkccPlugin(QObject *parent): QObject(parent)
 {
@@ -108,6 +109,79 @@ void PanelUkccPlugin::initUI()
     m_vLayout1 = new QVBoxLayout(m_frame1);
     m_vLayout1->setContentsMargins(0, 0, 0, 0);
     m_vLayout1->setSpacing(0);
+
+    //panel mode
+    m_panelTypeFrame = new QFrame(m_frame1);
+    m_panelTypeFrame->setFixedHeight(147);
+    m_panelTypeLayout = new QHBoxLayout(m_panelTypeFrame);
+    m_panelTypeLayout->setContentsMargins(16, 0, 16, 0);
+    m_panelTypeLabel = new QLabel(m_panelTypeFrame);
+    m_panelTypeLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    m_panelTypeLabel->setText(tr("Panel Appearance"));
+    m_panelTypeGroup = new QButtonGroup(m_panelTypeFrame);
+
+    m_classicType = new QPushButton(m_panelTypeFrame);
+    m_threeIslandType = new QPushButton(m_panelTypeFrame);
+    m_classicType->setIconSize(QSize(140,90));
+    m_classicType->setFixedSize(QSize(142,92));
+    m_classicType->setCheckable(true);
+    m_threeIslandType->setCheckable(true);
+    m_threeIslandType->setIconSize(QSize(140,90));
+    m_threeIslandType->setFixedSize(QSize(142,92));
+    m_classicType->setIcon(QIcon(":/classic.png"));
+    m_threeIslandType->setIcon(QIcon(":/island.png"));
+    m_panelTypeGroup->addButton(m_classicType, 0);
+    m_panelTypeGroup->addButton(m_threeIslandType, 1);
+    m_panelTypeGroup->setExclusive(true);
+    m_classicType->setStyleSheet("QPushButton{background: palette(window);"
+                                 "border-color: palette(highlight);"
+                                 "border-width: 0px;border-style: solid;border-radius: 6px}"
+                                 "QPushButton:hover{background: palette(window);"
+                                 "border-color: palette(highlight);"
+                                 "border-width: 1px;border-style: solid;border-radius: 6px}"
+                                 "QPushButton:checked{background: palette(window);"
+                                 "border-color: palette(highlight);"
+                                 "border-width: 2px;border-style: solid;border-radius: 6px}");
+    m_threeIslandType->setStyleSheet("QPushButton{background: palette(window);"
+                                 "border-color: palette(highlight);"
+                                 "border-width: 0px;border-style: solid;border-radius: 6px}"
+                                 "QPushButton:hover{background: palette(window);"
+                                 "border-color: palette(highlight);"
+                                 "border-width: 1px;border-style: solid;border-radius: 6px}"
+                                 "QPushButton:checked{background: palette(window);"
+                                 "border-color: palette(highlight);"
+                                 "border-width: 2px;border-style: solid;border-radius: 6px}");
+    m_classicTypeLabel = new QLabel(m_panelTypeFrame);
+    m_classicTypeLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    m_classicTypeLabel->setText(tr("classic"));
+    m_classicTypeLabel->setMaximumWidth(140);
+    m_classicTypeLabel->setAlignment(Qt::AlignCenter);
+    m_threeIslandTypeLabel = new QLabel(m_panelTypeFrame);
+    m_threeIslandTypeLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    m_threeIslandTypeLabel->setText(tr("threeIsland"));
+    m_threeIslandTypeLabel->setMaximumWidth(140);
+    m_threeIslandTypeLabel->setAlignment(Qt::AlignCenter);
+
+    m_classicTypeLayout = new QVBoxLayout(m_panelTypeFrame);
+    m_classicTypeLayout->setContentsMargins(0, 16, 0, 16);
+    m_classicTypeLayout->addWidget(m_classicType);
+    m_classicTypeLayout->addWidget(m_classicTypeLabel);
+
+    m_threeIslandTypeLayout = new QVBoxLayout(m_panelTypeFrame);
+    m_threeIslandTypeLayout->setContentsMargins(0, 16, 0, 16);
+    m_threeIslandTypeLayout->addWidget(m_threeIslandType);
+    m_threeIslandTypeLayout->addWidget(m_threeIslandTypeLabel);
+
+    m_panelTypeButtonLayout = new QHBoxLayout(m_panelTypeFrame);
+    m_panelTypeButtonLayout->setContentsMargins(0, 0, 0, 0);
+    m_panelTypeButtonLayout->addLayout(m_classicTypeLayout);
+    m_panelTypeButtonLayout->addLayout(m_threeIslandTypeLayout);
+
+    m_panelTypeLayout->addWidget(m_panelTypeLabel);
+    m_panelTypeLayout->addLayout(m_panelTypeButtonLayout);
+
+    m_vLayout1->addWidget(m_panelTypeFrame);
+    m_vLayout1->addWidget(setLine(m_frame1));
 
     //merge icons
     m_mergeIconsFrame = new QFrame(m_frame1);
@@ -325,6 +399,30 @@ QFrame *PanelUkccPlugin::setLine(QFrame *parent)
 
 void PanelUkccPlugin::initData()
 {
+    if(m_configReplica->panelType() == GeneralConfigDefine::PanelType::Version4) {
+        m_classicType->setChecked(true);
+    } else if(m_configReplica->panelType() == GeneralConfigDefine::PanelType::Version5) {
+        m_threeIslandType->setChecked(true);
+    }
+    connect(m_configReplica, &RemoteConfigReplica::panelTypeChanged, this, [&](GeneralConfigDefine::PanelType panelType) {
+        if(panelType == GeneralConfigDefine::PanelType::Version4) {
+            m_classicType->setChecked(true);
+        } else if(panelType == GeneralConfigDefine::PanelType::Version5) {
+            m_threeIslandType->setChecked(true);
+        }
+    }, Qt::UniqueConnection);
+    connect(m_classicType, &QPushButton::clicked, this, [&] {
+        if(m_configReplica->panelType() != GeneralConfigDefine::PanelType::Version4) {
+            m_configReplica->setPanelType(GeneralConfigDefine::PanelType::Version4);
+        }
+    }, Qt::UniqueConnection);
+    connect(m_threeIslandType, &QPushButton::clicked, this, [&] {
+        if(m_configReplica->panelType() != GeneralConfigDefine::PanelType::Version5) {
+            m_configReplica->setPanelType(GeneralConfigDefine::PanelType::Version5);
+        }
+        m_configReplica->setPanelType(GeneralConfigDefine::PanelType::Version5);
+    }, Qt::UniqueConnection);
+
     m_mergeIcons->setCurrentIndex(m_configReplica->mergeIcons());
     connect(m_mergeIcons, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [&](int index){
         m_configReplica->setMergeIcons(static_cast<GeneralConfigDefine::MergeIcons>(index));
