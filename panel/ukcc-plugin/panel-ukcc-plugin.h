@@ -68,6 +68,20 @@ private:
     TitleLabel *m_titleLabel1 = nullptr;
     QFrame *m_frame1 = nullptr;
     QVBoxLayout *m_vLayout1 = nullptr;
+
+    //panelmode
+    QFrame *m_panelTypeFrame = nullptr;
+    QHBoxLayout *m_panelTypeLayout = nullptr;
+    QLabel *m_panelTypeLabel = nullptr;
+    QButtonGroup *m_panelTypeGroup = nullptr;
+    QPushButton *m_classicType = nullptr;
+    QPushButton *m_threeIslandType = nullptr;
+    QLabel* m_classicTypeLabel = nullptr;
+    QLabel* m_threeIslandTypeLabel = nullptr;
+    QHBoxLayout *m_panelTypeButtonLayout = nullptr;
+    QVBoxLayout *m_classicTypeLayout = nullptr;
+    QVBoxLayout *m_threeIslandTypeLayout = nullptr;
+
     //merge icons
     QFrame *m_mergeIconsFrame = nullptr;
     QHBoxLayout *m_mergeIconsLayout = nullptr;
