@@ -124,6 +124,14 @@
         <source>Show system tray area on all panels </source>
         <translation>在所有任务栏上显示托盘操作区域</translation>
     </message>
+    <message>
+        <source>Virtual Keyboard</source>
+        <translation>虚拟键盘</translation>
+    </message>
+    <message>
+        <source>VPN</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SwitchButton</name>
