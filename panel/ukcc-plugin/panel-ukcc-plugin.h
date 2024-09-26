@@ -138,7 +138,9 @@ private:
             "ukui-power-manager-tray",
             "ukui-volume-control-applet-qt",
             "kylin-nm",
-            "ukui-bluetooth"
+            "ukui-bluetooth",
+            "kylin-virtual-keyboard",
+            "kylin-vpn"
     };
     QMap<QString, QString> m_systemTrayIconIdName;
 };
