@@ -326,11 +326,13 @@ void PanelUkccPlugin::initUI()
     m_vLayout3->setContentsMargins(0, 0, 0, 0);
     m_vLayout3->setSpacing(0);
 
-   m_systemTrayIconIdName = {
+    m_systemTrayIconIdName = {
         {"ukui-power-manager-tray",tr("Power")},
         {"ukui-volume-control-applet-qt", tr("Volume")},
         {"kylin-nm", tr("Network")},
-        {"ukui-bluetooth", tr("Bluetooth")}
+        {"ukui-bluetooth", tr("Bluetooth")},
+        {"kylin-virtual-keyboard", tr("Virtual Keyboard")},
+        {"kylin-vpn", tr("VPN")}
     };
 
     for(const QString &id : m_systemTrayIconId) {
