@@ -5,22 +5,22 @@
     <name>TaskManager::TaskManagerItem</name>
     <message>
         <source>Remove launcher from panel</source>
-        <translation>كۇشىنەن قالدىرۋتۇراقتى</translation>
+        <translation>قوزعوتقۇچتۇ  تاختىدىن چىعارۇۇ</translation>
     </message>
     <message>
         <source>Add launcher to panel</source>
-        <translation>تۇراقتى</translation>
+        <translation>تاختىغا قوزعوتقۇچ  قوشۇۇ</translation>
     </message>
     <message>
         <source>Exit</source>
-        <translation>جانىش ، قايتىش</translation>
+        <translation>سىندىرۇۇ  ووزۇ</translation>
     </message>
 </context>
 <context>
     <name>TaskManager::UkuiTaskManager</name>
     <message>
         <source>Close</source>
-        <translation>بەكىتىش</translation>
+        <translation>جابۇۇ</translation>
     </message>
     <message>
         <source>Restore</source>
@@ -28,7 +28,7 @@
     </message>
     <message>
         <source>Maximize</source>
-        <translation>چوڭويتۇش</translation>
+        <translation>ەڭ چوڭ چەككە</translation>
     </message>
     <message>
         <source>Minimize</source>
@@ -36,11 +36,11 @@
     </message>
     <message>
         <source>Keep above</source>
-        <translation>توبەسىنە كوتەرۋ</translation>
+        <translation>جوعۇرۇدا ساقتوو</translation>
     </message>
     <message>
         <source>Unset keep above</source>
-        <translation>كۇشىنەن قالدىرۋتوبەسىنە كوتەرۋ</translation>
+        <translation>Unset نى جوعۇرۇدا ساقتوو</translation>
     </message>
 </context>
 </TS>
