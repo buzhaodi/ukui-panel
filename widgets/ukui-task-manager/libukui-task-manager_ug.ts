@@ -9,7 +9,7 @@
     </message>
     <message>
         <source>Add launcher to panel</source>
-        <translation>تاختىغا قوزغىتقۇچ قوشۇش</translation>
+        <translation>تاختىغا قوزغاتقۇچ قوشۇش</translation>
     </message>
     <message>
         <source>Exit</source>
@@ -20,7 +20,7 @@
     <name>TaskManager::UkuiTaskManager</name>
     <message>
         <source>Close</source>
-        <translation>ئىتىش</translation>
+        <translation>ئېتىش</translation>
     </message>
     <message>
         <source>Restore</source>
