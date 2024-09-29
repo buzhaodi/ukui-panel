@@ -1,3 +1,9 @@
+ukui-panel (4.10.4.3-ok0.1) nile; urgency=medium
+
+  * 更新0920维哈克翻译
+
+ -- Kevin Duan <Kduankaiwen@kylinos.cn>  Fri, 13 Sep 2024 17:36:27 +0800
+
 ukui-panel (4.10.4.3-ok0) nile; urgency=medium
 
   * Issue:IA4HUS 【次要】【任务栏】手指拖拽修改过任务栏大小，选择小寸尺后在选择自定义，任务栏尺寸未恢复到最后一次拖拽的大小
