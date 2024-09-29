@@ -1,0 +1,246 @@
+From: KevinDuan <duankaiwen@kylinos.cn>
+Date: Sun, 29 Sep 2024 03:46:33 +0000
+Subject: Translated using Weblate (Kyrgyz)
+
+Currently translated at 93.7% (15 of 16 strings)
+
+Translation: openkylin-nile-new/ukui-panel
+Translate-URL: http://weblate.openkylin.top/projects/openkylin-nile-new/ukui-panel/ky/
+---
+ panel/translations/panel_kk.ts                       | 10 +++++-----
+ panel/translations/panel_ky.ts                       | 12 ++++++------
+ widgets/ukui-task-manager/libukui-task-manager_kk.ts | 16 ++++++++--------
+ widgets/ukui-task-manager/libukui-task-manager_ky.ts | 14 +++++++-------
+ widgets/ukui-task-manager/libukui-task-manager_ug.ts |  4 ++--
+ 5 files changed, 28 insertions(+), 28 deletions(-)
+
+diff --git a/panel/translations/panel_kk.ts b/panel/translations/panel_kk.ts
+index 9fe4599..69495ed 100644
+--- a/panel/translations/panel_kk.ts
++++ b/panel/translations/panel_kk.ts
+@@ -9,7 +9,7 @@
+     </message>
+     <message>
+         <source>System Monitor</source>
+-        <translation>جۇيەنى باقىلاۋ</translation>
++        <translation>سەستيما كۇزەتۋشى</translation>
+     </message>
+     <message>
+         <source>Auto Hide</source>
+@@ -17,7 +17,7 @@
+     </message>
+     <message>
+         <source>Panel Setting</source>
+-        <translation>مىندەت باعاناسى</translation>
++        <translation>تاقتا تەڭگەرگٸش</translation>
+     </message>
+     <message>
+         <source>Panel Size</source>
+@@ -41,7 +41,7 @@
+     </message>
+     <message>
+         <source>Panel Position</source>
+-        <translation>مىندەت ورنى</translation>
++        <translation>تاقتا ورنى</translation>
+     </message>
+     <message>
+         <source>Top</source>
+@@ -49,7 +49,7 @@
+     </message>
+     <message>
+         <source>Bottom</source>
+-        <translation>استٸ</translation>
++        <translation>استڭقٸ</translation>
+     </message>
+     <message>
+         <source>Left</source>
+@@ -57,7 +57,7 @@
+     </message>
+     <message>
+         <source>Right</source>
+-        <translation>وڭ</translation>
++        <translation>تۋراسى</translation>
+     </message>
+     <message>
+         <source>Lock Panel</source>
+diff --git a/panel/translations/panel_ky.ts b/panel/translations/panel_ky.ts
+index 03dd92a..dcb6132 100644
+--- a/panel/translations/panel_ky.ts
++++ b/panel/translations/panel_ky.ts
+@@ -9,15 +9,15 @@
+     </message>
+     <message>
+         <source>System Monitor</source>
+-        <translation>جۇيەنى باقىلاۋ</translation>
++        <translation>ساامالىق  كۉزۅتكۉچ</translation>
+     </message>
+     <message>
+         <source>Auto Hide</source>
+-        <translation>اۆتوماتتى جاسىرۋ</translation>
++        <translation>اپتوماتتىك جاشىرۇۇ</translation>
+     </message>
+     <message>
+         <source>Panel Setting</source>
+-        <translation>مىندەت باعاناسى</translation>
++        <translation>تاقتا  تەڭشەگى</translation>
+     </message>
+     <message>
+         <source>Panel Size</source>
+@@ -41,7 +41,7 @@
+     </message>
+     <message>
+         <source>Panel Position</source>
+-        <translation>مىندەت ورنى</translation>
++        <translation>تاقتا  وردۇ</translation>
+     </message>
+     <message>
+         <source>Top</source>
+@@ -49,7 +49,7 @@
+     </message>
+     <message>
+         <source>Bottom</source>
+-        <translation>الدى</translation>
++        <translation>استىنقى</translation>
+     </message>
+     <message>
+         <source>Left</source>
+@@ -57,7 +57,7 @@
+     </message>
+     <message>
+         <source>Right</source>
+-        <translation>وڭ</translation>
++        <translation>توغرىسى</translation>
+     </message>
+     <message>
+         <source>Lock Panel</source>
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_kk.ts b/widgets/ukui-task-manager/libukui-task-manager_kk.ts
+index e6b661c..9eb5c80 100644
+--- a/widgets/ukui-task-manager/libukui-task-manager_kk.ts
++++ b/widgets/ukui-task-manager/libukui-task-manager_kk.ts
+@@ -5,22 +5,22 @@
+     <name>TaskManager::TaskManagerItem</name>
+     <message>
+         <source>Remove launcher from panel</source>
+-        <translation>كۇشىنەن قالدىرۋتۇراقتى</translation>
++        <translation>قوزعالتۋ اسبابىن تاقتايدا شىعارىپ وتۋ</translation>
+     </message>
+     <message>
+         <source>Add launcher to panel</source>
+-        <translation>تۇراقتى</translation>
++        <translation>تاقتاعا قوزعالتۋ اسبابى قوسۋ</translation>
+     </message>
+     <message>
+         <source>Exit</source>
+-        <translation>شەگىنۋ</translation>
++        <translation>شىعۋ اۋٸزٸ</translation>
+     </message>
+ </context>
+ <context>
+     <name>TaskManager::UkuiTaskManager</name>
+     <message>
+         <source>Close</source>
+-        <translation>تاقاۋ</translation>
++        <translation>تىعنداۋ</translation>
+     </message>
+     <message>
+         <source>Restore</source>
+@@ -28,19 +28,19 @@
+     </message>
+     <message>
+         <source>Maximize</source>
+-        <translation>ۇلكەيتۋ</translation>
++        <translation>ەڭ ۇلكەن شەككە</translation>
+     </message>
+     <message>
+         <source>Minimize</source>
+-        <translation>ەڭ كشكەنە بەينە</translation>
++        <translation>كىشرەيتۋ</translation>
+     </message>
+     <message>
+         <source>Keep above</source>
+-        <translation>توبەسىنە كوتەرۋ</translation>
++        <translation>جوعارىدا ساقتاۋ</translation>
+     </message>
+     <message>
+         <source>Unset keep above</source>
+-        <translation>كۇشىنەن قالدىرۋتوبەسىنە كوتەرۋ</translation>
++        <translation>Unset نى جوعارىدا ساقتاۋ</translation>
+     </message>
+ </context>
+ </TS>
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_ky.ts b/widgets/ukui-task-manager/libukui-task-manager_ky.ts
+index 351ac0d..be7ce88 100644
+--- a/widgets/ukui-task-manager/libukui-task-manager_ky.ts
++++ b/widgets/ukui-task-manager/libukui-task-manager_ky.ts
+@@ -5,22 +5,22 @@
+     <name>TaskManager::TaskManagerItem</name>
+     <message>
+         <source>Remove launcher from panel</source>
+-        <translation>كۇشىنەن قالدىرۋتۇراقتى</translation>
++        <translation>قوزعوتقۇچتۇ  تاختىدىن چىعارۇۇ</translation>
+     </message>
+     <message>
+         <source>Add launcher to panel</source>
+-        <translation>تۇراقتى</translation>
++        <translation>تاختىغا قوزعوتقۇچ  قوشۇۇ</translation>
+     </message>
+     <message>
+         <source>Exit</source>
+-        <translation>جانىش ، قايتىش</translation>
++        <translation>سىندىرۇۇ  ووزۇ</translation>
+     </message>
+ </context>
+ <context>
+     <name>TaskManager::UkuiTaskManager</name>
+     <message>
+         <source>Close</source>
+-        <translation>بەكىتىش</translation>
++        <translation>جابۇۇ</translation>
+     </message>
+     <message>
+         <source>Restore</source>
+@@ -28,7 +28,7 @@
+     </message>
+     <message>
+         <source>Maximize</source>
+-        <translation>چوڭويتۇش</translation>
++        <translation>ەڭ چوڭ چەككە</translation>
+     </message>
+     <message>
+         <source>Minimize</source>
+@@ -36,11 +36,11 @@
+     </message>
+     <message>
+         <source>Keep above</source>
+-        <translation>توبەسىنە كوتەرۋ</translation>
++        <translation>جوعۇرۇدا ساقتوو</translation>
+     </message>
+     <message>
+         <source>Unset keep above</source>
+-        <translation>كۇشىنەن قالدىرۋتوبەسىنە كوتەرۋ</translation>
++        <translation>Unset نى جوعۇرۇدا ساقتوو</translation>
+     </message>
+ </context>
+ </TS>
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_ug.ts b/widgets/ukui-task-manager/libukui-task-manager_ug.ts
+index fe4da18..7d5a59e 100644
+--- a/widgets/ukui-task-manager/libukui-task-manager_ug.ts
++++ b/widgets/ukui-task-manager/libukui-task-manager_ug.ts
+@@ -9,7 +9,7 @@
+     </message>
+     <message>
+         <source>Add launcher to panel</source>
+-        <translation>تاختىغا قوزغىتقۇچ قوشۇش</translation>
++        <translation>تاختىغا قوزغاتقۇچ قوشۇش</translation>
+     </message>
+     <message>
+         <source>Exit</source>
+@@ -20,7 +20,7 @@
+     <name>TaskManager::UkuiTaskManager</name>
+     <message>
+         <source>Close</source>
+-        <translation>ئىتىش</translation>
++        <translation>ئېتىش</translation>
+     </message>
+     <message>
+         <source>Restore</source>
