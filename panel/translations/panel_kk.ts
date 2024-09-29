@@ -9,7 +9,7 @@
     </message>
     <message>
         <source>System Monitor</source>
-        <translation>جۇيەنى باقىلاۋ</translation>
+        <translation>سەستيما كۇزەتۋشى</translation>
     </message>
     <message>
         <source>Auto Hide</source>
@@ -17,7 +17,7 @@
     </message>
     <message>
         <source>Panel Setting</source>
-        <translation>مىندەت باعاناسى</translation>
+        <translation>تاقتا تەڭگەرگٸش</translation>
     </message>
     <message>
         <source>Panel Size</source>
@@ -41,7 +41,7 @@
     </message>
     <message>
         <source>Panel Position</source>
-        <translation>مىندەت ورنى</translation>
+        <translation>تاقتا ورنى</translation>
     </message>
     <message>
         <source>Top</source>
@@ -49,7 +49,7 @@
     </message>
     <message>
         <source>Bottom</source>
-        <translation>استٸ</translation>
+        <translation>استڭقٸ</translation>
     </message>
     <message>
         <source>Left</source>
@@ -57,7 +57,7 @@
     </message>
     <message>
         <source>Right</source>
-        <translation>وڭ</translation>
+        <translation>تۋراسى</translation>
     </message>
     <message>
         <source>Lock Panel</source>
