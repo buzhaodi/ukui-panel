@@ -88,7 +88,7 @@
     </message>
     <message>
         <source>Switch User or Log Out</source>
-        <translation>切换账户或注销</translation>
+        <translation>切换用户或注销</translation>
     </message>
 </context>
 </TS>
