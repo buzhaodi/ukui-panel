@@ -36,6 +36,10 @@ WidgetContainerItem {
     property int widgetsWidth : mainLayout.childrenRect.width + mainLayout.anchors.leftMargin + mainLayout.anchors.rightMargin
     property int widgetsHeight: mainLayout.height
     property string containerType: parent.containerType
+    property int trayAreaMaxLength: containerItem.WidgetContainer.screen === null ? 0 : containerItem.WidgetContainer.screen.size.width * 0.27
+    property int systemTrayLength: Math.max(0, trayAreaMaxLength - calendarLength)
+    property int calendarLength: 0
+
     Component.onCompleted: {
         fillWidth = Qt.binding(function (){
             for (var i = 0; i < repeater.count; i++) {
@@ -97,6 +101,7 @@ WidgetContainerItem {
 
                 property int index: model.index
                 property Item widgetItem: model.widgetItem
+                property string itemId: widgetItem.Widget.id
 
                 Layout.fillWidth: widgetItem.Layout.fillWidth
                 Layout.fillHeight: widgetItem.Layout.fillHeight
@@ -104,16 +109,22 @@ WidgetContainerItem {
                 Layout.minimumWidth: widgetItem.Layout.minimumWidth
                 Layout.minimumHeight: widgetItem.Layout.minimumHeight
 
-                Layout.maximumWidth: widgetItem.Layout.maximumWidth
-                Layout.maximumHeight: widgetItem.Layout.maximumHeight
-
                 Layout.preferredWidth: widgetItem.Layout.preferredWidth
                 Layout.preferredHeight: widgetItem.Layout.preferredHeight
+
+                Layout.maximumWidth: itemId === "org.ukui.systemTray" ? containerItem.systemTrayLength : widgetItem.Layout.maximumWidth
+                Layout.maximumHeight: widgetItem.Layout.maximumHeight;
 
                 onWidgetItemChanged: {
                     if (widgetItem) {
                         widgetItem.parent = widgetParent
                         widgetItem.anchors.fill = widgetParent
+                    }
+
+                    if (itemId === "org.ukui.panel.calendar") {
+                        containerItem.calendarLength = Qt.binding(function(){
+                            return width;
+                        })
                     }
                 }
             }
