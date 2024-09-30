@@ -329,10 +329,11 @@ void PanelUkccPlugin::initUI()
     m_systemTrayIconIdName = {
         {"ukui-power-manager-tray",tr("Power")},
         {"ukui-volume-control-applet-qt", tr("Volume")},
-        {"kylin-nm", tr("Network")},
-        {"ukui-bluetooth", tr("Bluetooth")},
         {"kylin-virtual-keyboard", tr("Virtual Keyboard")},
-        {"kylin-vpn", tr("VPN")}
+        {"kylin-nm", tr("Network")},
+        {"kylin-vpn", tr("VPN")},
+        {"ukui-bluetooth", tr("Bluetooth")},
+        {"Fcitx", tr("Fcitx")}
     };
 
     for(const QString &id : m_systemTrayIconId) {

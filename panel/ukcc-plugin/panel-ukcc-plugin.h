@@ -137,10 +137,11 @@ private:
     QStringList m_systemTrayIconId = {
             "ukui-power-manager-tray",
             "ukui-volume-control-applet-qt",
-            "kylin-nm",
-            "ukui-bluetooth",
             "kylin-virtual-keyboard",
-            "kylin-vpn"
+            "kylin-nm",
+            "kylin-vpn",
+            "ukui-bluetooth",
+            "Fcitx"
     };
     QMap<QString, QString> m_systemTrayIconIdName;
 };
