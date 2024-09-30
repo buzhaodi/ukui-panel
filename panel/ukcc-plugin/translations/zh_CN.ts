@@ -130,7 +130,11 @@
     </message>
     <message>
         <source>VPN</source>
-        <translation type="unfinished"></translation>
+        <translation>VPN</translation>
+    </message>
+    <message>
+        <source>Fcitx</source>
+        <translation>输入法</translation>
     </message>
 </context>
 <context>
