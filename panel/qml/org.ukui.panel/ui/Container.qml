@@ -40,7 +40,7 @@ WidgetContainerItem {
                                 : containerItem.WidgetContainer.screen.size.height * 0.382
     property int calendarLength: 0
     property int showDesktopLength: 0
-    property int systemTrayLength: trayAreaMaxLength - calendarLength - showDesktopLength
+    property int systemTrayLength: Math.max(0, trayAreaMaxLength - calendarLength - showDesktopLength)
     property int layoutSpacing: 4
 
     onParentChanged: {
@@ -368,7 +368,6 @@ WidgetContainerItem {
                 property int index: model.index
                 property Item widgetItem: model.widgetItem
                 property string itemId: widgetItem.Widget.id
-                property int trayMaxLength: containerItem.systemTrayLength
 
                 Layout.fillWidth: widgetItem && widgetItem.Layout.fillWidth
                 Layout.fillHeight: widgetItem && widgetItem.Layout.fillHeight
@@ -377,10 +376,24 @@ WidgetContainerItem {
                 Layout.minimumHeight: widgetItem.Layout.minimumHeight
                 Layout.preferredWidth: widgetItem.Layout.preferredWidth
                 Layout.preferredHeight: widgetItem.Layout.preferredHeight
-                Layout.maximumWidth: (itemId === "org.ukui.panel.taskManager" && isHorizontal) ? (mainLayout.width - mainLayout.otherPluginsTotalLength)
-                                                                               : widgetItem.Layout.maximumWidth
-                Layout.maximumHeight: (itemId === "org.ukui.panel.taskManager" && !isHorizontal) ? (mainLayout.height - mainLayout.otherPluginsTotalLength)
-                                                                               : widgetItem.Layout.maximumHeight
+                Layout.maximumWidth: {
+                    if (itemId === "org.ukui.panel.taskManager" && isHorizontal) {
+                        return mainLayout.width - mainLayout.otherPluginsTotalLength;
+                    }
+                    if (itemId === "org.ukui.systemTray" && isHorizontal)  {
+                        return containerItem.systemTrayLength;
+                    }
+                    return widgetItem.Layout.maximumWidth ? widgetItem.Layout.maximumWidth : mainLayout.width;
+                }
+                Layout.maximumHeight: {
+                    if (itemId === "org.ukui.panel.taskManager" && !isHorizontal) {
+                        return mainLayout.height - mainLayout.otherPluginsTotalLength;
+                    }
+                    if (itemId === "org.ukui.systemTray" && !isHorizontal) {
+                        return containerItem.systemTrayLength;
+                    }
+                    return widgetItem.Layout.maximumHeight ? widgetItem.Layout.maximumHeight : mainLayout.height;
+                }
 
                 onWidthChanged: {
                     if (isHorizontal) {
