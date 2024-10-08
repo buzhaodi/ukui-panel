@@ -100,8 +100,8 @@
         <translation>搜索</translation>
     </message>
     <message>
-        <source>When using mutiple screens, show window icons on</source>
-        <translation>多个显示器时，任务栏上的图标显示在</translation>
+        <source>When existing multiple panels, show window icons on</source>
+        <translation>多个任务栏时，任务栏上的图标显示在</translation>
     </message>
     <message>
         <source>All panels</source>
@@ -126,6 +126,11 @@
     <message>
         <source>threeIsland</source>
         <translation>三岛</translation>
+    </message>
+    <message>
+        <source>Show panel on all screens</source>
+        <translation>在所有显示器上显示任务栏</translation>
+        <extra-contents_path>/Panel/Show panel on all screens</extra-contents_path>
     </message>
 </context>
 <context>
