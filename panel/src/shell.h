@@ -56,6 +56,10 @@ Q_SIGNALS:
 private Q_SLOTS:
     void onTabletModeChanged(bool);
 
+
+protected:
+    bool event(QEvent* e);
+
 private:
     explicit Shell(QObject *parent=nullptr);
 
@@ -77,6 +81,9 @@ private:
     bool m_started = false;
     PanelType m_currentVersion;
     UkuiQuick::Config *m_config = nullptr;
+    //是否在所有屏幕上显示任务栏
+    bool m_showPanelOnAllScreens = true;
+    bool m_configDataChange = false;
 };
 
 } // UkuiPanel

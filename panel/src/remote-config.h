@@ -44,6 +44,7 @@ public:
     QStringList trayIconsInhibited() const override {return m_trayIconsInhibited; }
     GeneralConfigDefine::TaskBarIconsShowedOn taskBarIconsShowedOn() const override { return m_taskBarIconsShowedOn; };
     GeneralConfigDefine::PanelType panelType() const override {return m_panelType;}
+    bool showPanelOnAllScreens() const override { return m_showPanelOnAllScreens; }
 
     void setMergeIcons(GeneralConfigDefine::MergeIcons mergeIcons) override;
     void setPanelLocation(GeneralConfigDefine::PanelLocation panelLocation) override;
@@ -54,6 +55,7 @@ public:
     void setTrayIconsInhibited(QStringList trayIconsInhibited) override;
     void setTaskBarIconsShowedOn(GeneralConfigDefine::TaskBarIconsShowedOn taskBarIconsShowedOn) override;
     void setPanelType(GeneralConfigDefine::PanelType panelType) override;
+    void setShowPanelOnAllScreens(bool showPanelOnAllScreens) override;
 public Q_SLOTS:
     void disableWidget(const QString &id, bool disable) override;
 
@@ -73,8 +75,9 @@ private:
     QStringList m_disabledWidgets;
     QStringList m_trayIconsInhibited;
 
-    GeneralConfigDefine::TaskBarIconsShowedOn m_taskBarIconsShowedOn;
+    GeneralConfigDefine::TaskBarIconsShowedOn m_taskBarIconsShowedOn; 
     GeneralConfigDefine::PanelType m_panelType;
+    bool m_showPanelOnAllScreens;
     UkuiQuick::Config *m_panelConfig = nullptr;
     UkuiQuick::Config *m_mainViewConfig = nullptr;
     UkuiQuick::Config *m_mainViewNextConfig = nullptr;
