@@ -32,6 +32,7 @@ RemoteConfig::RemoteConfig(QObject *parent) : RemoteConfigSource(parent)
         , m_panelLock(false)
         , m_taskBarIconsShowedOn(GeneralConfigDefine::TaskBarIconsShowedOn::PanelWhereWindowIsOpen)
         , m_panelType(GeneralConfigDefine::PanelType::Version4)
+        , m_showPanelOnAllScreens(true)
 {
     qRegisterMetaType<GeneralConfigDefine::MergeIcons>("GeneralConfigDefine::MergeIcons");
     qRegisterMetaType<GeneralConfigDefine::PanelLocation>("GeneralConfigDefine::PanelLocation");
@@ -60,6 +61,7 @@ RemoteConfig::RemoteConfig(QObject *parent) : RemoteConfigSource(parent)
 
     connect(m_panelConfig, &UkuiQuick::Config::configChanged, this, &RemoteConfig::onPanelConfigChanged);
 
+    m_showPanelOnAllScreens = m_panelConfig->getValue(QStringLiteral("showPanelOnAllScreens")).toBool();
     m_panelType = m_panelConfig->getValue(QStringLiteral("currentPanelVersion")).value<GeneralConfigDefine::PanelType>();
     bool blIsPanelNext = m_panelType == GeneralConfigDefine::PanelType::Version5;
     if (m_mainViewConfig) {
@@ -239,7 +241,13 @@ void RemoteConfig::onPanelConfigChanged(const QString &key)
             Q_EMIT panelSizePolicyChanged(m_panelSizePolicy);
 
         }
-    }
+    } else if (key == "showPanelOnAllScreens") {
+            bool value = m_panelConfig->getValue(QStringLiteral("showPanelOnAllScreens")).toBool();
+            if(value != m_showPanelOnAllScreens) {
+                m_showPanelOnAllScreens = value;
+                Q_EMIT showPanelOnAllScreensChanged(m_showPanelOnAllScreens);
+            }
+        }
 }
 
 void RemoteConfig::onTaskManagerConfigChanged(const QString &key)
@@ -338,6 +346,7 @@ void RemoteConfig::setPanelType(GeneralConfigDefine::PanelType panelType)
         m_panelSizePolicy = config->getValue(QStringLiteral("panelSizePolicy")).value<GeneralConfigDefine::PanelSizePolicy>();
         m_panelAutoHide = config->getValue(QStringLiteral("panelAutoHide")).toBool();
         m_panelLock = config->getValue(QStringLiteral("lockPanel")).toBool();
+        m_showPanelOnAllScreens = m_panelConfig->getValue(QStringLiteral("showPanelOnAllScreens")).toBool();
         updatePanelLocation();
         if(m_panelConfig) {
             m_panelConfig->setValue(QStringLiteral("currentPanelVersion"), m_panelType);
@@ -346,5 +355,17 @@ void RemoteConfig::setPanelType(GeneralConfigDefine::PanelType panelType)
         Q_EMIT panelLockChanged(m_panelLock);
         Q_EMIT panelAutoHideChanged(m_panelAutoHide);
         Q_EMIT panelSizePolicyChanged(m_panelSizePolicy);
+        Q_EMIT showPanelOnAllScreensChanged(m_showPanelOnAllScreens);
+    }
+}
+
+void RemoteConfig::setShowPanelOnAllScreens(bool showPanelOnAllScreens)
+{
+    if (showPanelOnAllScreens != m_showPanelOnAllScreens) {
+        m_showPanelOnAllScreens = showPanelOnAllScreens;
+        if(m_panelConfig) {
+            m_panelConfig->setValue(QStringLiteral("showPanelOnAllScreens"), showPanelOnAllScreens);
+        }
+        Q_EMIT showPanelOnAllScreensChanged(m_showPanelOnAllScreens);
     }
 }
