@@ -132,6 +132,10 @@
         <translation>在所有显示器上显示任务栏</translation>
         <extra-contents_path>/Panel/Show panel on all screens</extra-contents_path>
     </message>
+    <message>
+        <source>Show system tray area on all panels </source>
+        <translation>在所有任务栏上显示托盘操作区域</translation>
+    </message>
 </context>
 <context>
     <name>SwitchButton</name>

@@ -64,6 +64,7 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
     loadWidgetsConfig();
     loadActions();
 
+    setShowSystemTrayStatus();
     loadMainViewItem();
     // 加载任务栏设置
     initPanelConfig();
@@ -166,6 +167,15 @@ void Panel::initPanelConfig()
             setAutoHide(config->getValue(key).toBool());
         } else if (key == QStringLiteral("lockPanel")) {
             setLockPanel(config->getValue(key).toBool());
+        } else if (key == QStringLiteral("showSystemTrayOnAllPanels")) {
+            //根据托盘是否显示在任务栏上面的值更新托盘的启用状态
+            if(config->getValue(key).toBool()) {
+                mainView()->addWidget(QStringLiteral("org.ukui.systemTray"), m_systemTrayInstance);
+            } else {
+                if(m_screen->internal() != qApp->primaryScreen()) {
+                    mainView()->removeWidget(QStringLiteral("org.ukui.systemTray"));
+                }
+            }
         }
     });
 }
@@ -339,6 +349,9 @@ void Panel::loadWidgetsConfig()
             wData.insert(QStringLiteral("layoutIndex"), widgetPair.second);
 
             containerConfig->addChild(QStringLiteral("widgets"), wData);
+            if(widgetPair.first == QStringLiteral("org.ukui.systemTray")) {
+                m_systemTrayInstance = instanceId;
+            }
             mainView()->addWidget(widgetPair.first, instanceId);
         }
 
@@ -939,4 +952,39 @@ void Panel::activeHideTimer(bool active)
     }
 }
 
+void Panel::primaryScreenChanged(Screen *screen)
+{
+    if(m_screen == screen) {
+        mainView()->addWidget(QStringLiteral("org.ukui.systemTray"), m_systemTrayInstance);
+    } else {
+        if(mainView()->config()->getValue("showSystemTrayOnAllPanels").toBool()) {
+            mainView()->addWidget(QStringLiteral("org.ukui.systemTray"), m_systemTrayInstance);
+        } else {
+            mainView()->removeWidget(QStringLiteral("org.ukui.systemTray"));
+        }
+    }
+}
+
+void Panel::setShowSystemTrayStatus()
+{
+    //读取托盘是否始终显示在任务栏上
+    auto value = mainView()->config()->getValue(QStringLiteral("showSystemTrayOnAllPanels"));
+    if (!value.isValid()) {
+        value = true;
+        mainView()->config()->setValue(QStringLiteral("showSystemTrayOnAllPanels"), value);
+    }
+    //获取系统托盘的instanceid
+    if(m_systemTrayInstance == -1) {
+        auto widgetsList = mainView()->config()->children(QStringLiteral("widgets"));
+        for (const auto widgetConfig : widgetsList) {
+            if(widgetConfig->getValue(QStringLiteral("id")).toString() == QStringLiteral("org.ukui.systemTray")) {
+                m_systemTrayInstance = widgetConfig->getValue(QStringLiteral("instanceId")).toInt();
+                break;
+            }
+        }
+    }
+    if(m_screen->internal() != qApp->primaryScreen() && !value.toBool()) {
+        mainView()->removeWidget(QStringLiteral("org.ukui.systemTray"));
+    }
+}
 } // UkuiPanel

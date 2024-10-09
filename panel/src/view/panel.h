@@ -58,6 +58,13 @@ Q_SIGNALS:
 protected:
     bool event(QEvent *e) override;
 
+public Q_SLOTS:
+    /**
+     * @brief primaryScreenChanged 主屏改变时修改托盘的显示状态
+     * @param screen 改变之后的主屏
+     * @return
+     */
+    void primaryScreenChanged(Screen *screen);
 private Q_SLOTS:
     void onScreenGeometryChanged(const QRect &geometry);
     void setPosition(UkuiQuick::Types::Pos position);
@@ -91,7 +98,8 @@ private:
     void updateLockPanelAction();
     void updateMask();
     void initIsland();
-
+    //初始化系统托盘是否显示
+    void setShowSystemTrayStatus();
 private:
     int m_panelSize {48};
     GeneralConfigDefine::PanelSizePolicy m_sizePolicy {GeneralConfigDefine::Small};
@@ -114,6 +122,7 @@ private:
     bool m_containsMouse = false;
     int m_panelMaxSize = 92;
     int m_panelMinSize = 48;
+    int m_systemTrayInstance = -1;
 };
 
 } // UkuiPanel
