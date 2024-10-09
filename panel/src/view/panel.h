@@ -50,13 +50,7 @@ public:
     Q_INVOKABLE void customPanelSize(int distance);
     Q_INVOKABLE void changeCursor(const QString &type);
     Q_INVOKABLE void changePanelPos(UkuiQuick::Types::Pos pos);
-public Q_SLOTS:
-    /**
-     * @brief primaryScreenChanged 主屏改变时修改托盘的显示状态
-     * @param screen 改变之后的主屏
-     * @return
-     */
-    void primaryScreenChanged(Screen *screen);
+
 Q_SIGNALS:
     void lockPanelChanged();
     void enableCustomSizeChanged();
@@ -64,6 +58,13 @@ Q_SIGNALS:
 protected:
     bool event(QEvent *e) override;
 
+public Q_SLOTS:
+    /**
+     * @brief primaryScreenChanged 主屏改变时修改托盘的显示状态
+     * @param screen 改变之后的主屏
+     * @return
+     */
+    void primaryScreenChanged(Screen *screen);
 private Q_SLOTS:
     void onScreenGeometryChanged(const QRect &geometry);
     void setPosition(UkuiQuick::Types::Pos position);
