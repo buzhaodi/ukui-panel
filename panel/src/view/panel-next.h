@@ -88,7 +88,7 @@ private Q_SLOTS:
 
     void setLockPanel(bool locked, bool noEmit = false);
 
-    void setAutoHide(bool autoHide);
+    void setAutoHide(bool autoHide, bool needUpdateConfig = false);
 
     void setHidden(bool hidden);
 
