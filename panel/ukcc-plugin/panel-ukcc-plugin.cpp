@@ -300,6 +300,22 @@ void PanelUkccPlugin::initUI()
     m_vLayout1->addWidget(m_showPanelOnAllScreensFrame);
     m_vLayout1->addWidget(setLine(m_frame1));
 
+    //show system tray on all panel
+    m_showSystemTrayOnAllPanelsFrame = new QFrame(m_frame1);
+    m_showSystemTrayOnAllPanelsFrame->setFixedHeight(56);
+    m_showSystemTrayOnAllPanelsLayout = new QHBoxLayout(m_showSystemTrayOnAllPanelsFrame);
+    m_showSystemTrayOnAllPanelsLayout->setContentsMargins(16, 0, 16, 0);
+    m_showSystemTrayOnAllPanelsLabel = new QLabel(m_showSystemTrayOnAllPanelsFrame);
+    m_showSystemTrayOnAllPanelsLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    m_showSystemTrayOnAllPanelsLabel->setText(tr("Show system tray area on all panels "));
+    m_showSystemTrayOnAllPanels = new kdk::KSwitchButton(m_showSystemTrayOnAllPanelsFrame);
+    m_showSystemTrayOnAllPanels->setFixedSize(48,24);
+    m_showSystemTrayOnAllPanels->setEnabled(false);
+    m_showSystemTrayOnAllPanelsLayout->addWidget(m_showSystemTrayOnAllPanelsLabel);
+    m_showSystemTrayOnAllPanelsLayout->addWidget(m_showSystemTrayOnAllPanels);
+    m_vLayout1->addWidget(m_showSystemTrayOnAllPanelsFrame);
+    m_vLayout1->addWidget(setLine(m_frame1));
+
     //taskmanager icons showed on
     m_iconsShowedOnFrame = new QFrame(m_frame1);
     m_iconsShowedOnFrame->setFixedHeight(56);
@@ -428,6 +444,9 @@ void PanelUkccPlugin::initData()
         } else if(panelType == GeneralConfigDefine::PanelType::Version5) {
             m_threeIslandType->setChecked(true);
         }
+        m_mergeIcons->setEnabled(m_configReplica->panelType() == GeneralConfigDefine::PanelType::Version4);
+        m_showSystemTrayOnAllPanels->setEnabled(m_configReplica->panelType() == GeneralConfigDefine::PanelType::Version4);
+        m_panelLocation->setEnabled(!m_configReplica->panelLock() && m_configReplica->panelType() == GeneralConfigDefine::PanelType::Version4);
     }, Qt::UniqueConnection);
     connect(m_classicType, &QPushButton::clicked, this, [&] {
         if(m_configReplica->panelType() != GeneralConfigDefine::PanelType::Version4) {
@@ -446,14 +465,14 @@ void PanelUkccPlugin::initData()
         m_configReplica->setMergeIcons(static_cast<GeneralConfigDefine::MergeIcons>(index));
     });
     connect(m_configReplica, &RemoteConfigReplica::mergeIconsChanged, m_mergeIcons, &QComboBox::setCurrentIndex, Qt::UniqueConnection);
-    m_mergeIcons->setEnabled(true);
+    m_mergeIcons->setEnabled(m_configReplica->panelType() == GeneralConfigDefine::PanelType::Version4);
 
     m_panelLocation->setCurrentIndex(m_configReplica->panelLocation());
     connect(m_panelLocation, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [&](int index){
         m_configReplica->setPanelLocation(static_cast<GeneralConfigDefine::PanelLocation>(index));
     });
     connect(m_configReplica, &RemoteConfigReplica::panelLocationChanged, m_panelLocation, &QComboBox::setCurrentIndex, Qt::UniqueConnection);
-    m_panelLocation->setEnabled(!m_configReplica->panelLock());
+    m_panelLocation->setEnabled(!m_configReplica->panelLock() && m_configReplica->panelType() == GeneralConfigDefine::PanelType::Version4);
 
     m_panelSizePolicy->setCurrentIndex(m_configReplica->panelSizePolicy());
     connect(m_panelSizePolicy, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [&](int index){
@@ -471,7 +490,7 @@ void PanelUkccPlugin::initData()
     connect(m_panelLock, &kdk::KSwitchButton::stateChanged, m_configReplica, &RemoteConfigReplica::setPanelLock);
     connect(m_configReplica, &RemoteConfigReplica::panelLockChanged, this, [&](bool panelLock) {
         m_panelLock->setChecked(panelLock);
-        m_panelLocation->setEnabled(!panelLock);
+        m_panelLocation->setEnabled(!panelLock && m_configReplica->panelType() == GeneralConfigDefine::PanelType::Version4);
         m_panelSizePolicy->setEnabled(!panelLock);
     }, Qt::UniqueConnection);
     m_panelLock->setEnabled(true);
@@ -497,6 +516,12 @@ void PanelUkccPlugin::initData()
     }, Qt::UniqueConnection);
     m_showPanelOnAllScreens->setEnabled(true);
     m_iconsShowedOn->setEnabled(m_configReplica->showPanelOnAllScreens());
+
+
+    m_showSystemTrayOnAllPanels->setChecked(m_configReplica->showSystemTrayOnAllPanels());
+    connect(m_showSystemTrayOnAllPanels, &kdk::KSwitchButton::stateChanged, m_configReplica, &RemoteConfigReplica::setShowSystemTrayOnAllPanels);
+    connect(m_configReplica, &RemoteConfigReplica::showSystemTrayOnAllPanelsChanged, m_showSystemTrayOnAllPanels, &kdk::KSwitchButton::setChecked, Qt::UniqueConnection);
+    m_showSystemTrayOnAllPanels->setEnabled(m_configReplica->panelType() == GeneralConfigDefine::PanelType::Version4);
 
     m_showTaskView->setChecked(!m_configReplica->disabledWidgets().contains(QStringLiteral("org.ukui.panel.taskView")));
     connect(m_configReplica, &RemoteConfigReplica::disabledWidgetsChanged, m_showTaskView, [this] (const QStringList& list) {
@@ -559,6 +584,9 @@ void PanelUkccPlugin::sourceStateChanged(QRemoteObjectReplica::State state, QRem
         m_showPanelOnAllScreens->disconnect(m_configReplica);
         m_showPanelOnAllScreens->disconnect(this);
         m_showPanelOnAllScreens->setEnabled(false);
+        m_showSystemTrayOnAllPanels->disconnect(m_configReplica);
+        m_showSystemTrayOnAllPanels->disconnect(this);
+        m_showSystemTrayOnAllPanels->setEnabled(false);
         for(const QString &id : m_systemTrayIconId) {
             auto button = m_frame3->findChild<SwitchButton *>(id, Qt::FindDirectChildrenOnly);
             if(button) {

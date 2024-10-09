@@ -114,6 +114,12 @@ private:
     QLabel *m_showPanelOnAllScreensLabel = nullptr;
     kdk::KSwitchButton *m_showPanelOnAllScreens = nullptr;
 
+    //show system tray on all panel
+    QFrame *m_showSystemTrayOnAllPanelsFrame = nullptr;
+    QHBoxLayout *m_showSystemTrayOnAllPanelsLayout = nullptr;
+    QLabel *m_showSystemTrayOnAllPanelsLabel = nullptr;
+    kdk::KSwitchButton *m_showSystemTrayOnAllPanels = nullptr;
+
     //icons showed on witch panel
     QFrame *m_iconsShowedOnFrame = nullptr;
     QHBoxLayout *m_iconsShowedOnLayout = nullptr;
