@@ -578,7 +578,7 @@ void PanelNext::initPanelConfig()
         value = false;
         config->setValue(QStringLiteral("panelAutoHide"), value);
     }
-    setAutoHide(value.toBool());
+    setAutoHide(value.toBool(), true);
     show();
 
     connect(config, &UkuiQuick::Config::configChanged, this, [this, config](const QString&key) {
@@ -594,7 +594,7 @@ void PanelNext::initPanelConfig()
             setPanelPolicy(policy);
         }
         else if (key == QStringLiteral("panelAutoHide")) {
-            setAutoHide(config->getValue(key).toBool());
+            setAutoHide(config->getValue(key).toBool(), true);
         }
         else if (key == QStringLiteral("lockPanel")) {
             setLockPanel(config->getValue(key).toBool());
@@ -654,7 +654,7 @@ void PanelNext::loadActions()
     m_autoHideAction->setCheckable(true);
     m_autoHideAction->setChecked(m_autoHide);
     connect(m_autoHideAction, &QAction::triggered, this, [this] {
-        setAutoHide(m_autoHideAction->isChecked());
+        setAutoHide(m_autoHideAction->isChecked(), true);
     });
 
     m_dataIslandActions << m_autoHideAction;
@@ -834,28 +834,29 @@ void PanelNext::updateIslandFormAction()
     }
 }
 
-void PanelNext::setAutoHide(bool autoHide)
+void PanelNext::setAutoHide(bool autoHide, bool needUpdateConfig)
 {
-    if (m_autoHide == autoHide) {
-        return;
-    }
-    m_autoHide = autoHide;
-
-    if ((m_autoHide || m_needHide) && !m_containsMouse) {
+    if ((autoHide || m_needHide) && !m_containsMouse) {
         activeHideTimer();
     } else {
         activeHideTimer(false);
         setHidden(false);
     }
 
-    if (m_autoHideAction) {
-        m_autoHideAction->setChecked(m_autoHide);
-    }
+    if(needUpdateConfig) {
+        if (m_autoHide == autoHide) {
+            return;
+        }
+        m_autoHide = autoHide;
+        if (m_autoHideAction) {
+            m_autoHideAction->setChecked(m_autoHide);
+        }
 
-    mainView()->config()->setValue(QStringLiteral("panelAutoHide"), m_autoHide);
-    QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
-    if (settings.keys().contains(QStringLiteral("hidepanel"))) {
-        settings.set(QStringLiteral("hidepanel"), m_autoHide);
+        mainView()->config()->setValue(QStringLiteral("panelAutoHide"), m_autoHide);
+        QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
+        if (settings.keys().contains(QStringLiteral("hidepanel"))) {
+            settings.set(QStringLiteral("hidepanel"), m_autoHide);
+        }
     }
 }
 
@@ -881,6 +882,9 @@ void PanelNext::activeHideTimer(bool active)
     }
 
     if (active) {
+        if(m_hideTimer->isActive()) {
+            return;
+        }
         m_hideTimer->start();
     }
     else {
