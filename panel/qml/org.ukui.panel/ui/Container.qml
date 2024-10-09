@@ -40,7 +40,7 @@ WidgetContainerItem {
                                 : containerItem.WidgetContainer.screen.size.height * 0.382
     property int calendarLength: 0
     property int showDesktopLength: 0
-    property int systemTrayLength: trayAreaMaxLength - calendarLength - showDesktopLength
+    property int systemTrayLength:  Math.max(0, trayAreaMaxLength - calendarLength - showDesktopLength)
 
     onParentChanged: {
         anchors.fill = parent
@@ -300,27 +300,29 @@ WidgetContainerItem {
                 property int index: model.index
                 property Item widgetItem: model.widgetItem
                 property string itemId: widgetItem.Widget.id
-                property int trayMaxLength: containerItem.systemTrayLength
-
-                function computeFillWidth(w) {
-                    return w < 0 ? mainLayout.width : itemId === "org.ukui.systemTray" ? Math.min(w, mainLayout.width, containerItem.systemTrayLength) : Math.min(w, mainLayout.width);
-                }
-
-                function computeFillHeight(h) {
-                    return h < 0 ? mainLayout.height : itemId === "org.ukui.systemTray" ? Math.min(h, mainLayout.height, containerItem.systemTrayLength) : Math.min(h, mainLayout.height);
-                }
 
                 Layout.fillWidth: widgetItem && widgetItem.Layout.fillWidth
                 Layout.fillHeight: widgetItem && widgetItem.Layout.fillHeight
 
-                Layout.minimumWidth: widgetItem ? computeFillWidth(widgetItem.Layout.minimumWidth) : mainLayout.width
-                Layout.minimumHeight: widgetItem ? computeFillHeight(widgetItem.Layout.minimumHeight) : mainLayout.height
+                Layout.minimumWidth: widgetItem.Layout.minimumWidth
+                Layout.minimumHeight: widgetItem.Layout.minimumHeight
 
-                Layout.maximumWidth: widgetItem ? computeFillWidth(widgetItem.Layout.maximumWidth) : mainLayout.width
-                Layout.maximumHeight: widgetItem ? computeFillHeight(widgetItem.Layout.maximumHeight) : mainLayout.height
+                Layout.preferredWidth: widgetItem.Layout.preferredWidth
+                Layout.preferredHeight: widgetItem.Layout.preferredHeight
 
-                Layout.preferredWidth: widgetItem ? computeFillWidth(widgetItem.Layout.preferredWidth) : mainLayout.width
-                Layout.preferredHeight: widgetItem ? computeFillHeight(widgetItem.Layout.preferredHeight) : mainLayout.height
+                Layout.maximumWidth: {
+                    if (itemId === "org.ukui.systemTray" && isHorizontal)  {
+                        return containerItem.systemTrayLength;
+                    }
+
+                    return widgetItem.Layout.maximumWidth ? widgetItem.Layout.maximumWidth : mainLayout.width;
+                }
+                Layout.maximumHeight: {
+                    if (itemId === "org.ukui.systemTray" && !isHorizontal) {
+                        return containerItem.systemTrayLength;
+                    }
+                    return widgetItem.Layout.maximumHeight ? widgetItem.Layout.maximumHeight : mainLayout.height;
+                }
 
                 onWidgetItemChanged: {
                     if (widgetItem) {
