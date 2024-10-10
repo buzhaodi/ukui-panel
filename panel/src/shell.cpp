@@ -82,8 +82,59 @@ Shell::Shell(QObject *parent) : QObject(parent)
                 QCoreApplication::postEvent(this, ev);
             }
         }
-    });
+    }, Qt::UniqueConnection);
 
+    connect(m_screenManager, &ScreensManager::screenAdded, this, [&](Screen *screen){
+        if(!m_showPanelOnAllScreens) {
+            return;
+        }
+        if(PanelType::Version4 == m_currentVersion) {
+            if(!m_panelsVersion4.contains(screen)) {
+                auto panel = new Panel(screen, QString("panel%1").arg(m_panelsVersion4.size()));
+                connect(m_screenManager, &ScreensManager::primaryScreenChanged, panel, &Panel::primaryScreenChanged);
+                m_panelsVersion4.insert(screen, panel);
+            }
+        } else {
+            if(!m_panelsVersion5.contains(screen)) {
+                m_panelsVersion5.insert(screen, createPanelNext(screen, QString("panel%1").arg(m_panelsVersion5.size())));
+                m_panelTopBars.insert(screen, createPanelTopBar(screen, QString("panelTopBar%1").arg(m_panelTopBars.size())));
+            }
+        }
+    }, Qt::UniqueConnection);
+
+    connect(m_screenManager, &ScreensManager::screenRemoved, this, [&](Screen *screen){
+        if(m_panelsVersion4.contains(screen)) {
+            delete m_panelsVersion4.take(screen);
+        }
+        if (m_panelsVersion5.contains(screen)) {
+            delete m_panelsVersion5.take(screen);
+        }
+        if (m_panelTopBars.contains(screen)) {
+            delete m_panelTopBars.take(screen);
+        }
+    }, Qt::UniqueConnection);
+
+    connect(m_screenManager, &ScreensManager::primaryScreenChanged, this, [&](Screen *screen){
+        if(m_showPanelOnAllScreens) {
+            return;
+        }
+        if(PanelType::Version4 == m_currentVersion) {
+            auto panel = m_panelsVersion4.first();
+            m_panelsVersion4.clear();
+            panel->setPanelScreen(screen);
+            m_panelsVersion4.insert(screen, panel);
+
+        } else {
+            auto panel = m_panelsVersion5.first();
+            m_panelsVersion5.clear();
+            panel->setPanelScreen(screen);
+            m_panelsVersion5.insert(screen, panel);
+            auto toolBar = m_panelTopBars.first();
+            m_panelTopBars.clear();
+            toolBar->setTopBarScreen(screen);
+            m_panelTopBars.insert(screen, toolBar);
+        }
+    }, Qt::UniqueConnection);
 }
 
 void Shell::start()
@@ -174,31 +225,6 @@ void Shell::startVersion4panel()
             }
         }
     }
-
-    connect(m_screenManager, &ScreensManager::screenAdded, this, [&](Screen *screen){
-        if(!m_showPanelOnAllScreens) {
-            return;
-        }
-        if(!m_panelsVersion4.contains(screen)) {
-            auto panel = new Panel(screen, QString("panel%1").arg(m_panelsVersion4.size()));
-            connect(m_screenManager, &ScreensManager::primaryScreenChanged, panel, &Panel::primaryScreenChanged);
-            m_panelsVersion4.insert(screen, panel);
-        }
-    });
-    connect(m_screenManager, &ScreensManager::screenRemoved, this, [&](Screen *screen){
-        if(m_panelsVersion4.contains(screen)) {
-            delete m_panelsVersion4.take(screen);
-        }
-    });
-
-    connect(m_screenManager, &ScreensManager::primaryScreenChanged, this, [&](Screen *screen){
-        if(!m_showPanelOnAllScreens) {
-            auto panel = m_panelsVersion4.first();
-            m_panelsVersion4.clear();
-            panel->setPanelScreen(screen);
-            m_panelsVersion4.insert(screen, panel);
-        }
-    });
 }
 
 void Shell::startVersion5Panel()
@@ -216,38 +242,6 @@ void Shell::startVersion5Panel()
             }
         }
     }
-
-    connect(m_screenManager, &ScreensManager::screenAdded, this, [&](Screen *screen){
-        if(!m_showPanelOnAllScreens) {
-            return;
-        }
-        if(!m_panelsVersion5.contains(screen)) {
-            m_panelsVersion5.insert(screen, createPanelNext(screen, QString("panel%1").arg(m_panelsVersion5.size())));
-            m_panelTopBars.insert(screen, createPanelTopBar(screen, QString("panelTopBar%1").arg(m_panelTopBars.size())));
-        }
-    });
-    connect(m_screenManager, &ScreensManager::screenRemoved, this, [&](Screen *screen){
-        if (m_panelsVersion5.contains(screen)) {
-            delete m_panelsVersion5.take(screen);
-        }
-        if (m_panelTopBars.contains(screen)) {
-            delete m_panelTopBars.take(screen);
-        }
-    });
-
-    //主屏变化时，如果为只在主屏上显示任务栏，将主屏任务栏重新setscreen
-    connect(m_screenManager, &ScreensManager::primaryScreenChanged, this, [&](Screen *screen){
-        if(!m_showPanelOnAllScreens) {
-            auto panel = m_panelsVersion5.first();
-            m_panelsVersion5.clear();
-            panel->setPanelScreen(screen);
-            m_panelsVersion5.insert(screen, panel);
-            auto toolBar = m_panelTopBars.first();
-            m_panelTopBars.clear();
-            toolBar->setTopBarScreen(screen);
-            m_panelTopBars.insert(screen, toolBar);
-        }
-    });
 }
 
 PanelNext* Shell::createPanelNext(Screen *screen, const QString& id)
