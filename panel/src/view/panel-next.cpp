@@ -506,31 +506,33 @@ void PanelNext::refreshRect()
 
 void PanelNext::updateMask()
 {
-    QRegion mask;
-    if (m_isHidden) {
-        const int maskSize = 4;
-        switch (mainView()->position()) {
-            case UkuiQuick::Types::Left:
-                mask = QRegion(0, 0, maskSize, geometry().height());
-                break;
-            case UkuiQuick::Types::Top:
-                mask = QRegion(0, 0, geometry().width(), maskSize);
-                break;
-            case UkuiQuick::Types::Right:
-                mask = QRegion(geometry().width() - maskSize, 0, maskSize, geometry().height());
-                break;
-            case UkuiQuick::Types::Bottom:
-                mask = QRegion(0, geometry().height() - maskSize, geometry().width(), maskSize);
-                break;
-            default:
-                break;
-        }
-        KWindowEffects::enableBlurBehind(this, false);
-    }
-    else {
-        KWindowEffects::enableBlurBehind(this, true, m_blurHelper->region());
+    QRegion maskForHover, mask;
+    const int maskSize = 4;
+    switch (mainView()->position()) {
+        case UkuiQuick::Types::Left:
+            maskForHover = QRegion(0, 0, maskSize, geometry().height());
+        break;
+        case UkuiQuick::Types::Top:
+            maskForHover = QRegion(0, 0, geometry().width(), maskSize);
+        break;
+        case UkuiQuick::Types::Right:
+            maskForHover = QRegion(geometry().width() - maskSize, 0, maskSize, geometry().height());
+        break;
+        case UkuiQuick::Types::Bottom:
+            maskForHover = QRegion(0, geometry().height() - maskSize, geometry().width(), maskSize);
+        break;
+        default:
+            break;
     }
 
+    if (m_isHidden) {
+        KWindowEffects::enableBlurBehind(this, false);
+        mask = maskForHover;
+    } else {
+        auto blurRegion = m_blurHelper->region();
+        KWindowEffects::enableBlurBehind(this, true, blurRegion);
+        mask = blurRegion.united(maskForHover);
+    }
     setMask(mask);
 }
 
@@ -918,7 +920,7 @@ bool PanelNext::event(QEvent* e)
 void PanelNext::onBlurRegionChanged(QRegion region)
 {
     if (!m_isHidden) {
-        KWindowEffects::enableBlurBehind(this, true, region);
+        updateMask();
     }
 }
 
