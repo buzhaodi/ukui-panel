@@ -1,3 +1,14 @@
+ukui-panel (4.10.4.3-ok0.2) nile; urgency=medium
+
+  * Issue:IAR55F 【不重要】【需求31653】开始菜单右键菜单建议切换账户或注销改为切换用户或注销
+  * Issue:IAMUOL 【低】【开始菜单】开始菜单悬浮框文案为"启动开始菜单"(应为"开始菜单")
+  * 其他：
+    - 优化托盘长度限制方式
+  * 其他改动影响域:
+    - 托盘区域
+
+ -- iaom <zhangpengfei@kylinos.cn>  Mon, 14 Oct 2024 14:54:46 +0800
+
 ukui-panel (4.10.4.3-ok0.1) nile; urgency=medium
 
   * 更新0920维哈克翻译
