@@ -1,3 +1,9 @@
+ukui-panel (4.10.4.3-ok0.3) nile; urgency=medium
+
+  * 增加运行依赖
+
+ -- iaom <zhangpengfei@kylinos.cn>  Tue, 15 Oct 2024 09:03:55 +0800
+
 ukui-panel (4.10.4.3-ok0.2) nile; urgency=medium
 
   * Issue:IAR55F 【不重要】【需求31653】开始菜单右键菜单建议切换账户或注销改为切换用户或注销
