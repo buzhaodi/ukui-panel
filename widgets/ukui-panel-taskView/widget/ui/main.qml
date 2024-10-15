@@ -29,26 +29,25 @@ import org.ukui.quick.platform 1.0
 WidgetItem {
     id: root
     property bool isHorizontal: Widget.orientation == Types.Horizontal
+    property int spacing: 4*parent.ratio
 
     Layout.fillWidth: !isHorizontal
     Layout.fillHeight: isHorizontal
-    Layout.preferredWidth: isHorizontal ? childrenRect.width : width
-    Layout.preferredHeight: isHorizontal ? height : childrenRect.height
+    Layout.preferredWidth: isHorizontal ? height : width
+    Layout.preferredHeight: isHorizontal ? height : width
 
     StyleBackground {
         id: backGround
-        anchors.centerIn: parent
-        width: root.isHorizontal? icon.width  + 8 : parent.width
-        height: root.isHorizontal? parent.height : icon.height + 8
+        anchors.fill: parent
+        anchors.margins: spacing
         radius: 8
         paletteRole: Theme.BrightText
         useStyleTransparency: false
         alpha: mouseArea.containsPress ? 0.10 : mouseArea.containsMouse ? 0.05 : 0
         Icon {
             id: icon
-            anchors.centerIn: parent
-            width: root.isHorizontal? height : parent.width - 8
-            height: root.isHorizontal? parent.height - 8 : width
+            anchors.fill: parent
+            anchors.margins: spacing
             source: "ukui-taskview-black-symbolic"
             mode: Icon.AutoHighlight
             scale: mouseArea.containsPress ? 0.9 : 1.0

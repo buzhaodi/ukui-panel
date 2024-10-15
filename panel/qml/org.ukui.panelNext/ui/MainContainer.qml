@@ -65,7 +65,7 @@ WidgetContainerItem {
             property int settingsIslandWidth: 0
             property int appIslandWidth: 0
             property bool fillWidth: false
-            property double ratio: containerItem.WidgetContainer.config.panelSize / containerItem.WidgetContainer.config.panelDefaultSize
+            property double ratio: Math.max(Math.min(WidgetContainer.config.panelSize / WidgetContainer.config.panelDefaultSize, 1.43), 0.85)
 
             Component.onCompleted: {
                 fillWidth = Qt.binding(function () {
