@@ -27,6 +27,7 @@ import org.ukui.quick.platform 1.0
 import org.ukui.panel.taskManager 1.0 as UkuiTaskManager
 
 WidgetItem {
+    id: root
     Layout.objectName: "layout"
 
     property bool isHorizontal: Widget.orientation === Types.Horizontal
@@ -39,11 +40,13 @@ WidgetItem {
     }
     property bool isIntervactive: {
         if (isHorizontal) {
-            return taskManagerView.view.contentWidth > taskManagerView.view.width
+            return taskManagerView.view.contentWidth > maxLength;
         } else {
-            return taskManagerView.view.contentHeight > taskManagerView.view.height
+            return taskManagerView.view.contentHeight > maxLength;
         }
     }
+    property real ratio: parent.ratio
+    property int spacing: parent ? (parent.ratio ? 4 * parent.ratio : 4) : 4
     Layout.fillWidth: !isHorizontal
     Layout.fillHeight: isHorizontal
     Layout.preferredWidth: isHorizontal ? childrenRect.width : width
@@ -63,8 +66,8 @@ WidgetItem {
         id: gridLayout
         width: isHorizontal ? (isIntervactive ? maxLength : taskManagerView.width) : parent.width
         height: isHorizontal ? parent.height : (isIntervactive ? maxLength : taskManagerView.height)
-        columnSpacing: 5
-        rowSpacing: 5
+        columnSpacing: root.spacing
+        rowSpacing: root.spacing
         columns: taskManagerView.view.isHorizontal ? 2 : 1
         rows: taskManagerView.view.isHorizontal ? 1 : 2
 
@@ -85,11 +88,16 @@ WidgetItem {
 
             UkuiTaskManager.TaskManagerView {
                 id: taskManagerView
-                width: isHorizontal ? childrenRect.width : parent.width
+                // 三岛、经典模式下，taskManager.width都留出一个item的空白宽度，并且可以接受drop事件
+                property int visualWidth: isIntervactive ? childrenRect.width : childrenRect.width + view.taskItemSize + spacing
+                width: isHorizontal ? visualWidth : parent.width
                 height: isHorizontal ? parent.height : childrenRect.height
-                view.width: maxLength < view.contentItem.childrenRect.width ? (maxLength - buttonBase.width - gridLayout.columnSpacing)
+                ratio: root.ratio
+
+                view.spacing: root.spacing
+                view.width: maxLength < view.contentItem.childrenRect.width ? (maxLength - buttonBase.width - root.spacing)
                                                                             : view.contentItem.childrenRect.width
-                view.height: maxLength < view.contentItem.childrenRect.height ? (maxLength - buttonBase.height - gridLayout.rowSpacing)
+                view.height: maxLength < view.contentItem.childrenRect.height ? (maxLength - buttonBase.height - root.spacing)
                                                                             : view.contentItem.childrenRect.height
             }
         }

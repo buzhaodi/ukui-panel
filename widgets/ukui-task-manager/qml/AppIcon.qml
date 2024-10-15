@@ -30,6 +30,7 @@ Item {
     property alias appIcon: icon
     property alias appBackgroud: backgroud
     property bool isOpenGL: true
+    property real ratio: 1
 
     function updateIconGeometry() {
         if (taskItemData.CurrentWinIdList) {
@@ -42,7 +43,7 @@ Item {
     UkuiItems.StyleBackground {
         id: backgroud
         anchors.fill: parent
-        anchors.margins: 2
+        anchors.margins: 4 * ratio
         useStyleTransparency: false
         paletteRole: Platform.Theme.BrightText
         radius: Platform.Theme.normalRadius
@@ -66,7 +67,7 @@ Item {
 
         UkuiItems.Icon {
             id: icon
-            anchors.margins: 4
+            anchors.margins: 4 * ratio
             anchors.fill: parent
             Behavior on scale {
                 NumberAnimation { duration: 200 }
@@ -119,9 +120,9 @@ Item {
         }
     }
     UkuiItems.StyleBackground {
-        height: 4
-        width: taskItemData.CurrentWinIdList ? Math.min(taskItemData.CurrentWinIdList.length * 8, 16) : 16
-        radius: 2
+        height: 4 * ratio
+        width: taskItemData.CurrentWinIdList ? Math.min(taskItemData.CurrentWinIdList.length * 8 * ratio, 16 * ratio) : 16
+        radius: 2 * ratio
 
         anchors.verticalCenter: backgroud.bottom
         anchors.horizontalCenter: parent.horizontalCenter

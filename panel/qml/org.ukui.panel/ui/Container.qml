@@ -41,7 +41,8 @@ WidgetContainerItem {
     property int calendarLength: 0
     property int showDesktopLength: 0
     property int systemTrayLength: Math.max(0, trayAreaMaxLength - calendarLength - showDesktopLength)
-    property int layoutSpacing: 4
+    property int layoutSpacing: 4 * ratio
+    property double ratio: Math.max(Math.min(WidgetContainer.config.panelSize / WidgetContainer.config.panelDefaultSize, 2), 1)
 
     onParentChanged: {
         anchors.fill = parent
@@ -267,13 +268,6 @@ WidgetContainerItem {
             id: mainLayout
             z: 10
             anchors.fill: parent
-            anchors.margins: 2
-            anchors {
-                leftMargin: containerItem.WidgetContainer.padding.left
-                topMargin: containerItem.WidgetContainer.padding.top
-                rightMargin: containerItem.WidgetContainer.padding.right
-                bottomMargin: containerItem.WidgetContainer.padding.bottom
-            }
 
             rows: containerItem.isHorizontal ? 1 : children.length
             columns: containerItem.isHorizontal ? children.length : 1
@@ -337,8 +331,8 @@ WidgetContainerItem {
                 Layout.fillHeight: containerItem.isHorizontal
                 Layout.maximumWidth: containerItem.isHorizontal ? trayAreaMaxLength : mainLayout.width
                 Layout.maximumHeight: containerItem.isHorizontal ? mainLayout.height : trayAreaMaxLength
-
                 Layout.alignment: containerItem.isHorizontal ? Qt.AlignRight : Qt.AlignBottom
+
                 rows: containerItem.isHorizontal ? 1 : configRepeater.count
                 columns: containerItem.isHorizontal ? configRepeater.count : 1
                 rowSpacing: layoutSpacing
@@ -365,6 +359,7 @@ WidgetContainerItem {
                 id: widgetParent
                 clip: true
 
+                property double ratio: containerItem.ratio
                 property int index: model.index
                 property Item widgetItem: model.widgetItem
                 property string itemId: widgetItem.Widget.id

@@ -31,6 +31,7 @@ import org.ukui.quick.platform 1.0 as Platform
 DropArea {
     id: taskItemListRoot
 
+    property real ratio: 1
     property var dragedObj: null
     property alias view: taskItemView
     property alias viewModel: taskItemProxyModel
@@ -360,6 +361,7 @@ DropArea {
                         orientation: taskItemView.orientation
                         spacing: taskItemView.spacing
                         model: taskItemData.CurrentWinIdList
+                        itemMargin: 4 * ratio
                     }
                 }
 
@@ -371,6 +373,7 @@ DropArea {
                         appBackgroud.alpha: mouseArea.containsPress ? 0.10 : mouseArea.containsMouse ? 0.05 : 0
                         appIcon.source: taskItemData.Icon
                         appIcon.scale: mouseArea.containsPress ? 0.9 : 1.0
+                        ratio: taskItemListRoot.ratio
                     }
                 }
             }
@@ -423,6 +426,13 @@ DropArea {
         spacing: 4
         orientation: (Widget.orientation === Items.Types.Horizontal) ? ListView.Horizontal : ListView.Vertical
         model: taskItemDelegateModel
+
+        Binding {
+            target: taskItemView
+            property: "cacheBuffer"
+            value: taskItemView.isHorizontal ? Math.max(0, view.contentItem.childrenRect.width) : Math.max(0, view.contentItem.childrenRect.height)
+            delayed: true
+        }
         onTaskItemSizeChanged: {
             pushAllIndex();
         }

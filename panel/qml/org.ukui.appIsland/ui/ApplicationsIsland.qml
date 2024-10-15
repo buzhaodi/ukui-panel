@@ -112,6 +112,7 @@ WidgetContainerItem {
                 clip: true
 
                 property int index: model.index
+                property double ratio: backGround.ratio
                 property Item widgetItem: model.widgetItem
                 property string itemId: widgetItem.Widget.id
                 Layout.fillWidth: widgetItem.Layout.fillWidth
