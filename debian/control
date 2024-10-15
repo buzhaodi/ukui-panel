@@ -37,7 +37,7 @@ Depends: ${shlibs:Depends}, ${misc:Depends},
          qml-module-org-ukui-quick-items,
          qml-module-org-ukui-quick-platform,
          ukui-panel-widgets,
-         ukui-widget-system-tray (>= 4.10.0.4-ok0)
+         ukui-widget-system-tray (>= 4.10.0.5-ok1)
 Replaces: ukui-panel (< 4.10.1.0)
 Conflicts: ukui-panel (< 4.10.1.0)
 Description: Panel in a dock window based on ukui-quick.
