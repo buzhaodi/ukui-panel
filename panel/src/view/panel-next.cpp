@@ -30,7 +30,7 @@
 #include "widget-model.h"
 #include "shell.h"
 
-#define DEFAULT_PANEL_SIZE 48
+#define DEFAULT_PANEL_SIZE 56
 
 namespace UkuiPanel {
 using WindowManager = UkuiQuick::WindowManager;
@@ -543,12 +543,9 @@ void PanelNext::setPanelSize(int size)
         return;
     }
 
-    if (size < DEFAULT_PANEL_SIZE) {
-        size = DEFAULT_PANEL_SIZE;
-    }
-    else if (size > 92) {
-        size = 92;
-    }
+    int minSize = mainView()->config()->getValue(QStringLiteral("panelMinimumSize")).toInt();
+    int maxSize = mainView()->config()->getValue(QStringLiteral("panelMaximumSize")).toInt();
+    size = std::max(std::min(size, maxSize), minSize);
 
     m_panelSize = size;
     updateGeometry();
@@ -557,12 +554,10 @@ void PanelNext::setPanelSize(int size)
     QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
     // TODO: 修改任务栏尺寸m_panelSize为实际占用大小
     if (mainView()->orientation() == UkuiQuick::Types::Horizontal) {
-        settings.set(
-            QStringLiteral("panelsize"), m_panelSize + mainView()->margin()->top() + mainView()->margin()->bottom());
+        settings.set(QStringLiteral("panelsize"), m_panelSize + mainView()->margin()->top() + mainView()->margin()->bottom());
     }
     else {
-        settings.set(
-            QStringLiteral("panelsize"), m_panelSize + mainView()->margin()->right() + mainView()->margin()->left());
+        settings.set(QStringLiteral("panelsize"), m_panelSize + mainView()->margin()->right() + mainView()->margin()->left());
     }
 }
 

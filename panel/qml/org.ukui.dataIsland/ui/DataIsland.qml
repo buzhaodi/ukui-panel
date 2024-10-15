@@ -94,8 +94,8 @@ WidgetContainerItem {
             }
             rows: containerItem.isHorizontal ? 1 : repeater.count
             columns: containerItem.isHorizontal ? repeater.count : 1
-            rowSpacing: 16 * backGround.ratio
-            columnSpacing: 16 * backGround.ratio
+            rowSpacing: 8 * backGround.ratio
+            columnSpacing: 8 * backGround.ratio
             opacity: controlRod.Drag.active ? 0 :
                     IslandDragHelper.dragging && IslandDragHelper.draggingIsland === WidgetContainer.id ? 0 : 1
 
@@ -108,9 +108,6 @@ WidgetContainerItem {
                 }
                 delegate: widgetLoaderComponent
             }
-            // onWidthChanged: {
-            //     console.log("data island onWidthChanged===mainLayout", width, mainLayout.childrenRect.width, mainLayout.anchors.leftMargin , mainLayout.anchors.rightMargin,  columnSpacing,  backGround.ratio)
-            // }
         }
 
         Component {
@@ -120,6 +117,7 @@ WidgetContainerItem {
                 id: widgetParent
                 clip: true
 
+                property double ratio: backGround.ratio
                 property int index: model.index
                 property Item widgetItem: model.widgetItem
 

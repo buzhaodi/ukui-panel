@@ -195,6 +195,7 @@ void Panel::initConfig()
     defaultList.insert(QStringLiteral("panelMinimumSize"), 48);
     defaultList.insert(QStringLiteral("panelMaximumSize"), 92);
     defaultList.insert(QStringLiteral("panelSize"), DEFAULT_PANEL_SIZE);
+    defaultList.insert(QStringLiteral("panelDefaultSize"), DEFAULT_PANEL_SIZE);
     defaultList.insert(QStringLiteral("radius"), 0);
     defaultList.insert(QStringLiteral("position"), UkuiQuick::Types::Pos::Bottom);
     defaultList.insert(QStringLiteral("panelSizePolicy"), GeneralConfigDefine::Small);
