@@ -46,6 +46,12 @@ public:
     GeneralConfigDefine::PanelType panelType() const override {return m_panelType;}
     bool showPanelOnAllScreens() const override { return m_showPanelOnAllScreens; }
     bool showSystemTrayOnAllPanels() const override { return m_showSystemTrayOnAllPanels; }
+    GeneralConfigDefine::PanelLocation panelLocationNext() const override { return m_panelLocationNext; }
+    GeneralConfigDefine::PanelSizePolicy panelSizePolicyNext() const override { return m_panelSizePolicyNext; }
+    bool panelAutoHideNext() const override { return m_panelAutoHideNext; }
+    bool panelLockNext() const override { return m_panelLockNext; }
+    QStringList panelWidgetsNext() const override { return m_panelWidgetsNext; }
+    QStringList disabledWidgetsNext() const override {return m_disabledWidgetsNext; };
 
     void setMergeIcons(GeneralConfigDefine::MergeIcons mergeIcons) override;
     void setPanelLocation(GeneralConfigDefine::PanelLocation panelLocation) override;
@@ -58,15 +64,22 @@ public:
     void setPanelType(GeneralConfigDefine::PanelType panelType) override;
     void setShowPanelOnAllScreens(bool showPanelOnAllScreens) override;
     void setShowSystemTrayOnAllPanels(bool showSystemTrayOnAllPanels) override;
+    void setPanelLocationNext(GeneralConfigDefine::PanelLocation panelLocation) override;
+    void setPanelSizePolicyNext(GeneralConfigDefine::PanelSizePolicy panelSizePolicy) override;
+    void setPanelAutoHideNext(bool panelAutoHide) override;
+    void setPanelLockNext(bool panelLock) override;
+    void setPanelWidgetsNext(QStringList panelWidgets) override;
 public Q_SLOTS:
     void disableWidget(const QString &id, bool disable) override;
-
+    void disableWidgetNext(const QString &id, bool disable) override;
 private:
     void onPanelConfigChanged(const QString &key);
     void onPanelViewConfigChanged(const QString &key);
     void onTaskManagerConfigChanged(const QString &key);
     void onSystemTrayConfigChanged(const QString &key);
     void updatePanelLocation();
+    void onPanelViewConfigNextChanged(const QString &key);
+    void updatePanelLocationNext();
 
     GeneralConfigDefine::MergeIcons m_mergeIcons;
     GeneralConfigDefine::PanelLocation m_panelLocation;
@@ -76,11 +89,17 @@ private:
     QStringList m_panelWidgets;
     QStringList m_disabledWidgets;
     QStringList m_trayIconsInhibited;
-
-    GeneralConfigDefine::TaskBarIconsShowedOn m_taskBarIconsShowedOn; 
+    GeneralConfigDefine::TaskBarIconsShowedOn m_taskBarIconsShowedOn;
     GeneralConfigDefine::PanelType m_panelType;
     bool m_showPanelOnAllScreens;
     bool m_showSystemTrayOnAllPanels;
+    GeneralConfigDefine::PanelLocation m_panelLocationNext;
+    GeneralConfigDefine::PanelSizePolicy m_panelSizePolicyNext;
+    bool m_panelAutoHideNext;
+    bool m_panelLockNext;
+    QStringList m_panelWidgetsNext;
+    QStringList m_disabledWidgetsNext;
+
     UkuiQuick::Config *m_panelConfig = nullptr;
     UkuiQuick::Config *m_mainViewConfig = nullptr;
     UkuiQuick::Config *m_mainViewNextConfig = nullptr;

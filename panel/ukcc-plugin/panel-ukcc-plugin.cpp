@@ -133,24 +133,22 @@ void PanelUkccPlugin::initUI()
     m_panelTypeGroup->addButton(m_classicType, 0);
     m_panelTypeGroup->addButton(m_threeIslandType, 1);
     m_panelTypeGroup->setExclusive(true);
-    m_classicType->setStyleSheet("QPushButton{background: palette(window);"
-                                 "border-color: palette(highlight);"
-                                 "border-width: 0px;border-style: solid;border-radius: 6px}"
-                                 "QPushButton:hover{background: palette(window);"
-                                 "border-color: palette(highlight);"
-                                 "border-width: 1px;border-style: solid;border-radius: 6px}"
-                                 "QPushButton:checked{background: palette(window);"
-                                 "border-color: palette(highlight);"
-                                 "border-width: 2px;border-style: solid;border-radius: 6px}");
-    m_threeIslandType->setStyleSheet("QPushButton{background: palette(window);"
-                                 "border-color: palette(highlight);"
-                                 "border-width: 0px;border-style: solid;border-radius: 6px}"
-                                 "QPushButton:hover{background: palette(window);"
-                                 "border-color: palette(highlight);"
-                                 "border-width: 1px;border-style: solid;border-radius: 6px}"
-                                 "QPushButton:checked{background: palette(window);"
-                                 "border-color: palette(highlight);"
-                                 "border-width: 2px;border-style: solid;border-radius: 6px}");
+    QString buttonStyle(
+        "QPushButton{background: palette(window);"
+        "border-color: palette(highlight);"
+        "border-width: 0px;border-style: solid;border-radius: 6px}"
+        "QPushButton:hover{background: palette(window);"
+        "border-color: palette(highlight);"
+        "border-width: 1px;border-style: solid;border-radius: 6px}"
+        "QPushButton:checked{background: palette(window);"
+        "border-color: palette(highlight);"
+        "border-width: 2px;border-style: solid;border-radius: 6px}"
+        "QPushButton:!enabled{background: palette(window);"
+        "border-width: 0px}");
+    m_classicType->setStyleSheet(buttonStyle);
+    m_classicType->setEnabled(false);
+    m_threeIslandType->setEnabled(false);
+    m_threeIslandType->setStyleSheet(buttonStyle);
     m_classicTypeLabel = new QLabel(m_panelTypeFrame);
     m_classicTypeLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     m_classicTypeLabel->setText(tr("classic"));
@@ -438,60 +436,129 @@ void PanelUkccPlugin::initData()
     } else if(m_configReplica->panelType() == GeneralConfigDefine::PanelType::Version5) {
         m_threeIslandType->setChecked(true);
     }
+    m_panelType = m_configReplica->panelType();
     connect(m_configReplica, &RemoteConfigReplica::panelTypeChanged, this, [&](GeneralConfigDefine::PanelType panelType) {
-        if(panelType == GeneralConfigDefine::PanelType::Version4) {
+        m_panelType = panelType;
+        if(m_panelType == GeneralConfigDefine::PanelType::Version4) {
             m_classicType->setChecked(true);
-        } else if(panelType == GeneralConfigDefine::PanelType::Version5) {
+        } else if(m_panelType == GeneralConfigDefine::PanelType::Version5) {
             m_threeIslandType->setChecked(true);
         }
-        m_mergeIcons->setEnabled(m_configReplica->panelType() == GeneralConfigDefine::PanelType::Version4);
-        m_showSystemTrayOnAllPanels->setEnabled(m_configReplica->panelType() == GeneralConfigDefine::PanelType::Version4);
-        m_panelLocation->setEnabled(!m_configReplica->panelLock() && m_configReplica->panelType() == GeneralConfigDefine::PanelType::Version4);
+        updateData();
     }, Qt::UniqueConnection);
     connect(m_classicType, &QPushButton::clicked, this, [&] {
-        if(m_configReplica->panelType() != GeneralConfigDefine::PanelType::Version4) {
+        if(m_panelType != GeneralConfigDefine::PanelType::Version4) {
+            m_panelType = GeneralConfigDefine::PanelType::Version4;
             m_configReplica->setPanelType(GeneralConfigDefine::PanelType::Version4);
         }
     }, Qt::UniqueConnection);
+    m_classicType->setEnabled(true);
     connect(m_threeIslandType, &QPushButton::clicked, this, [&] {
-        if(m_configReplica->panelType() != GeneralConfigDefine::PanelType::Version5) {
+        if(m_panelType != GeneralConfigDefine::PanelType::Version5) {
+            m_panelType = GeneralConfigDefine::PanelType::Version5;
             m_configReplica->setPanelType(GeneralConfigDefine::PanelType::Version5);
         }
-        m_configReplica->setPanelType(GeneralConfigDefine::PanelType::Version5);
     }, Qt::UniqueConnection);
+    m_threeIslandType->setEnabled(true);
 
     m_mergeIcons->setCurrentIndex(m_configReplica->mergeIcons());
     connect(m_mergeIcons, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [&](int index){
         m_configReplica->setMergeIcons(static_cast<GeneralConfigDefine::MergeIcons>(index));
     });
     connect(m_configReplica, &RemoteConfigReplica::mergeIconsChanged, m_mergeIcons, &QComboBox::setCurrentIndex, Qt::UniqueConnection);
-    m_mergeIcons->setEnabled(m_configReplica->panelType() == GeneralConfigDefine::PanelType::Version4);
+    m_mergeIcons->setEnabled(m_panelType == GeneralConfigDefine::PanelType::Version4);
 
-    m_panelLocation->setCurrentIndex(m_configReplica->panelLocation());
+    if(m_panelType == GeneralConfigDefine::PanelType::Version4) {
+        m_panelLocation->setCurrentIndex(m_configReplica->panelLocation());
+    } else {
+        m_panelLocation->setCurrentIndex(m_configReplica->panelLocationNext());
+    }
     connect(m_panelLocation, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [&](int index){
-        m_configReplica->setPanelLocation(static_cast<GeneralConfigDefine::PanelLocation>(index));
+        if(m_panelType == GeneralConfigDefine::PanelType::Version4) {
+            m_configReplica->setPanelLocation(static_cast<GeneralConfigDefine::PanelLocation>(index));
+        } else {
+            m_configReplica->setPanelLocationNext(static_cast<GeneralConfigDefine::PanelLocation>(index));
+        }
     });
     connect(m_configReplica, &RemoteConfigReplica::panelLocationChanged, m_panelLocation, &QComboBox::setCurrentIndex, Qt::UniqueConnection);
-    m_panelLocation->setEnabled(!m_configReplica->panelLock() && m_configReplica->panelType() == GeneralConfigDefine::PanelType::Version4);
+    connect(m_configReplica, &RemoteConfigReplica::panelLocationNextChanged, m_panelLocation, &QComboBox::setCurrentIndex, Qt::UniqueConnection);
+    m_panelLocation->setEnabled(!m_configReplica->panelLock() && m_panelType == GeneralConfigDefine::PanelType::Version4);
 
-    m_panelSizePolicy->setCurrentIndex(m_configReplica->panelSizePolicy());
+    if(m_panelType == GeneralConfigDefine::PanelType::Version4) {
+        m_panelSizePolicy->setCurrentIndex(m_configReplica->panelSizePolicy());
+    } else {
+        m_panelSizePolicy->setCurrentIndex(m_configReplica->panelSizePolicyNext());
+    }
     connect(m_panelSizePolicy, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [&](int index){
-        m_configReplica->setPanelSizePolicy(static_cast<GeneralConfigDefine::PanelSizePolicy>(index));
-    });
-    connect(m_configReplica, &RemoteConfigReplica::panelSizePolicyChanged, m_panelSizePolicy, &QComboBox::setCurrentIndex, Qt::UniqueConnection);
+        if(m_panelType == GeneralConfigDefine::PanelType::Version4) {
+            m_configReplica->setPanelSizePolicy(static_cast<GeneralConfigDefine::PanelSizePolicy>(index));
+        } else {
+            m_configReplica->setPanelSizePolicyNext(static_cast<GeneralConfigDefine::PanelSizePolicy>(index));
+        }
+    }, Qt::UniqueConnection);
+    connect(m_configReplica, &RemoteConfigReplica::panelSizePolicyChanged, m_panelSizePolicy, [&](GeneralConfigDefine::PanelSizePolicy panelSize){
+        if(m_panelType == GeneralConfigDefine::PanelType::Version4) {
+            m_panelSizePolicy->setCurrentIndex(panelSize);
+        }
+    }, Qt::UniqueConnection);
+    connect(m_configReplica, &RemoteConfigReplica::panelSizePolicyNextChanged, m_panelSizePolicy, [&](GeneralConfigDefine::PanelSizePolicy panelSize) {
+        if(m_panelType == GeneralConfigDefine::PanelType::Version5) {
+            m_panelSizePolicy->setCurrentIndex(panelSize);
+        }
+    }, Qt::UniqueConnection);
+
     m_panelSizePolicy->setEnabled(!m_configReplica->panelLock());
 
-    m_panelAutoHide->setChecked(m_configReplica->panelAutoHide());
-    connect(m_panelAutoHide, &kdk::KSwitchButton::stateChanged, m_configReplica, &RemoteConfigReplica::setPanelAutoHide);
-    connect(m_configReplica, &RemoteConfigReplica::panelAutoHideChanged, m_panelAutoHide, &kdk::KSwitchButton::setChecked, Qt::UniqueConnection);
+    if(m_panelType == GeneralConfigDefine::PanelType::Version4) {
+        m_panelAutoHide->setChecked(m_configReplica->panelAutoHide());
+    } else {
+        m_panelAutoHide->setChecked(m_configReplica->panelAutoHideNext());
+    }
+
+    connect(m_panelAutoHide, &kdk::KSwitchButton::stateChanged, m_configReplica, [&](bool state) {
+        if(m_panelType == GeneralConfigDefine::PanelType::Version4) {
+            m_configReplica->setPanelAutoHide(state);
+        } else {
+            m_configReplica->setPanelAutoHideNext(state);
+        }
+    }, Qt::UniqueConnection);
+    connect(m_configReplica, &RemoteConfigReplica::panelAutoHideChanged, m_panelAutoHide, [&](bool autoHide) {
+        if(m_panelType == GeneralConfigDefine::PanelType::Version4) {
+            m_panelAutoHide->setChecked(autoHide);
+        }
+    }, Qt::UniqueConnection);
+    connect(m_configReplica, &RemoteConfigReplica::panelAutoHideNextChanged, m_panelAutoHide, [&](bool autoHide) {
+        if(m_panelType == GeneralConfigDefine::PanelType::Version5) {
+            m_panelAutoHide->setChecked(autoHide);
+        }
+    }, Qt::UniqueConnection);
     m_panelAutoHide->setEnabled(true);
 
-    m_panelLock->setChecked(m_configReplica->panelLock());
-    connect(m_panelLock, &kdk::KSwitchButton::stateChanged, m_configReplica, &RemoteConfigReplica::setPanelLock);
-    connect(m_configReplica, &RemoteConfigReplica::panelLockChanged, this, [&](bool panelLock) {
-        m_panelLock->setChecked(panelLock);
-        m_panelLocation->setEnabled(!panelLock && m_configReplica->panelType() == GeneralConfigDefine::PanelType::Version4);
-        m_panelSizePolicy->setEnabled(!panelLock);
+    if(m_panelType == GeneralConfigDefine::PanelType::Version4) {
+        m_panelLock->setChecked(m_configReplica->panelLock());
+    } else {
+        m_panelLock->setChecked(m_configReplica->panelLockNext());
+    }
+    connect(m_panelLock, &kdk::KSwitchButton::stateChanged, m_configReplica, [&](bool state) {
+        if(m_panelType == GeneralConfigDefine::PanelType::Version4) {
+            m_configReplica->setPanelLock(state);
+        } else {
+            m_configReplica->setPanelLockNext(state);
+        }
+
+    }, Qt::UniqueConnection);
+    connect(m_configReplica, &RemoteConfigReplica::panelLockChanged, m_panelLock, [&](bool panelLock) {
+        if(m_panelType == GeneralConfigDefine::PanelType::Version4) {
+            m_panelLock->setChecked(panelLock);
+            m_panelLocation->setEnabled(!panelLock);
+            m_panelSizePolicy->setEnabled(!panelLock);
+        }
+    }, Qt::UniqueConnection);
+    connect(m_configReplica, &RemoteConfigReplica::panelLockNextChanged, m_panelLock, [&](bool panelLock) {
+        if(m_panelType == GeneralConfigDefine::PanelType::Version5) {
+            m_panelLock->setChecked(panelLock);
+            m_panelSizePolicy->setEnabled(!panelLock);
+        }
     }, Qt::UniqueConnection);
     m_panelLock->setEnabled(true);
 
@@ -523,22 +590,52 @@ void PanelUkccPlugin::initData()
     connect(m_configReplica, &RemoteConfigReplica::showSystemTrayOnAllPanelsChanged, m_showSystemTrayOnAllPanels, &kdk::KSwitchButton::setChecked, Qt::UniqueConnection);
     m_showSystemTrayOnAllPanels->setEnabled(m_configReplica->panelType() == GeneralConfigDefine::PanelType::Version4);
 
-    m_showTaskView->setChecked(!m_configReplica->disabledWidgets().contains(QStringLiteral("org.ukui.panel.taskView")));
+    if(m_panelType == GeneralConfigDefine::PanelType::Version4) {
+        m_showTaskView->setChecked(!m_configReplica->disabledWidgets().contains(QStringLiteral("org.ukui.panel.taskView")));
+    } else {
+        m_showTaskView->setChecked(!m_configReplica->disabledWidgetsNext().contains(QStringLiteral("org.ukui.panel.taskView")));
+    }
     connect(m_configReplica, &RemoteConfigReplica::disabledWidgetsChanged, m_showTaskView, [this] (const QStringList& list) {
-        m_showTaskView->setChecked(!list.contains(QStringLiteral("org.ukui.panel.taskView")));
+        if(m_panelType == GeneralConfigDefine::PanelType::Version4) {
+            m_showTaskView->setChecked(!list.contains(QStringLiteral("org.ukui.panel.taskView")));
+        }
+    }, Qt::UniqueConnection);
+    connect(m_configReplica, &RemoteConfigReplica::disabledWidgetsNextChanged, m_showTaskView, [this] (const QStringList& list) {
+        if(m_panelType == GeneralConfigDefine::PanelType::Version5) {
+            m_showTaskView->setChecked(!list.contains(QStringLiteral("org.ukui.panel.taskView")));
+        }
     }, Qt::UniqueConnection);
     connect(m_showTaskView, &kdk::KSwitchButton::stateChanged, this, [&](bool show){
-        m_configReplica->disableWidget(QStringLiteral("org.ukui.panel.taskView"), !show);
+        if(m_panelType == GeneralConfigDefine::PanelType::Version4) {
+            m_configReplica->disableWidget(QStringLiteral("org.ukui.panel.taskView"), !show);
+        } else {
+            m_configReplica->disableWidgetNext(QStringLiteral("org.ukui.panel.taskView"), !show);
+        }
     });
     m_showTaskView->setEnabled(true);
 
     //是否始终显示搜索
-    m_showSearch->setChecked(!m_configReplica->disabledWidgets().contains(QStringLiteral("org.ukui.panel.search")));
+    if(m_panelType == GeneralConfigDefine::PanelType::Version4) {
+        m_showSearch->setChecked(!m_configReplica->disabledWidgets().contains(QStringLiteral("org.ukui.panel.search")));
+    } else {
+        m_showSearch->setChecked(!m_configReplica->disabledWidgetsNext().contains(QStringLiteral("org.ukui.panel.search")));
+    }
     connect(m_configReplica, &RemoteConfigReplica::disabledWidgetsChanged, m_showSearch, [this] (const QStringList& list) {
-        m_showSearch->setChecked(!list.contains(QStringLiteral("org.ukui.panel.search")));
+        if(m_panelType == GeneralConfigDefine::PanelType::Version4) {
+            m_showSearch->setChecked(!list.contains(QStringLiteral("org.ukui.panel.search")));
+        }
+    }, Qt::UniqueConnection);
+    connect(m_configReplica, &RemoteConfigReplica::disabledWidgetsNextChanged, m_showSearch, [this] (const QStringList& list) {
+        if(m_panelType == GeneralConfigDefine::PanelType::Version5) {
+            m_showSearch->setChecked(!list.contains(QStringLiteral("org.ukui.panel.search")));
+        }
     }, Qt::UniqueConnection);
     connect(m_showSearch, &kdk::KSwitchButton::stateChanged, this, [&](bool show){
-        m_configReplica->disableWidget(QStringLiteral("org.ukui.panel.search"), !show);
+        if(m_panelType == GeneralConfigDefine::PanelType::Version4) {
+            m_configReplica->disableWidget(QStringLiteral("org.ukui.panel.search"), !show);
+        } else {
+            m_configReplica->disableWidgetNext(QStringLiteral("org.ukui.panel.search"), !show);
+        }
     });
     m_showSearch->setEnabled(true);
 
@@ -573,6 +670,7 @@ void PanelUkccPlugin::sourceStateChanged(QRemoteObjectReplica::State state, QRem
         m_panelLocation->disconnect();
         m_panelSizePolicy->setEnabled(false);
         m_panelSizePolicy->disconnect(this);
+        m_panelSizePolicy->disconnect(m_configReplica);
         m_panelAutoHide->setEnabled(false);
         m_panelAutoHide->disconnect(this);
         m_panelAutoHide->disconnect(m_configReplica);
@@ -587,6 +685,19 @@ void PanelUkccPlugin::sourceStateChanged(QRemoteObjectReplica::State state, QRem
         m_showSystemTrayOnAllPanels->disconnect(m_configReplica);
         m_showSystemTrayOnAllPanels->disconnect(this);
         m_showSystemTrayOnAllPanels->setEnabled(false);
+        m_iconsShowedOn->disconnect(this);
+        m_iconsShowedOn->disconnect(m_configReplica);
+        m_iconsShowedOn->setEnabled(false);
+        m_threeIslandType->disconnect(this);
+        m_threeIslandType->disconnect(m_configReplica);
+        m_threeIslandType->setChecked(false);
+        m_threeIslandType->setEnabled(false);
+        m_classicType->disconnect(this);
+        m_classicType->disconnect(m_configReplica);
+        m_classicType->setChecked(false);
+        m_classicType->setEnabled(false);
+        m_showSearch->setEnabled(false);
+        m_showSearch->disconnect(this);
         for(const QString &id : m_systemTrayIconId) {
             auto button = m_frame3->findChild<SwitchButton *>(id, Qt::FindDirectChildrenOnly);
             if(button) {
@@ -595,4 +706,28 @@ void PanelUkccPlugin::sourceStateChanged(QRemoteObjectReplica::State state, QRem
             }
         }
     }
+}
+
+void PanelUkccPlugin::updateData()
+{
+    if(m_panelType == GeneralConfigDefine::PanelType::Version4) {
+        m_panelSizePolicy->setCurrentIndex(m_configReplica->panelSizePolicy());
+        m_panelLocation->setCurrentIndex(m_configReplica->panelLocation());
+        m_panelAutoHide->setChecked(m_configReplica->panelAutoHide());
+        m_panelLock->setChecked(m_configReplica->panelLock());
+        m_panelSizePolicy->setEnabled(!m_configReplica->panelLock());
+        m_showTaskView->setChecked(!m_configReplica->disabledWidgets().contains(QStringLiteral("org.ukui.panel.taskView")));
+        m_showSearch->setChecked(!m_configReplica->disabledWidgets().contains(QStringLiteral("org.ukui.panel.search")));
+    } else {
+        m_panelSizePolicy->setCurrentIndex(m_configReplica->panelSizePolicyNext());
+        m_panelLocation->setCurrentIndex(m_configReplica->panelLocationNext());
+        m_panelAutoHide->setChecked(m_configReplica->panelAutoHideNext());
+        m_panelLock->setChecked(m_configReplica->panelLockNext());
+        m_panelSizePolicy->setEnabled(!m_configReplica->panelLockNext());
+        m_showTaskView->setChecked(!m_configReplica->disabledWidgetsNext().contains(QStringLiteral("org.ukui.panel.taskView")));
+        m_showSearch->setChecked(!m_configReplica->disabledWidgetsNext().contains(QStringLiteral("org.ukui.panel.search")));
+    }
+    m_mergeIcons->setEnabled(m_panelType == GeneralConfigDefine::PanelType::Version4);
+    m_showSystemTrayOnAllPanels->setEnabled(m_panelType == GeneralConfigDefine::PanelType::Version4);
+    m_panelLocation->setEnabled(!m_configReplica->panelLock() && m_panelType == GeneralConfigDefine::PanelType::Version4);
 }
