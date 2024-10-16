@@ -57,6 +57,7 @@ private:
     void connectToSource();
     void initData();
     void sourceStateChanged(QRemoteObjectReplica::State state, QRemoteObjectReplica::State oldState);
+    void updateData();
     QRemoteObjectNode m_qroNode;
     RemoteConfigReplica *m_configReplica = nullptr;
 
@@ -158,6 +159,7 @@ private:
             "Fcitx"
     };
     QMap<QString, QString> m_systemTrayIconIdName;
+    GeneralConfigDefine::PanelType m_panelType = GeneralConfigDefine::PanelType::Version4;
 };
 
 
