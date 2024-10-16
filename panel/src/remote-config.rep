@@ -33,5 +33,12 @@ class RemoteConfig
     PROP(GeneralConfigDefine::PanelType panelType READWRITE);
     PROP(bool showPanelOnAllScreens READWRITE);
     PROP(bool showSystemTrayOnAllPanels READWRITE);
+    PROP(GeneralConfigDefine::PanelLocation panelLocationNext READWRITE);
+    PROP(GeneralConfigDefine::PanelSizePolicy panelSizePolicyNext READWRITE);
+    PROP(bool panelAutoHideNext READWRITE);
+    PROP(bool panelLockNext READWRITE);
+    PROP(QStringList panelWidgetsNext READWRITE);
+    PROP(QStringList disabledWidgetsNext READONLY);
     SLOT(disableWidget(const QString &id, bool disable))
+    SLOT(disableWidgetNext(const QString &id, bool disable))
 };
