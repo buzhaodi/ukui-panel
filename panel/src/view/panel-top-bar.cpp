@@ -26,7 +26,7 @@
 #include <QTimer>
 #include <QMenu>
 #include <shell.h>
-
+#include <QJsonArray>
 #include "island-drag-helper.h"
 #include "widget-model.h"
 
@@ -61,6 +61,7 @@ PanelTopBar::PanelTopBar(Screen* screen, const QString&id, QWindow* parent) : Uk
     connect(mainView(), &UkuiQuick::WidgetContainer::widgetAdded, this, &PanelTopBar::updateVisbility);
     connect(mainView(), &UkuiQuick::WidgetContainer::widgetRemoved, this, &PanelTopBar::updateVisbility);
     updateVisbility();
+    updateDisableWidget();
     loadMainViewItem();
     //island从顶栏拖拽移除
     connect(IslandDragHelper::self(), &IslandDragHelper::dragRemoveFromTopBar, this, &PanelTopBar::dragRemove);
@@ -470,6 +471,23 @@ void PanelTopBar::addContainer(const QString &id)
         for(auto child : islandsConfig) {
             if(child->getValue(QStringLiteral("id")) == id) {
                 mainView()->removeDisableInstance(child->id().toInt());
+                child->addGroupInfo(QStringLiteral("widgets"), QStringLiteral("instanceId"));
+                if(child->children(QStringLiteral("widgets")).size() != 0) {
+                    QList<int> disableInstances;
+                    for(auto disabledWidget : mainViewConfig->getValue("disabledWidgets").toStringList()) {
+                        for (const auto &widget: child->children(QStringLiteral("widgets"))) {
+                            if (widget->getValue(QStringLiteral("id")).toString() == disabledWidget) {
+                                disableInstances.append(widget->getValue(QStringLiteral("instanceId")).toInt());
+                            }
+                        }
+                    }
+                    QJsonArray jsonArray;
+                    for (int value : disableInstances) {
+                        jsonArray.append(value);
+                    }
+                    child->setValue(QStringLiteral("disabledInstances"), jsonArray);
+                }
+
                 mainView()->addWidget(id, child->id().toInt());
                 for (UkuiQuick::Widget* w: mainView()->widgets()) {
                     if(w->id() == id) {
@@ -614,4 +632,94 @@ void PanelTopBar::updateIslandFormAction()
         action->setChecked(form == GeneralConfigDefine::IslandsForm::TopBar && containSettingsIsland);
     }
 }
+
+void PanelTopBar::updateDisableWidget()
+{
+    //初始化disableWidgets
+    auto mainViewConfig = mainView()->config();
+    if(!mainViewConfig->getValue(QStringLiteral("disabledWidgets")).isValid()) {
+        mainViewConfig->setValue(QStringLiteral("disabledWidgets"), QStringList());
+    }
+    m_disabledWidgets = mainViewConfig->getValue(QStringLiteral("disabledWidgets")).toStringList();
+    UkuiQuick::ConfigList islandsConfig = mainViewConfig->children(QStringLiteral("widgets"));
+    for(auto child : islandsConfig) {
+        child->addGroupInfo(QStringLiteral("widgets"), QStringLiteral("instanceId"));
+        if(child->children(QStringLiteral("widgets")).size() == 0) {
+            continue;
+        }
+        QList<int> disableInstances;
+        for(auto disabledWidget : m_disabledWidgets) {
+            for (const auto &widget: child->children(QStringLiteral("widgets"))) {
+                if (widget->getValue(QStringLiteral("id")).toString() == disabledWidget) {
+                    disableInstances.append(widget->getValue(QStringLiteral("instanceId")).toInt());
+                }
+            }
+        }
+        QJsonArray jsonArray;
+        for (int value : disableInstances) {
+            jsonArray.append(value);
+        }
+        child->setValue(QStringLiteral("disabledInstances"), jsonArray);
+    }
+
+    connect(mainView()->config(), &UkuiQuick::Config::configChanged, this, [this] (const QString &key) {
+        if (key == QStringLiteral("disabledWidgets")) {
+            QStringList disabledWidgets = mainView()->config()->getValue(key).toStringList();
+            if (disabledWidgets == m_disabledWidgets) {
+                return;
+            }
+
+            QStringList tmp;
+            tmp.append(disabledWidgets);
+            tmp.append(m_disabledWidgets);
+            tmp.removeDuplicates();
+
+            for (const auto &item : tmp) {
+                disableWidget(item, disabledWidgets.contains(item));
+            }
+        }
+    });
+}
+
+void PanelTopBar::disableWidget(const QString &id, bool disable)
+{
+    if (disable) {
+        // 禁用
+        if (m_disabledWidgets.contains(id)) {
+            return;
+        }
+        m_disabledWidgets.append(id);
+
+        // 卸载全部widget
+        for(auto island : m_islands) {
+            QVector<UkuiQuick::Widget *> widgets = island->widgets();
+            QList<int> instances;
+            for (const auto &item: widgets) {
+                if (item->id() == id) {
+                    instances.append(item->instanceId());
+                }
+            }
+            instances.append(island->disableInstances());
+            island->setDisableInstances(instances);
+        }
+    } else {
+        // 启用
+        if (m_disabledWidgets.removeAll(id) == 0) {
+            return;
+        }
+
+        // 重新激活全部widget
+        for(auto island : m_islands) {
+            UkuiQuick::ConfigList children = island->config()->children(QStringLiteral("widgets"));
+            for (const auto &child : children) {
+                const QString widgetId = child->getValue(QStringLiteral("id")).toString();
+                if (widgetId == id) {
+                    island->removeDisableInstance(child->id().toInt());
+                    island->addWidget(widgetId, child->id().toInt());
+                }
+            }
+        }
+    }
+}
+
 }

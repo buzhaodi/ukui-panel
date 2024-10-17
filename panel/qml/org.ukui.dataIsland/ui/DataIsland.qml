@@ -131,7 +131,7 @@ WidgetContainerItem {
                 Layout.maximumHeight: widgetItem.Layout.maximumHeight
 
                 Layout.preferredWidth: widgetItem.Layout.preferredWidth
-                Layout.preferredHeight: widgetItem.Layout.preferredHeight
+                Layout.preferredHeight: mainLayout.height
                 Layout.alignment: Qt.AlignLeft
 
                 onWidgetItemChanged: {

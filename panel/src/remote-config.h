@@ -69,6 +69,8 @@ public:
     void setPanelAutoHideNext(bool panelAutoHide) override;
     void setPanelLockNext(bool panelLock) override;
     void setPanelWidgetsNext(QStringList panelWidgets) override;
+
+    void updateMainViewConfig();
 public Q_SLOTS:
     void disableWidget(const QString &id, bool disable) override;
     void disableWidgetNext(const QString &id, bool disable) override;
@@ -103,6 +105,7 @@ private:
     UkuiQuick::Config *m_panelConfig = nullptr;
     UkuiQuick::Config *m_mainViewConfig = nullptr;
     UkuiQuick::Config *m_mainViewNextConfig = nullptr;
+    UkuiQuick::Config *m_mainViewTopBarConfig = nullptr;
     UkuiQuick::Config *m_taskManagerConfig = nullptr;
     UkuiQuick::Config *m_systemTrayConfig = nullptr;
 };
