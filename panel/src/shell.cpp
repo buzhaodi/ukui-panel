@@ -148,6 +148,7 @@ void Shell::start()
             break;
     }
     m_started = true;
+    m_remoteConfig->updateMainViewConfig();
 }
 
 void Shell::initRemoteConfig()

@@ -64,6 +64,8 @@ private:
     void changeForm(const QString &id, GeneralConfigDefine::IslandsForm form);
     void initIslandFormAction();
     void updateIslandFormAction();
+    void updateDisableWidget();
+    void disableWidget(const QString &id, bool disable);
 
     QString m_id;
     UkuiQuick::WindowProxy *m_windowProxy = nullptr;
@@ -83,6 +85,7 @@ private:
     QAction* m_dataIslandFormAction{nullptr};
     QAction* m_settingsIslandFormAction{nullptr};
     bool m_dragAdding = false;
+    QStringList m_disabledWidgets;
 
 };
 }
