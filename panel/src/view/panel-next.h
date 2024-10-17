@@ -127,6 +127,9 @@ private:
 
     void updateIslandFormAction();
 
+    void disableWidget(const QString &id, bool disable);
+
+    void updateDisableWidget();
 private:
     QString m_id;
     UkuiQuick::WindowProxy* m_windowProxy = nullptr;
@@ -155,6 +158,7 @@ private:
     AutoHideHelper *m_autoHideHelper = nullptr;
     bool m_containsMouse = false;
 
+    QStringList m_disabledWidgets;
 };
 } // UkuiPanel
 
