@@ -29,9 +29,12 @@
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDBusConnection>
+#include <QFileInfo>
+
 #include "window-manager.h"
 #include "ukui-task-manager.h"
 #include "utils.h"
+#include "widget-delegate.h"
 using namespace TaskManager;
 using namespace UkuiQuick;
 class TaskManager::TaskManagerItemPrivate
@@ -56,6 +59,7 @@ public:
     QMap<QString, QVariant> m_widToTitle;
     QMap<QString, QVariant> m_widToIcon;
     bool m_hasActiveWindow = false;
+    QString m_quickWidget;
 };
 
 TaskManagerItemPrivate::~TaskManagerItemPrivate()
@@ -133,6 +137,11 @@ void TaskManagerItem::setHasLauncher(bool hasLauncher)
 const QString &TaskManagerItem::display() const
 {
     return d->m_display;
+}
+
+QString TaskManagerItem::quickWidget() const
+{
+    return d->m_quickWidget;
 }
 
 const QString &TaskManagerItem::name() const
@@ -237,7 +246,9 @@ void TaskManagerItem::init()
     connect(WindowManager::self(), &WindowManager::geometryChanged, this, &TaskManagerItem::geometryChanged);
     connect(qApp, &QGuiApplication::screenAdded, this, &TaskManagerItem::refreshWinIdsOnScreens);
     connect(qApp, &QGuiApplication::screenRemoved, this, &TaskManagerItem::refreshWinIdsOnScreens);
+    connect(WidgetInfo::self(), &WidgetInfo::widgetInfoUpdate, this, &TaskManagerItem::onWidgetInfoUpdate);
 
+    d->m_quickWidget = WidgetInfo::self()->widgetFor(d->m_ID);
     d->m_name = d->m_xdf.localizedValue("Name").toString();
     d->m_icon = QIcon::fromTheme(d->m_xdf.iconName());
 
@@ -485,6 +496,14 @@ void TaskManagerItem::exitActionActive(const QStringList &winIds)
 {
     for(const QString &wid : winIds) {
         WindowManager::closeWindow(wid);
+    }
+}
+
+void TaskManagerItem::onWidgetInfoUpdate(const QString& appid, const QString& widgetId)
+{
+    if(QFileInfo(d->m_ID).baseName() == appid) {
+        d->m_quickWidget = widgetId;
+        Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::QuickWidgetId});
     }
 }
 

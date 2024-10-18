@@ -13,8 +13,8 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(QT NAMES Qt6 Qt5 COMPONENTS Core LinguistTools DBus Widgets Quick X11Extras Qml REQUIRED)
-find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core LinguistTools DBus Widgets Quick X11Extras Qml REQUIRED)
+find_package(QT NAMES Qt6 Qt5 COMPONENTS Core LinguistTools DBus Widgets Quick X11Extras Qml Concurrent REQUIRED)
+find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core LinguistTools DBus Widgets Quick X11Extras Qml Concurrent REQUIRED)
 find_package(PkgConfig REQUIRED)
 find_package(KF5WindowSystem)
 find_package(KF5Wayland)
@@ -47,6 +47,7 @@ set(ukuiTaskManager_SRC
         window-thumbnail-view.cpp window-thumbnail-view.h
         task-manager-filter-model.cpp
         task-manager-filter-model.h
+        widget-delegate.h widget-delegate.cpp
 )
 if(COMMAND qt_add_dbus_adaptor)
     qt_add_dbus_adaptor(ukuiTaskManager_SRC dbus/org.ukui.TaskManager.xml ukui-task-manager.h TaskManager::UkuiTaskManager)
@@ -60,7 +61,7 @@ else()
     qt5_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR} ${TS_FILES} OPTIONS -no-obsolete -no-ui-lines)
 endif()
 
-set(QRC_FILES qml/qml.qrc)
+set(QRC_FILES container.qrc)
 
 add_library(ukui-task-manager SHARED
         ${ukuiTaskManager_SRC}
@@ -78,6 +79,7 @@ target_link_libraries(ukui-task-manager PRIVATE
         Qt${QT_VERSION_MAJOR}::Quick
         Qt${QT_VERSION_MAJOR}::X11Extras
         Qt${QT_VERSION_MAJOR}::Qml
+        Qt${QT_VERSION_MAJOR}::Concurrent
         ${UKUI_TASK_MANAGER_EXTERNAL_LIBS}
         KF5::WindowSystem
         KF5::WaylandClient

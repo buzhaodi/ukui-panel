@@ -49,7 +49,8 @@ public:
         UnreadMessagesNum,     //未读消息数量
         HasActiveWindow,
         ApplicationMenuServiceName,
-        ApplicationMenuObjectPath
+        ApplicationMenuObjectPath,
+        QuickWidgetId
     };
     Q_ENUM(AdditionalRoles)
     static UkuiTaskManager &self();

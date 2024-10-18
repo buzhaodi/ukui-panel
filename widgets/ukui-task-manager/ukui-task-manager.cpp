@@ -456,6 +456,8 @@ QVariant UkuiTaskManager::data(const QModelIndex &index, int role) const
             return item->unReadMessagesNum();
         case HasActiveWindow:
             return item->hasActiveWindow();
+        case QuickWidgetId:
+            return item->quickWidget();
         default:
             return {};
     }
