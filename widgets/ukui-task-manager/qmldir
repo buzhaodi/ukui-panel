@@ -7,3 +7,4 @@ TaskItemData 1.0 TaskItemData.qml
 ThumbnailWindow 1.0 ThumbnailWindow.qml
 TaskManagerView 1.0 TaskManagerView.qml
 ThumbnailContainer 1.0 ThumbnailContainer.qml
+WidgetContainer 1.0 WidgetContainer.qml
