@@ -64,6 +64,7 @@ public:
     Actions actions() const;
     QStringList demandsAttentionWinIDs() const;
     const QString &display() const;
+    QString quickWidget() const;
     uint unReadMessagesNum();
     void init();
     void updateIconStatus();
@@ -80,6 +81,7 @@ private Q_SLOTS:
     void removeQuickLauncherActionActive();
     void addQuickLauncherActionActive(int index);
     void exitActionActive(const QStringList &winIds);
+    void onWidgetInfoUpdate(const QString &appid, const QString &widgetId);
 
 Q_SIGNALS:
     void dataUpdated(QVector<int> roles);

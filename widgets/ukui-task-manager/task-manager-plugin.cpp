@@ -20,13 +20,14 @@
  */
 
 #include "task-manager-plugin.h"
-#include "window-thumbnail-view.h"
-#include "ukui-task-manager.h"
-#include "actions.h"
-#include "task-manager-filter-model.h"
 
 #include <QQmlEngine>
 #include <QQmlContext>
+
+#include "ukui-task-manager.h"
+#include "actions.h"
+#include "task-manager-filter-model.h"
+#include "widget-delegate.h"
 
 void TaskManagerPlugin::registerTypes(const char *uri)
 {
@@ -37,6 +38,7 @@ void TaskManagerPlugin::registerTypes(const char *uri)
     });
 
     qmlRegisterType<TaskManager::TaskManagerFilterModel>(uri, 1, 0, "TaskManagerFilterModel");
+    qmlRegisterType<TaskManager::WidgetDelegate>(uri, 1, 0, "WidgetDelegate");
     qmlRegisterUncreatableType<TaskManager::Action>(uri, 1, 0, "Action", "Only enumeration variables are required");
 
     qRegisterMetaType<TaskManager::Action::Type>("TaskManager::Action::Type");
