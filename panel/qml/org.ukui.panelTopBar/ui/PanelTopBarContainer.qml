@@ -115,7 +115,6 @@ WidgetContainerItem {
                     if (widgetItem) {
                         widgetItem.parent = widgetParent
                         widgetItem.anchors.fill = Qt.binding(function () {return widgetParent})
-                        widgetItem.orientation = Qt.binding(function () {return containerItem.orientation})
                     }
                 }
             }
