@@ -429,6 +429,7 @@ void PanelTopBar::initIslandsConfig()
                 QString type = config->getValue(QStringLiteral("type")).toString();
                 if (type == "data") {
                     defaultWidgets << QStringLiteral("org.ukui.menu.starter");
+                    defaultWidgets << QStringLiteral("org.ukui.panel.idm");
                     defaultWidgets << QStringLiteral("org.ukui.panel.taskView");
                 } else {
                     defaultWidgets << QStringLiteral("org.ukui.systemTray");
