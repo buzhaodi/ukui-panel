@@ -55,10 +55,31 @@ void StartMenuButton::execSessionAction(const QString &action)
     sessionManager.asyncCall(action);
 }
 
-void StartMenuButton::loadUserAction()
+void StartMenuButton::onUserCountChange()
 {
     bool hasMultipleUsers {false}, canSwitch {false};
 
+    QDBusInterface sessionManager("org.gnome.SessionManager", "/org/gnome/SessionManager",
+                                  "org.gnome.SessionManager", QDBusConnection::sessionBus());
+    QDBusReply<bool> reply = sessionManager.call(QStringLiteral("canSwitch"));
+    canSwitch = (reply.isValid() && reply.value());
+
+    QDBusInterface interface("org.freedesktop.Accounts", "/org/freedesktop/Accounts",
+                             "org.freedesktop.DBus.Properties", QDBusConnection::systemBus());
+    QDBusReply<QVariant> getReply = interface.call(QStringLiteral("Get"), QStringLiteral("org.freedesktop.Accounts"), QStringLiteral("HasMultipleUsers"));
+    hasMultipleUsers = (getReply.isValid() && getReply.value().toBool());
+
+    if(!hasMultipleUsers){
+        m_switchUserAction->setVisible(false);
+    }
+
+    else if(hasMultipleUsers && canSwitch){
+        m_switchUserAction->setVisible(true);
+    }
+}
+
+void StartMenuButton::loadUserAction()
+{
     // sessionManager
     QDBusInterface sessionManager("org.gnome.SessionManager", "/org/gnome/SessionManager",
                                   "org.gnome.SessionManager", QDBusConnection::sessionBus());
@@ -71,22 +92,13 @@ void StartMenuButton::loadUserAction()
         });
     }
 
-    reply = sessionManager.call(QStringLiteral("canSwitch"));
-    canSwitch = (reply.isValid() && reply.value());
-
-    if (canSwitch) {
-        QDBusInterface interface("org.freedesktop.Accounts", "/org/freedesktop/Accounts",
-                                 "org.freedesktop.DBus.Properties", QDBusConnection::systemBus());
-        QDBusReply<QVariant> getReply = interface.call(QStringLiteral("Get"), QStringLiteral("org.freedesktop.Accounts"), QStringLiteral("HasMultipleUsers"));
-        hasMultipleUsers = (getReply.isValid() && getReply.value().toBool());
-
-        if (hasMultipleUsers) {
-            m_userActions << new QAction(QIcon::fromTheme("user-available-symbolic"), tr("Switch User"), this);
-            connect(m_userActions.last(), &QAction::triggered, this, [this] {
-                execSessionAction(QStringLiteral("switchUser"));
-            });
-        }
+    if(!m_switchUserAction){
+        m_switchUserAction = new QAction(QIcon::fromTheme("user-available-symbolic"), tr("Switch User"), this);
+        connect(m_switchUserAction, &QAction::triggered, this, [this] {
+            execSessionAction(QStringLiteral("switchUser"));
+        });
     }
+    m_userActions << m_switchUserAction;
 
     reply = sessionManager.call(QStringLiteral("canLogout"));
     if (reply.isValid() && reply.value()) {
@@ -95,6 +107,17 @@ void StartMenuButton::loadUserAction()
             execSessionAction(QStringLiteral("logout"));
         });
     }
+
+    onUserCountChange();
+
+    QDBusConnection::systemBus().connect(ACCOUNTS_SERVICE_NAME,
+                                         ACCOUNTS_SERVICE_PATH,
+                                         ACCOUNTS_SERVICE_INTERFACE,
+                                         "UserAdded",this,SLOT(onUserCountChange()));
+    QDBusConnection::systemBus().connect(ACCOUNTS_SERVICE_NAME,
+                                         ACCOUNTS_SERVICE_PATH,
+                                         ACCOUNTS_SERVICE_INTERFACE,
+                                         "UserDeleted",this,SLOT(onUserCountChange()));
 }
 
 void StartMenuButton::loadPowerAction()
