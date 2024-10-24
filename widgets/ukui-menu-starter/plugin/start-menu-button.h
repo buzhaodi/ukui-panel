@@ -23,6 +23,10 @@
 
 #include <QObject>
 
+#define ACCOUNTS_SERVICE_NAME       "org.freedesktop.Accounts"
+#define ACCOUNTS_SERVICE_PATH      "/org/freedesktop/Accounts"
+#define ACCOUNTS_SERVICE_INTERFACE  "org.freedesktop.Accounts"
+
 class QAction;
 
 class StartMenuButton : public QObject
@@ -38,6 +42,7 @@ public:
 
 public Q_SLOTS:
     void execSessionAction(const QString &action);
+    void onUserCountChange();
 
     // TODO: Reload Config
     // void reloadActions();
@@ -49,6 +54,7 @@ private:
 private:
     QList<QAction *> m_userActions;
     QList<QAction *> m_powerActions;
+    QAction* m_switchUserAction {nullptr};
 };
 
 #endif //UKUI_PANEL_START_MENU_BUTTON_H
