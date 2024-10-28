@@ -65,17 +65,22 @@ bool WidgetInfo::hasWidgetFor(const QString& appId)
 
 QString WidgetInfo::widgetFor(const QString& appId)
 {
+    if (appId.isEmpty()) {
+        return {};
+    }
     const auto info  = QFileInfo(appId);
     QString realId = appId;
     if(info.exists() || appId.endsWith(QStringLiteral(".desktop"))) {
         realId = info.baseName();
     }
+
     if(m_quickWidgets.contains(realId)) {
         return m_quickWidgets.value(realId);
     }
     QtConcurrent::run([this, realId]() {
         QMutexLocker locker(&m_mutex);
         QStringList widgets = m_widgetLoader->widgets(realId);
+
         if(!widgets.isEmpty()) {
             QGuiApplication::postEvent(this, new WidgetUpdateEvent(realId, widgets.first()));
         }
@@ -102,11 +107,15 @@ void WidgetInfo::customEvent(QEvent* event)
 WidgetDelegate::WidgetDelegate(QQuickItem* parent) : QQuickItem(parent)
 {
     loadContainer();
+    connect(this, &QQuickItem::childrenRectChanged, this, [this]() {
+        Q_EMIT preferredWidthChanged();
+    });
 }
 
 WidgetDelegate::~WidgetDelegate()
 {
     if(m_container) {
+        Q_EMIT m_container->aboutToDeleted();
         m_container->deleteLater();
         m_container = nullptr;
     }
@@ -119,16 +128,16 @@ QString WidgetDelegate::quickWidgetId() const
 
 void WidgetDelegate::setQuickWidgetId(const QString& id)
 {
-    const auto info  = QFileInfo(id);
-    QString realId = id;
-    if(info.exists() || id.endsWith(QStringLiteral(".desktop"))) {
-        realId = info.baseName();
-    }
-    if(m_quickWidgetId != realId) {
-        m_quickWidgetId = realId;
+    if(m_quickWidgetId != id) {
+        m_quickWidgetId = id;
         Q_EMIT quickWidgetIdChanged();
     }
     loadWidget();
+}
+
+int WidgetDelegate::preferredWidth()
+{
+    return m_preferredWidth;
 }
 
 void WidgetDelegate::loadContainer()
@@ -147,6 +156,11 @@ void WidgetDelegate::loadContainer()
         return;
     }
     contItem->setParentItem(this);
+    m_preferredWidth = contItem->childrenRect().width();
+    connect(contItem, &QQuickItem::childrenRectChanged, this, [&, contItem]() {
+        m_preferredWidth = contItem->childrenRect().width();
+        Q_EMIT preferredWidthChanged();
+    });
 }
 
 void WidgetDelegate::loadWidget()

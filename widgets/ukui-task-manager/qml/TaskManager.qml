@@ -106,6 +106,8 @@ DropArea {
             //非合并状态下激活预览图时 对应的winId
             property var singleWinId: []
             property bool iconNeedsUpdate: true
+            // 三岛状态下，是否已切换为小插件样式
+            property bool quickWidgetLoaded: false
 
             width: taskItemView.isHorizontal ? taskItemLoader.width : taskItemView.taskItemSize
             height: taskItemView.isHorizontal ? taskItemView.taskItemSize : taskItemLoader.height
@@ -205,7 +207,7 @@ DropArea {
                 }
 
                 // 为拖拽截图
-                onPressed:  {
+                onPressed: {
                     if (iconNeedsUpdate) {
                         parent.generateDragImage();
                         iconNeedsUpdate = false;
@@ -265,7 +267,7 @@ DropArea {
 
                 onEntered: {
                     // 设置预览图窗口信息
-                    if (CurrentWinIdList !== undefined && CurrentWinIdList.length > 0) {
+                    if (CurrentWinIdList !== undefined && CurrentWinIdList.length > 0 && !taskItemRoot.quickWidgetLoaded) {
                         if (taskItemView.isMergeStatus) {
                             taskItemData.currentTaskItem = taskItemRoot;
                             taskItemListRoot.requestThumbnailView(true, taskItemData, mouseArea);
@@ -275,6 +277,7 @@ DropArea {
 
                 onExited: {
                     taskItemListRoot.requestThumbnailView(false, taskItemData, mouseArea);
+                    pluginButtonLoader.active = false;
                 }
 
                 TaskItemData {
@@ -322,10 +325,14 @@ DropArea {
                         }
 
                         if (taskItemRoot.useSingleItem) {
-                            return singleTaskItem;
+                            if (taskItemRoot.quickWidgetLoaded) {
+                                return quickWidgetItem;
+                            } else {
+                                return singleTaskItem;
+                            }
+                        } else {
+                            return listTaskItem;
                         }
-
-                        return listTaskItem;
                     }
 
                     onLoaded: {
@@ -376,6 +383,93 @@ DropArea {
                         ratio: taskItemListRoot.ratio
                     }
                 }
+                Component {
+                    id: quickWidgetItem
+                    Item {
+                        height: taskItemView.taskItemSize
+                        width: quickWidget.preferredWidth + margins * 2
+                        property int margins: 4 * taskItemListRoot.ratio
+                        UkuiTaskManager.WidgetDelegate {
+                            id: quickWidget
+                            anchors.fill: parent
+                            anchors.margins: parent.margins
+
+                            quickWidgetId: taskItemData.QuickWidgetId
+                            function updateIconGeometry() {
+                                if (taskItemData.CurrentWinIdList) {
+                                    if (taskItemData.CurrentWinIdList.length > 0) {
+                                        Platform.WindowManager.setMinimizedGeometry(taskItemData.CurrentWinIdList, this);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                /**
+                 * 三岛任务栏小插件切换按钮,相关属性：taskItemRoot.quickWidgetLoaded
+                 */
+                property bool hasQuickWidgetId: model.QuickWidgetId !== "" && model.QuickWidgetId !== undefined
+
+                onHasQuickWidgetIdChanged: {
+                    if (hasQuickWidgetId) {
+                        quickWidgetTimer.createObject(mouseArea);
+                    }
+                }
+                Component {
+                    id: quickWidgetTimer
+                    Timer {
+                        interval: 1000
+                        running: mouseArea.containsMouse
+                        onTriggered: {
+                            pluginButtonLoader.active = true;
+                        }
+                    }
+                }
+                Loader {
+                    id: pluginButtonLoader
+                    anchors.top: mouseArea.top
+                    anchors.topMargin: 1
+                    anchors.right: mouseArea.right
+                    anchors.rightMargin: 1
+                    active: false
+                    sourceComponent: pluginButton
+                }
+
+                Component {
+                    id: pluginButton
+                    Items.StyleBackground {
+                        width: 20; height: width
+                        radius: width / 2
+                        useStyleTransparency: false
+                        paletteRole: Platform.Theme.Base
+                        alpha: 0.75
+                        border.width: 1
+                        borderColor: Platform.Theme.BrightText
+                        borderAlpha: 0.15
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            Items.StyleBackground {
+                                anchors.fill: parent
+                                radius: width / 2
+                                useStyleTransparency: false
+                                paletteRole: Platform.Theme.BrightText
+                                alpha: parent.containsPress ? 0.10 : parent.containsMouse ? 0.05 : 0
+                            }
+                            onClicked: {
+                                taskItemRoot.quickWidgetLoaded = !taskItemRoot.quickWidgetLoaded;
+                                taskManager.hidethumbnail();
+                            }
+                        }
+                        Items.Icon {
+                            anchors.fill: parent
+                            anchors.margins: 2
+                            source: taskItemRoot.quickWidgetLoaded ?
+                                "://org.ukui.panel.taskManager/qml/icons/back.svg" : "://org.ukui.panel.taskManager/qml/icons/to.svg"
+                        }
+                    }
+                }
             }
 
             /**
@@ -407,6 +501,12 @@ DropArea {
             onCurrentWinIdListChanged: {
                 addIndexToGeometryList();
             }
+            Behavior on width {
+                NumberAnimation {
+                    duration: 150
+                    easing.type: Easing.OutQuad
+                }
+            }
         }
     }
 
@@ -420,7 +520,6 @@ DropArea {
         }
         property bool isHorizontal: orientation === ListView.Horizontal
         property real taskItemSize: isHorizontal ? taskItemListRoot.parent.height : taskItemListRoot.parent.width
-        clip: true
         interactive: false
 
         spacing: 4

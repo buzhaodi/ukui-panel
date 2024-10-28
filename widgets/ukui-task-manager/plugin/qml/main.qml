@@ -45,7 +45,7 @@ WidgetItem {
             return taskManagerView.view.contentHeight > maxLength;
         }
     }
-    property real ratio: parent.ratio
+    property real ratio: parent.ratio ? parent.ratio : 1
     property int spacing: parent ? (parent.ratio ? 4 * parent.ratio : 4) : 4
     Layout.fillWidth: !isHorizontal
     Layout.fillHeight: isHorizontal
@@ -94,6 +94,7 @@ WidgetItem {
                 height: isHorizontal ? parent.height : childrenRect.height
                 ratio: root.ratio
 
+                view.clip: isIntervactive
                 view.spacing: root.spacing
                 view.width: maxLength < view.contentItem.childrenRect.width ? (maxLength - buttonBase.width - root.spacing)
                                                                             : view.contentItem.childrenRect.width
