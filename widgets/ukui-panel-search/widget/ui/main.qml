@@ -29,6 +29,7 @@ import org.ukui.quick.platform 1.0
 WidgetItem {
     id: root
     property bool isHorizontal: Widget.orientation == Types.Horizontal
+    property real ratio: parent.ratio ? parent.ratio : 1
 
     Layout.fillWidth: !isHorizontal
     Layout.fillHeight: isHorizontal
@@ -40,8 +41,8 @@ WidgetItem {
         anchors.left: parent.left
         anchors.top: parent.top
         // 搜索框margin取8
-        anchors.topMargin: root.isHorizontal? 8 * root.parent.ratio : 0
-        anchors.leftMargin: root.isHorizontal? 0 : 8 * root.parent.ratio
+        anchors.topMargin: root.isHorizontal? 8 * root.ratio : 0
+        anchors.leftMargin: root.isHorizontal? 0 : 8 * root.ratio
         width: root.isHorizontal? icon.width + searchText.width + 32 : parent.width - anchors.leftMargin * 2
         height: root.isHorizontal? parent.height - anchors.topMargin * 2 : icon.height + icon.anchors.margins * 2
         radius: root.isHorizontal? height / 2 : width / 2

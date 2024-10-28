@@ -32,7 +32,7 @@ WidgetContainerItem {
     property int orientation: WidgetContainer.orientation
     property bool isHorizontal: orientation === Types.Horizontal
     property bool fillWidth: false
-    property double ratio: parent.ratio
+    property double ratio: parent.ratio ? parent.ratio : 1
     Layout.preferredWidth: backGround.width
     Layout.maximumWidth: parent.Layout.maximumWidth
 
