@@ -69,6 +69,9 @@ public:
     void skipTaskbarChanged(const QString& windowId);
     void activeWindowChanged(const QString& windowId);
     void loadSettings();
+    QStringList getEffectiveDesktopFiles() const;
+    void addQuickLaunchers();
+    void addQuickLauncherItem(const QString &desktopFile);
     void save() const;
     void loadWindows();
     void newItem(const QString &wid, const QString &desktopFile);
@@ -109,40 +112,61 @@ void UkuiTaskManager::Private::loadSettings()
         m_config = UkuiQuick::ConfigLoader::getConfig("org.ukui.panel.taskManager");
     }
 
-    //设置默认值
+    m_quickLaunchersOrder = getEffectiveDesktopFiles();
+    m_config->setValue(QUICK_LAUNCHERS_KEY, m_quickLaunchersOrder);
+    m_config->forceSync();
+}
+
+QStringList UkuiTaskManager::Private::getEffectiveDesktopFiles() const
+{
+    QStringList nonExistedDesktops;
+    QStringList quickLaunchers;
+    //获取默认值
     if (m_config->data().contains(QUICK_LAUNCHERS_KEY)) {
-        m_quickLaunchersOrder = m_config->getValue(QUICK_LAUNCHERS_KEY).toStringList();
+        quickLaunchers = m_config->getValue(QUICK_LAUNCHERS_KEY).toStringList();
     } else {
-        m_quickLaunchersOrder = QStringList {
+        quickLaunchers = QStringList {
             "/usr/share/applications/peony.desktop",
-            "/usr/share/applications/firefox.desktop",
+            "/usr/share/applications/qaxbrowser-safe.desktop",
             "/usr/share/applications/kylin-software-center.desktop",
             "/usr/share/applications/kylin-screenshot.desktop",
             "/usr/share/applications/ukui-control-center.desktop",
         };
     }
-
-    //加载数据并初始化固定的按钮
-    for(const QString &desktopFile : m_quickLaunchersOrder) {
-        if(QFile::exists(desktopFile)) {
-            auto item = new TaskManagerItem(desktopFile);
-            connect(item, &TaskManagerItem::dataUpdated, q, [&, item](const QVector<int> &roles){
-                QModelIndex changeIndex = q->index(m_items.indexOf(item), 0, QModelIndex());
-                q->dataChanged(changeIndex, changeIndex, roles);
-            });
-            connect(q, &UkuiTaskManager::unReadMessagesNumberUpdate, item, &TaskManagerItem::updateUnreadMessagesNum);
-            item->setHasLauncher(true);
-            item->init();
-            q->beginInsertRows(QModelIndex(), m_items.size(), m_items.size());
-            m_items.append(item);
-            q->endInsertRows();
-        } else {
-            m_quickLaunchersOrder.removeAll(desktopFile);
+    //获取不存在的dekstop文件名
+    for (const QString &desktopFile : quickLaunchers) {
+        if(!QFile::exists(desktopFile)) {
+            nonExistedDesktops.append(desktopFile);
         }
     }
+    //删除不存在的desktop文件名
+    for (const QString &desktopFile : nonExistedDesktops) {
+        quickLaunchers.removeAll(desktopFile);
+    }
+    return quickLaunchers;
+}
 
-    m_config->setValue(QUICK_LAUNCHERS_KEY, m_quickLaunchersOrder);
-    m_config->forceSync();
+void UkuiTaskManager::Private::addQuickLaunchers()
+{
+    for (const QString &desktopFile : m_quickLaunchersOrder) {
+        addQuickLauncherItem(desktopFile);
+    }
+}
+
+void UkuiTaskManager::Private::addQuickLauncherItem(const QString &desktopFile)
+{
+    qDebug() << __PRETTY_FUNCTION__ << desktopFile;
+    auto item = new TaskManagerItem(desktopFile);
+    connect(item, &TaskManagerItem::dataUpdated, q, [&, item](const QVector<int> &roles){
+        QModelIndex changeIndex = q->index(m_items.indexOf(item), 0, QModelIndex());
+        q->dataChanged(changeIndex, changeIndex, roles);
+    });
+    connect(q, &UkuiTaskManager::unReadMessagesNumberUpdate, item, &TaskManagerItem::updateUnreadMessagesNum);
+    item->setHasLauncher(true);
+    item->init();
+    q->beginInsertRows(QModelIndex(), m_items.size(), m_items.size());
+    m_items.append(item);
+    q->endInsertRows();
 }
 
 void UkuiTaskManager::Private::windowAdded(const QString &windowId)
@@ -323,6 +347,7 @@ UkuiTaskManager::UkuiTaskManager(QObject *parent) : QAbstractListModel(parent), 
     new TaskManagerAdaptor(this);
     //加载配置文件，初始化快速启动按钮
     d->loadSettings();
+    d->addQuickLaunchers();
     //加载当前打开的窗口
     d->loadWindows();
     connect(Utils::getApplicationInfo(), &UkuiSearch::ApplicationInfo::appDBItems2BDelete, this, &UkuiTaskManager::onAppUninstalled);
