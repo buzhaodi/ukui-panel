@@ -29,6 +29,7 @@ import org.ukui.quick.platform 1.0
 WidgetItem {
     id: root
     property bool isHorizontal: Widget.orientation == Types.Horizontal
+    property real ratio: parent.ratio ? parent.ratio : 1
 
     Layout.fillWidth: !isHorizontal
     Layout.fillHeight: isHorizontal
@@ -41,7 +42,7 @@ WidgetItem {
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
-        anchors.margins: 4 * root.parent.ratio
+        anchors.margins: 4 * root.ratio
 
         StyleBackground {
             anchors.fill: parent
@@ -72,7 +73,7 @@ WidgetItem {
 
         Icon {
             anchors.fill: parent
-            anchors.margins: 4 * root.parent.ratio
+            anchors.margins: 4 * root.ratio
             source: "kylin-startmenu"
             scale: parent.containsPress ? 0.95 : 1.0
         }

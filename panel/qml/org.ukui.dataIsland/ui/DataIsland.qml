@@ -34,7 +34,7 @@ WidgetContainerItem {
     property bool isHorizontal: WidgetContainer.orientation === Types.Horizontal
     property int widgetsWidth : controlRod.width + mainLayout.childrenRect.width + mainLayout.anchors.leftMargin + mainLayout.anchors.rightMargin
     property int widgetsHeight: mainLayout.height
-    property double ratio: parent.ratio
+    property double ratio: parent.ratio ? parent.ratio : 1
     property bool fillWidth: false
     property string containerType: parent.containerType
     Component.onCompleted: {
