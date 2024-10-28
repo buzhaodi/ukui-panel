@@ -28,16 +28,14 @@ import org.ukui.quick.items 1.0
 
 WidgetContainerItem {
     id: containerItem
-    property bool isHorizontal: true
-    onParentChanged: {
-        anchors.fill = parent
-    }
+    anchors.fill: parent
 
     GridLayout {
         id: mainLayout
-
         z: 10
-        anchors.fill: parent
+
+        height: parent.height
+        width: childrenRect.width
         rows: 1
         columns: repeater.count
 
@@ -55,16 +53,15 @@ WidgetContainerItem {
             clip: true
 
             property Item widgetItem: model.widgetItem
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-
-            Layout.minimumHeight: mainLayout.height;
+            Layout.fillWidth: widgetItem.Layout.fillWidth
+            Layout.fillHeight: widgetItem.Layout.fillHeight
+            Layout.minimumHeight: widgetItem.Layout.minimumHeight;
             Layout.maximumHeight: mainLayout.height;
             Layout.minimumWidth : widgetItem.Layout.minimumWidth
             Layout.maximumWidth : widgetItem.Layout.maximumWidth
 
             Layout.preferredHeight: mainLayout.height
-            Layout.preferredWidth: mainLayout.width
+            Layout.preferredWidth: widgetItem.Layout.preferredWidth
 
             onWidgetItemChanged: {
                 if (widgetItem) {

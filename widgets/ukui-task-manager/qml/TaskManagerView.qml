@@ -40,6 +40,10 @@ TaskManager {
         isTaskMenuShow = false;
     }
 
+    function hidethumbnail() {
+        UkuiTaskManager.TaskManager.activateWindowView([]);
+        thumbnailView.hide();
+    }
     Component.onCompleted: {
         taskManager.viewModel.menuAboutToHide.connect(menuAboutToHide)
     }
@@ -80,8 +84,7 @@ TaskManager {
                 ScriptAction {
                     script: {
                         if (thumbnailView.visible && (!taskItemData.mouse.containsMouse || isTaskMenuShow)) {
-                            UkuiTaskManager.TaskManager.activateWindowView([]);
-                            thumbnailView.hide();
+                            hidethumbnail();
                         }
                     }
                 }

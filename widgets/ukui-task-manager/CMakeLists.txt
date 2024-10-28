@@ -61,7 +61,7 @@ else()
     qt5_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR} ${TS_FILES} OPTIONS -no-obsolete -no-ui-lines)
 endif()
 
-set(QRC_FILES container.qrc)
+set(QRC_FILES container.qrc qml/qml.qrc)
 
 add_library(ukui-task-manager SHARED
         ${ukuiTaskManager_SRC}

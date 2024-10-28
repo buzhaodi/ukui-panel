@@ -48,7 +48,7 @@ private:
 
 class WidgetInfo : public QObject
 {
-   Q_OBJECT
+    Q_OBJECT
 public:
     static WidgetInfo *self();
 
@@ -72,25 +72,32 @@ private:
 
 class WidgetDelegate : public QQuickItem
 {
-   Q_OBJECT
-   Q_PROPERTY(QString quickWidgetId READ quickWidgetId WRITE setQuickWidgetId NOTIFY quickWidgetIdChanged)
+    Q_OBJECT
+    Q_PROPERTY(QString quickWidgetId READ quickWidgetId WRITE setQuickWidgetId NOTIFY quickWidgetIdChanged)
+    Q_PROPERTY(int preferredWidth READ preferredWidth NOTIFY preferredWidthChanged)
+
 public:
     explicit WidgetDelegate(QQuickItem *parent = nullptr);
     ~WidgetDelegate();
 
     QString quickWidgetId() const;
     void setQuickWidgetId(const QString &id);
+
+    int preferredWidth();
+
 private:
     void loadContainer();
     void loadWidget();
 
 Q_SIGNALS:
-  void quickWidgetIdChanged();
+    void quickWidgetIdChanged();
+    void preferredWidthChanged();
 
 private:
     QString m_quickWidgetId;
     UkuiQuick::Widget *m_widget = nullptr;
     UkuiQuick::WidgetContainer *m_container = nullptr;
+    int m_preferredWidth = 0;
 };
 }
 
