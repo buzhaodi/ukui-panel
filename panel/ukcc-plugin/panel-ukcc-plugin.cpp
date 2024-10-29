@@ -726,6 +726,7 @@ void PanelUkccPlugin::updateData()
         m_panelSizePolicy->setEnabled(!m_configReplica->panelLockNext());
         m_showTaskView->setChecked(!m_configReplica->disabledWidgetsNext().contains(QStringLiteral("org.ukui.panel.taskView")));
         m_showSearch->setChecked(!m_configReplica->disabledWidgetsNext().contains(QStringLiteral("org.ukui.panel.search")));
+        m_mergeIcons->setCurrentIndex(GeneralConfigDefine::MergeIcons::Always);
     }
     m_mergeIcons->setEnabled(m_panelType == GeneralConfigDefine::PanelType::Version4);
     m_showSystemTrayOnAllPanels->setEnabled(m_panelType == GeneralConfigDefine::PanelType::Version4);
