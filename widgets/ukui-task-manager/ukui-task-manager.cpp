@@ -155,7 +155,7 @@ void UkuiTaskManager::Private::addQuickLaunchers()
 
 void UkuiTaskManager::Private::addQuickLauncherItem(const QString &desktopFile)
 {
-    qDebug() << __PRETTY_FUNCTION__ << desktopFile;
+    qDebug() << "Init quickLauncher button from desktop:" << desktopFile;
     auto item = new TaskManagerItem(desktopFile);
     connect(item, &TaskManagerItem::dataUpdated, q, [&, item](const QVector<int> &roles){
         QModelIndex changeIndex = q->index(m_items.indexOf(item), 0, QModelIndex());
