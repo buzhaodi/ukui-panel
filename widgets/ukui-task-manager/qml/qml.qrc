@@ -1,3 +1,8 @@
 <RCC>
-    <qresource prefix="/org.ukui.panel.taskManager/qml"/>
+    <qresource prefix="/org.ukui.panel.taskManager/qml">
+        <file>icon/ukui-start-symbolic.svg</file>
+        <file>icon/ukui-start-symbolic-disable.svg</file>
+        <file>icon/ukui-end-symbolic.svg</file>
+        <file>icon/ukui-end-symbolic-disable.svg</file>
+    </qresource>
 </RCC>
