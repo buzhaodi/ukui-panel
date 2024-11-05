@@ -134,14 +134,14 @@ WidgetItem {
                     Icon {
                         width: 16; height: width
                         anchors.centerIn: parent
-                        mode: {
+                        mode: Icon.AutoHighlight
+                        source: {
                             if (taskManagerView.view.isHorizontal) {
-                                return (taskManagerView.view.atXBeginning) ? Icon.Disabled : Icon.AutoHighlight;
+                                return (taskManagerView.view.atXBeginning) ? "://org.ukui.panel.taskManager/qml/icon/ukui-start-symbolic-disable.svg" : "://org.ukui.panel.taskManager/qml/icon/ukui-start-symbolic.svg"
                             } else {
-                                return (taskManagerView.view.atYBeginning) ? Icon.Disabled : Icon.AutoHighlight;
+                                return (taskManagerView.view.atYBeginning) ? "://org.ukui.panel.taskManager/qml/icon/ukui-start-symbolic-disable.svg" : "://org.ukui.panel.taskManager/qml/icon/ukui-start-symbolic.svg"
                             }
                         }
-                        source: "ukui-start-symbolic" // TODO
                     }
                 }
 
@@ -164,14 +164,14 @@ WidgetItem {
                     Icon {
                         width: 16; height: width
                         anchors.centerIn: parent
-                        mode: {
+                        mode: Icon.AutoHighlight
+                        source: {
                             if (taskManagerView.view.isHorizontal) {
-                                return (taskManagerView.view.atXEnd) ? Icon.Disabled : Icon.AutoHighlight;
+                                return (taskManagerView.view.atXEnd) ? "://org.ukui.panel.taskManager/qml/icon/ukui-end-symbolic-disable.svg" : "://org.ukui.panel.taskManager/qml/icon/ukui-end-symbolic.svg"
                             } else {
-                                return (taskManagerView.view.atYEnd) ? Icon.Disabled : Icon.AutoHighlight;
+                                return (taskManagerView.view.atYEnd) ? "://org.ukui.panel.taskManager/qml/icon/ukui-end-symbolic-disable.svg" : "://org.ukui.panel.taskManager/qml/icon/ukui-end-symbolic.svg"
                             }
                         }
-                        source: "ukui-end-symbolic"
                     }
                 }
             }
