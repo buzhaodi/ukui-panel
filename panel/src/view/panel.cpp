@@ -296,7 +296,11 @@ void Panel::setPosition(UkuiQuick::Types::Pos position)
         QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
         settings.set(QStringLiteral("panelposition"), panelPosition);
         //上传埋点数据
-        DataCollector::setPanelPositionEvent(panelPosition);
+        if(m_screen != nullptr) {
+            if(m_screen->internal() == qApp->primaryScreen()) {
+                DataCollector::setPanelPositionEvent(panelPosition);
+            }
+        }
     }
 
     if (m_positionAction) {
@@ -333,7 +337,12 @@ void Panel::setPanelSize(int size)
         settings.set(QStringLiteral("panelsize"), m_panelSize + mainView()->margin()->right() + mainView()->margin()->left());
     }
     //上传埋点数据
-    DataCollector::setPanelSizeEvent(size);
+    if(m_screen != nullptr) {
+        if(m_screen->internal() == qApp->primaryScreen()) {
+            DataCollector::setPanelSizeEvent(size);
+        }
+    }
+
 }
 
 void Panel::loadWidgetsConfig()
