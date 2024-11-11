@@ -82,13 +82,11 @@ private Q_SLOTS:
 
     void setPosition(UkuiQuick::Types::Pos position);
 
-    void onContainerActiveChanged();
-
     void setPanelSize(int size);
 
     void setLockPanel(bool locked, bool noEmit = false);
 
-    void setAutoHide(bool autoHide, bool needUpdateConfig = false);
+    void setAutoHide(bool autoHide);
 
     void setHidden(bool hidden);
 
@@ -97,6 +95,8 @@ private Q_SLOTS:
     void onBlurRegionChanged(QRegion region);
 
     void changeForm(const QString &id, GeneralConfigDefine::IslandsForm form);
+
+    void updateHideState();
 
 private:
     void initMainContainer();
@@ -144,10 +144,11 @@ private:
     QAction* m_dataIslandFormAction{nullptr};
     QAction* m_settingsIslandFormAction{nullptr};
 
-    bool m_isHidden = true;//当前是否已经隐藏
+    bool m_isHidden = false;//当前是否已经隐藏
     bool m_autoHide = false;//是否自动隐藏(鼠标离开任务栏区域即隐藏)
     bool m_needHide = false;//当前是否有激活的最大化窗口需要任务栏隐藏
     bool m_lockPanel = false;
+    bool m_startUp = true;
     QTimer* m_hideTimer = nullptr;
     QMap<QString, UkuiQuick::WidgetContainer *> m_islands;
     BlurRegionHelper* m_blurHelper = nullptr;
