@@ -94,16 +94,7 @@ PanelNext::PanelNext(Screen* screen, const QString&id, QWindow* parent): UkuiQui
     //关闭自动隐藏是,任务栏根据当前是否有最大化窗口激活决定是否隐藏
     connect(m_autoHideHelper, &AutoHideHelper::autoHideStateChanged, this, [this](bool hide) {
         m_needHide = hide;
-        //开启自动隐藏时,只考虑自动隐藏逻辑,不考虑是否有最大化窗口
-        if(m_autoHide) {
-            return;
-        }
-        if (m_needHide && !m_containsMouse && !mainView()->active()) {
-            activeHideTimer();
-        } else {
-            activeHideTimer(false);
-            setHidden(false);
-        }
+        updateHideState();
     });
     initMainContainer();
     setPanelScreen(screen);
@@ -120,11 +111,12 @@ PanelNext::PanelNext(Screen* screen, const QString&id, QWindow* parent): UkuiQui
     connect(m_hideTimer, &QTimer::timeout, this, [this] {
         setHidden(true);
     });
-    setAutoHide(m_autoHideHelper->needAutoHide());
+    updateHideState();
     //island从任务栏拖拽移除
     connect(IslandDragHelper::self(), &IslandDragHelper::dragRemoveFromPanel, this, &PanelNext::dragRemove);
     //island从顶栏拖拽中
     connect(IslandDragHelper::self(), &IslandDragHelper::dragRemovingFromTopBar, this, &PanelNext::dragAdding);
+    m_startUp = false;
 }
 
 PanelNext::~PanelNext()
@@ -365,7 +357,7 @@ void PanelNext::initConfig()
                        ? UkuiQuick::Types::Pos::Bottom
                        : config->getValue(QStringLiteral("position")).toInt();
     setPosition(static_cast<UkuiQuick::Types::Pos>(position));
-    connect(cont, &UkuiQuick::WidgetContainer::activeChanged, this, &PanelNext::onContainerActiveChanged);
+    connect(cont, &UkuiQuick::WidgetContainer::activeChanged, this, &PanelNext::updateHideState);
 }
 
 void PanelNext::setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy)
@@ -431,18 +423,6 @@ void PanelNext::setPosition(UkuiQuick::Types::Pos position)
         // 仅同步到gsetting
         QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
         settings.set(QStringLiteral("panelposition"), panelPosition);
-    }
-}
-
-void PanelNext::onContainerActiveChanged()
-{
-    if (mainView()->active()) {
-        activeHideTimer(false);
-        setHidden(false);
-    } else {
-        if ((m_autoHide || m_needHide) && !m_containsMouse && !mainView()->active()) {
-            activeHideTimer();
-        }
     }
 }
 
@@ -578,8 +558,7 @@ void PanelNext::initPanelConfig()
         value = false;
         config->setValue(QStringLiteral("panelAutoHide"), value);
     }
-    setAutoHide(value.toBool(), true);
-    show();
+    m_autoHide = value.toBool();
 
     connect(config, &UkuiQuick::Config::configChanged, this, [this, config](const QString&key) {
         if (key == QStringLiteral("position")) {
@@ -594,7 +573,7 @@ void PanelNext::initPanelConfig()
             setPanelPolicy(policy);
         }
         else if (key == QStringLiteral("panelAutoHide")) {
-            setAutoHide(config->getValue(key).toBool(), true);
+            setAutoHide(config->getValue(key).toBool());
         }
         else if (key == QStringLiteral("lockPanel")) {
             setLockPanel(config->getValue(key).toBool());
@@ -669,7 +648,7 @@ void PanelNext::loadActions()
     m_autoHideAction->setCheckable(true);
     m_autoHideAction->setChecked(m_autoHide);
     connect(m_autoHideAction, &QAction::triggered, this, [this] {
-        setAutoHide(m_autoHideAction->isChecked(), true);
+        setAutoHide(m_autoHideAction->isChecked());
     });
 
     m_dataIslandActions << m_autoHideAction;
@@ -849,36 +828,28 @@ void PanelNext::updateIslandFormAction()
     }
 }
 
-void PanelNext::setAutoHide(bool autoHide, bool needUpdateConfig)
+void PanelNext::setAutoHide(bool autoHide)
 {
-    if ((autoHide || m_needHide) && !m_containsMouse) {
-        activeHideTimer();
-    } else {
-        activeHideTimer(false);
-        setHidden(false);
+    if (m_autoHide == autoHide) {
+        return;
     }
+    m_autoHide = autoHide;
+    if (m_autoHideAction) {
+        m_autoHideAction->setChecked(m_autoHide);
+    }
+    updateHideState();
 
-    if(needUpdateConfig) {
-        if (m_autoHide == autoHide) {
-            return;
-        }
-        m_autoHide = autoHide;
-        if (m_autoHideAction) {
-            m_autoHideAction->setChecked(m_autoHide);
-        }
-
-        mainView()->config()->setValue(QStringLiteral("panelAutoHide"), m_autoHide);
-        QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
-        if (settings.keys().contains(QStringLiteral("hidepanel"))) {
-            settings.set(QStringLiteral("hidepanel"), m_autoHide);
-        }
+    mainView()->config()->setValue(QStringLiteral("panelAutoHide"), m_autoHide);
+    QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
+    if (settings.keys().contains(QStringLiteral("hidepanel"))) {
+        settings.set(QStringLiteral("hidepanel"), m_autoHide);
     }
 }
 
 void PanelNext::setHidden(bool hidden)
 {
     auto panelContent = rootItem();
-    if (!panelContent || m_isHidden == hidden) {
+    if (!panelContent || (m_isHidden == hidden && !m_startUp)) {
         return;
     }
 
@@ -912,15 +883,12 @@ bool PanelNext::event(QEvent* e)
     switch (e->type()) {
         case QEvent::Leave: {
             m_containsMouse = false;
-            if ((m_autoHide || m_needHide) && !m_isHidden && !mainView()->active()) {
-                activeHideTimer();
-            }
+            updateHideState();
             break;
         }
         case QEvent::Enter: {
             m_containsMouse = true;
-            activeHideTimer(false);
-            setHidden(false);
+            updateHideState();
             break;
         }
         default:
@@ -983,6 +951,16 @@ void PanelNext::changeForm(const QString&id, GeneralConfigDefine::IslandsForm fo
                 }
             }
         }
+    }
+}
+
+void PanelNext::updateHideState()
+{
+    if ((m_autoHide || m_needHide) && !m_containsMouse && !mainView()->active()) {
+        activeHideTimer();
+    } else {
+        activeHideTimer(false);
+        setHidden(false);
     }
 }
 
