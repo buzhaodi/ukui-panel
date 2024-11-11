@@ -1,3 +1,9 @@
+ukui-panel (4.10.5.1-ok0.2) huanghe; urgency=medium
+
+  * 修复编译问题，重新传包
+
+ -- iaom <zhangpengfei@kylinos.cn>  Mon, 11 Nov 2024 10:28:35 +0800
+
 ukui-panel (4.10.5.1-ok0.1) huanghe; urgency=medium
 
   * Issue:无
