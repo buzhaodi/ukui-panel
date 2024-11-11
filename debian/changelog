@@ -1,3 +1,11 @@
+ukui-panel (4.10.5.1-ok0.1) huanghe; urgency=medium
+
+  * Issue:无
+  * 其他：
+    - fix(task-manager):修复翻译文件没有被正确生成的问题
+
+ -- iaom <zhangpengfei@kylinos.cn>  Mon, 11 Nov 2024 10:15:33 +0800
+
 ukui-panel (4.10.5.0-ok0.1) huanghe; urgency=medium
 
   * Issue:无
