@@ -101,6 +101,7 @@ WidgetContainerItem {
             }
             onWidthChanged: {
                 blurRegionHelper.requestUpdate()
+                panelNext.setPanelLength(width)
             }
         }
         Component {

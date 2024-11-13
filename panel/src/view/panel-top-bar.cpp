@@ -30,6 +30,7 @@
 #include <window-manager.h>
 #include "island-drag-helper.h"
 #include "widget-model.h"
+#include "panel-gsettings.h"
 
 #define PANEL_TOP_BAR_SIZE 32
 namespace UkuiPanel {
@@ -59,15 +60,19 @@ PanelTopBar::PanelTopBar(Screen* screen, const QString&id, QWindow* parent) : Uk
     connect(m_hideTimer, &QTimer::timeout, this, [this] {
         setHidden(true);
     });
-    connect(mainView(), &UkuiQuick::WidgetContainer::widgetAdded, this, &PanelTopBar::updateVisbility);
-    connect(mainView(), &UkuiQuick::WidgetContainer::widgetRemoved, this, &PanelTopBar::updateVisbility);
+    connect(mainView(), &UkuiQuick::WidgetContainer::widgetAdded, this, &PanelTopBar::onWidgetAdded);
+    connect(mainView(), &UkuiQuick::WidgetContainer::widgetRemoved, this, &PanelTopBar::onWidgetRemoved);
     updateVisbility();
     updateDisableWidget();
     loadMainViewItem();
+    updateIslandState();
     //island从顶栏拖拽移除
     connect(IslandDragHelper::self(), &IslandDragHelper::dragRemoveFromTopBar, this, &PanelTopBar::dragRemove);
     //island从任务栏拖拽中
     connect(IslandDragHelper::self(), &IslandDragHelper::dragRemovingFromPanel, this, &PanelTopBar::dragAdding);
+    connect(this, &PanelTopBar::heightChanged, this, [this] {
+        setTopBarSize(height());
+    });
 }
 
 PanelTopBar::~PanelTopBar()
@@ -238,6 +243,18 @@ void PanelTopBar::activeHideTimer(bool active)
     else {
         m_hideTimer->stop();
     }
+}
+
+void PanelTopBar::onWidgetAdded(UkuiQuick::Widget *widget)
+{
+    PanelGSettings::instance()->setIslandPosition(widget->id(), 1);
+    updateVisbility();
+}
+
+void PanelTopBar::onWidgetRemoved(UkuiQuick::Widget *widget)
+{
+    PanelGSettings::instance()->setIslandPosition(widget->id(), 0);
+    updateVisbility();
 }
 
 void PanelTopBar::initMainContainer()
@@ -721,6 +738,28 @@ void PanelTopBar::disableWidget(const QString &id, bool disable)
             }
         }
     }
+}
+
+void PanelTopBar::updateIslandState()
+{
+    int dataIslandPosition = 0, settingsIslandPosition = 0;
+
+    for (UkuiQuick::Widget* widget : mainView()->widgets()) {
+        if (widget->id() == "org.ukui.dataIsland") {
+            dataIslandPosition = 1;
+        }
+        if (widget->id() == "org.ukui.settingsIsland") {
+            settingsIslandPosition = 1;
+        }
+    }
+
+    PanelGSettings::instance()->setIslandPosition("org.ukui.dataIsland", dataIslandPosition);
+    PanelGSettings::instance()->setIslandPosition("org.ukui.settingsIsland", settingsIslandPosition);
+}
+
+void PanelTopBar::setTopBarSize(int size)
+{
+    PanelGSettings::instance()->setTopBarSize(size);
 }
 
 }
