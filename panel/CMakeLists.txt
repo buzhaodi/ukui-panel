@@ -27,7 +27,7 @@ file(GLOB TS_FILES translations/*.ts)
 set(QRC_FILES qml/qml.qrc)
 
 set(UKUI_PANEL_EXTERNAL_LIBS "")
-set(UKUI_PANEL_PC_PKGS gsettings-qt kysdk-waylandhelper kysdk-datacollect)
+set(UKUI_PANEL_PC_PKGS gsettings-qt kysdk-waylandhelper kysdk-datacollect gio-2.0)
 
 foreach(PC_LIB IN ITEMS ${UKUI_PANEL_PC_PKGS})
     pkg_check_modules(${PC_LIB} REQUIRED IMPORTED_TARGET ${PC_LIB})
@@ -48,6 +48,8 @@ set(PROJECT_SOURCES
         src/general-config-define.h
         src/screens-manager.cpp
         src/screens-manager.h
+        src/panel-gsettings.cpp
+        src/panel-gsettings.h
         src/view/widget-model.cpp
         src/view/widget-model.h
         src/view/common.h
@@ -100,6 +102,7 @@ target_link_libraries(${PROJECT_NAME}
         ukui-quick::framework
         ukui-quick::core
         ukui-quick::platform
+        ${GLIB_LIBRARIES}
 )
 
 add_subdirectory(ukcc-plugin)

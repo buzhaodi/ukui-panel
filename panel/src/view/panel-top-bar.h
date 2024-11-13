@@ -51,6 +51,8 @@ private Q_SLOTS:
     void setAutoHide(bool autoHide);
     void setHidden(bool hidden);
     void activeHideTimer(bool active = true);
+    void onWidgetAdded(UkuiQuick::Widget *widget);
+    void onWidgetRemoved(UkuiQuick::Widget *widget);
 
 private:
     void initMainContainer();
@@ -66,6 +68,8 @@ private:
     void updateIslandFormAction();
     void updateDisableWidget();
     void disableWidget(const QString &id, bool disable);
+    void updateIslandState();
+    void setTopBarSize(int size);
 
     QString m_id;
     UkuiQuick::WindowProxy *m_windowProxy = nullptr;

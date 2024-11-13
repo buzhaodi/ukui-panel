@@ -31,6 +31,7 @@
 
 #include "panel-top-bar.h"
 #include "island-drag-helper.h"
+#include "panel-gsettings.h"
 
 using namespace UkuiPanel;
 static Shell *s_shell = nullptr;
@@ -59,6 +60,7 @@ Shell::Shell(QObject *parent) : QObject(parent)
     } else {
         m_currentVersion = static_cast<PanelType>(m_config->getValue(QStringLiteral("currentPanelVersion")).toInt());
     }
+    PanelGSettings::instance()->setPanelType(m_currentVersion);
     if(m_config->contains("showPanelOnAllScreens")) {
         m_showPanelOnAllScreens = m_config->getValue(QStringLiteral("showPanelOnAllScreens")).toBool();
     } else {
@@ -207,6 +209,7 @@ void Shell::switchTo(Shell::PanelType type)
     m_currentVersion = type;
     m_config->setValue(QStringLiteral("currentPanelVersion"), m_currentVersion);
     start();
+    PanelGSettings::instance()->setPanelType(m_currentVersion);
 }
 
 void Shell::startVersion4panel()

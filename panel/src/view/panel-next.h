@@ -67,6 +67,8 @@ public:
     void dragRemove(const QString &id);
     void dragAdding(const QString &id, bool addWhenDrop);
 
+    Q_INVOKABLE void setPanelLength(int length);
+
 Q_SIGNALS:
     void lockPanelChanged();
     void enableCustomSizeChanged();
