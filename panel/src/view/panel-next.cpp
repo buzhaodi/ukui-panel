@@ -29,6 +29,7 @@
 #include "island-drag-helper.h"
 #include "widget-model.h"
 #include "shell.h"
+#include "panel-gsettings.h"
 #include <QJsonArray>
 
 #define DEFAULT_PANEL_SIZE 56
@@ -286,6 +287,11 @@ void PanelNext::dragAdding(const QString& id, bool addWhenDrop)
     } else {
         removeIsland(id);
     }
+}
+
+void PanelNext::setPanelLength(int length)
+{
+    PanelGSettings::instance()->setPanelLength(m_screen->internal()->name(), length);
 }
 
 void PanelNext::onScreenGeometryChanged(const QRect&geometry)
