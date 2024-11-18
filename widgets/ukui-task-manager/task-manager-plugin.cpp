@@ -20,7 +20,6 @@
  */
 
 #include "task-manager-plugin.h"
-#include "window-thumbnail-view.h"
 #include "ukui-task-manager.h"
 #include "actions.h"
 #include "task-manager-filter-model.h"
