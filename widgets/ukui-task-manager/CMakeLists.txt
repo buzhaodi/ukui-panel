@@ -44,7 +44,6 @@ set(ukuiTaskManager_SRC
         utils.cpp utils.h
         actions.cpp actions.h
         task-manager-plugin.cpp task-manager-plugin.h
-        window-thumbnail-view.cpp window-thumbnail-view.h
         task-manager-filter-model.cpp
         task-manager-filter-model.h
         widget-delegate.h widget-delegate.cpp
