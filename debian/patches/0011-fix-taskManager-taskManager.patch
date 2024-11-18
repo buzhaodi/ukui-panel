@@ -1,0 +1,1995 @@
+From: qiqi49 <qiqi@kylinos.cn>
+Date: Mon, 18 Nov 2024 17:47:39 +0800
+Subject: =?utf-8?b?Zml4KHRhc2tNYW5hZ2VyKTrliKDpmaR0YXNrTWFuYWdlcuaXoOeUqA==?=
+ =?utf-8?b?5paH5Lu2?=
+
+---
+ panel/qml/org.ukui.panel/ui/Container.qml          | 127 ++++++++++---
+ panel/src/view/panel.cpp                           |  52 ++++--
+ panel/src/view/widget-model.cpp                    |  22 ++-
+ panel/src/view/widget-model.h                      |   7 +-
+ widgets/ukui-menu-starter/widget/ui/main.qml       |   8 +-
+ widgets/ukui-panel-search/widget/ui/main.qml       |  14 +-
+ widgets/ukui-panel-taskView/widget/ui/main.qml     |  15 +-
+ widgets/ukui-task-manager/CMakeLists.txt           |   1 -
+ widgets/ukui-task-manager/plugin/qml/main.qml      |  66 ++++---
+ widgets/ukui-task-manager/qml/AppIcon.qml          |  11 +-
+ widgets/ukui-task-manager/qml/AppList.qml          | 120 ++++++-------
+ widgets/ukui-task-manager/qml/TaskManager.qml      |  23 ++-
+ widgets/ukui-task-manager/task-manager-plugin.cpp  |   1 -
+ widgets/ukui-task-manager/test/CMakeLists.txt      |  23 ---
+ widgets/ukui-task-manager/test/main.cpp            |  36 ----
+ .../ukui-task-manager/test/qml/ThumbnailView.qml   |  95 ----------
+ widgets/ukui-task-manager/test/qml/main.qml        | 200 ---------------------
+ widgets/ukui-task-manager/test/qml/qml.qrc         |   6 -
+ .../ukui-task-manager/test/task-manager-view.cpp   |  85 ---------
+ widgets/ukui-task-manager/test/task-manager-view.h |  48 -----
+ .../test/window-thumbnail-view.cpp                 | 173 ------------------
+ .../ukui-task-manager/test/window-thumbnail-view.h |  72 --------
+ .../ukui-task-manager/window-thumbnail-view.cpp    | 163 -----------------
+ widgets/ukui-task-manager/window-thumbnail-view.h  |  77 --------
+ 24 files changed, 300 insertions(+), 1145 deletions(-)
+ delete mode 100644 widgets/ukui-task-manager/test/CMakeLists.txt
+ delete mode 100644 widgets/ukui-task-manager/test/main.cpp
+ delete mode 100644 widgets/ukui-task-manager/test/qml/ThumbnailView.qml
+ delete mode 100644 widgets/ukui-task-manager/test/qml/main.qml
+ delete mode 100644 widgets/ukui-task-manager/test/qml/qml.qrc
+ delete mode 100644 widgets/ukui-task-manager/test/task-manager-view.cpp
+ delete mode 100644 widgets/ukui-task-manager/test/task-manager-view.h
+ delete mode 100644 widgets/ukui-task-manager/test/window-thumbnail-view.cpp
+ delete mode 100644 widgets/ukui-task-manager/test/window-thumbnail-view.h
+ delete mode 100644 widgets/ukui-task-manager/window-thumbnail-view.cpp
+ delete mode 100644 widgets/ukui-task-manager/window-thumbnail-view.h
+
+diff --git a/panel/qml/org.ukui.panel/ui/Container.qml b/panel/qml/org.ukui.panel/ui/Container.qml
+index 86e434a..fc13bff 100644
+--- a/panel/qml/org.ukui.panel/ui/Container.qml
++++ b/panel/qml/org.ukui.panel/ui/Container.qml
+@@ -40,7 +40,9 @@ WidgetContainerItem {
+                                 : containerItem.WidgetContainer.screen.size.height * 0.382
+     property int calendarLength: 0
+     property int showDesktopLength: 0
+-    property int systemTrayLength:  Math.max(0, trayAreaMaxLength - calendarLength - showDesktopLength)
++    property int systemTrayLength: Math.max(0, trayAreaMaxLength - calendarLength - showDesktopLength)
++    property int layoutSpacing: 4 * ratio
++    property double ratio: Math.max(Math.min(WidgetContainer.config.panelSize / WidgetContainer.config.panelDefaultSize, 2), 1)
+ 
+     onParentChanged: {
+         anchors.fill = parent
+@@ -266,27 +268,87 @@ WidgetContainerItem {
+             id: mainLayout
+             z: 10
+             anchors.fill: parent
+-            anchors.margins: 2
+-            anchors {
+-                leftMargin: containerItem.WidgetContainer.padding.left
+-                topMargin: containerItem.WidgetContainer.padding.top
+-                rightMargin: containerItem.WidgetContainer.padding.right
+-                bottomMargin: containerItem.WidgetContainer.padding.bottom
++
++            rows: containerItem.isHorizontal ? 1 : children.length
++            columns: containerItem.isHorizontal ? children.length : 1
++            rowSpacing: layoutSpacing
++            columnSpacing: layoutSpacing
++
++            property var otherPluginsLength: {"": 0}
++            property int otherPluginsTotalLength: 0
++
++            function computePluginsLength() {
++                otherPluginsTotalLength = 0;
++                for (var key in mainLayout.otherPluginsLength) {
++                    var length = mainLayout.otherPluginsLength[key];
++                    if (typeof length === 'number') {
++                        otherPluginsTotalLength += length;
++                    }
++                }
++                otherPluginsTotalLength += layoutSpacing * (appRepeater.count + configRepeater.count)
+             }
+ 
+-            rows: containerItem.isHorizontal ? 1 : repeater.count
+-            columns: containerItem.isHorizontal ? repeater.count : 1
+-            rowSpacing: 4
+-            columnSpacing: 4
+-
+-            Repeater {
+-                id: repeater
+-                model: Panel.WidgetSortModel {
+-                    // TODO: use config
+-                    widgetOrder: containerItem.WidgetContainer.config.widgetsOrder
+-                    sourceModel: containerItem.widgetItemModel
++            /**
++             * panel左侧 / 上侧
++             * appView: 包括 org.ukui.menu.starter/org.ukui.panel.search/org.ukui.panel.separator/org.ukui.panel.taskManager/org.ukui.panel.taskView插件
++             * layoutIndex: 0
++             */
++            GridLayout {
++                id: appView
++                z: 5
++                Layout.fillWidth: !containerItem.isHorizontal
++                Layout.fillHeight: containerItem.isHorizontal
++                Layout.maximumWidth: containerItem.isHorizontal ? (mainLayout.width - configView.width - layoutSpacing) : mainLayout.width
++                Layout.maximumHeight: containerItem.isHorizontal ? mainLayout.height : (mainLayout.height - configView.height - layoutSpacing)
++
++                Layout.alignment: containerItem.isHorizontal ? Qt.AlignLeft : Qt.AlignTop
++                rows: containerItem.isHorizontal ? 1 : appRepeater.count
++                columns: containerItem.isHorizontal ? appRepeater.count : 1
++                rowSpacing: layoutSpacing
++                columnSpacing: layoutSpacing
++                Repeater {
++                    id: appRepeater
++                    model: Panel.WidgetSortModel
++                    {
++                        // TODO: use config
++                        layoutIndex: 0
++                        widgetOrder: containerItem.WidgetContainer.config.widgetsOrder
++                        sourceModel: containerItem.widgetItemModel
++                    }
++                    delegate: widgetLoaderComponent
++                }
++            }
++
++            /**
++             *  panel右侧 / 下侧
++             *  configView: 包括org.ukui.systemTray\org.ukui.panel.calendar\org.ukui.panel.showDesktop插件
++             *  layoutIndex: 1
++             */
++            GridLayout {
++                id: configView
++                z: 5
++                Layout.fillWidth: !containerItem.isHorizontal
++                Layout.fillHeight: containerItem.isHorizontal
++                Layout.maximumWidth: containerItem.isHorizontal ? trayAreaMaxLength : mainLayout.width
++                Layout.maximumHeight: containerItem.isHorizontal ? mainLayout.height : trayAreaMaxLength
++                Layout.alignment: containerItem.isHorizontal ? Qt.AlignRight : Qt.AlignBottom
++
++                rows: containerItem.isHorizontal ? 1 : configRepeater.count
++                columns: containerItem.isHorizontal ? configRepeater.count : 1
++                rowSpacing: layoutSpacing
++                columnSpacing: layoutSpacing
++
++                Repeater {
++                    id: configRepeater
++                    model: Panel.WidgetSortModel
++                    {
++                        // TODO: use config
++                        layoutIndex: 1
++                        widgetOrder: containerItem.WidgetContainer.config.widgetsOrder
++                        sourceModel: containerItem.widgetItemModel
++                    }
++                    delegate: widgetLoaderComponent
+                 }
+-                delegate: widgetLoaderComponent
+             }
+         }
+ 
+@@ -297,6 +359,7 @@ WidgetContainerItem {
+                 id: widgetParent
+                 clip: true
+ 
++                property double ratio: containerItem.ratio
+                 property int index: model.index
+                 property Item widgetItem: model.widgetItem
+                 property string itemId: widgetItem.Widget.id
+@@ -306,24 +369,44 @@ WidgetContainerItem {
+ 
+                 Layout.minimumWidth: widgetItem.Layout.minimumWidth
+                 Layout.minimumHeight: widgetItem.Layout.minimumHeight
+-
+                 Layout.preferredWidth: widgetItem.Layout.preferredWidth
+                 Layout.preferredHeight: widgetItem.Layout.preferredHeight
+-
+                 Layout.maximumWidth: {
++                    if (itemId === "org.ukui.panel.taskManager" && isHorizontal) {
++                        return mainLayout.width - mainLayout.otherPluginsTotalLength;
++                    }
+                     if (itemId === "org.ukui.systemTray" && isHorizontal)  {
+                         return containerItem.systemTrayLength;
+                     }
+-
+                     return widgetItem.Layout.maximumWidth ? widgetItem.Layout.maximumWidth : mainLayout.width;
+                 }
+                 Layout.maximumHeight: {
++                    if (itemId === "org.ukui.panel.taskManager" && !isHorizontal) {
++                        return mainLayout.height - mainLayout.otherPluginsTotalLength;
++                    }
+                     if (itemId === "org.ukui.systemTray" && !isHorizontal) {
+                         return containerItem.systemTrayLength;
+                     }
+                     return widgetItem.Layout.maximumHeight ? widgetItem.Layout.maximumHeight : mainLayout.height;
+                 }
+ 
++                onWidthChanged: {
++                    if (isHorizontal) {
++                        if (itemId !== "org.ukui.panel.taskManager") {
++                            mainLayout.otherPluginsLength[widgetItem.Widget.instanceId] = width;
++                        }
++                        mainLayout.computePluginsLength();
++                    }
++                }
++
++                onHeightChanged: {
++                    if (!isHorizontal) {
++                        if (itemId !== "org.ukui.panel.taskManager") {
++                            mainLayout.otherPluginsLength[widgetItem.Widget.instanceId] = height;
++                        }
++                        mainLayout.computePluginsLength();
++                    }
++                }
+                 onWidgetItemChanged: {
+                     if (widgetItem) {
+                         widgetItem.parent = widgetParent
+diff --git a/panel/src/view/panel.cpp b/panel/src/view/panel.cpp
+index e5a6b9b..39a54b6 100644
+--- a/panel/src/view/panel.cpp
++++ b/panel/src/view/panel.cpp
+@@ -28,6 +28,7 @@
+ #include <QMenu>
+ #include <QGuiApplication>
+ #include <QGSettings>
++#include <QPair>
+ 
+ #include <widget.h>
+ #include <widget-item.h>
+@@ -195,6 +196,7 @@ void Panel::initConfig()
+     defaultList.insert(QStringLiteral("panelMinimumSize"), 48);
+     defaultList.insert(QStringLiteral("panelMaximumSize"), 92);
+     defaultList.insert(QStringLiteral("panelSize"), DEFAULT_PANEL_SIZE);
++    defaultList.insert(QStringLiteral("panelDefaultSize"), DEFAULT_PANEL_SIZE);
+     defaultList.insert(QStringLiteral("radius"), 0);
+     defaultList.insert(QStringLiteral("position"), UkuiQuick::Types::Pos::Bottom);
+     defaultList.insert(QStringLiteral("panelSizePolicy"), GeneralConfigDefine::Small);
+@@ -337,46 +339,62 @@ void Panel::loadWidgetsConfig()
+ {
+     auto containerConfig = mainView()->config();
+     containerConfig->addGroupInfo(QStringLiteral("widgets"), QStringLiteral("instanceId"));
+-    QStringList defaultWidgets {
+-        QStringLiteral("org.ukui.menu.starter"),
+-        QStringLiteral("org.ukui.panel.search"),
+-        QStringLiteral("org.ukui.panel.taskView"),
+-        QStringLiteral("org.ukui.panel.separator"),
+-        QStringLiteral("org.ukui.panel.taskManager"),
+-        QStringLiteral("org.ukui.systemTray"),
+-        QStringLiteral("org.ukui.panel.calendar"),
+-        QStringLiteral("org.ukui.panel.showDesktop")
++    QVector<QPair<QString, int>> positionedWidgets {
++        {QStringLiteral("org.ukui.menu.starter"), 0},
++        {QStringLiteral("org.ukui.panel.search"), 0},
++        {QStringLiteral("org.ukui.panel.taskView"), 0},
++        {QStringLiteral("org.ukui.panel.separator"), 0},
++        {QStringLiteral("org.ukui.panel.taskManager"), 0},
++        {QStringLiteral("org.ukui.systemTray"), 1},
++        {QStringLiteral("org.ukui.panel.calendar"), 1},
++        {QStringLiteral("org.ukui.panel.showDesktop"), 1}
+     };
+-    if (containerConfig->numberOfChildren(QStringLiteral("widgets")) == 0) {
++    if (containerConfig->numberOfChildren(QStringLiteral("widgets")) == 0 ) {
+         // 默认加载widgets
+         QVariantList order;
+-        for (const auto &widget : defaultWidgets) {
+-            int instanceId = order.count();
++        for (const auto widgetPair : positionedWidgets) {
++        int instanceId = order.count();
+             order << instanceId;
+ 
+             QVariantMap wData;
+-            wData.insert(QStringLiteral("id"), widget);
++            wData.insert(QStringLiteral("id"), widgetPair.first);
+             wData.insert(QStringLiteral("instanceId"), instanceId);
++            wData.insert(QStringLiteral("layoutIndex"), widgetPair.second);
+ 
+             containerConfig->addChild(QStringLiteral("widgets"), wData);
+-            if(widget == QStringLiteral("org.ukui.systemTray")) {
++            if(widgetPair.first == QStringLiteral("org.ukui.systemTray")) {
+                 m_systemTrayInstance = instanceId;
+             }
+-            mainView()->addWidget(widget, instanceId);
++            mainView()->addWidget(widgetPair.first, instanceId);
+         }
+ 
+         containerConfig->setValue(QStringLiteral("widgetsOrder"), order);
+         containerConfig->setValue(QStringLiteral("disabledWidgets"), QStringList());
+     }
+ 
++    // 添加layoutIndex
++    for (auto widgetConfig : containerConfig->children("widgets")) {
++        if (!widgetConfig->contains("layoutIndex")) {
++            QString id = widgetConfig->getValue("id").toString();
++            auto it = std::find_if(positionedWidgets.begin(), positionedWidgets.end(), [&](const QPair<QString, int> &pair) {
++                return pair.first == id;});
++
++            if (it != positionedWidgets.end()) {
++                widgetConfig->setValue("layoutIndex", it->second);
++            } else {
++                widgetConfig->setValue("layoutIndex", -1);
++            }
++        }
++    }
++
+     m_disabledWidgets = containerConfig->getValue(QStringLiteral("disabledWidgets")).toStringList();
+     // 卸载插件选项
+     QStringList canRemove;
+     canRemove << QStringLiteral("org.ukui.panel.search");
+     canRemove << QStringLiteral("org.ukui.panel.taskView");
+ 
+-    defaultWidgets.removeDuplicates();
+-    for (const auto &wid : defaultWidgets) {
++    for (const auto &widgetPair : positionedWidgets) {
++        QString wid = widgetPair.first;
+         if (canRemove.contains(wid)) {
+             UkuiQuick::WidgetMetadata metadata = UkuiQuick::WidgetContainer::widgetLoader().loadMetadata(wid);
+             if (!metadata.isValid()) {
+diff --git a/panel/src/view/widget-model.cpp b/panel/src/view/widget-model.cpp
+index 8b0a200..e8a19ff 100644
+--- a/panel/src/view/widget-model.cpp
++++ b/panel/src/view/widget-model.cpp
+@@ -20,8 +20,10 @@
+ 
+ #include "widget-model.h"
+ 
++#include <island.h>
+ #include <widget.h>
+ #include <widget-item.h>
++#include <config-loader.h>
+ #include <widget-container-item.h>
+ 
+ namespace UkuiPanel {
+@@ -48,7 +50,13 @@ bool WidgetSortModel::lessThan(const QModelIndex &source_left, const QModelIndex
+ 
+ bool WidgetSortModel::filterAcceptsRow(int source_row, const QModelIndex &source_parent) const
+ {
+-    return QSortFilterProxyModel::filterAcceptsRow(source_row, source_parent);
++    if (m_layoutIndex == -1) {
++        return QSortFilterProxyModel::filterAcceptsRow(source_row, source_parent);
++    }
++
++    QModelIndex sourceIndex = sourceModel()->index(source_row, 0, source_parent);
++    auto widget = sourceIndex.data(UkuiQuick::WidgetItemModel::WidgetItemRole).value<UkuiQuick::WidgetQuickItem *>()->widget();
++    return widget->config()->getValue("layoutIndex").toInt() == m_layoutIndex;
+ }
+ 
+ void WidgetSortModel::setSourceModel(QAbstractItemModel *sourceModel)
+@@ -70,4 +78,16 @@ void WidgetSortModel::setWidgetOrder(const QList<int> &order)
+     Q_EMIT widgetOrderChanged();
+ }
+ 
++int WidgetSortModel::layoutIndex() const
++{
++    return m_layoutIndex;
++}
++
++void WidgetSortModel::setLayoutIndex(int index)
++{
++    m_layoutIndex = index;
++    invalidate();
++
++    Q_EMIT layoutIndexChanged();
++}
+ } // UkuiPanel
+diff --git a/panel/src/view/widget-model.h b/panel/src/view/widget-model.h
+index d0df705..967579b 100644
+--- a/panel/src/view/widget-model.h
++++ b/panel/src/view/widget-model.h
+@@ -23,7 +23,6 @@
+ 
+ #include <QSortFilterProxyModel>
+ #include <QStringList>
+-#include <QPair>
+ #include <QPersistentModelIndex>
+ 
+ namespace UkuiQuick{
+@@ -36,12 +35,16 @@ class WidgetSortModel : public QSortFilterProxyModel
+ {
+     Q_OBJECT
+     Q_PROPERTY(QList<int> widgetOrder READ widgetOrder WRITE setWidgetOrder NOTIFY widgetOrderChanged)
++    Q_PROPERTY(int layoutIndex READ layoutIndex WRITE setLayoutIndex NOTIFY layoutIndexChanged)
+ public:
+     explicit WidgetSortModel(QObject *parent = nullptr);
+ 
+     QList<int> widgetOrder() const;
+     void setWidgetOrder(const QList<int> &order);
+ 
++    int layoutIndex() const;
++    void setLayoutIndex(int index);
++
+     void setSourceModel(QAbstractItemModel *sourceModel) override;
+ 
+ protected:
+@@ -50,9 +53,11 @@ protected:
+ 
+ Q_SIGNALS:
+     void widgetOrderChanged();
++    void layoutIndexChanged();
+ 
+ private:
+     QList<int> m_widgetOrder;
++    int m_layoutIndex = -1;
+ };
+ 
+ } // UkuiPanel
+diff --git a/widgets/ukui-menu-starter/widget/ui/main.qml b/widgets/ukui-menu-starter/widget/ui/main.qml
+index 67dfb91..519d672 100644
+--- a/widgets/ukui-menu-starter/widget/ui/main.qml
++++ b/widgets/ukui-menu-starter/widget/ui/main.qml
+@@ -29,6 +29,7 @@ import org.ukui.quick.platform 1.0
+ WidgetItem {
+     id: root
+     property bool isHorizontal: Widget.orientation == Types.Horizontal
++    property real ratio: parent.ratio ? parent.ratio : 1
+ 
+     Layout.fillWidth: !isHorizontal
+     Layout.fillHeight: isHorizontal
+@@ -41,6 +42,7 @@ WidgetItem {
+     MouseArea {
+         anchors.fill: parent
+         hoverEnabled: true
++        anchors.margins: 4 * root.ratio
+ 
+         StyleBackground {
+             anchors.fill: parent
+@@ -70,10 +72,8 @@ WidgetItem {
+         }
+ 
+         Icon {
+-            anchors.centerIn: parent
+-            width: parent.height - 8
+-            height: parent.height - 8
+-
++            anchors.fill: parent
++            anchors.margins: 4 * root.ratio
+             source: "kylin-startmenu"
+             scale: parent.containsPress ? 0.95 : 1.0
+         }
+diff --git a/widgets/ukui-panel-search/widget/ui/main.qml b/widgets/ukui-panel-search/widget/ui/main.qml
+index 88ed72a..5baf7e3 100644
+--- a/widgets/ukui-panel-search/widget/ui/main.qml
++++ b/widgets/ukui-panel-search/widget/ui/main.qml
+@@ -29,6 +29,7 @@ import org.ukui.quick.platform 1.0
+ WidgetItem {
+     id: root
+     property bool isHorizontal: Widget.orientation == Types.Horizontal
++    property real ratio: parent.ratio ? parent.ratio : 1
+ 
+     Layout.fillWidth: !isHorizontal
+     Layout.fillHeight: isHorizontal
+@@ -39,10 +40,11 @@ WidgetItem {
+         id: backGround
+         anchors.left: parent.left
+         anchors.top: parent.top
+-        anchors.topMargin: root.isHorizontal? 4 : 0
+-        anchors.leftMargin: root.isHorizontal? 0 : 4
+-        width: root.isHorizontal? icon.width + searchText.width + 32 : parent.width - 8
+-        height: root.isHorizontal? parent.height - 8 : icon.height + 16
++        // 搜索框margin取8
++        anchors.topMargin: root.isHorizontal? 8 * root.ratio : 0
++        anchors.leftMargin: root.isHorizontal? 0 : 8 * root.ratio
++        width: root.isHorizontal? icon.width + searchText.width + 32 : parent.width - anchors.leftMargin * 2
++        height: root.isHorizontal? parent.height - anchors.topMargin * 2 : icon.height + icon.anchors.margins * 2
+         radius: root.isHorizontal? height / 2 : width / 2
+         paletteRole: Theme.BrightText
+         useStyleTransparency: false
+@@ -55,8 +57,8 @@ WidgetItem {
+             anchors.left: parent.left
+             anchors.top: parent.top
+             anchors.margins: 8
+-            width: root.isHorizontal? height : parent.width - 16
+-            height: root.isHorizontal? parent.height - 16 : width
++            width: root.isHorizontal? height : parent.width - anchors.margins * 2
++            height: root.isHorizontal? parent.height - anchors.margins * 2 : width
+             source: "kylin-search"
+             mode: Icon.AutoHighlight
+         }
+diff --git a/widgets/ukui-panel-taskView/widget/ui/main.qml b/widgets/ukui-panel-taskView/widget/ui/main.qml
+index 75b1ee1..49354d5 100644
+--- a/widgets/ukui-panel-taskView/widget/ui/main.qml
++++ b/widgets/ukui-panel-taskView/widget/ui/main.qml
+@@ -29,26 +29,25 @@ import org.ukui.quick.platform 1.0
+ WidgetItem {
+     id: root
+     property bool isHorizontal: Widget.orientation == Types.Horizontal
++    property int spacing: parent.ratio ? 4*parent.ratio : 4
+ 
+     Layout.fillWidth: !isHorizontal
+     Layout.fillHeight: isHorizontal
+-    Layout.preferredWidth: isHorizontal ? childrenRect.width : width
+-    Layout.preferredHeight: isHorizontal ? height : childrenRect.height
++    Layout.preferredWidth: isHorizontal ? height : width
++    Layout.preferredHeight: isHorizontal ? height : width
+ 
+     StyleBackground {
+         id: backGround
+-        anchors.centerIn: parent
+-        width: root.isHorizontal? icon.width  + 8 : parent.width
+-        height: root.isHorizontal? parent.height : icon.height + 8
++        anchors.fill: parent
++        anchors.margins: spacing
+         radius: 8
+         paletteRole: Theme.BrightText
+         useStyleTransparency: false
+         alpha: mouseArea.containsPress ? 0.10 : mouseArea.containsMouse ? 0.05 : 0
+         Icon {
+             id: icon
+-            anchors.centerIn: parent
+-            width: root.isHorizontal? height : parent.width - 8
+-            height: root.isHorizontal? parent.height - 8 : width
++            anchors.fill: parent
++            anchors.margins: spacing
+             source: "ukui-taskview-black-symbolic"
+             mode: Icon.AutoHighlight
+             scale: mouseArea.containsPress ? 0.9 : 1.0
+diff --git a/widgets/ukui-task-manager/CMakeLists.txt b/widgets/ukui-task-manager/CMakeLists.txt
+index 95027dc..843be2e 100644
+--- a/widgets/ukui-task-manager/CMakeLists.txt
++++ b/widgets/ukui-task-manager/CMakeLists.txt
+@@ -44,7 +44,6 @@ set(ukuiTaskManager_SRC
+         utils.cpp utils.h
+         actions.cpp actions.h
+         task-manager-plugin.cpp task-manager-plugin.h
+-        window-thumbnail-view.cpp window-thumbnail-view.h
+         task-manager-filter-model.cpp
+         task-manager-filter-model.h
+ )
+diff --git a/widgets/ukui-task-manager/plugin/qml/main.qml b/widgets/ukui-task-manager/plugin/qml/main.qml
+index 60886eb..2d7cd75 100644
+--- a/widgets/ukui-task-manager/plugin/qml/main.qml
++++ b/widgets/ukui-task-manager/plugin/qml/main.qml
+@@ -27,9 +27,30 @@ import org.ukui.quick.platform 1.0
+ import org.ukui.panel.taskManager 1.0 as UkuiTaskManager
+ 
+ WidgetItem {
++    id: root
+     Layout.objectName: "layout"
+-    Layout.fillHeight: true
+-    Layout.fillWidth: true
++
++    property bool isHorizontal: Widget.orientation === Types.Horizontal
++    property int maxLength: {
++        if (isHorizontal) {
++            return parent.Layout.maximumWidth ? parent.Layout.maximumWidth : parent.width;
++        } else {
++            return parent.Layout.maximumHeight ? parent.Layout.maximumHeight : parent.height;
++        }
++    }
++    property bool isIntervactive: {
++        if (isHorizontal) {
++            return taskManagerView.view.contentWidth > maxLength;
++        } else {
++            return taskManagerView.view.contentHeight > maxLength;
++        }
++    }
++    property real ratio: parent.ratio ? parent.ratio : 1
++    property int spacing: parent ? (parent.ratio ? 4 * parent.ratio : 4) : 4
++    Layout.fillWidth: !isHorizontal
++    Layout.fillHeight: isHorizontal
++    Layout.preferredWidth: isHorizontal ? childrenRect.width : width
++    Layout.preferredHeight: isHorizontal ? height : childrenRect.height
+ 
+     onWidgetWindowChanged: {
+         if (widgetWindow) {
+@@ -43,24 +64,20 @@ WidgetItem {
+ 
+     GridLayout {
+         id: gridLayout
+-        anchors.fill: parent
+-        columnSpacing: 5
+-        rowSpacing: 5
++        width: isHorizontal ? (isIntervactive ? maxLength : taskManagerView.width) : parent.width
++        height: isHorizontal ? parent.height : (isIntervactive ? maxLength : taskManagerView.height)
++        columnSpacing: root.spacing
++        rowSpacing: root.spacing
+         columns: taskManagerView.view.isHorizontal ? 2 : 1
+         rows: taskManagerView.view.isHorizontal ? 1 : 2
+ 
+         // taskManager
+         MouseArea {
+             id: wheelArea
+-            Layout.fillHeight: true
+-            Layout.fillWidth: true
+-            enabled: {
+-                if (taskManagerView.view.isHorizontal) {
+-                    taskManagerView.view.contentWidth > taskManagerView.view.width
+-                } else {
+-                    taskManagerView.view.contentHeight > taskManagerView.view.height
+-                }
+-            }
++            Layout.preferredWidth: isHorizontal ? taskManagerView.width : parent.width
++            Layout.preferredHeight: isHorizontal ? parent.height : taskManagerView.height
++
++            enabled: isIntervactive
+             onWheel: (wheel) => {
+                 if (taskManagerView.view.isHorizontal) {
+                     taskManagerView.view.flick(wheel.angleDelta.y * 5, 0)
+@@ -71,7 +88,18 @@ WidgetItem {
+ 
+             UkuiTaskManager.TaskManagerView {
+                 id: taskManagerView
+-                anchors.fill: parent
++                // 三岛、经典模式下，taskManager.width都留出一个item的空白宽度，并且可以接受drop事件
++                property int visualWidth: isIntervactive ? childrenRect.width : childrenRect.width + view.taskItemSize + spacing
++                width: isHorizontal ? visualWidth : parent.width
++                height: isHorizontal ? parent.height : childrenRect.height
++                ratio: root.ratio
++
++                view.clip: isIntervactive
++                view.spacing: root.spacing
++                view.width: maxLength < view.contentItem.childrenRect.width ? (maxLength - buttonBase.width - root.spacing)
++                                                                            : view.contentItem.childrenRect.width
++                view.height: maxLength < view.contentItem.childrenRect.height ? (maxLength - buttonBase.height - root.spacing)
++                                                                            : view.contentItem.childrenRect.height
+             }
+         }
+ 
+@@ -82,18 +110,12 @@ WidgetItem {
+             Layout.preferredWidth: taskManagerView.view.isHorizontal ? 80 : 40 // TODO
+             Layout.alignment: taskManagerView.view.isHorizontal ? Qt.AlignVCenter : Qt.AlignHCenter
+             Layout.margins: 2
++            visible: isIntervactive
+ 
+             paletteRole: Theme.Text
+             useStyleTransparency: false
+             alpha: 0.1
+             radius: 12
+-            visible: {
+-                if (taskManagerView.view.isHorizontal) {
+-                    taskManagerView.view.contentWidth > taskManagerView.view.width
+-                } else {
+-                    taskManagerView.view.contentHeight > taskManagerView.view.height
+-                }
+-            }
+ 
+             RowLayout {
+                 spacing: 0
+diff --git a/widgets/ukui-task-manager/qml/AppIcon.qml b/widgets/ukui-task-manager/qml/AppIcon.qml
+index 61f26de..de816cf 100644
+--- a/widgets/ukui-task-manager/qml/AppIcon.qml
++++ b/widgets/ukui-task-manager/qml/AppIcon.qml
+@@ -30,6 +30,7 @@ Item {
+     property alias appIcon: icon
+     property alias appBackgroud: backgroud
+     property bool isOpenGL: true
++    property real ratio: 1
+ 
+     function updateIconGeometry() {
+         if (taskItemData.CurrentWinIdList) {
+@@ -42,7 +43,7 @@ Item {
+     UkuiItems.StyleBackground {
+         id: backgroud
+         anchors.fill: parent
+-        anchors.margins: 2
++        anchors.margins: 4 * ratio
+         useStyleTransparency: false
+         paletteRole: Platform.Theme.BrightText
+         radius: Platform.Theme.normalRadius
+@@ -66,7 +67,7 @@ Item {
+ 
+         UkuiItems.Icon {
+             id: icon
+-            anchors.margins: 4
++            anchors.margins: 4 * ratio
+             anchors.fill: parent
+             Behavior on scale {
+                 NumberAnimation { duration: 200 }
+@@ -119,9 +120,9 @@ Item {
+         }
+     }
+     UkuiItems.StyleBackground {
+-        height: 4
+-        width: taskItemData.CurrentWinIdList ? Math.min(taskItemData.CurrentWinIdList.length * 8, 16) : 16
+-        radius: 2
++        height: 4 * ratio
++        width: taskItemData.CurrentWinIdList ? Math.min(taskItemData.CurrentWinIdList.length * 8 * ratio, 16 * ratio) : 16
++        radius: 2 * ratio
+ 
+         anchors.verticalCenter: backgroud.bottom
+         anchors.horizontalCenter: parent.horizontalCenter
+diff --git a/widgets/ukui-task-manager/qml/AppList.qml b/widgets/ukui-task-manager/qml/AppList.qml
+index 08ef958..77275ac 100644
+--- a/widgets/ukui-task-manager/qml/AppList.qml
++++ b/widgets/ukui-task-manager/qml/AppList.qml
+@@ -33,6 +33,7 @@ Item {
+     property alias orientation: normalView.orientation
+     property alias spacing: normalView.spacing
+     property int itemSize: 48
++    property int itemMargin: 4
+ 
+     signal toNormalFinished()
+     signal toDraggingFinished()
+@@ -58,43 +59,15 @@ Item {
+ 
+     DelegateModel {
+         id: visualModel
+-        delegate: Package {
+-            Item {
+-                id: draggingLayout
+-                width: childrenRect.width
+-                height: childrenRect.height
+-                Package.name: "dragging"
+-                z: index
+-            }
+-            MouseArea {
+-                id: normalLayout
+-                width: childrenRect.width
+-                height: childrenRect.height
+-                Package.name: "normal"
+-                z: index
+-
+-                acceptedButtons: Qt.NoButton
+-                hoverEnabled: true
+-
+-                TaskItemData {
+-                    id: singleItemData
+-                    windowIdList: [modelData]
+-                    windowIcons:  taskItemData.WindowIcons
+-                    windowTitles: taskItemData.WindowTitles
+-                }
+-
+-                onContainsMouseChanged: {
+-                    requestThumbnailView(containsMouse, singleItemData, this);
+-                }
+-
+-                onClicked: {
+-                    taskItemClicked(modelData);
+-                }
+-            }
++        delegate: Item {
++            width: normalView.isHorizontal ? visualDelegate.width : root.itemSize
++            height: normalView.isHorizontal ? root.itemSize : visualDelegate.height
+             UkuiItems.StyleBackground {
+                 id: visualDelegate
+                 width: viewLayout.width
+-                height: root.itemSize
++                height: root.itemSize - itemMargin*2
++                anchors.verticalCenter: parent.verticalCenter
++                anchors.horizontalCenter: parent.horizontalCenter
+ 
+                 useStyleTransparency: false
+                 paletteRole: normalLayout.containsMouse ? Platform.Theme.BrightText : Platform.Theme.Base
+@@ -104,31 +77,7 @@ Item {
+                 borderAlpha: 0.15
+                 radius: Platform.Theme.normalRadius
+                 opacity: !root.isDragged
+-                state: "normal"
+-
+-                states: [
+-                    State {
+-                        name: "normal"
+-                        ParentChange { target: visualDelegate; parent: normalLayout; x: 0; y: 0 }
+-                        PropertyChanges { target: visualDelegate; width: viewLayout.width }
+-                    }
+-                ]
+-
+-                Rectangle {
+-                    id: demandsAttention
+-                    anchors.fill: parent
+-                    color: "#FF9100"
+-                    radius: 8
+-                    visible: taskItemData.DemandsAttentionWinIdList.includes(modelData)
+ 
+-                    NumberAnimation on opacity {
+-                        running: demandsAttention.visible
+-                        loops: 4
+-                        from: 0.25
+-                        to: 0.6
+-                        duration: 450
+-                    }
+-                }
+ 
+                 RowLayout {
+                     id: viewLayout
+@@ -152,16 +101,55 @@ Item {
+ 
+                     UkuiItems.StyleText {
+                         id: text
+-                        Layout.preferredWidth: implicitWidth
++                        Layout.preferredWidth: text.implicitWidth
+                         Layout.maximumWidth: 192
+                         Layout.fillHeight: true
+                         Layout.rightMargin: 8
+-                        visible: orientation === ListView.Horizontal
++                        visible: normalView.isHorizontal
+ 
+                         text: (taskItemData.WindowTitles[modelData] === undefined) ? "" : taskItemData.WindowTitles[modelData]
+                         verticalAlignment: Text.AlignVCenter
+                         horizontalAlignment: Text.AlignLeft
+                         elide: Text.ElideRight
++                        fontSizeMode: Text.VerticalFit
++                    }
++                }
++
++                MouseArea {
++                    id: normalLayout
++                    anchors.fill: parent
++                    acceptedButtons: Qt.NoButton
++                    hoverEnabled: true
++
++                    TaskItemData {
++                        id: singleItemData
++                        windowIdList: [modelData]
++                        windowIcons:  taskItemData.WindowIcons
++                        windowTitles: taskItemData.WindowTitles
++                    }
++
++                    onContainsMouseChanged: {
++                        requestThumbnailView(containsMouse, singleItemData, this);
++                    }
++
++                    onClicked: {
++                        taskItemClicked(modelData);
++                    }
++                }
++
++                Rectangle {
++                    id: demandsAttention
++                    anchors.fill: parent
++                    color: "#FF9100"
++                    radius: 8
++                    visible: taskItemData.DemandsAttentionWinIdList.includes(modelData)
++
++                    NumberAnimation on opacity {
++                        running: demandsAttention.visible
++                        loops: 4
++                        from: 0.25
++                        to: 0.6
++                        duration: 450
+                     }
+                 }
+             }
+@@ -173,8 +161,8 @@ Item {
+         width: contentWidth
+         height: contentHeight
+         orientation: root.orientation
+-        model: visualModel.parts.normal
+-
++        model: visualModel
++        property bool isHorizontal: orientation === ListView.Horizontal
+         interactive: false
+ 
+         function normalViewItemIdx(x, y, offset, forward) {
+@@ -185,12 +173,4 @@ Item {
+             }
+         }
+     }
+-
+-    Item {
+-        width: childrenRect.width
+-        height: childrenRect.height
+-        Repeater {
+-            model: visualModel.parts.dragging
+-        }
+-    }
+ }
+diff --git a/widgets/ukui-task-manager/qml/TaskManager.qml b/widgets/ukui-task-manager/qml/TaskManager.qml
+index 46cc0c6..6871d90 100644
+--- a/widgets/ukui-task-manager/qml/TaskManager.qml
++++ b/widgets/ukui-task-manager/qml/TaskManager.qml
+@@ -31,6 +31,7 @@ import org.ukui.quick.platform 1.0 as Platform
+ DropArea {
+     id: taskItemListRoot
+ 
++    property real ratio: 1
+     property var dragedObj: null
+     property alias view: taskItemView
+     property alias viewModel: taskItemProxyModel
+@@ -106,14 +107,13 @@ DropArea {
+             property var singleWinId: []
+             property bool iconNeedsUpdate: true
+ 
+-            width: taskItemView.isHorizontal ? taskItemLoader.width : taskItemView.width
+-            height: taskItemView.isHorizontal ? taskItemView.height : taskItemLoader.height
++            width: taskItemView.isHorizontal ? taskItemLoader.width : taskItemView.taskItemSize
++            height: taskItemView.isHorizontal ? taskItemView.taskItemSize : taskItemLoader.height
+             visible: DelegateModel.inItems || !isDragStatus
+ 
+             onIconChanged: {
+                 iconNeedsUpdate = true;
+             }
+-
+             function generateDragImage() {
+                 let icon = taskIconComponent.createObject(this, {width: taskItemView.taskItemSize, height: taskItemView.taskItemSize, source: model.Icon});
+                 if (icon !== null) {
+@@ -361,6 +361,7 @@ DropArea {
+                         orientation: taskItemView.orientation
+                         spacing: taskItemView.spacing
+                         model: taskItemData.CurrentWinIdList
++                        itemMargin: 4 * ratio
+                     }
+                 }
+ 
+@@ -372,6 +373,7 @@ DropArea {
+                         appBackgroud.alpha: mouseArea.containsPress ? 0.10 : mouseArea.containsMouse ? 0.05 : 0
+                         appIcon.source: taskItemData.Icon
+                         appIcon.scale: mouseArea.containsPress ? 0.9 : 1.0
++                        ratio: taskItemListRoot.ratio
+                     }
+                 }
+             }
+@@ -410,24 +412,27 @@ DropArea {
+ 
+     ListView {
+         id: taskItemView
+-        anchors.fill: parent
+-        // contentWidth: childrenRect.width
+-        // width: childrenRect.width
+-        // height: parent.height
+-
++        // view的宽高 在main的view.width  view.height中定义
+         property bool windowVisible: false
+         property bool isMergeStatus: {
+             var status = Widget.globalConfig.mergeIcons;
+             return (status === undefined) || (status === 0) ;
+         }
+         property bool isHorizontal: orientation === ListView.Horizontal
+-        property real taskItemSize: isHorizontal ? taskItemView.height : taskItemView.width
++        property real taskItemSize: isHorizontal ? taskItemListRoot.parent.height : taskItemListRoot.parent.width
+         clip: true
+         interactive: false
+ 
+         spacing: 4
+         orientation: (Widget.orientation === Items.Types.Horizontal) ? ListView.Horizontal : ListView.Vertical
+         model: taskItemDelegateModel
++
++        Binding {
++            target: taskItemView
++            property: "cacheBuffer"
++            value: taskItemView.isHorizontal ? Math.max(0, view.contentItem.childrenRect.width) : Math.max(0, view.contentItem.childrenRect.height)
++            delayed: true
++        }
+         onTaskItemSizeChanged: {
+             pushAllIndex();
+         }
+diff --git a/widgets/ukui-task-manager/task-manager-plugin.cpp b/widgets/ukui-task-manager/task-manager-plugin.cpp
+index 9eaf953..a7d39d5 100644
+--- a/widgets/ukui-task-manager/task-manager-plugin.cpp
++++ b/widgets/ukui-task-manager/task-manager-plugin.cpp
+@@ -20,7 +20,6 @@
+  */
+ 
+ #include "task-manager-plugin.h"
+-#include "window-thumbnail-view.h"
+ #include "ukui-task-manager.h"
+ #include "actions.h"
+ #include "task-manager-filter-model.h"
+diff --git a/widgets/ukui-task-manager/test/CMakeLists.txt b/widgets/ukui-task-manager/test/CMakeLists.txt
+deleted file mode 100644
+index 66de091..0000000
+--- a/widgets/ukui-task-manager/test/CMakeLists.txt
++++ /dev/null
+@@ -1,23 +0,0 @@
+-set(ukuiTaskManagerTest_SRCS
+-        main.cpp
+-        window-thumbnail-view.h
+-        window-thumbnail-view.cpp
+-        task-manager-view.h
+-        task-manager-view.cpp
+-        )
+-include_directories(../)
+-
+-set(QRC_FILES qml/qml.qrc)
+-add_executable(ukui-task-manager-test ${QRC_FILES} ${ukuiTaskManagerTest_SRCS})
+-
+-target_link_libraries(ukui-task-manager-test PRIVATE
+-        Qt${QT_MAJOR_VERSION}::Core
+-        Qt${QT_MAJOR_VERSION}::DBus
+-        Qt${QT_VERSION_MAJOR}::Widgets
+-        Qt${QT_VERSION_MAJOR}::Qml
+-        Qt${QT_VERSION_MAJOR}::Quick
+-        Qt${QT_VERSION_MAJOR}::X11Extras
+-        kysdk-waylandhelper
+-        ukui-task-manager
+-        KF5::WindowSystem
+-        )
+diff --git a/widgets/ukui-task-manager/test/main.cpp b/widgets/ukui-task-manager/test/main.cpp
+deleted file mode 100644
+index 258ac65..0000000
+--- a/widgets/ukui-task-manager/test/main.cpp
++++ /dev/null
+@@ -1,36 +0,0 @@
+-/*
+- *
+- *  * Copyright (C) 2023, KylinSoft Co., Ltd.
+- *  *
+- *  * This program is free software: you can redistribute it and/or modify
+- *  * it under the terms of the GNU General Public License as published by
+- *  * the Free Software Foundation, either version 3 of the License, or
+- *  * (at your option) any later version.
+- *  *
+- *  * This program is distributed in the hope that it will be useful,
+- *  * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- *  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- *  * GNU General Public License for more details.
+- *  *
+- *  * You should have received a copy of the GNU General Public License
+- *  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+- *  *
+- *  * Authors: iaom <zhangpengfei@kylinos.cn>
+- *
+- */
+-#include <QApplication>
+-#include <QQmlApplicationEngine>
+-#include <QObject>
+-#include <QQuickView>
+-
+-#include "task-manager-view.h"
+-
+-int main(int argc, char *argv[])
+-{
+-    QApplication app(argc, argv);
+-
+-    TaskManagerView view;
+-    view.show();
+-
+-    return app.exec();
+-}
+diff --git a/widgets/ukui-task-manager/test/qml/ThumbnailView.qml b/widgets/ukui-task-manager/test/qml/ThumbnailView.qml
+deleted file mode 100644
+index 0c42cdd..0000000
+--- a/widgets/ukui-task-manager/test/qml/ThumbnailView.qml
++++ /dev/null
+@@ -1,95 +0,0 @@
+-/*
+- * Copyright (C) 2024, KylinSoft Co., Ltd.
+- *
+- * This program is free software: you can redistribute it and/or modify
+- * it under the terms of the GNU General Public License as published by
+- * the Free Software Foundation, either version 3 of the License, or
+- * (at your option) any later version.
+- *
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU General Public License for more details.
+- *
+- * You should have received a copy of the GNU General Public License
+- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+- *
+- * Authors: iaom <zhangpengfei@kylinos.cn>
+- *          qiqi49 <qiqi@kylinos.cn>
+- */
+-
+-import QtQuick 2.12
+-import QtQuick.Layouts 1.12
+-import org.ukui.windowThumbnail 1.0
+-import org.ukui.quick.items 1.0
+-
+-MouseArea {
+-    width: childrenRect.width
+-    height: childrenRect.height
+-    hoverEnabled: true
+-
+-    onEntered: {
+-        thumbnailView.viewShow = true;
+-    }
+-
+-    onExited: {
+-        thumbnailView.viewShow = false;
+-    }
+-
+-    ListView {
+-        width: childrenRect.width
+-        height: 200
+-        interactive: false
+-        orientation: ListView.Horizontal
+-        spacing: 20
+-
+-        onChildrenRectChanged: {
+-            thumbnailView.width = childrenRect.width
+-        }
+-
+-        model: thumbnailView.viewModel
+-        delegate: MouseArea {
+-            width: 300
+-            height: 200
+-            acceptedButtons: Qt.LeftButton | Qt.RightButton
+-
+-            onClicked: {
+-                if (mouse.button === Qt.RightButton) {
+-                    thumbnailView.openMenu(modelData);
+-                } else {
+-                    taskModel.activateWindow(modelData);
+-                }
+-            }
+-
+-            ColumnLayout {
+-                anchors.fill: parent
+-                RowLayout {
+-                    Layout.fillWidth: true
+-                    Layout.preferredHeight: 32
+-                    Layout.maximumHeight: 32
+-                    visible: windowThumbnail.thumbnailMprisModel.count <= 0
+-
+-                    ThemeIcon {
+-                        Layout.preferredHeight: 32
+-                        Layout.preferredWidth: 32
+-                        source: taskModel.windowIcon(modelData)
+-                    }
+-                    Text {
+-                        Layout.fillHeight: true
+-                        Layout.fillWidth: true
+-                        text: taskModel.windowTitle(modelData)
+-                        elide: Text.ElideRight
+-                        verticalAlignment: Text.AlignVCenter
+-                    }
+-                }
+-                WindowThumbnail {
+-                    id: windowThumbnail
+-                    Layout.fillWidth: true
+-                    Layout.fillHeight: true
+-
+-                    winId: Number.parseInt(modelData)
+-                }
+-            }
+-        }
+-    }
+-}
+diff --git a/widgets/ukui-task-manager/test/qml/main.qml b/widgets/ukui-task-manager/test/qml/main.qml
+deleted file mode 100644
+index b3b61d8..0000000
+--- a/widgets/ukui-task-manager/test/qml/main.qml
++++ /dev/null
+@@ -1,200 +0,0 @@
+-/*
+- * Copyright (C) 2024, KylinSoft Co., Ltd.
+- *
+- * This program is free software: you can redistribute it and/or modify
+- * it under the terms of the GNU General Public License as published by
+- * the Free Software Foundation, either version 3 of the License, or
+- * (at your option) any later version.
+- *
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU General Public License for more details.
+- *
+- * You should have received a copy of the GNU General Public License
+- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+- *
+- * Authors: qiqi49 <qiqi@kylinos.cn>
+- *          iaom <zhangpengfei@kylinos.cn>
+- */
+-
+-import QtQuick 2.15
+-import QtQml.Models 2.12
+-import QtQuick.Layouts 1.12
+-import QtQuick.Controls 2.12
+-import org.ukui.quick.items 1.0
+-
+-Item {
+-    id: root
+-    width: childrenRect.width
+-    height: childrenRect.height
+-
+-    ListView {
+-        id: baseView
+-        property int dragStartIndex: 0
+-        property bool isBusy: false
+-        property bool dragIsContain: true
+-
+-        width: childrenRect.width
+-        height: 100
+-
+-        interactive: false
+-        orientation: ListView.Horizontal
+-
+-        model: DelegateModel {
+-            id: visualModel
+-            model: proxyModel
+-            delegate: DropArea {
+-                id: dropArea
+-                property int order: DelegateModel.itemsIndex
+-                width: 100
+-                height: 100
+-                onEntered: {
+-                    if (drag.y > 95 || drag.y < 5) {
+-                        visualModel.items.move(baseView.count - 1, dropArea.order);
+-                    } else {
+-                        visualModel.items.move(drag.source.draggableOrder, dropArea.order);
+-                    }
+-                }
+-                onExited: {
+-                    if (drag.y > 95 || drag.y < 5) {
+-                        visualModel.items.move(drag.source.draggableOrder, baseView.count - 1);
+-                    }
+-                }
+-
+-                Rectangle {
+-                    id: rect
+-                    width: 100
+-                    height: 100
+-                    ToolTip.text: model.Name
+-                    ToolTip.visible: mouseArea.containsMouse
+-                    ToolTip.delay: 300
+-                    color: "transparent"
+-
+-                    Item {
+-                        id: draggableItem
+-                        property int draggableOrder: dropArea.order
+-                        width: 100
+-                        height: 100
+-
+-                        Drag.supportedActions: Qt.CopyAction
+-                        Drag.dragType: Drag.Automatic
+-                        Drag.active: mouseArea.drag.active
+-                        Drag.hotSpot.x: icon.width / 2
+-                        Drag.hotSpot.y: icon.height / 2
+-                        Drag.onActiveChanged: {
+-                            if (Drag.active) {
+-                                draggableItem.parent = baseView;
+-                                draggableItem.opacity = 0;
+-                            }
+-                        }
+-
+-                        function dragFinished() {
+-                            draggableItem.opacity = 1;
+-                            draggableItem.parent = rect;
+-                            draggableItem.x = 0;
+-                            draggableItem.y = 0;
+-                            proxyModel.setOrder(visualModel.model.index(baseView.dragStartIndex, 0), dropArea.order);
+-                        }
+-
+-                        function grabImage() {
+-                            draggableItem.grabToImage(function(result) {
+-                                draggableItem.Drag.imageSource = result.url
+-                                return result;
+-                            })
+-                        }
+-
+-                        ThemeIcon {
+-                            id: icon
+-                            width: 96
+-                            height: 96
+-                            source: model.Icon
+-                            anchors.centerIn: parent
+-                        }
+-
+-                        MouseArea {
+-                            id: mouseArea
+-                            property point mousePressPoint: Qt.point(0, 0)
+-                            anchors.fill: parent
+-                            hoverEnabled: true
+-                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+-
+-                            drag.target: baseView.isBusy ? draggableItem : null
+-
+-                            onPressed: {
+-                                draggableItem.grabImage();
+-                                baseView.isBusy = true;
+-                                baseView.dragStartIndex = draggableItem.draggableOrder;
+-                            }
+-
+-                            onReleased: {
+-                                baseView.isBusy = false;
+-                                draggableItem.dragFinished();
+-                            }
+-
+-                            onClicked: {
+-                                if (mouse.button === Qt.RightButton) {
+-                                    taskView.openMenu(model.Actions, index);
+-                                } else {
+-                                    if (CurrentDesktopWinIDList.length === 1) {
+-                                        taskModel.activateWindow(CurrentDesktopWinIDList[0]);
+-                                    }
+-                                }
+-                            }
+-
+-                            onEntered: {
+-                                viewShowTimer.start();
+-                                viewHideTimer.stop();
+-                            }
+-                            onExited: {
+-                                viewHideTimer.start();
+-                                viewShowTimer.stop();
+-                            }
+-                        }
+-                    }
+-                    // *********Animation*********
+-                    PauseAnimation {
+-                        id: viewShowTimer
+-                        duration: 500
+-                        onFinished: {
+-                            if (CurrentDesktopWinIDList.length === 0) {
+-                                return;
+-                            }
+-                            if (baseView.isBusy) {
+-                                return;
+-                            }
+-
+-                            var thumbnailPoint = mapToGlobal(width / 2, -8);
+-                            thumbnailView.viewPoint = thumbnailPoint;
+-                            thumbnailView.viewModel = CurrentDesktopWinIDList;
+-                            thumbnailView.show();
+-                        }
+-                    }
+-
+-                    PauseAnimation {
+-                        id: viewHideTimer
+-                        duration: 300
+-                        onFinished: {
+-                            if (!thumbnailView.viewShow) {
+-                                thumbnailView.hide();
+-                            }
+-                        }
+-                    }
+-                }
+-            }
+-        }
+-
+-        displaced: Transition {
+-            NumberAnimation {
+-                properties: "x,y"
+-                easing.type: Easing.OutQuad
+-                duration: 200
+-            }
+-        }
+-
+-        add: Transition {
+-            NumberAnimation { property: "opacity"; from: 0; to: 1.0; duration: 400 }
+-            NumberAnimation { property: "scale"; from: 0; to: 1.0; duration: 400 }
+-        }
+-    }
+-}
+diff --git a/widgets/ukui-task-manager/test/qml/qml.qrc b/widgets/ukui-task-manager/test/qml/qml.qrc
+deleted file mode 100644
+index 36c1d66..0000000
+--- a/widgets/ukui-task-manager/test/qml/qml.qrc
++++ /dev/null
+@@ -1,6 +0,0 @@
+-<RCC>
+-    <qresource prefix="/">
+-        <file>main.qml</file>
+-        <file>ThumbnailView.qml</file>
+-    </qresource>
+-</RCC>
+diff --git a/widgets/ukui-task-manager/test/task-manager-view.cpp b/widgets/ukui-task-manager/test/task-manager-view.cpp
+deleted file mode 100644
+index c0ed04e..0000000
+--- a/widgets/ukui-task-manager/test/task-manager-view.cpp
++++ /dev/null
+@@ -1,85 +0,0 @@
+-/*
+- * Copyright (C) 2024, KylinSoft Co., Ltd.
+- *
+- * This program is free software: you can redistribute it and/or modify
+- * it under the terms of the GNU General Public License as published by
+- * the Free Software Foundation, either version 3 of the License, or
+- * (at your option) any later version.
+- *
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU General Public License for more details.
+- *
+- * You should have received a copy of the GNU General Public License
+- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+- *
+- * Authors: iaom <zhangpengfei@kylinos.cn>
+- *
+- */
+-
+-#include <QQmlEngine>
+-#include <QQmlContext>
+-#include <QDebug>
+-#include <QMenu>
+-#include <QQuickView>
+-#include <windowmanager/windowmanager.h>
+-#include <KWindowSystem>
+-
+-#include "actions.h"
+-#include "task-manager-view.h"
+-#include "ukui-task-manager.h"
+-
+-TaskManagerView::TaskManagerView(QWindow *parent)
+-{
+-    initWindow();
+-}
+-
+-void TaskManagerView::openMenu(const QVariant &modelActions, const int &index)
+-{
+-    TaskManager::Actions actions;
+-    if (modelActions.canConvert<TaskManager::Actions>()) {
+-        actions = modelActions.value<TaskManager::Actions>();
+-    } else {
+-        qWarning() << "actions is not available!";
+-        return;
+-    }
+-
+-    if (m_contextMenu) {
+-        m_contextMenu->close();
+-    }
+-
+-    QMenu *menu = new QMenu;
+-    menu->setAttribute(Qt::WA_DeleteOnClose);
+-
+-    for(const TaskManager::Action* action : actions) {
+-        menu->addAction(action->internalAction());
+-    }
+-
+-    if (menu->actions().isEmpty()) {
+-        delete menu;
+-        return;
+-    }
+-    m_contextMenu = menu;
+-    menu->popup(QCursor::pos());
+-}
+-
+-void TaskManagerView::initWindow()
+-{
+-    setResizeMode(QQuickView::SizeViewToRootObject);
+-    m_windowThumbnailView = new WindowThumbnailView();
+-
+-
+-    engine()->rootContext()->setContextProperty("taskView", this);
+-    engine()->rootContext()->setContextProperty("taskModel", &TaskManager::UkuiTaskManager::self());
+-    engine()->rootContext()->setContextProperty("thumbnailView", m_windowThumbnailView);
+-
+-    setSource(QUrl("qrc:/main.qml"));
+-
+-    kdk::WindowManager::setSkipTaskBar(this, true);
+-//    kdk::WindowManager::setSkipSwitcher(this, true);
+-//垃圾，不好使
+-//    kdk::WindowManager::setOnAllDesktops(winId());
+-//    KWindowSystem::setType(winId(), NET::Dock);
+-    KWindowSystem::setOnAllDesktops(winId(), true);
+-}
+diff --git a/widgets/ukui-task-manager/test/task-manager-view.h b/widgets/ukui-task-manager/test/task-manager-view.h
+deleted file mode 100644
+index 55ca633..0000000
+--- a/widgets/ukui-task-manager/test/task-manager-view.h
++++ /dev/null
+@@ -1,48 +0,0 @@
+-/*
+- * Copyright (C) 2024, KylinSoft Co., Ltd.
+- *
+- * This program is free software: you can redistribute it and/or modify
+- * it under the terms of the GNU General Public License as published by
+- * the Free Software Foundation, either version 3 of the License, or
+- * (at your option) any later version.
+- *
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU General Public License for more details.
+- *
+- * You should have received a copy of the GNU General Public License
+- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+- *
+- * Authors: iaom <zhangpengfei@kylinos.cn>
+- *
+- */
+-
+-#ifndef TASKMANAGERVIEW_H
+-#define TASKMANAGERVIEW_H
+-
+-#include <QQuickView>
+-#include <QMainWindow>
+-#include <QPointer>
+-
+-#include "window-thumbnail-view.h"
+-#include "ukui-task-manager.h"
+-
+-class TaskManagerView : public QQuickView
+-{
+-    Q_OBJECT
+-public:
+-    TaskManagerView(QWindow *parent = nullptr);
+-    ~TaskManagerView() = default;
+-
+-    Q_INVOKABLE void openMenu(const QVariant &modelActions, const int &index);
+-private:
+-    void initWindow();
+-
+-private:
+-    WindowThumbnailView *m_windowThumbnailView = nullptr;
+-    TaskManager::UkuiTaskManager *m_model = nullptr;
+-    QPointer<QMenu> m_contextMenu;
+-};
+-
+-#endif // TASKMANAGERVIEW_H
+diff --git a/widgets/ukui-task-manager/test/window-thumbnail-view.cpp b/widgets/ukui-task-manager/test/window-thumbnail-view.cpp
+deleted file mode 100644
+index 76e19ab..0000000
+--- a/widgets/ukui-task-manager/test/window-thumbnail-view.cpp
++++ /dev/null
+@@ -1,173 +0,0 @@
+-/*
+- * Copyright (C) 2024, KylinSoft Co., Ltd.
+- *
+- * This program is free software: you can redistribute it and/or modify
+- * it under the terms of the GNU General Public License as published by
+- * the Free Software Foundation, either version 3 of the License, or
+- * (at your option) any later version.
+- *
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU General Public License for more details.
+- *
+- * You should have received a copy of the GNU General Public License
+- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+- *
+- * Authors: iaom <zhangpengfei@kylinos.cn>
+- *          qiqi49 <qiqi@kylinos.cn>
+- */
+-
+-#include <QQmlEngine>
+-#include <QQmlContext>
+-
+-#include "window-thumbnail-view.h"
+-#include "ukui-task-manager.h"
+-#include "actions.h"
+-
+-#include <windowmanager/windowmanager.h>
+-class MousePressHandler : public QObject
+-{
+-    Q_OBJECT
+-public:
+-    explicit MousePressHandler(WindowThumbnailView *parent = nullptr);
+-    ~MousePressHandler() = default;
+-
+-private:
+-    QRect m_windowGeometry;
+-    WindowThumbnailView *m_windowThumbnailView;
+-
+-protected:
+-    bool eventFilter(QObject *watched, QEvent *event) override;
+-};
+-
+-MousePressHandler::MousePressHandler(WindowThumbnailView *parent) : QObject(parent)
+-{
+-    m_windowThumbnailView = parent;
+-    m_windowGeometry = m_windowThumbnailView->geometry();
+-}
+-
+-bool MousePressHandler::eventFilter(QObject *watched, QEvent *event)
+-{
+-    if (event->type() == QEvent::MouseButtonPress) {
+-        QMouseEvent *mouseEvent = static_cast<QMouseEvent *>(event);
+-        QPoint pos = mouseEvent->globalPos();
+-        if (!m_windowGeometry.contains(pos)) {
+-            m_windowThumbnailView->setMenuShow(false);
+-            m_windowThumbnailView->setViewShow(false);
+-        }
+-    }
+-    return QObject::eventFilter(watched, event);
+-}
+-
+-WindowThumbnailView::WindowThumbnailView(QWindow *parent)
+-{
+-    setResizeMode(QQuickView::SizeViewToRootObject);
+-    setFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | Qt::WindowDoesNotAcceptFocus);
+-    setColor("transparent");
+-
+-//    qmlRegisterType<XWindowThumbnail>("org.ukui.taskManager.core", 1, 0, "XWindowThumbnail");
+-    engine()->rootContext()->setContextProperty("thumbnailView", this);
+-    engine()->rootContext()->setContextProperty("taskModel", &TaskManager::UkuiTaskManager::self());
+-    setSource(QUrl("qrc:/ThumbnailView.qml"));
+-}
+-
+-QStringList WindowThumbnailView::viewModel() const
+-{
+-    return m_viewModel;
+-}
+-
+-void WindowThumbnailView::setViewModel(const QStringList &model)
+-{
+-    m_viewModel.clear();
+-
+-    if (model.isEmpty()) {
+-        return;
+-    }
+-    m_viewModel = model;
+-
+-    Q_EMIT viewModelChanged(m_viewModel);
+-}
+-
+-QPoint WindowThumbnailView::viewPoint() const
+-{
+-    return m_viewPoint;
+-}
+-
+-void WindowThumbnailView::setViewPoint(const QPoint &point)
+-{
+-    m_viewPoint = QPoint(point.x(), point.y() - height());
+-}
+-
+-bool WindowThumbnailView::event(QEvent *event)
+-{
+-    switch (event->type()) {
+-    case QEvent::Expose: {
+-        if (isExposed()) {
+-            kdk::WindowManager::setSkipTaskBar(this, true);
+-            kdk::WindowManager::setSkipSwitcher(this, true);
+-            kdk::WindowManager::setGeometry(this, QRect(m_viewPoint, QSize(width(), height())));
+-        }
+-        break;
+-    }
+-    default:
+-        break;
+-    }
+-    return QQuickWindow::event(event);
+-}
+-
+-void WindowThumbnailView::setViewShow(const bool &viewShow)
+-{
+-    m_viewShow = viewShow;
+-    if (!m_menuShow && !m_viewShow) {
+-        hide();
+-    }
+-}
+-
+-bool WindowThumbnailView::viewShow() const
+-{
+-    return m_viewShow;
+-}
+-
+-void WindowThumbnailView::openMenu(const QString &winId)
+-{
+-    TaskManager::Actions menuActions = TaskManager::UkuiTaskManager::self().windowActions(winId);
+-
+-    setMenuShow(true);
+-    if (m_contextMenu) {
+-        m_contextMenu->close();
+-    }
+-
+-    QMenu *menu = new QMenu;
+-    MousePressHandler *mousePressHandle = new MousePressHandler(this);
+-    menu->installEventFilter(mousePressHandle);
+-    menu->setAttribute(Qt::WA_DeleteOnClose);
+-
+-    for (const TaskManager::Action* menuAction : menuActions) {
+-        menu->addAction(menuAction->internalAction());
+-        menuAction->internalAction()->setParent(menu);
+-    }
+-
+-    if (menu->actions().isEmpty()) {    
+-        delete menu;
+-        return;
+-    }
+-
+-    connect(menu, &QMenu::aboutToHide, this, [this] {
+-        setMenuShow(false);
+-    });
+-    m_contextMenu = menu;
+-    menu->popup(QCursor::pos());
+-}
+-
+-bool WindowThumbnailView::menuShow() const
+-{
+-    return m_menuShow;
+-}
+-
+-void WindowThumbnailView::setMenuShow(const bool &menuShow)
+-{
+-    m_menuShow =  menuShow;
+-}
+-
+-#include "window-thumbnail-view.moc"
+diff --git a/widgets/ukui-task-manager/test/window-thumbnail-view.h b/widgets/ukui-task-manager/test/window-thumbnail-view.h
+deleted file mode 100644
+index 8a4ca77..0000000
+--- a/widgets/ukui-task-manager/test/window-thumbnail-view.h
++++ /dev/null
+@@ -1,72 +0,0 @@
+-/*
+- * Copyright (C) 2024, KylinSoft Co., Ltd.
+- *
+- * This program is free software: you can redistribute it and/or modify
+- * it under the terms of the GNU General Public License as published by
+- * the Free Software Foundation, either version 3 of the License, or
+- * (at your option) any later version.
+- *
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU General Public License for more details.
+- *
+- * You should have received a copy of the GNU General Public License
+- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+- *
+- * Authors: iaom <zhangpengfei@kylinos.cn>
+- *          qiqi49 <qiqi@kylinos.cn>
+- *
+- */
+-
+-#ifndef UKUI_TASK_MANAGER_TASKVIEW_H
+-#define UKUI_TASK_MANAGER_TASKVIEW_H
+-
+-#include <QQuickView>
+-#include <QPointer>
+-#include <QMenu>
+-
+-class WindowThumbnailView : public QQuickView
+-{
+-    Q_OBJECT
+-    Q_PROPERTY(bool viewShow READ viewShow WRITE setViewShow NOTIFY viewShowChanged)
+-    Q_PROPERTY(bool menuShow READ menuShow WRITE setMenuShow NOTIFY menuShowChanged)
+-    Q_PROPERTY(QPoint viewPoint READ viewPoint WRITE setViewPoint NOTIFY viewPointChanged)
+-    Q_PROPERTY(QStringList viewModel READ viewModel WRITE setViewModel NOTIFY viewModelChanged)
+-public:
+-    explicit WindowThumbnailView(QWindow *parent = nullptr);
+-    ~WindowThumbnailView() = default;
+-
+-    bool viewShow() const;
+-    void setViewShow(const bool &viewShow);
+-
+-    bool menuShow() const;
+-    void setMenuShow(const bool &menuShow);
+-
+-    QStringList viewModel() const;
+-    void setViewModel(const QStringList &model);
+-
+-    QPoint viewPoint() const;
+-    void setViewPoint(const QPoint &point);
+-
+-    Q_INVOKABLE void openMenu(const QString &winId);
+-
+-protected:
+-    bool event(QEvent *event);
+-
+-private:
+-    QStringList m_viewModel;
+-    QPoint m_viewPoint;
+-    QPointer<QMenu> m_contextMenu;
+-    bool m_viewShow = false;
+-    bool m_menuShow = false;
+-
+-Q_SIGNALS:
+-    void viewModelChanged(QStringList m_viewModel);
+-    void viewPointChanged(QPoint m_viewPoint);
+-    void viewShowChanged(bool m_viewShow);
+-    void menuShowChanged(bool m_menuShow);
+-};
+-
+-
+-#endif //UKUI_TASK_MANAGER_TASKVIEW_H
+diff --git a/widgets/ukui-task-manager/window-thumbnail-view.cpp b/widgets/ukui-task-manager/window-thumbnail-view.cpp
+deleted file mode 100644
+index cd7e412..0000000
+--- a/widgets/ukui-task-manager/window-thumbnail-view.cpp
++++ /dev/null
+@@ -1,163 +0,0 @@
+-/*
+- *
+- *  * Copyright (C) 2023, KylinSoft Co., Ltd.
+- *  *
+- *  * This program is free software: you can redistribute it and/or modify
+- *  * it under the terms of the GNU General Public License as published by
+- *  * the Free Software Foundation, either version 3 of the License, or
+- *  * (at your option) any later version.
+- *  *
+- *  * This program is distributed in the hope that it will be useful,
+- *  * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- *  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- *  * GNU General Public License for more details.
+- *  *
+- *  * You should have received a copy of the GNU General Public License
+- *  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+- *  *
+- *  * Authors: qiqi49 <qiqi@kylinos.cn>
+- *
+- */
+-
+-#include <QQmlEngine>
+-#include <QQmlContext>
+-
+-#include "window-thumbnail-view.h"
+-#include "ukui-task-manager.h"
+-#include "actions.h"
+-
+-#include <windowmanager/windowmanager.h>
+-
+-ThumbnailView &ThumbnailView::self()
+-{
+-    static ThumbnailView s_self;
+-    return s_self;
+-}
+-
+-QStringList ThumbnailView::viewModel() const
+-{
+-    return m_viewModel;
+-}
+-
+-void ThumbnailView::setViewModel(const QStringList &model)
+-{
+-    m_viewModel.clear();
+-
+-    if (model.isEmpty()) {
+-        return;
+-    }
+-    m_viewModel = model;
+-
+-    Q_EMIT viewModelChanged(m_viewModel);
+-}
+-
+-QPoint ThumbnailView::viewPoint() const
+-{
+-    return m_viewPoint;
+-}
+-
+-void ThumbnailView::setViewPoint(const QPoint &point)
+-{
+-    m_viewPoint = QPoint(point.x(), point.y() - height());
+-}
+-
+-bool ThumbnailView::event(QEvent *event)
+-{
+-    switch (event->type()) {
+-    case QEvent::Expose: {
+-        if (isExposed()) {
+-            kdk::WindowManager::setSkipTaskBar(this, true);
+-            kdk::WindowManager::setSkipSwitcher(this, true);
+-            kdk::WindowManager::setGeometry(this, QRect(m_viewPoint, QSize(width(), height())));
+-//            kdk::WindowManager::setGeometry(this, QRect(QPoint(100, 100), QSize(200, 200)));
+-        }
+-        break;
+-    }
+-
+-    case QEvent::MouseButtonPress: {
+-        if (m_menuVisible) {
+-            m_menu->hide();
+-            return true;
+-        }
+-        break;
+-    }
+-    default:
+-        break;
+-    }
+-    return QQuickWindow::event(event);
+-}
+-
+-ThumbnailView::ThumbnailView(QWindow *parent)
+-{
+-    setResizeMode(QQuickView::SizeViewToRootObject);
+-    setFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | Qt::WindowDoesNotAcceptFocus);
+-    setColor("transparent");
+-
+-    engine()->rootContext()->setContextProperty("thumbnailView", this);
+-    engine()->rootContext()->setContextProperty("taskModel", &TaskManager::UkuiTaskManager::self());
+-    setSource(QUrl("qrc:/org.ukui.panel.taskManager/qml/ThumbnailView.qml"));
+-}
+-
+-void ThumbnailView::setViewVisible(const bool &viewVisible)
+-{
+-    m_viewVisible = viewVisible;
+-    if (!m_menuVisible && !m_viewVisible) {
+-        TaskManager::UkuiTaskManager::self().activateWindowView({});
+-        hide();
+-    }
+-}
+-
+-bool ThumbnailView::viewVisible() const
+-{
+-    return m_viewVisible;
+-}
+-
+-QString ThumbnailView::getWinId() const
+-{
+-    return QString::number(QWindow::winId());
+-}
+-
+-void ThumbnailView::openMenu(const QString &winId)
+-{
+-    TaskManager::Actions menuActions = TaskManager::UkuiTaskManager::self().windowActions(winId);
+-
+-    setMenuVisible(true);
+-    if (m_contextMenu) {
+-        m_contextMenu->close();
+-    }
+-
+-    m_menu = new QMenu;
+-    m_menu->setAttribute(Qt::WA_DeleteOnClose);
+-
+-    for (const TaskManager::Action* menuAction : menuActions) {
+-        m_menu->addAction(menuAction->internalAction());
+-        menuAction->internalAction()->setParent(m_menu);
+-    }
+-
+-    if (m_menu->actions().isEmpty()) {
+-        delete m_menu;
+-        return;
+-    }
+-
+-    connect(m_menu, &QMenu::aboutToHide, this, [this] {
+-        setMenuVisible(false);
+-        if (!geometry().contains(QCursor::pos())) {
+-            setViewVisible(false);
+-        }
+-    });
+-    connect(m_menu, &QMenu::triggered, this, [this] {
+-        setViewVisible(false);
+-    });
+-    m_contextMenu = m_menu;
+-    m_menu->popup(QCursor::pos());
+-}
+-
+-bool ThumbnailView::menuVisible() const
+-{
+-    return m_menuVisible;
+-}
+-
+-void ThumbnailView::setMenuVisible(const bool &menuVisible)
+-{
+-    m_menuVisible =  menuVisible;
+-}
+\ No newline at end of file
+diff --git a/widgets/ukui-task-manager/window-thumbnail-view.h b/widgets/ukui-task-manager/window-thumbnail-view.h
+deleted file mode 100644
+index c101f7b..0000000
+--- a/widgets/ukui-task-manager/window-thumbnail-view.h
++++ /dev/null
+@@ -1,77 +0,0 @@
+-/*
+- *
+- *  * Copyright (C) 2023, KylinSoft Co., Ltd.
+- *  *
+- *  * This program is free software: you can redistribute it and/or modify
+- *  * it under the terms of the GNU General Public License as published by
+- *  * the Free Software Foundation, either version 3 of the License, or
+- *  * (at your option) any later version.
+- *  *
+- *  * This program is distributed in the hope that it will be useful,
+- *  * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- *  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- *  * GNU General Public License for more details.
+- *  *
+- *  * You should have received a copy of the GNU General Public License
+- *  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+- *  *
+- *  * Authors: qiqi49 <qiqi@kylinos.cn>
+- *
+- */
+-
+-#ifndef UKUI_TASK_MANAGER_TASKVIEW_H
+-#define UKUI_TASK_MANAGER_TASKVIEW_H
+-
+-#include <QQuickView>
+-#include <QPointer>
+-#include <QMenu>
+-
+-class ThumbnailView : public QQuickView
+-{
+-    Q_OBJECT
+-    Q_PROPERTY(bool viewVisible READ viewVisible WRITE setViewVisible NOTIFY viewVisibleChanged)
+-    Q_PROPERTY(QPoint viewPoint READ viewPoint WRITE setViewPoint NOTIFY viewPointChanged)
+-    Q_PROPERTY(QStringList viewModel READ viewModel WRITE setViewModel NOTIFY viewModelChanged)
+-    Q_PROPERTY(bool menuVisible READ menuVisible WRITE setMenuVisible NOTIFY menuVisibleChanged)
+-    Q_PROPERTY(QString winId READ getWinId)
+-public:
+-    static ThumbnailView &self();
+-    ~ThumbnailView() = default;
+-
+-    bool viewVisible() const;
+-    void setViewVisible(const bool &viewVisible);
+-
+-    QStringList viewModel() const;
+-    void setViewModel(const QStringList &model);
+-
+-    QPoint viewPoint() const;
+-    void setViewPoint(const QPoint &point);
+-
+-    QString getWinId() const;
+-
+-    bool menuVisible() const;
+-    void setMenuVisible(const bool &menuVisible);
+-
+-    Q_INVOKABLE void openMenu(const QString &winId);
+-
+-protected:
+-    bool event(QEvent *event);
+-
+-private:
+-    explicit ThumbnailView(QWindow *parent = nullptr);
+-
+-    QStringList m_viewModel;
+-    QPoint m_viewPoint;
+-    bool m_viewVisible = false;
+-    bool m_menuVisible = false;
+-    QPointer<QMenu> m_contextMenu;
+-    QMenu *m_menu;
+-
+-Q_SIGNALS:
+-    void viewModelChanged(QStringList m_viewModel);
+-    void viewPointChanged(QPoint m_viewPoint);
+-    void viewVisibleChanged(bool m_viewVisible);
+-    void menuVisibleChanged(bool m_menuVisible);
+-};
+-
+-#endif //UKUI_TASK_MANAGER_TASKVIEW_H
