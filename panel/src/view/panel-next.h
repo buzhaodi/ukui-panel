@@ -22,13 +22,15 @@
 #include <QTimer>
 #include <QMenu>
 #include <types.h>
-#include <window-helper.h>
+#include <QGSettings>
 #include <island-view.h>
+#include <window-helper.h>
 #include <widget-container.h>
-#include "screens-manager.h"
+
 #include "common.h"
-#include "general-config-define.h"
+#include "screens-manager.h"
 #include "blur-region-helper.h"
+#include "general-config-define.h"
 
 namespace UkuiPanel {
 class AutoHideHelper : public QObject
@@ -70,6 +72,9 @@ public:
     bool removeCustomWidget(const QString &id, int instanceId = -1);
 
     Q_INVOKABLE void setPanelLength(int length);
+    Q_INVOKABLE void endResizeCustomPanelSize();
+    Q_INVOKABLE void changeCursor(const QString &type);
+    Q_INVOKABLE void startResizeCustomPanelSize(const Qt::Edges &edge);
 
 Q_SIGNALS:
     void lockPanelChanged();
@@ -82,17 +87,19 @@ protected:
     bool event(QEvent* e) override;
 
 private Q_SLOTS:
+    void onConfigChanged(const QString &key);
+
     void onScreenGeometryChanged(const QRect&geometry);
 
-    void setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy);
+    void setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy, bool updateConfig = true);
 
-    void setPosition(UkuiQuick::Types::Pos position);
+    void setPosition(UkuiQuick::Types::Pos position, bool updateConfig = true);
 
-    void setPanelSize(int size);
+    void setPanelSize(int size, bool updateConfig = true);
 
-    void setLockPanel(bool locked);
+    void setLockPanel(bool locked, bool updateConfig = true);
 
-    void setAutoHide(bool autoHide);
+    void setAutoHide(bool autoHide, bool updateConfig = true);
 
     void setHidden(bool hidden);
 
@@ -105,6 +112,8 @@ private Q_SLOTS:
     void updateHideState();
 
 private:
+    void initGSettings();
+
     void initMainContainer();
 
     void initIslandsConfig();
@@ -113,7 +122,21 @@ private:
 
     void initConfig();
 
-    void refreshRect();
+    /**
+     * 根据panel的大小，计算窗口大小、窗口中panel的对应区域
+     * @param size
+     */
+    void calculatePanelRectFromSize(int panelSize);
+
+    /**
+     * 更新panel窗口尺寸限制（最大、最小宽高）
+     */
+    void updateLimitSize();
+
+    /**
+     * 调用m_windowProxy接口，设置窗口属性（geometry）
+     */
+    void setGeometry();
 
     void updateMask();
 
@@ -136,12 +159,16 @@ private:
     void disableWidget(const QString &id, bool disable);
 
     void updateDisableWidget();
+
+    void setGSettings(const QString &key, const QVariant &value);
+
 private:
     QString m_id;
+    QRect m_windowRegion;
     UkuiQuick::WindowProxy* m_windowProxy = nullptr;
     Screen* m_screen{nullptr};
     int m_panelSize{56};
-    UnavailableArea m_unavailableArea;
+    int m_panelPosition{0};
     GeneralConfigDefine::PanelSizePolicy m_sizePolicy{GeneralConfigDefine::Small};
 
     QAction* m_sizeAction{nullptr};
@@ -155,7 +182,9 @@ private:
     bool m_needHide = false;//当前是否有激活的最大化窗口需要任务栏隐藏
     bool m_lockPanel = false;
     bool m_startUp = true;
+    bool m_isResizingPanel = false;//当前任务栏是否在拖拽改变大小
     QTimer* m_hideTimer = nullptr;
+    QGSettings *m_settings = nullptr;
     QMap<QString, UkuiQuick::WidgetContainer *> m_islands;
     BlurRegionHelper* m_blurHelper = nullptr;
     QList<QAction *> m_dataIslandActions;
