@@ -59,13 +59,63 @@ WidgetContainerItem {
             delayed: true;
         }
 
+        MouseArea {
+            x: mainLayout.x; y: mainLayout.y
+            width: mainLayout.width; height: mainLayout.height
+            hoverEnabled: panelNext.enableCustomSize
+            enabled: !panelNext.lockPanel
+            property bool resizing: false
+
+            onResizingChanged: {
+                if (!resizing) {
+                    panelNext.endResizeCustomPanelSize();
+                }
+            }
+
+            onPositionChanged: (event) => {
+                if (!pressed) {
+                    // 悬浮状态，切换鼠标样式
+                    if (containsMouse) {
+                        let cursor = (event.y < 2) ? "SizeVerCursor" : "";
+                        panelNext.changeCursor(cursor);
+                    }
+                }
+            }
+
+            onReleased: {
+                panelNext.changeCursor("");
+                resizing = false;
+            }
+
+            onExited: {
+                if (!pressed) {
+                    panelNext.changeCursor("");
+                }
+                resizing = false;
+            }
+
+            onPressed: (event) => {
+                let cursor = (event.y < 2) ? "SizeVerCursor" : "";
+                if ((cursor !== "") && panelNext.enableCustomSize) {
+                    resizing = true;
+                    panelNext.startResizeCustomPanelSize(Qt.TopEdge);
+                }
+            }
+        }
         GridLayout {
             id: mainLayout
             property int dataIslandWidth: 0
             property int settingsIslandWidth: 0
             property int appIslandWidth: 0
             property bool fillWidth: false
-            property double ratio: Math.max(Math.min(WidgetContainer.config.panelSize / WidgetContainer.config.panelDefaultSize, 1.43), 0.85)
+            property double ratio: 1
+
+            Binding {
+                target: mainLayout
+                property: "ratio"
+                value: Math.max(Math.min(backGround.height / WidgetContainer.config.panelDefaultSize, 1.43), 0.85)
+                delayed: true
+            }
 
             Component.onCompleted: {
                 fillWidth = Qt.binding(function () {
