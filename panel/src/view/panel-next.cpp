@@ -21,8 +21,8 @@
 #include <config-loader.h>
 #include <KWindowSystem>
 #include <KWindowEffects>
-#include <QGSettings>
 #include <app-launcher.h>
+#include <QGuiApplication>
 #include <window-manager.h>
 #include "panel-next.h"
 
@@ -31,8 +31,11 @@
 #include "shell.h"
 #include "panel-gsettings.h"
 #include <QJsonArray>
+#include <QQuickView>
 
-#define DEFAULT_PANEL_SIZE 56
+#define DEFAULT_PANEL_SIZE       56
+#define UKUI_PANEL_SETTINGS_ID   "org.ukui.panel.settings"
+#define UKUI_PANEL_SETTINGS_PATH "/org/ukui/panel/settings/"
 
 namespace UkuiPanel {
 using WindowManager = UkuiQuick::WindowManager;
@@ -113,11 +116,20 @@ PanelNext::PanelNext(Screen* screen, const QString&id, QWindow* parent): UkuiQui
         setHidden(true);
     });
     updateHideState();
+    // 初始化gsettings,将已经初始化完成的值更新到gsettings中
+    initGSettings();
     //island从任务栏拖拽移除
     connect(IslandDragHelper::self(), &IslandDragHelper::dragRemoveFromPanel, this, &PanelNext::dragRemove);
     //island从顶栏拖拽中
     connect(IslandDragHelper::self(), &IslandDragHelper::dragRemovingFromTopBar, this, &PanelNext::dragAdding);
     m_startUp = false;
+
+    connect(this, &QQuickView::heightChanged, this, [this]() {
+        if (m_isResizingPanel && (mainView()->orientation() == UkuiQuick::Types::Horizontal)) {
+            calculatePanelRectFromSize(height() - mainView()->margin()->bottom() - mainView()->margin()->top());
+            setGSettings(QStringLiteral("panelsize"), m_windowRegion.height());
+        }
+    });
 }
 
 PanelNext::~PanelNext()
@@ -358,15 +370,71 @@ void PanelNext::setPanelLength(int length)
     PanelGSettings::instance()->setPanelLength(m_screen->internal()->name(), length);
 }
 
+void PanelNext::changeCursor(const QString& type)
+{
+    if (type.isEmpty()) {
+        QGuiApplication::restoreOverrideCursor();
+        return;
+    }
+
+    Qt::CursorShape shape = Qt::CustomCursor;
+    if (type == "SizeVerCursor") {
+        shape = Qt::SizeVerCursor;
+    } else if (type == "SizeHorCursor") {
+        shape = Qt::SizeHorCursor;
+    }
+
+    if (shape == Qt::CustomCursor) {
+        QGuiApplication::restoreOverrideCursor();
+        return;
+    }
+
+    auto cursor = QGuiApplication::overrideCursor();
+    if (cursor && cursor->shape() == shape) {
+        return;
+    }
+
+    QGuiApplication::setOverrideCursor({shape});
+}
+
+void PanelNext::startResizeCustomPanelSize(const Qt::Edges& edge)
+{
+    if (m_sizePolicy == GeneralConfigDefine::Custom) {
+        bool success = startSystemResize(edge);
+        m_isResizingPanel = success;
+    }
+}
+
+void PanelNext::endResizeCustomPanelSize()
+{
+    if (m_sizePolicy == GeneralConfigDefine::Custom) {
+        int size;
+        if (mainView()->orientation() == UkuiQuick::Types::Vertical) {
+            size = width() - mainView()->margin()->right() - mainView()->margin()->left();
+        } else {
+            size = height() - mainView()->margin()->bottom() - mainView()->margin()->top();
+        }
+        if (m_panelSize != size) {
+            m_panelSize = size;
+            mainView()->config()->setValue(QStringLiteral("customPanelSize"), m_panelSize);
+            mainView()->config()->setValue(QStringLiteral("panelSize"), m_panelSize);
+            setGSettings(QStringLiteral("panelsize"), m_windowRegion.height());
+        }
+        m_isResizingPanel = false;
+    }
+}
+
 void PanelNext::onScreenGeometryChanged(const QRect&geometry)
 {
     Q_UNUSED(geometry)
+    updateLimitSize();
     updateGeometry();
 }
 
 void PanelNext::updateGeometry()
 {
-    refreshRect();
+    calculatePanelRectFromSize(m_panelSize);
+    setGeometry();
     updateMask();
 }
 
@@ -385,6 +453,7 @@ void PanelNext::initConfig()
     defaultList.insert(QStringLiteral("panelMaximumSize"), 80);
     defaultList.insert(QStringLiteral("panelSize"), DEFAULT_PANEL_SIZE);
     defaultList.insert(QStringLiteral("panelDefaultSize"), DEFAULT_PANEL_SIZE);
+    defaultList.insert(QStringLiteral("customPanelSize"), DEFAULT_PANEL_SIZE);
 
     QString version = config()->getValue(QStringLiteral("panelConfigVersion")).toString();
     if (PANEL_CONFIG_VERSION != version) {
@@ -398,14 +467,21 @@ void PanelNext::initConfig()
         }
     }
 
-    // panelSize
-    m_panelSize = config->getValue(QStringLiteral("panelSize")).isNull()
-                      ? DEFAULT_PANEL_SIZE
-                      : config->getValue(QStringLiteral("panelSize")).toInt();
     int policy = config->getValue(QStringLiteral("panelSizePolicy")).isNull()
-                     ? GeneralConfigDefine::Medium
-                     : config->getValue(QStringLiteral("panelSizePolicy")).toInt();
-    setPanelPolicy(static_cast<GeneralConfigDefine::PanelSizePolicy>(policy));
+                 ? GeneralConfigDefine::Medium
+                 : config->getValue(QStringLiteral("panelSizePolicy")).toInt();
+    // panelSize
+    if (policy == GeneralConfigDefine::Custom) {
+        m_panelSize = config->getValue(QStringLiteral("customPanelSize")).isNull()
+                          ? DEFAULT_PANEL_SIZE
+                          : config->getValue(QStringLiteral("customPanelSize")).toInt();
+    } else {
+        m_panelSize = config->getValue(QStringLiteral("panelSize")).isNull()
+                          ? DEFAULT_PANEL_SIZE
+                          : config->getValue(QStringLiteral("panelSize")).toInt();
+    }
+
+    setPanelPolicy(static_cast<GeneralConfigDefine::PanelSizePolicy>(policy), false);
 
     // container
     auto cont = mainView();
@@ -426,11 +502,11 @@ void PanelNext::initConfig()
     int position = config->getValue(QStringLiteral("position")).isNull()
                        ? UkuiQuick::Types::Pos::Bottom
                        : config->getValue(QStringLiteral("position")).toInt();
-    setPosition(static_cast<UkuiQuick::Types::Pos>(position));
+    setPosition(static_cast<UkuiQuick::Types::Pos>(position), false);
     connect(cont, &UkuiQuick::WidgetContainer::activeChanged, this, &PanelNext::updateHideState);
 }
 
-void PanelNext::setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy)
+void PanelNext::setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy, bool updateConfig)
 {
     if (sizePolicy != m_sizePolicy) {
         switch (sizePolicy) {
@@ -449,112 +525,105 @@ void PanelNext::setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy)
                 break;
             case GeneralConfigDefine::Custom:
                 m_sizePolicy = GeneralConfigDefine::Custom;
+                setPanelSize(mainView()->config()->getValue(QStringLiteral("customPanelSize")).toInt());
                 break;
         }
 
-        mainView()->config()->setValue(QStringLiteral("panelSizePolicy"), m_sizePolicy);
+        if (updateConfig) {
+            mainView()->config()->setValue(QStringLiteral("panelSizePolicy"), m_sizePolicy);
+        }
         emit enableCustomSizeChanged();
     }
 }
 
-void PanelNext::setPosition(UkuiQuick::Types::Pos position)
+void PanelNext::setPosition(UkuiQuick::Types::Pos position, bool updateConfig)
 {
     auto container = PanelNext::mainView();
     if (position != container->position()) {
-        // 任务栏位置与屏幕：上: 1, 下: 0, 左: 2, 右: 3, 如果为其他值，则说明任务栏不存在
-        int panelPosition = 0;
         switch (position) {
             case UkuiQuick::Types::Left:
-                panelPosition = 2;
+                m_panelPosition = 2;
                 break;
             case UkuiQuick::Types::Top:
-                panelPosition = 1;
+                m_panelPosition = 1;
                 break;
             case UkuiQuick::Types::Right:
-                panelPosition = 3;
+                m_panelPosition = 3;
                 break;
             default:
             case UkuiQuick::Types::Bottom:
-                panelPosition = 0;
+                m_panelPosition = 0;
                 position = UkuiQuick::Types::Pos::Bottom;
                 break;
         }
 
         container->setPosition(position);
-        updateGeometry();
-
         if (position == UkuiQuick::Types::Left || position == UkuiQuick::Types::Right) {
             container->setOrientation(UkuiQuick::Types::Vertical);
         } else {
             container->setOrientation(UkuiQuick::Types::Horizontal);
         }
+        updateLimitSize();
+        updateGeometry();
 
-        mainView()->config()->setValue(QStringLiteral("position"), position);
-        // 仅同步到gsetting
-        QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
-        settings.set(QStringLiteral("panelposition"), panelPosition);
+        if (updateConfig) {
+            mainView()->config()->setValue(QStringLiteral("position"), position);
+            setGSettings(QStringLiteral("panelposition"), m_panelPosition);
+        }
     }
 }
 
-void PanelNext::refreshRect()
+void PanelNext::calculatePanelRectFromSize(int panelSize)
 {
-    int panelSize = m_panelSize;
     auto container = PanelNext::mainView();
     const auto margin = container->margin();
 
     // panelRect 为实际占用的区域，包括外边距（margin）
     QRect screenGeometry = container->screen()->geometry(), panelRect;
-    UnavailableArea unavailableArea;
     switch (container->position()) {
         default:
         case UkuiQuick::Types::Pos::Bottom:
             panelSize += (margin->top() + margin->bottom());
             panelRect = screenGeometry.adjusted(0, screenGeometry.height() - panelSize, 0, 0);
-
-            unavailableArea.bottomWidth = panelRect.height();
-            unavailableArea.bottomStart = panelRect.left();
-            unavailableArea.bottomEnd = panelRect.right();
-
-            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::BottomEdge);
             break;
         case UkuiQuick::Types::Pos::Left:
             panelSize += (margin->left() + margin->right());
             panelRect = screenGeometry.adjusted(0, 0, panelSize - screenGeometry.width(), 0);
-
-            unavailableArea.leftWidth = panelRect.width();
-            unavailableArea.leftStart = panelRect.top();
-            unavailableArea.leftEnd = panelRect.bottom();
-
-            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::LeftEdge);
             break;
         case UkuiQuick::Types::Pos::Top:
             panelSize += (margin->top() + margin->bottom());
             panelRect = screenGeometry.adjusted(0, 0, 0, panelSize - screenGeometry.height());
-
-            unavailableArea.topWidth = panelRect.height();
-            unavailableArea.topStart = panelRect.left();
-            unavailableArea.topEnd = panelRect.right();
-
-            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::TopEdge);
             break;
         case UkuiQuick::Types::Pos::Right:
             panelSize += (margin->left() + margin->right());
             panelRect = screenGeometry.adjusted(screenGeometry.width() - panelSize, 0, 0, 0);
-
-            unavailableArea.rightWidth = panelRect.width();
-            unavailableArea.rightStart = panelRect.top();
-            unavailableArea.rightEnd = panelRect.bottom();
-
-            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::RightEdge);
             break;
     }
 
+    m_windowRegion = panelRect;
     QRect rect = panelRect.adjusted(margin->left(), margin->top(), -margin->right(), -margin->bottom());
     container->setGeometry(rect);
+}
 
-    m_windowProxy->setGeometry(panelRect);
+void PanelNext::setGeometry()
+{
+    switch (PanelNext::mainView()->position()) {
+        default:
+        case UkuiQuick::Types::Pos::Bottom:
+            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::BottomEdge);
+        break;
+        case UkuiQuick::Types::Pos::Left:
+            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::LeftEdge);
+        break;
+        case UkuiQuick::Types::Pos::Top:
+            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::TopEdge);
+        break;
+        case UkuiQuick::Types::Pos::Right:
+            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::RightEdge);
+        break;
+    }
 
-    m_unavailableArea = unavailableArea;
+    m_windowProxy->setGeometry(m_windowRegion);
 }
 
 void PanelNext::updateMask()
@@ -589,7 +658,7 @@ void PanelNext::updateMask()
     setMask(mask);
 }
 
-void PanelNext::setPanelSize(int size)
+void PanelNext::setPanelSize(int size, bool updateConfig)
 {
     if (size == m_panelSize) {
         return;
@@ -601,15 +670,9 @@ void PanelNext::setPanelSize(int size)
 
     m_panelSize = size;
     updateGeometry();
-    mainView()->config()->setValue(QStringLiteral("panelSize"), m_panelSize);
-    // 仅同步到gsetting
-    QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
-    // TODO: 修改任务栏尺寸m_panelSize为实际占用大小
-    if (mainView()->orientation() == UkuiQuick::Types::Horizontal) {
-        settings.set(QStringLiteral("panelsize"), m_panelSize + mainView()->margin()->top() + mainView()->margin()->bottom());
-    }
-    else {
-        settings.set(QStringLiteral("panelsize"), m_panelSize + mainView()->margin()->right() + mainView()->margin()->left());
+    if (updateConfig) {
+        mainView()->config()->setValue(QStringLiteral("panelSize"), m_panelSize);
+        setGSettings(QStringLiteral("panelsize"), m_windowRegion.height());
     }
 }
 
@@ -621,7 +684,7 @@ void PanelNext::initPanelConfig()
         value = false;
         config->setValue(QStringLiteral("lockPanel"), value);
     }
-    setLockPanel(value.toBool());
+    setLockPanel(value.toBool(), false);
 
     value = config->getValue(QStringLiteral("panelAutoHide"));
     if (!value.isValid()) {
@@ -630,40 +693,45 @@ void PanelNext::initPanelConfig()
     }
     m_autoHide = value.toBool();
 
-    connect(config, &UkuiQuick::Config::configChanged, this, [this, config](const QString&key) {
-        if (key == QStringLiteral("position")) {
-            setPosition(UkuiQuick::Types::Pos(config->getValue(key).toInt()));
-        }
-        else if (key == QStringLiteral("panelSize")) {
-            auto panelSize = config->getValue(key).value<int>();
-            setPanelSize(panelSize);
-        }
-        else if (key == QStringLiteral("panelSizePolicy")) {
-            auto policy = config->getValue(key).value<GeneralConfigDefine::PanelSizePolicy>();
-            setPanelPolicy(policy);
-        }
-        else if (key == QStringLiteral("panelAutoHide")) {
-            setAutoHide(config->getValue(key).toBool());
-        }
-        else if (key == QStringLiteral("lockPanel")) {
-            setLockPanel(config->getValue(key).toBool());
-        }
-        else if (key == QStringLiteral("disabledWidgets")) {
-            QStringList disabledWidgets = mainView()->config()->getValue(key).toStringList();
-            if (disabledWidgets == m_disabledWidgets) {
-                return;
-            }
+    connect(config, &UkuiQuick::Config::configChanged, this, &PanelNext::onConfigChanged);
+}
 
-            QStringList tmp;
-            tmp.append(disabledWidgets);
-            tmp.append(m_disabledWidgets);
-            tmp.removeDuplicates();
+void PanelNext::onConfigChanged(const QString&key)
+{
+    auto configValue = mainView()->config()->getValue(key);
 
-            for (const auto &item : tmp) {
-                disableWidget(item, disabledWidgets.contains(item));
-            }
+    if (key == QStringLiteral("position")) {
+        setPosition(UkuiQuick::Types::Pos(configValue.toInt()), false);
+    }
+    else if (key == QStringLiteral("panelSize")) {
+        auto panelSize = configValue.value<int>();
+        setPanelSize(panelSize, false);
+    }
+    else if (key == QStringLiteral("panelSizePolicy")) {
+        auto policy = configValue.value<GeneralConfigDefine::PanelSizePolicy>();
+        setPanelPolicy(policy, false);
+    }
+    else if (key == QStringLiteral("panelAutoHide")) {
+        setAutoHide(configValue.toBool(), false);
+    }
+    else if (key == QStringLiteral("lockPanel")) {
+        setLockPanel(configValue.toBool(), false);
+    }
+    else if (key == QStringLiteral("disabledWidgets")) {
+        QStringList disabledWidgets = mainView()->config()->getValue(key).toStringList();
+        if (disabledWidgets == m_disabledWidgets) {
+            return;
         }
-    });
+
+        QStringList tmp;
+        tmp.append(disabledWidgets);
+        tmp.append(m_disabledWidgets);
+        tmp.removeDuplicates();
+
+        for (const auto&item : tmp) {
+            disableWidget(item, disabledWidgets.contains(item));
+        }
+    }
 }
 
 void PanelNext::loadActions()
@@ -797,7 +865,7 @@ void PanelNext::updateSizeAction()
     }
 }
 
-void PanelNext::setLockPanel(bool locked)
+void PanelNext::setLockPanel(bool locked, bool updateConfig)
 {
     if (locked == m_lockPanel && !m_startUp) {
         return;
@@ -809,9 +877,10 @@ void PanelNext::setLockPanel(bool locked)
         emit lockPanelChanged();
     }
 
-    mainView()->config()->setValue(QStringLiteral("lockPanel"), m_lockPanel);
-    QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
-    settings.set(QStringLiteral("lockpanel"), m_lockPanel);
+    if (updateConfig) {
+        mainView()->config()->setValue(QStringLiteral("lockPanel"), m_lockPanel);
+        setGSettings(QStringLiteral("lockpanel"), m_lockPanel);
+    }
 }
 
 void PanelNext::initPositionAction()
@@ -903,7 +972,7 @@ void PanelNext::updateIslandFormAction()
     }
 }
 
-void PanelNext::setAutoHide(bool autoHide)
+void PanelNext::setAutoHide(bool autoHide, bool updateConfig)
 {
     if (m_autoHide == autoHide) {
         return;
@@ -914,10 +983,9 @@ void PanelNext::setAutoHide(bool autoHide)
     }
     updateHideState();
 
-    mainView()->config()->setValue(QStringLiteral("panelAutoHide"), m_autoHide);
-    QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
-    if (settings.keys().contains(QStringLiteral("hidepanel"))) {
-        settings.set(QStringLiteral("hidepanel"), m_autoHide);
+    if (updateConfig) {
+        mainView()->config()->setValue(QStringLiteral("panelAutoHide"), m_autoHide);
+        setGSettings(QStringLiteral("hidepanel"), m_autoHide);
     }
 }
 
@@ -1112,6 +1180,39 @@ void PanelNext::updateDisableWidget()
             jsonArray.append(value);
         }
         child->setValue(QStringLiteral("disabledInstances"), jsonArray);
+    }
+}
+
+void PanelNext::updateLimitSize()
+{
+    auto container = mainView();
+    const auto margin = container->margin();
+    int minSize = mainView()->config()->getValue(QStringLiteral("panelMinimumSize")).toInt();
+    int maxSize = mainView()->config()->getValue(QStringLiteral("panelMaximumSize")).toInt();
+    setMaximumHeight(maxSize + (margin->top() + margin->bottom()));
+    setMinimumHeight(minSize + (margin->top() + margin->bottom()));
+}
+
+void PanelNext::initGSettings()
+{
+    if (QGSettings::isSchemaInstalled(UKUI_PANEL_SETTINGS_ID)) {
+        m_settings = new QGSettings(UKUI_PANEL_SETTINGS_ID, UKUI_PANEL_SETTINGS_PATH, this);
+
+        setGSettings(QStringLiteral("panelposition"), m_panelPosition);
+        setGSettings(QStringLiteral("panelsize"), m_windowRegion.height());
+        setGSettings(QStringLiteral("hidepanel"), m_autoHide);
+        setGSettings(QStringLiteral("lockpanel"), m_lockPanel);
+    }
+}
+
+void PanelNext::setGSettings(const QString& key, const QVariant& value)
+{
+    if (!m_settings) {
+        return;
+    }
+
+    if (m_settings->keys().contains(key)) {
+        m_settings->set(key, value);
     }
 }
 } // UkuiPanel
