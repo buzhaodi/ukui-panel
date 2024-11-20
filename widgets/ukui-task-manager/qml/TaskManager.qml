@@ -423,6 +423,12 @@ DropArea {
         clip: true
         interactive: false
 
+        // flickDeceleration： filck减速速率，默认为1500。
+        // 调整减速速率，达到在翻页时，以较快速度进行滑动。
+        flickDeceleration: 10000
+        boundsBehavior: Flickable.StopAtBounds
+        boundsMovement: Flickable.StopAtBounds
+
         spacing: 4
         orientation: (Widget.orientation === Items.Types.Horizontal) ? ListView.Horizontal : ListView.Vertical
         model: taskItemDelegateModel

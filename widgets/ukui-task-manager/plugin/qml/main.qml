@@ -62,6 +62,19 @@ WidgetItem {
         taskManagerView.view.windowVisible = widgetWindow.visible;
     }
 
+    function filckView(distance) {
+        // 计算轻弹速度
+        let velocity = Math.round(Math.sqrt(2 * Math.abs(distance) * taskManagerView.view.flickDeceleration));
+        // 确定轻弹方向
+        let direction = (distance > 0) ? 1 : -1
+        taskManagerView.view.maximumFlickVelocity = velocity;
+        if (isHorizontal) {
+            taskManagerView.view.flick(velocity * direction, 0);
+        } else {
+            taskManagerView.view.flick(0, velocity * direction);
+        }
+    }
+
     GridLayout {
         id: gridLayout
         width: isHorizontal ? (isIntervactive ? maxLength : taskManagerView.width) : parent.width
@@ -79,11 +92,7 @@ WidgetItem {
 
             enabled: isIntervactive
             onWheel: (wheel) => {
-                if (taskManagerView.view.isHorizontal) {
-                    taskManagerView.view.flick(wheel.angleDelta.y * 5, 0)
-                } else {
-                    taskManagerView.view.flick(0, wheel.angleDelta.y * 5)
-                }
+                filckView(wheel.angleDelta.y);
             }
 
             UkuiTaskManager.TaskManagerView {
@@ -129,7 +138,7 @@ WidgetItem {
                     Layout.fillHeight: true
                     Layout.fillWidth: true
                     onClicked: {
-                        taskManagerView.view.positionViewAtBeginning();
+                        filckView(isHorizontal ? taskManagerView.view.width: taskManagerView.view.height);
                     }
                     Icon {
                         width: 16; height: width
@@ -158,8 +167,7 @@ WidgetItem {
                     Layout.fillHeight: true
                     Layout.fillWidth: true
                     onClicked: {
-                        // taskManagerView.view.positionViewAtEnd()存在显示不全的问题
-                        taskManagerView.view.positionViewAtIndex(taskManagerView.view.count - 1, ListView.End);
+                        filckView(isHorizontal ? taskManagerView.view.width * -1: taskManagerView.view.height * -1);
                     }
                     Icon {
                         width: 16; height: width
