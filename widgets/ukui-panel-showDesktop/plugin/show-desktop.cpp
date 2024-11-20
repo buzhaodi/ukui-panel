@@ -20,7 +20,8 @@
 
 #include "show-desktop.h"
 
-#include <KWindowSystem>
+#include <window-manager.h>
+
 
 namespace UkuiPanel {
 
@@ -31,7 +32,7 @@ ShowDesktop::ShowDesktop(QObject *parent) : QObject(parent)
 
 void ShowDesktop::showDesktop()
 {
-    KWindowSystem::setShowingDesktop(!KWindowSystem::showingDesktop());
+    UkuiQuick::WindowManager::setShowingDesktop(!UkuiQuick::WindowManager::showingDesktop());
 }
 
 } // UkuiPanel
