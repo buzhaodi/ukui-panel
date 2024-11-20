@@ -26,7 +26,7 @@
 #include <QDebug>
 #include <QAction>
 #include <QDBusReply>
-#include <KWindowSystem>
+#include <window-manager.h>
 #include <QGSettings>
 #include <app-launcher.h>
 
@@ -45,7 +45,7 @@ void StartMenuButton::openStartMenu()
 
 void StartMenuButton::showDesktop()
 {
-    KWindowSystem::setShowingDesktop(!KWindowSystem::showingDesktop());
+    UkuiQuick::WindowManager::setShowingDesktop(!UkuiQuick::WindowManager::showingDesktop());
 }
 
 void StartMenuButton::execSessionAction(const QString &action)
