@@ -34,6 +34,8 @@
 #include <widget-item.h>
 #include <config-loader.h>
 #include <app-launcher.h>
+#include <window-manager.h>
+
 #include "general-config-define.h"
 #include "widget-model.h"
 #include "shell.h"
@@ -583,7 +585,7 @@ void Panel::loadActions()
 
     auto showDesktop = new QAction(tr("Show Desktop"), this);
     connect(showDesktop, &QAction::triggered, this, [] {
-        KWindowSystem::setShowingDesktop(!KWindowSystem::showingDesktop());
+        UkuiQuick::WindowManager::setShowingDesktop(!UkuiQuick::WindowManager::showingDesktop());
     });
     actions << showDesktop;
 

@@ -13,7 +13,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(QT NAMES Qt6 Qt5 COMPONENTS Core Quick REQUIRED)
 find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Quick REQUIRED)
-find_package(KF5WindowSystem REQUIRED)
+find_package(ukui-quick REQUIRED platform)
 
 set(PROJECT_SOURCES
         plugin/show-desktop-plugin.h plugin/show-desktop-plugin.cpp
@@ -35,7 +35,7 @@ target_link_libraries(${PROJECT_NAME}
         PRIVATE
         Qt${QT_VERSION_MAJOR}::Core
         Qt${QT_VERSION_MAJOR}::Quick
-        KF5::WindowSystem
+        ukui-quick::platform
 )
 
 install(DIRECTORY "widget/" DESTINATION "/usr/share/ukui/widgets/org.ukui.panel.showDesktop")
