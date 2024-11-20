@@ -27,6 +27,7 @@
 #include <QMenu>
 #include <shell.h>
 #include <QJsonArray>
+#include <window-manager.h>
 #include "island-drag-helper.h"
 #include "widget-model.h"
 
@@ -518,7 +519,7 @@ void PanelTopBar::loadActions()
 
     auto showDesktop = new QAction(tr("Show Desktop"), this);
     connect(showDesktop, &QAction::triggered, this, [] {
-        KWindowSystem::setShowingDesktop(!KWindowSystem::showingDesktop());
+        UkuiQuick::WindowManager::setShowingDesktop(!UkuiQuick::WindowManager::showingDesktop());
     });
     m_dataIslandActions << showDesktop;
     m_settingsIslandActions << showDesktop;
