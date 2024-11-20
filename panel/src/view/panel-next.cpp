@@ -609,7 +609,7 @@ void PanelNext::loadActions()
 
     auto showDesktop = new QAction(tr("Show Desktop"), this);
     connect(showDesktop, &QAction::triggered, this, [] {
-        KWindowSystem::setShowingDesktop(!KWindowSystem::showingDesktop());
+        UkuiQuick::WindowManager::setShowingDesktop(!UkuiQuick::WindowManager::showingDesktop());
     });
     m_dataIslandActions << showDesktop;
     m_appIslandActions << showDesktop;
