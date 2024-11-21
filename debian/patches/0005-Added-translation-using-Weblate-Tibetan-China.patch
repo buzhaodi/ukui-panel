@@ -1,0 +1,121 @@
+From: =?utf-8?b?5Y2c6JCn5bqG?= <buxiaoqing@kylinos.cn>
+Date: Thu, 21 Nov 2024 14:56:42 +0800
+Subject: Added translation using Weblate (Tibetan (China))
+
+---
+ panel/ukcc-plugin/translations/bo_CN.ts | 106 ++++++++++++++++++++++++++++++++
+ 1 file changed, 106 insertions(+)
+ create mode 100644 panel/ukcc-plugin/translations/bo_CN.ts
+
+diff --git a/panel/ukcc-plugin/translations/bo_CN.ts b/panel/ukcc-plugin/translations/bo_CN.ts
+new file mode 100644
+index 0000000..45219ea
+--- /dev/null
++++ b/panel/ukcc-plugin/translations/bo_CN.ts
+@@ -0,0 +1,106 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="bo_CN">
++<context>
++    <name>PanelUkccPlugin</name>
++    <message>
++        <source>Panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Merge icons on the taskbar</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Always</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Never</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel location</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Bottom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Left</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Top</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Right</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel size</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Small</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Medium</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Large</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Custom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel auto hide</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel lock</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Widgets always showed on panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Task view</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Volume</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Network</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Power</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Bluetooth</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Icons showed on system tray</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>SwitchButton</name>
++    <message>
++        <source>Task view</source>
++        <translation type="obsolete">多任务视图</translation>
++    </message>
++</context>
++</TS>
