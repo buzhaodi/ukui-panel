@@ -1,0 +1,63 @@
+From: =?utf-8?b?5Y2c6JCn5bqG?= <buxiaoqing@kylinos.cn>
+Date: Thu, 21 Nov 2024 06:54:23 +0000
+Subject: Translated using Weblate (Tibetan (China))
+
+Currently translated at 100.0% (16 of 16 strings)
+
+Translation: openkylin-nile-new/ukui-panel
+Translate-URL: http://weblate.openkylin.top/projects/openkylin-nile-new/ukui-panel/bo_CN/
+---
+ panel/translations/panel_bo_CN.ts | 14 +++++++-------
+ 1 file changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/panel/translations/panel_bo_CN.ts b/panel/translations/panel_bo_CN.ts
+index add47b8..9759460 100644
+--- a/panel/translations/panel_bo_CN.ts
++++ b/panel/translations/panel_bo_CN.ts
+@@ -9,19 +9,19 @@
+     </message>
+     <message>
+         <source>System Monitor</source>
+-        <translation type="unfinished"></translation>
++        <translation>མ་ལག་གི་ལྟ་ཞིབ་ཡོ་བྱད།</translation>
+     </message>
+     <message>
+         <source>Auto Hide</source>
+-        <translation type="unfinished"></translation>
++        <translation>རང་འགུལ་གྱིས་ལས་འགན་སྦས་སྐུང་བྱེད་པ།</translation>
+     </message>
+     <message>
+         <source>Panel Setting</source>
+-        <translation type="unfinished"></translation>
++        <translation>ལས་འགན་གྱི་བསྒར་བྱང་འཛུགས་པ།</translation>
+     </message>
+     <message>
+         <source>Panel Size</source>
+-        <translation type="unfinished"></translation>
++        <translation>ལས་འགན་གྱི་ཆེ་ཆུང་།</translation>
+     </message>
+     <message>
+         <source>Large</source>
+@@ -41,7 +41,7 @@
+     </message>
+     <message>
+         <source>Panel Position</source>
+-        <translation type="unfinished"></translation>
++        <translation>ལས་འགན་གྱི་གནས་ས།</translation>
+     </message>
+     <message>
+         <source>Top</source>
+@@ -61,11 +61,11 @@
+     </message>
+     <message>
+         <source>Lock Panel</source>
+-        <translation type="unfinished"></translation>
++        <translation>ལས་འགན་གྱི་ལན་ཀན་བཀག་སྡོམ་བྱེད་</translation>
+     </message>
+     <message>
+         <source>Show</source>
+-        <translation type="unfinished"></translation>
++        <translation>གསལ་པོར་མངོན་པ།</translation>
+     </message>
+ </context>
+ </TS>
