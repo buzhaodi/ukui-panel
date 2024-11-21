@@ -1,0 +1,30 @@
+From: =?utf-8?b?5Y2c6JCn5bqG?= <buxiaoqing@kylinos.cn>
+Date: Thu, 21 Nov 2024 06:53:02 +0000
+Subject: Translated using Weblate (Tibetan (China))
+
+Currently translated at 100.0% (2 of 2 strings)
+
+Translation: openkylin-nile-new/ukui-panel-search
+Translate-URL: http://weblate.openkylin.top/projects/openkylin-nile-new/ukui-panel-search/bo_CN/
+---
+ widgets/ukui-panel-search/translations/org.ukui.panel.search_bo_CN.ts | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/widgets/ukui-panel-search/translations/org.ukui.panel.search_bo_CN.ts b/widgets/ukui-panel-search/translations/org.ukui.panel.search_bo_CN.ts
+index 60a8ba8..c000ffa 100644
+--- a/widgets/ukui-panel-search/translations/org.ukui.panel.search_bo_CN.ts
++++ b/widgets/ukui-panel-search/translations/org.ukui.panel.search_bo_CN.ts
+@@ -5,11 +5,11 @@
+     <name>main</name>
+     <message>
+         <source>Search</source>
+-        <translation type="unfinished"></translation>
++        <translation>འཚོལ་ཞིབ་བྱེད་པ།</translation>
+     </message>
+     <message>
+         <source>Search settings</source>
+-        <translation type="unfinished"></translation>
++        <translation>འཚོལ་ཞིབ་ཀྱི་རྣམ་གྲངས་བཟོ་དགོས།</translation>
+     </message>
+ </context>
+ </TS>
