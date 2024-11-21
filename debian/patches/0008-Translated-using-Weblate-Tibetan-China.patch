@@ -1,0 +1,53 @@
+From: =?utf-8?b?5Y2c6JCn5bqG?= <buxiaoqing@kylinos.cn>
+Date: Thu, 21 Nov 2024 06:53:57 +0000
+Subject: Translated using Weblate (Tibetan (China))
+
+Currently translated at 100.0% (6 of 6 strings)
+
+Translation: openkylin-nile-new/ukui-panel-calendar
+Translate-URL: http://weblate.openkylin.top/projects/openkylin-nile-new/ukui-panel-calendar/bo_CN/
+---
+ .../i18n/org.ukui.panel.calendar_bo_CN.ts                    | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_bo_CN.ts b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_bo_CN.ts
+index 35c36ac..3e427c4 100644
+--- a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_bo_CN.ts
++++ b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_bo_CN.ts
+@@ -5,30 +5,30 @@
+     <name>Calendar</name>
+     <message>
+         <source> notification</source>
+-        <translation type="unfinished"></translation>
++        <translation> བརྡ་ཐོ།</translation>
+     </message>
+     <message>
+         <source> notifications</source>
+-        <translation type="unfinished"></translation>
++        <translation> བརྡ་ཐོ།</translation>
+     </message>
+     <message>
+         <source>Notification center</source>
+-        <translation type="unfinished"></translation>
++        <translation>ལྟེ་གནས་ལ་བརྡ་ཐོ་གཏོང</translation>
+     </message>
+ </context>
+ <context>
+     <name>main</name>
+     <message>
+         <source>Time and Date Setting</source>
+-        <translation type="unfinished"></translation>
++        <translation>དུས་ཚོད་ཀྱི་ཚེས་གྲངས་བཀོད་སྒྲིག་བྱ།</translation>
+     </message>
+     <message>
+         <source>Open</source>
+-        <translation type="unfinished"></translation>
++        <translation>ཁ་ཕྱེ་བ།</translation>
+     </message>
+     <message>
+         <source>Set up notification center</source>
+-        <translation type="unfinished"></translation>
++        <translation>བརྡ་ཐོའི་ལྟེ་གནས་འཛུགས་དགོས།</translation>
+     </message>
+ </context>
+ </TS>
