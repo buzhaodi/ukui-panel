@@ -5,42 +5,42 @@
     <name>TaskManager::TaskManagerItem</name>
     <message>
         <source>Remove launcher from panel</source>
-        <translation type="unfinished"></translation>
+        <translation>ངོས་ལེབ་ཀྱི་ནང་ནས་སྒུལ་བྱེད་འཕྲུལ་ཆས་བསུབ་པ།</translation>
     </message>
     <message>
         <source>Add launcher to panel</source>
-        <translation type="unfinished"></translation>
+        <translation>སྒུལ་བྱེད་འཕྲུལ་ཆས་ངོས་ལ་སྦྱོར་བ།</translation>
     </message>
     <message>
         <source>Exit</source>
-        <translation type="unfinished"></translation>
+        <translation>ཕྱིར་འཐེན་བྱ་དགོས།</translation>
     </message>
 </context>
 <context>
     <name>TaskManager::UkuiTaskManager</name>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>སྒོ་རྒྱག་པ།</translation>
     </message>
     <message>
         <source>Restore</source>
-        <translation type="unfinished"></translation>
+        <translation>སླར་གསོ་བྱ་དགོས།</translation>
     </message>
     <message>
         <source>Maximize</source>
-        <translation type="unfinished"></translation>
+        <translation>ཆེས་ཆེ་བ་བཅས་སུ་འགྱུར་བར་</translation>
     </message>
     <message>
         <source>Minimize</source>
-        <translation type="unfinished"></translation>
+        <translation>ཆེས་ཆུང་བ་ཡིན།</translation>
     </message>
     <message>
         <source>Keep above</source>
-        <translation type="unfinished"></translation>
+        <translation>Keepaove(ལས་མཐོ་བ་རྒྱུན་འཁྱོངས་བྱེད་པ། )</translation>
     </message>
     <message>
         <source>Unset keep above</source>
-        <translation type="unfinished"></translation>
+        <translation>སྒྲིག་གཞི་མེད་པར་བཟོ་བ་བཅས་བྱེད་དགོས།</translation>
     </message>
 </context>
 </TS>
