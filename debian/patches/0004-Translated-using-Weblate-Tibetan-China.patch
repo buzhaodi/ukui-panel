@@ -1,0 +1,68 @@
+From: KevinDuan <duankaiwen@kylinos.cn>
+Date: Thu, 21 Nov 2024 06:46:36 +0000
+Subject: Translated using Weblate (Tibetan (China))
+
+Currently translated at 100.0% (9 of 9 strings)
+
+Translation: openkylin-nile-new/ukui-task-manager
+Translate-URL: http://weblate.openkylin.top/projects/openkylin-nile-new/ukui-task-manager/bo_CN/
+---
+ .../ukui-task-manager/libukui-task-manager_bo_CN.ts    | 18 +++++++++---------
+ 1 file changed, 9 insertions(+), 9 deletions(-)
+
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_bo_CN.ts b/widgets/ukui-task-manager/libukui-task-manager_bo_CN.ts
+index ce7257d..a3a4800 100644
+--- a/widgets/ukui-task-manager/libukui-task-manager_bo_CN.ts
++++ b/widgets/ukui-task-manager/libukui-task-manager_bo_CN.ts
+@@ -5,42 +5,42 @@
+     <name>TaskManager::TaskManagerItem</name>
+     <message>
+         <source>Remove launcher from panel</source>
+-        <translation type="unfinished"></translation>
++        <translation>ངོས་ལེབ་ཀྱི་ནང་ནས་སྒུལ་བྱེད་འཕྲུལ་ཆས་བསུབ་པ།</translation>
+     </message>
+     <message>
+         <source>Add launcher to panel</source>
+-        <translation type="unfinished"></translation>
++        <translation>སྒུལ་བྱེད་འཕྲུལ་ཆས་ངོས་ལ་སྦྱོར་བ།</translation>
+     </message>
+     <message>
+         <source>Exit</source>
+-        <translation type="unfinished"></translation>
++        <translation>ཕྱིར་འཐེན་བྱ་དགོས།</translation>
+     </message>
+ </context>
+ <context>
+     <name>TaskManager::UkuiTaskManager</name>
+     <message>
+         <source>Close</source>
+-        <translation type="unfinished"></translation>
++        <translation>སྒོ་རྒྱག་པ།</translation>
+     </message>
+     <message>
+         <source>Restore</source>
+-        <translation type="unfinished"></translation>
++        <translation>སླར་གསོ་བྱ་དགོས།</translation>
+     </message>
+     <message>
+         <source>Maximize</source>
+-        <translation type="unfinished"></translation>
++        <translation>ཆེས་ཆེ་བ་བཅས་སུ་འགྱུར་བར་</translation>
+     </message>
+     <message>
+         <source>Minimize</source>
+-        <translation type="unfinished"></translation>
++        <translation>ཆེས་ཆུང་བ་ཡིན།</translation>
+     </message>
+     <message>
+         <source>Keep above</source>
+-        <translation type="unfinished"></translation>
++        <translation>Keepaove(ལས་མཐོ་བ་རྒྱུན་འཁྱོངས་བྱེད་པ། )</translation>
+     </message>
+     <message>
+         <source>Unset keep above</source>
+-        <translation type="unfinished"></translation>
++        <translation>སྒྲིག་གཞི་མེད་པར་བཟོ་བ་བཅས་བྱེད་དགོས།</translation>
+     </message>
+ </context>
+ </TS>
