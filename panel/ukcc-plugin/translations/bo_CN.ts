@@ -5,95 +5,95 @@
     <name>PanelUkccPlugin</name>
     <message>
         <source>Panel</source>
-        <translation type="unfinished"></translation>
+        <translation>ལས་འགན་གྱི་ལན་ཀན་</translation>
     </message>
     <message>
         <source>Merge icons on the taskbar</source>
-        <translation type="unfinished"></translation>
+        <translation>ཟླ་སྒྲིལ་གཏོང་བའི་ལས་འགན་གྱི་རི་མོའི་སྟེང་གི་དཔེ་རིས།</translation>
     </message>
     <message>
         <source>Always</source>
-        <translation type="unfinished"></translation>
+        <translation>ཐོག་མཐའ་བར་གསུམ་</translation>
     </message>
     <message>
         <source>Never</source>
-        <translation type="unfinished"></translation>
+        <translation>གཏན་ནས་མི་བྱེད།</translation>
     </message>
     <message>
         <source>Panel location</source>
-        <translation type="unfinished"></translation>
+        <translation>ལས་འགན་བརྙན་ཤེལ་ཐོག་གི་གནས་སུ་ཡོད།</translation>
     </message>
     <message>
         <source>Bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>མཐིལ།</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation type="unfinished"></translation>
+        <translation>གཡོན་ལོགས་སུ་ཡོད།</translation>
     </message>
     <message>
         <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation>རྩེ་མོ།</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="unfinished"></translation>
+        <translation>གཡས་ལོགས་སུ་ཡོད།</translation>
     </message>
     <message>
         <source>Panel size</source>
-        <translation type="unfinished"></translation>
+        <translation>ལས་འགན་ཆེ་ཆུང་།</translation>
     </message>
     <message>
         <source>Small</source>
-        <translation type="unfinished"></translation>
+        <translation>ཆུང་བ།</translation>
     </message>
     <message>
         <source>Medium</source>
-        <translation type="unfinished"></translation>
+        <translation>ཀྲུང་གོའི་གུང་ཀྲུང་</translation>
     </message>
     <message>
         <source>Large</source>
-        <translation type="unfinished"></translation>
+        <translation>ཆེ་བ།</translation>
     </message>
     <message>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>རང་ཉིད་མཚན་ཉིད་འཇོག་པ།</translation>
     </message>
     <message>
         <source>Panel auto hide</source>
-        <translation type="unfinished"></translation>
+        <translation>རང་འགུལ་གྱིས་ལས་འགན་སྦས་སྐུང་བྱེད་པ།</translation>
     </message>
     <message>
         <source>Panel lock</source>
-        <translation type="unfinished"></translation>
+        <translation>ལས་འགན་གྱི་ལན་ཀན་བཀག་སྡོམ་བྱེད་</translation>
     </message>
     <message>
         <source>Widgets always showed on panel</source>
-        <translation type="unfinished"></translation>
+        <translation>ཐོག་མཐའ་བར་གསུམ་དུ་ལས་འགན་གྱི་རི་མོའི་སྟེང་དུ་མངོན་པ་རེད།</translation>
     </message>
     <message>
         <source>Task view</source>
-        <translation type="unfinished"></translation>
+        <translation>ལས་འགན་མང་པོས་རི་མོ་ལ་བལྟ་བ</translation>
     </message>
     <message>
         <source>Volume</source>
-        <translation type="unfinished"></translation>
+        <translation>སྐད་སྒྲ།</translation>
     </message>
     <message>
         <source>Network</source>
-        <translation type="unfinished"></translation>
+        <translation>དྲ་རྒྱ།</translation>
     </message>
     <message>
         <source>Power</source>
-        <translation type="unfinished"></translation>
+        <translation>གློག་ཁུངས།</translation>
     </message>
     <message>
         <source>Bluetooth</source>
-        <translation type="unfinished"></translation>
+        <translation>སོ་སྔོན་པོ།</translation>
     </message>
     <message>
         <source>Icons showed on system tray</source>
-        <translation type="unfinished"></translation>
+        <translation>སྡེར་མའི་མ་ལག་གི་དཔེ་རིས་མཚོན་པ།</translation>
     </message>
 </context>
 <context>
