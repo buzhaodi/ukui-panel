@@ -5,86 +5,90 @@
     <name>StartMenuButton</name>
     <message>
         <source>Lock Screen</source>
-        <translation type="unfinished"></translation>
+        <translation>བརྙན་ཤེལ་ལ་ཟྭ་བརྒྱབ་པ།</translation>
     </message>
     <message>
         <source>Switch User</source>
-        <translation type="unfinished"></translation>
+        <translation>སྤྱོད་མཁན་བརྗེ་དགོས།</translation>
     </message>
     <message>
         <source>Log Out</source>
-        <translation type="unfinished"></translation>
+        <translation>ཐོ་ཁོངས་ནས་སུབ་དགོས།</translation>
     </message>
     <message>
         <source>Suspend</source>
-        <translation type="unfinished"></translation>
+        <translation>གཉིད་ཁུག་པ།</translation>
     </message>
     <message>
         <source>Hibernate</source>
-        <translation type="unfinished"></translation>
+        <translation>གཉིད་ཡེར་བ།</translation>
     </message>
     <message>
         <source>Reboot</source>
-        <translation type="unfinished"></translation>
+        <translation>བསྐྱར་དུ་སྒོ་འབྱེད་དགོས།</translation>
     </message>
     <message>
         <source>Time Shutdown</source>
-        <translation type="unfinished"></translation>
+        <translation>དུས་གཏན་གནམ་གྲུ་སྒོ་རྒྱག་དགོས།</translation>
     </message>
     <message>
         <source>Power Off</source>
-        <translation type="unfinished"></translation>
+        <translation>གནམ་གྲུའི་སྒོ་རྒྱག་དགོས།</translation>
     </message>
 </context>
 <context>
     <name>main</name>
     <message>
+        <source>Start Menu</source>
+        <translation>ཟས་ཐོ་འགོད་འགོ་ཚུགས་པ་རེད།</translation>
+    </message>
+    <message>
         <source>Power Manager</source>
-        <translation type="unfinished"></translation>
+        <translation>གློག་ཁུངས་དོ་དམ།</translation>
     </message>
     <message>
         <source>About This Computer</source>
-        <translation type="unfinished"></translation>
+        <translation>འཕྲུལ་ཆས་འདིའི་སྐོར།</translation>
     </message>
     <message>
         <source>Network Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>དྲ་རྒྱའི་སྒྲིག་བཀོད།</translation>
     </message>
     <message>
         <source>System Monitor</source>
-        <translation type="unfinished"></translation>
+        <translation>མ་ལག་གི་ལྟ་ཞིབ་ཡོ་བྱད།</translation>
     </message>
     <message>
         <source>Control Center</source>
-        <translation type="unfinished"></translation>
+        <translation>རྒྱུད་རིམ་ལྡན་པའི་སྒོ་ནས་སྒྲིག་</translation>
     </message>
     <message>
         <source>File Manager</source>
-        <translation type="unfinished"></translation>
+        <translation>ཡིག་ཆ་དོ་དམ་ཡོ་བྱད།</translation>
     </message>
     <message>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>འཚོལ་ཞིབ་བྱེད་པ།</translation>
     </message>
     <message>
         <source>Open Terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>མཐའ་སྣེའི་ཁ་ཕྱེ་བ།</translation>
     </message>
     <message>
         <source>Switch User or Log Out</source>
-        <translation type="unfinished"></translation>
+        <translation>ཐོ་ཁོངས་བརྗེ་བའམ་ཡང་ན་ཐོ་ཁོངས་ནས་བསུབ་དགོས།</translation>
     </message>
     <message>
         <source>Power Options</source>
-        <translation type="unfinished"></translation>
+        <translation>གློག་ཁུངས་བཅས་ཀྱི་རྣམ་གྲངས་འདེམས་དགོས།</translation>
     </message>
     <message>
         <source>Show Desktop</source>
-        <translation type="unfinished"></translation>
+        <translation>ཅོག་ཙེའི་ངོས་གསལ་པོར་མངོན་པ།</translation>
     </message>
     <message>
         <source>All Applications</source>
-        <translation type="unfinished"></translation>
+        <translation>ཚང་མ་བེད་སྤྱོད་བྱ་དགོས།</translation>
     </message>
 </context>
 </TS>
