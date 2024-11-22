@@ -35,14 +35,10 @@ public:
     QRect geometry() const;
     QScreen * internal();
     bool enable();
-
+    void setEnable(bool enable);
 Q_SIGNALS:
     void geometryChanged(const QRect &geometry);
     void enableChanged(bool enable);
-
-private Q_SLOTS:
-    void checkGeometry();
-    void onGeometryChanged(const QRect &geometry);
 
 private:
     QScreen *m_screen = nullptr;
@@ -67,7 +63,7 @@ private Q_SLOTS:
     void onScreenRemoved(QScreen *screen);
     void onPrimaryScreenChanged(QScreen *screen);
     void onEnableChanged(Screen *screen, bool enable);
-
+    void checkScreensGeometryStatus(Screen *screen);
 private:
     Screen *m_primaryScreen = nullptr;
     QList<Screen *> m_screens;
