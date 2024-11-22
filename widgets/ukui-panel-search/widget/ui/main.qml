@@ -52,7 +52,7 @@ WidgetItem {
         border.width: 1
         borderColor: Theme.BrightText
         borderAlpha: mouseArea.containsPress? 0.15 : 0.05
-        ThemeIcon {
+        Icon {
             id: icon
             anchors.left: parent.left
             anchors.top: parent.top
