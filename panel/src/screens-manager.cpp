@@ -24,38 +24,12 @@
 namespace UkuiPanel {
 Screen::Screen(QScreen *screen, QObject *parent): QObject(parent), m_screen(screen)
 {
-    checkGeometry();
-    connect(m_screen, &QScreen::geometryChanged, this, &Screen::onGeometryChanged);
+
 }
 
 QRect Screen::geometry() const
 {
     return m_screen->geometry();
-}
-
-void Screen::checkGeometry()
-{
-    for(auto screen : qApp->screens()) {
-        if(screen->geometry() == m_screen->geometry() && m_screen != screen && m_screen != qApp->primaryScreen()) {
-            if(m_enable) {
-                m_enable = false;
-                Q_EMIT enableChanged(false);
-            }
-            return;
-        }
-    }
-    if(!m_enable) {
-        m_enable = true;
-        Q_EMIT enableChanged(true);
-    }
-}
-
-void Screen::onGeometryChanged(const QRect &geometry)
-{
-    checkGeometry();
-    if(m_enable) {
-        Q_EMIT geometryChanged(geometry);
-    }
 }
 
 QScreen *Screen::internal()
@@ -68,17 +42,18 @@ bool Screen::enable()
     return m_enable;
 }
 
+void Screen::setEnable(bool enable)
+{
+    if(m_enable != enable) {
+        m_enable = enable;
+        Q_EMIT enableChanged(m_enable);
+    }
+}
+
 ScreensManager::ScreensManager(QObject *parent) : QObject(parent)
 {
     for(auto screen : qApp->screens()) {
-        auto s = new Screen(screen, this);
-        connect(s, &Screen::enableChanged, this, [&, s](bool enable){
-            onEnableChanged(s, enable);
-        });
-        if(screen == qApp->primaryScreen()) {
-            m_primaryScreen = s;
-        }
-        m_screens.append(s);
+        onScreenAdded(screen);
     }
     connect(qApp, &QGuiApplication::screenAdded, this, &ScreensManager::onScreenAdded);
     connect(qApp, &QGuiApplication::screenRemoved, this, &ScreensManager::onScreenRemoved);
@@ -109,13 +84,18 @@ Screen *ScreensManager::primaryScreen()
 void ScreensManager::onScreenAdded(QScreen *screen)
 {
     auto s = new Screen(screen, this);
+    if(screen == qApp->primaryScreen()) {
+        m_primaryScreen = s;
+        Q_EMIT primaryScreenChanged(s);
+    }
     m_screens.append(s);
+    connect(s->internal(), &QScreen::geometryChanged, this, [&, s](){
+        checkScreensGeometryStatus(s);
+    });
     connect(s, &Screen::enableChanged, this, [&, s](bool enable){
         onEnableChanged(s, enable);
     });
-    if(s->enable()) {
-        Q_EMIT screenAdded(s);
-    }
+    checkScreensGeometryStatus(s);
 }
 
 void ScreensManager::onScreenRemoved(QScreen *screen)
@@ -138,6 +118,9 @@ void ScreensManager::onPrimaryScreenChanged(QScreen *screen)
     if(m_primaryScreen->internal() != screen) {
         for(auto s : m_screens) {
             if(s->internal() == screen) {
+                if(!s->enable()) {
+                    s->setEnable(true);
+                }
                 m_primaryScreen = s;
                 Q_EMIT primaryScreenChanged(s);
                 return;
@@ -152,6 +135,33 @@ void ScreensManager::onEnableChanged(Screen *screen, bool enable)
         Q_EMIT screenAdded(screen);
     } else {
         Q_EMIT screenRemoved(screen);
+    }
+}
+
+void ScreensManager::checkScreensGeometryStatus(Screen* screen)
+{
+    if(screen == nullptr || m_primaryScreen == nullptr) {
+        return;
+    }
+
+    for(auto s : m_screens) {
+        if(s == nullptr) {
+            continue;
+        }
+        if(s->internal()->geometry() == screen->geometry() && s != screen && screen != m_primaryScreen) {
+            if(s == m_primaryScreen) {
+                screen->setEnable(false);
+                return;
+            } else {
+                s->setEnable(false);
+                return;
+            }
+        } else {
+            if(!s->enable()) {
+                s->setEnable(true);
+            }
+            Q_EMIT s->geometryChanged(s->internal()->geometry());
+        }
     }
 }
 
