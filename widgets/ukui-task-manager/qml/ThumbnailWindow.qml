@@ -275,7 +275,7 @@ MouseArea {
                 property int maximumHeight: 312
                 property int minimumHeight: 120
                 property int maximumWidth: 502
-                property int minimumWidth : 120
+                property int minimumWidth : ((mprisModel.count > 0) && !mprisModel.isCurrentMediaAudio) ? 176 : 120
 
                 // mprisModel.count > 0为mpris音视频预览图
                 sourceComponent: {
@@ -445,6 +445,8 @@ MouseArea {
                         winId: windowVisible ? modelData : ""
                         playerData: windowThumbnailMprisModel
                         viewModel: view.model
+                        // 视频预览图需要保证按钮显示完全
+                        clip: false
                         onWinIdChanged: {
                             if (winId === "") {
                                 return;
