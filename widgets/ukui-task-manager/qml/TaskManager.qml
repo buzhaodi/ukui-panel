@@ -432,13 +432,8 @@ DropArea {
         spacing: 4
         orientation: (Widget.orientation === Items.Types.Horizontal) ? ListView.Horizontal : ListView.Vertical
         model: taskItemDelegateModel
+        cacheBuffer: taskItemView.isHorizontal ? Math.max(0, contentWidth) : Math.max(0, contentHeight)
 
-        Binding {
-            target: taskItemView
-            property: "cacheBuffer"
-            value: taskItemView.isHorizontal ? Math.max(0, view.contentItem.childrenRect.width) : Math.max(0, view.contentItem.childrenRect.height)
-            delayed: true
-        }
         onTaskItemSizeChanged: {
             pushAllIndex();
         }
