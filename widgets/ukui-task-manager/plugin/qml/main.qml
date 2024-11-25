@@ -112,13 +112,14 @@ WidgetItem {
             }
         }
 
-        // 超长滚动按钮
+        // 超长滚动按钮 按钮宽高比为 0.8
         StyleBackground {
             id: buttonBase
-            Layout.preferredHeight: taskManagerView.view.isHorizontal ? 40 : 80
-            Layout.preferredWidth: taskManagerView.view.isHorizontal ? 80 : 40 // TODO
-            Layout.alignment: taskManagerView.view.isHorizontal ? Qt.AlignVCenter : Qt.AlignHCenter
+            Layout.preferredHeight: isHorizontal ? (parent.height - spacing*2) : (buttonBase.width*0.8*2 + 1)
+            Layout.preferredWidth: isHorizontal ? (buttonBase.height*0.8*2 + 1) : (parent.width - spacing*2)
+            Layout.alignment: isHorizontal ? Qt.AlignVCenter : Qt.AlignHCenter
             Layout.margins: 2
+            property int iconSize: isHorizontal ? (buttonBase.height / 2) : (buttonBase.width / 2)
             visible: isIntervactive
 
             paletteRole: Theme.Text
@@ -126,12 +127,12 @@ WidgetItem {
             alpha: 0.1
             radius: 12
 
-            RowLayout {
-                spacing: 0
-                width: 80
-                height: 40
-                rotation: taskManagerView.view.isHorizontal ? 0 : 90
-                anchors.centerIn: parent
+            GridLayout {
+                anchors.fill: parent
+                rows: isHorizontal ? 1 : children.length
+                columns: isHorizontal ? children.length : 1
+                rowSpacing: 0
+                columnSpacing: 0
 
                 // 上一页
                 MouseArea {
@@ -141,11 +142,12 @@ WidgetItem {
                         filckView(isHorizontal ? taskManagerView.view.width: taskManagerView.view.height);
                     }
                     Icon {
-                        width: 16; height: width
+                        width: buttonBase.iconSize; height: width
                         anchors.centerIn: parent
                         mode: Icon.AutoHighlight
+                        rotation: isHorizontal ? 0 : 90
                         source: {
-                            if (taskManagerView.view.isHorizontal) {
+                            if (isHorizontal) {
                                 return (taskManagerView.view.atXBeginning) ? "://org.ukui.panel.taskManager/qml/icon/ukui-start-symbolic-disable.svg" : "://org.ukui.panel.taskManager/qml/icon/ukui-start-symbolic.svg"
                             } else {
                                 return (taskManagerView.view.atYBeginning) ? "://org.ukui.panel.taskManager/qml/icon/ukui-start-symbolic-disable.svg" : "://org.ukui.panel.taskManager/qml/icon/ukui-start-symbolic.svg"
@@ -155,8 +157,11 @@ WidgetItem {
                 }
 
                 StyleBackground {
-                    Layout.fillHeight: true
+                    Layout.fillHeight: isHorizontal
+                    Layout.fillWidth: !isHorizontal
+                    Layout.preferredHeight: 1
                     Layout.preferredWidth: 1
+
                     paletteRole: Theme.Text
                     useStyleTransparency: false
                     alpha: 0.15
@@ -170,11 +175,13 @@ WidgetItem {
                         filckView(isHorizontal ? taskManagerView.view.width * -1: taskManagerView.view.height * -1);
                     }
                     Icon {
-                        width: 16; height: width
+                        width: buttonBase.iconSize; height: width
                         anchors.centerIn: parent
                         mode: Icon.AutoHighlight
+                        rotation: isHorizontal ? 0 : 90
+
                         source: {
-                            if (taskManagerView.view.isHorizontal) {
+                            if (isHorizontal) {
                                 return (taskManagerView.view.atXEnd) ? "://org.ukui.panel.taskManager/qml/icon/ukui-end-symbolic-disable.svg" : "://org.ukui.panel.taskManager/qml/icon/ukui-end-symbolic.svg"
                             } else {
                                 return (taskManagerView.view.atYEnd) ? "://org.ukui.panel.taskManager/qml/icon/ukui-end-symbolic-disable.svg" : "://org.ukui.panel.taskManager/qml/icon/ukui-end-symbolic.svg"
