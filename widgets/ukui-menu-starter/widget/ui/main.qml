@@ -41,6 +41,7 @@ WidgetItem {
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
+        anchors.margins: 4 * root.parent.ratio
 
         StyleBackground {
             anchors.fill: parent
@@ -70,10 +71,8 @@ WidgetItem {
         }
 
         Icon {
-            anchors.centerIn: parent
-            width: parent.height - 8
-            height: parent.height - 8
-
+            anchors.fill: parent
+            anchors.margins: 4 * root.parent.ratio
             source: "kylin-startmenu"
             scale: parent.containsPress ? 0.95 : 1.0
         }

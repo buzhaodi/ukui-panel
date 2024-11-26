@@ -39,10 +39,11 @@ WidgetItem {
         id: backGround
         anchors.left: parent.left
         anchors.top: parent.top
-        anchors.topMargin: root.isHorizontal? 4 : 0
-        anchors.leftMargin: root.isHorizontal? 0 : 4
-        width: root.isHorizontal? icon.width + searchText.width + 32 : parent.width - 8
-        height: root.isHorizontal? parent.height - 8 : icon.height + 16
+        // 搜索框margin取8
+        anchors.topMargin: root.isHorizontal? 8 * root.parent.ratio : 0
+        anchors.leftMargin: root.isHorizontal? 0 : 8 * root.parent.ratio
+        width: root.isHorizontal? icon.width + searchText.width + 32 : parent.width - anchors.leftMargin * 2
+        height: root.isHorizontal? parent.height - anchors.topMargin * 2 : icon.height + icon.anchors.margins * 2
         radius: root.isHorizontal? height / 2 : width / 2
         paletteRole: Theme.BrightText
         useStyleTransparency: false
@@ -55,8 +56,8 @@ WidgetItem {
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.margins: 8
-            width: root.isHorizontal? height : parent.width - 16
-            height: root.isHorizontal? parent.height - 16 : width
+            width: root.isHorizontal? height : parent.width - anchors.margins * 2
+            height: root.isHorizontal? parent.height - anchors.margins * 2 : width
             source: "kylin-search"
             mode: Icon.AutoHighlight
         }

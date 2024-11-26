@@ -33,6 +33,7 @@ Item {
     property alias orientation: normalView.orientation
     property alias spacing: normalView.spacing
     property int itemSize: 48
+    property int itemMargin: 4
 
     signal toNormalFinished()
     signal toDraggingFinished()
@@ -58,43 +59,15 @@ Item {
 
     DelegateModel {
         id: visualModel
-        delegate: Package {
-            Item {
-                id: draggingLayout
-                width: childrenRect.width
-                height: childrenRect.height
-                Package.name: "dragging"
-                z: index
-            }
-            MouseArea {
-                id: normalLayout
-                width: childrenRect.width
-                height: childrenRect.height
-                Package.name: "normal"
-                z: index
-
-                acceptedButtons: Qt.NoButton
-                hoverEnabled: true
-
-                TaskItemData {
-                    id: singleItemData
-                    windowIdList: [modelData]
-                    windowIcons:  taskItemData.WindowIcons
-                    windowTitles: taskItemData.WindowTitles
-                }
-
-                onContainsMouseChanged: {
-                    requestThumbnailView(containsMouse, singleItemData, this);
-                }
-
-                onClicked: {
-                    taskItemClicked(modelData);
-                }
-            }
+        delegate: Item {
+            width: normalView.isHorizontal ? visualDelegate.width : root.itemSize
+            height: normalView.isHorizontal ? root.itemSize : visualDelegate.height
             UkuiItems.StyleBackground {
                 id: visualDelegate
                 width: viewLayout.width
-                height: root.itemSize
+                height: root.itemSize - itemMargin*2
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.horizontalCenter: parent.horizontalCenter
 
                 useStyleTransparency: false
                 paletteRole: normalLayout.containsMouse ? Platform.Theme.BrightText : Platform.Theme.Base
@@ -104,31 +77,7 @@ Item {
                 borderAlpha: 0.15
                 radius: Platform.Theme.normalRadius
                 opacity: !root.isDragged
-                state: "normal"
 
-                states: [
-                    State {
-                        name: "normal"
-                        ParentChange { target: visualDelegate; parent: normalLayout; x: 0; y: 0 }
-                        PropertyChanges { target: visualDelegate; width: viewLayout.width }
-                    }
-                ]
-
-                Rectangle {
-                    id: demandsAttention
-                    anchors.fill: parent
-                    color: "#FF9100"
-                    radius: 8
-                    visible: taskItemData.DemandsAttentionWinIdList.includes(modelData)
-
-                    NumberAnimation on opacity {
-                        running: demandsAttention.visible
-                        loops: 4
-                        from: 0.25
-                        to: 0.6
-                        duration: 450
-                    }
-                }
 
                 RowLayout {
                     id: viewLayout
@@ -152,16 +101,55 @@ Item {
 
                     UkuiItems.StyleText {
                         id: text
-                        Layout.preferredWidth: implicitWidth
+                        Layout.preferredWidth: text.implicitWidth
                         Layout.maximumWidth: 192
                         Layout.fillHeight: true
                         Layout.rightMargin: 8
-                        visible: orientation === ListView.Horizontal
+                        visible: normalView.isHorizontal
 
                         text: (taskItemData.WindowTitles[modelData] === undefined) ? "" : taskItemData.WindowTitles[modelData]
                         verticalAlignment: Text.AlignVCenter
                         horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
+                        fontSizeMode: Text.VerticalFit
+                    }
+                }
+
+                MouseArea {
+                    id: normalLayout
+                    anchors.fill: parent
+                    acceptedButtons: Qt.NoButton
+                    hoverEnabled: true
+
+                    TaskItemData {
+                        id: singleItemData
+                        windowIdList: [modelData]
+                        windowIcons:  taskItemData.WindowIcons
+                        windowTitles: taskItemData.WindowTitles
+                    }
+
+                    onContainsMouseChanged: {
+                        requestThumbnailView(containsMouse, singleItemData, this);
+                    }
+
+                    onClicked: {
+                        taskItemClicked(modelData);
+                    }
+                }
+
+                Rectangle {
+                    id: demandsAttention
+                    anchors.fill: parent
+                    color: "#FF9100"
+                    radius: 8
+                    visible: taskItemData.DemandsAttentionWinIdList.includes(modelData)
+
+                    NumberAnimation on opacity {
+                        running: demandsAttention.visible
+                        loops: 4
+                        from: 0.25
+                        to: 0.6
+                        duration: 450
                     }
                 }
             }
@@ -173,8 +161,8 @@ Item {
         width: contentWidth
         height: contentHeight
         orientation: root.orientation
-        model: visualModel.parts.normal
-
+        model: visualModel
+        property bool isHorizontal: orientation === ListView.Horizontal
         interactive: false
 
         function normalViewItemIdx(x, y, offset, forward) {
@@ -183,14 +171,6 @@ Item {
             } else {
                 return normalView.indexAt(x, forward ? y - offset : y + offset);
             }
-        }
-    }
-
-    Item {
-        width: childrenRect.width
-        height: childrenRect.height
-        Repeater {
-            model: visualModel.parts.dragging
         }
     }
 }
