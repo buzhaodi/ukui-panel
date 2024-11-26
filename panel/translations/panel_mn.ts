@@ -80,11 +80,11 @@
     </message>
     <message>
         <source>Show Desktop</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ᠰᠢᠷᠡᠭᠡᠨ ᠨᠢᠭᠤᠷ ᠢ᠋ ᠢᠯᠡᠷᠡᠬᠦᠯᠬᠦ</translation>
     </message>
     <message>
         <source>System Monitor</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ᠰᠢᠰᠲ᠋ᠧᠮᠲᠦ ᠬᠢᠨᠠᠨ ᠠᠵᠢᠭᠯᠠᠬᠤ ᠮᠠᠰᠢᠨ</translation>
     </message>
     <message>
         <source>Data Island Form</source>
@@ -104,11 +104,11 @@
     </message>
     <message>
         <source>Auto Hide</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ᠠᠦᠢᠲ᠋ᠣ᠋ ᠨᠢᠭᠤᠨ ᠬᠠᠳᠠᠭᠠᠯᠠ</translation>
     </message>
     <message>
         <source>Lock Panel</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ᠣᠨᠢᠰᠤᠨ ᠬᠠᠪᠲᠠᠰᠤ</translation>
     </message>
     <message>
         <source>Switch to Classical Panel</source>
@@ -116,23 +116,23 @@
     </message>
     <message>
         <source>Panel Size</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ᠬᠠᠪᠲᠠᠰᠤ ᠶᠢᠨ ᠨᠤᠮᠤ</translation>
     </message>
     <message>
         <source>Large</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ᠶᠡᠬᠡ</translation>
     </message>
     <message>
         <source>Medium</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ᠳᠤᠮᠳᠠ</translation>
     </message>
     <message>
         <source>Small</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ᠪᠠᠭ᠎ᠠ</translation>
     </message>
     <message>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ᠦᠪᠡᠷᠳᠡᠬᠡᠨ ᠳᠤᠭᠳᠠᠭᠠᠬᠤ</translation>
     </message>
 </context>
 <context>
@@ -143,11 +143,11 @@
     </message>
     <message>
         <source>Show Desktop</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ᠰᠢᠷᠡᠭᠡᠨ ᠨᠢᠭᠤᠷ ᠢ᠋ ᠢᠯᠡᠷᠡᠬᠦᠯᠬᠦ</translation>
     </message>
     <message>
         <source>System Monitor</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ᠰᠢᠰᠲ᠋ᠧᠮᠲᠦ ᠬᠢᠨᠠᠨ ᠠᠵᠢᠭᠯᠠᠬᠤ ᠮᠠᠰᠢᠨ</translation>
     </message>
     <message>
         <source>Data Island Form</source>

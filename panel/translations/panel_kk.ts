@@ -80,11 +80,11 @@
     </message>
     <message>
         <source>Show Desktop</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ۇستەل بەتىن كورسەتۋ</translation>
     </message>
     <message>
         <source>System Monitor</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">سەستيما كۇزەتۋشى</translation>
     </message>
     <message>
         <source>Data Island Form</source>
@@ -104,11 +104,11 @@
     </message>
     <message>
         <source>Auto Hide</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">اۆتوماتتى جاسىرۋ</translation>
     </message>
     <message>
         <source>Lock Panel</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">مىندەتتى ستونى قۇلپىلاۋ</translation>
     </message>
     <message>
         <source>Switch to Classical Panel</source>
@@ -116,23 +116,23 @@
     </message>
     <message>
         <source>Panel Size</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">مىندەتتى ستوننىڭ ۇلكەن-كشىلگى</translation>
     </message>
     <message>
         <source>Large</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ۇلكەن</translation>
     </message>
     <message>
         <source>Medium</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ورتا</translation>
     </message>
     <message>
         <source>Small</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">كشكەنە</translation>
     </message>
     <message>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">عۇرىپ-ادەت</translation>
     </message>
 </context>
 <context>
@@ -143,11 +143,11 @@
     </message>
     <message>
         <source>Show Desktop</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ۇستەل بەتىن كورسەتۋ</translation>
     </message>
     <message>
         <source>System Monitor</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">سەستيما كۇزەتۋشى</translation>
     </message>
     <message>
         <source>Data Island Form</source>

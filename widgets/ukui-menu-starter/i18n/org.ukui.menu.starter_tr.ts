@@ -4,10 +4,6 @@
 <context>
     <name>StartMenuButton</name>
     <message>
-        <source>Switch user</source>
-        <translation>Kullanıcı değiştirme</translation>
-    </message>
-    <message>
         <source>Log Out</source>
         <translation>Log Out</translation>
     </message>
@@ -27,13 +23,21 @@
         <source>Power Off</source>
         <translation>Bilgisayarı Kapat</translation>
     </message>
+    <message>
+        <source>Lock Screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Switch User</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Time Shutdown</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>main</name>
-    <message>
-        <source>Start Menu</source>
-        <translation type="unfinished"></translation>
-    </message>
     <message>
         <source>Search</source>
         <translation>Ara</translation>
@@ -43,15 +47,7 @@
         <translation>Dosya Yöneticisi</translation>
     </message>
     <message>
-        <source>Terminal</source>
-        <translation>Uçbirim</translation>
-    </message>
-    <message>
         <source>Control Center</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>User Options</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -60,6 +56,34 @@
     </message>
     <message>
         <source>System Monitor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Power Manager</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>About This Computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Network Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open Terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Switch User or Log Out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show Desktop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All Applications</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
