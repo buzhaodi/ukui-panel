@@ -39,10 +39,6 @@
 <context>
     <name>main</name>
     <message>
-        <source>Start Menu</source>
-        <translation>تاعام كەستە</translation>
-    </message>
-    <message>
         <source>Power Manager</source>
         <translation>تۅك باشقارعىچ</translation>
     </message>

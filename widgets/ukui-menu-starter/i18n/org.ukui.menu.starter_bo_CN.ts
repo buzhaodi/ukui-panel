@@ -39,10 +39,6 @@
 <context>
     <name>main</name>
     <message>
-        <source>Start Menu</source>
-        <translation>ཟས་ཐོ་འགོད་འགོ་ཚུགས་པ་རེད།</translation>
-    </message>
-    <message>
         <source>Power Manager</source>
         <translation>གློག་ཁུངས་དོ་དམ།</translation>
     </message>
