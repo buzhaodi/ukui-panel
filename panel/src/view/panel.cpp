@@ -28,6 +28,7 @@
 #include <QMenu>
 #include <QGuiApplication>
 #include <QGSettings>
+#include <QPair>
 
 #include <widget.h>
 #include <widget-item.h>
@@ -337,36 +338,52 @@ void Panel::loadWidgetsConfig()
 {
     auto containerConfig = mainView()->config();
     containerConfig->addGroupInfo(QStringLiteral("widgets"), QStringLiteral("instanceId"));
-    QStringList defaultWidgets {
-        QStringLiteral("org.ukui.menu.starter"),
-        QStringLiteral("org.ukui.panel.search"),
-        QStringLiteral("org.ukui.panel.taskView"),
-        QStringLiteral("org.ukui.panel.separator"),
-        QStringLiteral("org.ukui.panel.taskManager"),
-        QStringLiteral("org.ukui.systemTray"),
-        QStringLiteral("org.ukui.panel.calendar"),
-        QStringLiteral("org.ukui.panel.showDesktop")
+    QVector<QPair<QString, int>> positionedWidgets {
+        {QStringLiteral("org.ukui.menu.starter"), 0},
+        {QStringLiteral("org.ukui.panel.search"), 0},
+        {QStringLiteral("org.ukui.panel.taskView"), 0},
+        {QStringLiteral("org.ukui.panel.separator"), 0},
+        {QStringLiteral("org.ukui.panel.taskManager"), 0},
+        {QStringLiteral("org.ukui.systemTray"), 1},
+        {QStringLiteral("org.ukui.panel.calendar"), 1},
+        {QStringLiteral("org.ukui.panel.showDesktop"), 1}
     };
-    if (containerConfig->numberOfChildren(QStringLiteral("widgets")) == 0) {
+    if (containerConfig->numberOfChildren(QStringLiteral("widgets")) == 0 ) {
         // 默认加载widgets
         QVariantList order;
-        for (const auto &widget : defaultWidgets) {
-            int instanceId = order.count();
+        for (const auto widgetPair : positionedWidgets) {
+        int instanceId = order.count();
             order << instanceId;
 
             QVariantMap wData;
-            wData.insert(QStringLiteral("id"), widget);
+            wData.insert(QStringLiteral("id"), widgetPair.first);
             wData.insert(QStringLiteral("instanceId"), instanceId);
+            wData.insert(QStringLiteral("layoutIndex"), widgetPair.second);
 
             containerConfig->addChild(QStringLiteral("widgets"), wData);
-            if(widget == QStringLiteral("org.ukui.systemTray")) {
+            if(widgetPair.first == QStringLiteral("org.ukui.systemTray")) {
                 m_systemTrayInstance = instanceId;
             }
-            mainView()->addWidget(widget, instanceId);
+            mainView()->addWidget(widgetPair.first, instanceId);
         }
 
         containerConfig->setValue(QStringLiteral("widgetsOrder"), order);
         containerConfig->setValue(QStringLiteral("disabledWidgets"), QStringList());
+    }
+
+    // 添加layoutIndex
+    for (auto widgetConfig : containerConfig->children("widgets")) {
+        if (!widgetConfig->contains("layoutIndex")) {
+            QString id = widgetConfig->getValue("id").toString();
+            auto it = std::find_if(positionedWidgets.begin(), positionedWidgets.end(), [&](const QPair<QString, int> &pair) {
+                return pair.first == id;});
+
+            if (it != positionedWidgets.end()) {
+                widgetConfig->setValue("layoutIndex", it->second);
+            } else {
+                widgetConfig->setValue("layoutIndex", -1);
+            }
+        }
     }
 
     m_disabledWidgets = containerConfig->getValue(QStringLiteral("disabledWidgets")).toStringList();
@@ -375,8 +392,8 @@ void Panel::loadWidgetsConfig()
     canRemove << QStringLiteral("org.ukui.panel.search");
     canRemove << QStringLiteral("org.ukui.panel.taskView");
 
-    defaultWidgets.removeDuplicates();
-    for (const auto &wid : defaultWidgets) {
+    for (const auto &widgetPair : positionedWidgets) {
+        QString wid = widgetPair.first;
         if (canRemove.contains(wid)) {
             UkuiQuick::WidgetMetadata metadata = UkuiQuick::WidgetContainer::widgetLoader().loadMetadata(wid);
             if (!metadata.isValid()) {
