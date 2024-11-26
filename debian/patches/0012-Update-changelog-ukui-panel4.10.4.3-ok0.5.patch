@@ -1,0 +1,1631 @@
+From: iaom <zhangpengfei@kylinos.cn>
+Date: Tue, 26 Nov 2024 18:10:40 +0800
+Subject: Update changelog ukui-panel4.10.4.3-ok0.5
+
+---
+ panel/src/data-collector.cpp                       | 158 ++++++++++++++++-----
+ panel/src/view/panel.cpp                           |  17 ++-
+ .../ukui-menu-starter/plugin/start-menu-button.cpp |  59 +++++---
+ .../ukui-menu-starter/plugin/start-menu-button.h   |   6 +
+ widgets/ukui-panel-search/widget/ui/main.qml       |   2 +-
+ widgets/ukui-panel-showDesktop/CMakeLists.txt      |   4 +-
+ .../ukui-panel-showDesktop/plugin/show-desktop.cpp |   5 +-
+ widgets/ukui-task-manager/CMakeLists.txt           |   2 +-
+ .../libukui-task-manager_bo_CN.ts                  |  46 ------
+ .../ukui-task-manager/libukui-task-manager_de.ts   |  46 ------
+ .../ukui-task-manager/libukui-task-manager_es.ts   |  46 ------
+ .../ukui-task-manager/libukui-task-manager_fr.ts   |  46 ------
+ .../ukui-task-manager/libukui-task-manager_kk.ts   |  46 ------
+ .../ukui-task-manager/libukui-task-manager_ky.ts   |  46 ------
+ .../ukui-task-manager/libukui-task-manager_mn.ts   |  46 ------
+ .../ukui-task-manager/libukui-task-manager_ug.ts   |  46 ------
+ .../libukui-task-manager_zh_CN.ts                  |  46 ------
+ .../libukui-task-manager_zh_HK.ts                  |  46 ------
+ widgets/ukui-task-manager/plugin/qml/main.qml      |  24 ++--
+ widgets/ukui-task-manager/qml/TaskManager.qml      |  13 +-
+ widgets/ukui-task-manager/qml/ThumbnailWindow.qml  |   4 +-
+ .../translations/libukui-task-manager_bo_CN.ts     |  46 ++++++
+ .../translations/libukui-task-manager_de.ts        |  46 ++++++
+ .../translations/libukui-task-manager_es.ts        |  46 ++++++
+ .../translations/libukui-task-manager_fr.ts        |  46 ++++++
+ .../translations/libukui-task-manager_kk.ts        |  46 ++++++
+ .../translations/libukui-task-manager_ky.ts        |  46 ++++++
+ .../translations/libukui-task-manager_mn.ts        |  46 ++++++
+ .../translations/libukui-task-manager_ug.ts        |  46 ++++++
+ .../translations/libukui-task-manager_zh_CN.ts     |  46 ++++++
+ .../translations/libukui-task-manager_zh_HK.ts     |  46 ++++++
+ 31 files changed, 677 insertions(+), 537 deletions(-)
+ delete mode 100644 widgets/ukui-task-manager/libukui-task-manager_bo_CN.ts
+ delete mode 100644 widgets/ukui-task-manager/libukui-task-manager_de.ts
+ delete mode 100644 widgets/ukui-task-manager/libukui-task-manager_es.ts
+ delete mode 100644 widgets/ukui-task-manager/libukui-task-manager_fr.ts
+ delete mode 100644 widgets/ukui-task-manager/libukui-task-manager_kk.ts
+ delete mode 100644 widgets/ukui-task-manager/libukui-task-manager_ky.ts
+ delete mode 100644 widgets/ukui-task-manager/libukui-task-manager_mn.ts
+ delete mode 100644 widgets/ukui-task-manager/libukui-task-manager_ug.ts
+ delete mode 100644 widgets/ukui-task-manager/libukui-task-manager_zh_CN.ts
+ delete mode 100644 widgets/ukui-task-manager/libukui-task-manager_zh_HK.ts
+ create mode 100644 widgets/ukui-task-manager/translations/libukui-task-manager_bo_CN.ts
+ create mode 100644 widgets/ukui-task-manager/translations/libukui-task-manager_de.ts
+ create mode 100644 widgets/ukui-task-manager/translations/libukui-task-manager_es.ts
+ create mode 100644 widgets/ukui-task-manager/translations/libukui-task-manager_fr.ts
+ create mode 100644 widgets/ukui-task-manager/translations/libukui-task-manager_kk.ts
+ create mode 100644 widgets/ukui-task-manager/translations/libukui-task-manager_ky.ts
+ create mode 100644 widgets/ukui-task-manager/translations/libukui-task-manager_mn.ts
+ create mode 100644 widgets/ukui-task-manager/translations/libukui-task-manager_ug.ts
+ create mode 100644 widgets/ukui-task-manager/translations/libukui-task-manager_zh_CN.ts
+ create mode 100644 widgets/ukui-task-manager/translations/libukui-task-manager_zh_HK.ts
+
+diff --git a/panel/src/data-collector.cpp b/panel/src/data-collector.cpp
+index 2d18621..a5c4edb 100644
+--- a/panel/src/data-collector.cpp
++++ b/panel/src/data-collector.cpp
+@@ -1,46 +1,134 @@
+ #include "data-collector.h"
+-
+-QString DataCollector::positionToStr(const int &pos)
+-{
+-    switch (pos)
++#include <QThread>
++#include <QTimer>
++class DataCollectWrapper : public QObject
++ {
++    Q_OBJECT
++public:
++    explicit DataCollectWrapper(QObject *parent = nullptr) : QObject(parent)
++     {
++     }
++    void setPanelPositionEvent(const int &pos)
++    {
++        auto *property = new KCustomProperty;
++        property->key = strdup(QStringLiteral("panelPosition").toLocal8Bit().data());
++        property->value = strdup(positionToStr(pos).toLocal8Bit().data());
++        KTrackData *node = kdk_dia_data_init(KEVENTSOURCE_DESKTOP, KEVENT_CLICK);
++        kdk_dia_append_custom_property(node, property, 1);
++        kdk_dia_upload_default(node, strdup(QStringLiteral("adjust_panel_position_event").toLocal8Bit().data()),strdup(QStringLiteral("ukui-panel").toLocal8Bit().data()));
++        kdk_dia_data_free(node);
++        free(property->key);
++        free(property->value);
++        delete property;
++        functiomExecuted();
++    }
++    void setPanelSizeEvent(const int &panelSize)
++    {
++        KCustomProperty *property = new KCustomProperty;
++        property->key = strdup(QStringLiteral("panelSize").toLocal8Bit().data());
++        property->value = strdup(QString::number(panelSize).toLocal8Bit().data());
++        KTrackData *node = kdk_dia_data_init(KEVENTSOURCE_DESKTOP, KEVENT_CLICK);
++        kdk_dia_append_custom_property(node, property, 1);
++        kdk_dia_upload_default(node, strdup(QStringLiteral("adjust_panel_size_event").toLocal8Bit().data()),strdup(QStringLiteral("ukui-panel").toLocal8Bit().data()));
++        kdk_dia_data_free(node);
++        free(property->key);
++        free(property->value);
++        delete property;
++        functiomExecuted();
++    }
++    static QString positionToStr(const int &pos)
+     {
+-    case 1:
+-        return QString("Top");
+-    case 2:
+-        return QString("Left");
+-    case 3:
+-        return QString("Right");
+-    case 0:
+-        return QString("Bottom");
++        switch (pos)
++        {
++            case 1:
++                return {"Top"};
++            case 2:
++                return {"Left"};
++            case 3:
++                return {"Right"};
++            case 0:
++                return {"Bottom"};
++            default: ;
++        }
++
++        return {};
+     }
++Q_SIGNALS:
++    void functiomExecuted();
++};
++
++class DataCollectorPrivate;
++static DataCollectorPrivate *g_dataCollectorPrivate = nullptr;
++static std::once_flag flag;
++class DataCollectorPrivate : public QThread
++{
++    Q_OBJECT
++public:
++    static DataCollectorPrivate *self();
++    void startRunning();
++Q_SIGNALS:
++    void setPanelPositionEvent(const int&pos);
++
++    void setPanelSizeEvent(const int&panelSize);
++protected:
++    explicit DataCollectorPrivate(QObject* parent = nullptr);
++    ~DataCollectorPrivate();
++    void run() override {exec();};
+ 
+-    return QString();
++private:
++    QTimer* m_timer = nullptr;
++    DataCollectWrapper *m_wrapper = nullptr;
++};
++
++DataCollectorPrivate::DataCollectorPrivate(QObject* parent) : QThread()
++{
++    m_timer = new QTimer(this);
++    m_timer->setSingleShot(true);
++    m_timer->setInterval(1000);
++    m_wrapper = new DataCollectWrapper();
++    m_wrapper->moveToThread(this);
++
++    connect(m_timer, &QTimer::timeout, this, &DataCollectorPrivate::quit);
++    connect(this, &DataCollectorPrivate::setPanelSizeEvent, m_wrapper, &DataCollectWrapper::setPanelSizeEvent);
++    connect(this, &DataCollectorPrivate::setPanelPositionEvent, m_wrapper, &DataCollectWrapper::setPanelPositionEvent);
+ }
+ 
+-void DataCollector::setPanelPositionEvent(const int &pos)
++DataCollectorPrivate::~DataCollectorPrivate()
+ {
+-    KCustomProperty *property = new KCustomProperty;
+-    property->key = strdup(QStringLiteral("panelPosition").toLocal8Bit().data());
+-    property->value = strdup(positionToStr(pos).toLocal8Bit().data());
+-    KTrackData *node = kdk_dia_data_init(KEVENTSOURCE_DESKTOP, KEVENT_CLICK);
+-    kdk_dia_append_custom_property(node, property, 1);
+-    kdk_dia_upload_default(node, strdup(QStringLiteral("adjust_panel_position_event").toLocal8Bit().data()),strdup(QStringLiteral("ukui-panel").toLocal8Bit().data()));
+-    kdk_dia_data_free(node);
+-    free(property->key);
+-    free(property->value);
+-    delete property;
++    quit();
++    wait();
++    if(m_wrapper) {
++        delete m_wrapper;
++        m_wrapper = nullptr;
++    }
++    g_dataCollectorPrivate = nullptr;
+ }
+ 
+-void DataCollector::setPanelSizeEvent(const int &panelSize)
++DataCollectorPrivate* DataCollectorPrivate::self()
+ {
+-    KCustomProperty *property = new KCustomProperty;
+-    property->key = strdup(QStringLiteral("panelSize").toLocal8Bit().data());
+-    property->value = strdup(QString::number(panelSize).toLocal8Bit().data());
+-    KTrackData *node = kdk_dia_data_init(KEVENTSOURCE_DESKTOP, KEVENT_CLICK);
+-    kdk_dia_append_custom_property(node, property, 1);
+-    kdk_dia_upload_default(node, strdup(QStringLiteral("adjust_panel_size_event").toLocal8Bit().data()),strdup(QStringLiteral("ukui-panel").toLocal8Bit().data()));
+-    kdk_dia_data_free(node);
+-    free(property->key);
+-    free(property->value);
+-    delete property;
++    std::call_once(flag, [ & ] {
++        g_dataCollectorPrivate = new DataCollectorPrivate();
++    });
++    return g_dataCollectorPrivate;
++ }
++
++void DataCollectorPrivate::startRunning()
++{
++    if (!this->isRunning()) {
++        start();
++    }
++    m_timer->start();
+ }
++
++ void DataCollector::setPanelPositionEvent(const int &pos)
++ {
++    DataCollectorPrivate::self()->startRunning();
++    DataCollectorPrivate::self()->setPanelPositionEvent(pos);
++ }
++
++ void DataCollector::setPanelSizeEvent(const int &panelSize)
++ {
++    DataCollectorPrivate::self()->startRunning();
++    DataCollectorPrivate::self()->setPanelSizeEvent(panelSize);
++ }
++#include "data-collector.moc"
+diff --git a/panel/src/view/panel.cpp b/panel/src/view/panel.cpp
+index 39a54b6..a7b7313 100644
+--- a/panel/src/view/panel.cpp
++++ b/panel/src/view/panel.cpp
+@@ -34,6 +34,8 @@
+ #include <widget-item.h>
+ #include <config-loader.h>
+ #include <app-launcher.h>
++#include <window-manager.h>
++
+ #include "general-config-define.h"
+ #include "widget-model.h"
+ #include "shell.h"
+@@ -295,7 +297,11 @@ void Panel::setPosition(UkuiQuick::Types::Pos position)
+         QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
+         settings.set(QStringLiteral("panelposition"), panelPosition);
+         //上传埋点数据
+-        DataCollector::setPanelPositionEvent(panelPosition);
++        if(m_screen != nullptr) {
++            if(m_screen->internal() == qApp->primaryScreen()) {
++                DataCollector::setPanelPositionEvent(panelPosition);
++            }
++        }
+     }
+ 
+     if (m_positionAction) {
+@@ -332,7 +338,12 @@ void Panel::setPanelSize(int size)
+         settings.set(QStringLiteral("panelsize"), m_panelSize + mainView()->margin()->right() + mainView()->margin()->left());
+     }
+     //上传埋点数据
+-    DataCollector::setPanelSizeEvent(size);
++    if(m_screen != nullptr) {
++        if(m_screen->internal() == qApp->primaryScreen()) {
++            DataCollector::setPanelSizeEvent(size);
++        }
++    }
++
+ }
+ 
+ void Panel::loadWidgetsConfig()
+@@ -584,7 +595,7 @@ void Panel::loadActions()
+ 
+     auto showDesktop = new QAction(tr("Show Desktop"), this);
+     connect(showDesktop, &QAction::triggered, this, [] {
+-        KWindowSystem::setShowingDesktop(!KWindowSystem::showingDesktop());
++        UkuiQuick::WindowManager::setShowingDesktop(!UkuiQuick::WindowManager::showingDesktop());
+     });
+     actions << showDesktop;
+ 
+diff --git a/widgets/ukui-menu-starter/plugin/start-menu-button.cpp b/widgets/ukui-menu-starter/plugin/start-menu-button.cpp
+index b5e9f68..c80a7e8 100644
+--- a/widgets/ukui-menu-starter/plugin/start-menu-button.cpp
++++ b/widgets/ukui-menu-starter/plugin/start-menu-button.cpp
+@@ -26,7 +26,7 @@
+ #include <QDebug>
+ #include <QAction>
+ #include <QDBusReply>
+-#include <KWindowSystem>
++#include <window-manager.h>
+ #include <QGSettings>
+ #include <app-launcher.h>
+ 
+@@ -45,7 +45,7 @@ void StartMenuButton::openStartMenu()
+ 
+ void StartMenuButton::showDesktop()
+ {
+-    KWindowSystem::setShowingDesktop(!KWindowSystem::showingDesktop());
++    UkuiQuick::WindowManager::setShowingDesktop(!UkuiQuick::WindowManager::showingDesktop());
+ }
+ 
+ void StartMenuButton::execSessionAction(const QString &action)
+@@ -55,10 +55,31 @@ void StartMenuButton::execSessionAction(const QString &action)
+     sessionManager.asyncCall(action);
+ }
+ 
+-void StartMenuButton::loadUserAction()
++void StartMenuButton::onUserCountChange()
+ {
+     bool hasMultipleUsers {false}, canSwitch {false};
+ 
++    QDBusInterface sessionManager("org.gnome.SessionManager", "/org/gnome/SessionManager",
++                                  "org.gnome.SessionManager", QDBusConnection::sessionBus());
++    QDBusReply<bool> reply = sessionManager.call(QStringLiteral("canSwitch"));
++    canSwitch = (reply.isValid() && reply.value());
++
++    QDBusInterface interface("org.freedesktop.Accounts", "/org/freedesktop/Accounts",
++                             "org.freedesktop.DBus.Properties", QDBusConnection::systemBus());
++    QDBusReply<QVariant> getReply = interface.call(QStringLiteral("Get"), QStringLiteral("org.freedesktop.Accounts"), QStringLiteral("HasMultipleUsers"));
++    hasMultipleUsers = (getReply.isValid() && getReply.value().toBool());
++
++    if(!hasMultipleUsers){
++        m_switchUserAction->setVisible(false);
++    }
++
++    else if(hasMultipleUsers && canSwitch){
++        m_switchUserAction->setVisible(true);
++    }
++}
++
++void StartMenuButton::loadUserAction()
++{
+     // sessionManager
+     QDBusInterface sessionManager("org.gnome.SessionManager", "/org/gnome/SessionManager",
+                                   "org.gnome.SessionManager", QDBusConnection::sessionBus());
+@@ -71,22 +92,13 @@ void StartMenuButton::loadUserAction()
+         });
+     }
+ 
+-    reply = sessionManager.call(QStringLiteral("canSwitch"));
+-    canSwitch = (reply.isValid() && reply.value());
+-
+-    if (canSwitch) {
+-        QDBusInterface interface("org.freedesktop.Accounts", "/org/freedesktop/Accounts",
+-                                 "org.freedesktop.DBus.Properties", QDBusConnection::systemBus());
+-        QDBusReply<QVariant> getReply = interface.call(QStringLiteral("Get"), QStringLiteral("org.freedesktop.Accounts"), QStringLiteral("HasMultipleUsers"));
+-        hasMultipleUsers = (getReply.isValid() && getReply.value().toBool());
+-
+-        if (hasMultipleUsers) {
+-            m_userActions << new QAction(QIcon::fromTheme("user-available-symbolic"), tr("Switch User"), this);
+-            connect(m_userActions.last(), &QAction::triggered, this, [this] {
+-                execSessionAction(QStringLiteral("switchUser"));
+-            });
+-        }
++    if(!m_switchUserAction){
++        m_switchUserAction = new QAction(QIcon::fromTheme("user-available-symbolic"), tr("Switch User"), this);
++        connect(m_switchUserAction, &QAction::triggered, this, [this] {
++            execSessionAction(QStringLiteral("switchUser"));
++        });
+     }
++    m_userActions << m_switchUserAction;
+ 
+     reply = sessionManager.call(QStringLiteral("canLogout"));
+     if (reply.isValid() && reply.value()) {
+@@ -95,6 +107,17 @@ void StartMenuButton::loadUserAction()
+             execSessionAction(QStringLiteral("logout"));
+         });
+     }
++
++    onUserCountChange();
++
++    QDBusConnection::systemBus().connect(ACCOUNTS_SERVICE_NAME,
++                                         ACCOUNTS_SERVICE_PATH,
++                                         ACCOUNTS_SERVICE_INTERFACE,
++                                         "UserAdded",this,SLOT(onUserCountChange()));
++    QDBusConnection::systemBus().connect(ACCOUNTS_SERVICE_NAME,
++                                         ACCOUNTS_SERVICE_PATH,
++                                         ACCOUNTS_SERVICE_INTERFACE,
++                                         "UserDeleted",this,SLOT(onUserCountChange()));
+ }
+ 
+ void StartMenuButton::loadPowerAction()
+diff --git a/widgets/ukui-menu-starter/plugin/start-menu-button.h b/widgets/ukui-menu-starter/plugin/start-menu-button.h
+index ff21656..f8685cc 100644
+--- a/widgets/ukui-menu-starter/plugin/start-menu-button.h
++++ b/widgets/ukui-menu-starter/plugin/start-menu-button.h
+@@ -23,6 +23,10 @@
+ 
+ #include <QObject>
+ 
++#define ACCOUNTS_SERVICE_NAME       "org.freedesktop.Accounts"
++#define ACCOUNTS_SERVICE_PATH      "/org/freedesktop/Accounts"
++#define ACCOUNTS_SERVICE_INTERFACE  "org.freedesktop.Accounts"
++
+ class QAction;
+ 
+ class StartMenuButton : public QObject
+@@ -38,6 +42,7 @@ public:
+ 
+ public Q_SLOTS:
+     void execSessionAction(const QString &action);
++    void onUserCountChange();
+ 
+     // TODO: Reload Config
+     // void reloadActions();
+@@ -49,6 +54,7 @@ private:
+ private:
+     QList<QAction *> m_userActions;
+     QList<QAction *> m_powerActions;
++    QAction* m_switchUserAction {nullptr};
+ };
+ 
+ #endif //UKUI_PANEL_START_MENU_BUTTON_H
+diff --git a/widgets/ukui-panel-search/widget/ui/main.qml b/widgets/ukui-panel-search/widget/ui/main.qml
+index 5baf7e3..8f875ce 100644
+--- a/widgets/ukui-panel-search/widget/ui/main.qml
++++ b/widgets/ukui-panel-search/widget/ui/main.qml
+@@ -52,7 +52,7 @@ WidgetItem {
+         border.width: 1
+         borderColor: Theme.BrightText
+         borderAlpha: mouseArea.containsPress? 0.15 : 0.05
+-        ThemeIcon {
++        Icon {
+             id: icon
+             anchors.left: parent.left
+             anchors.top: parent.top
+diff --git a/widgets/ukui-panel-showDesktop/CMakeLists.txt b/widgets/ukui-panel-showDesktop/CMakeLists.txt
+index a99279c..c212bbd 100644
+--- a/widgets/ukui-panel-showDesktop/CMakeLists.txt
++++ b/widgets/ukui-panel-showDesktop/CMakeLists.txt
+@@ -13,7 +13,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
+ 
+ find_package(QT NAMES Qt6 Qt5 COMPONENTS Core Quick REQUIRED)
+ find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Quick REQUIRED)
+-find_package(KF5WindowSystem REQUIRED)
++find_package(ukui-quick REQUIRED platform)
+ 
+ set(PROJECT_SOURCES
+         plugin/show-desktop-plugin.h plugin/show-desktop-plugin.cpp
+@@ -35,7 +35,7 @@ target_link_libraries(${PROJECT_NAME}
+         PRIVATE
+         Qt${QT_VERSION_MAJOR}::Core
+         Qt${QT_VERSION_MAJOR}::Quick
+-        KF5::WindowSystem
++        ukui-quick::platform
+ )
+ 
+ install(DIRECTORY "widget/" DESTINATION "/usr/share/ukui/widgets/org.ukui.panel.showDesktop")
+diff --git a/widgets/ukui-panel-showDesktop/plugin/show-desktop.cpp b/widgets/ukui-panel-showDesktop/plugin/show-desktop.cpp
+index d560e8a..98a8f5c 100644
+--- a/widgets/ukui-panel-showDesktop/plugin/show-desktop.cpp
++++ b/widgets/ukui-panel-showDesktop/plugin/show-desktop.cpp
+@@ -20,7 +20,8 @@
+ 
+ #include "show-desktop.h"
+ 
+-#include <KWindowSystem>
++#include <window-manager.h>
++
+ 
+ namespace UkuiPanel {
+ 
+@@ -31,7 +32,7 @@ ShowDesktop::ShowDesktop(QObject *parent) : QObject(parent)
+ 
+ void ShowDesktop::showDesktop()
+ {
+-    KWindowSystem::setShowingDesktop(!KWindowSystem::showingDesktop());
++    UkuiQuick::WindowManager::setShowingDesktop(!UkuiQuick::WindowManager::showingDesktop());
+ }
+ 
+ } // UkuiPanel
+diff --git a/widgets/ukui-task-manager/CMakeLists.txt b/widgets/ukui-task-manager/CMakeLists.txt
+index 843be2e..2e78e59 100644
+--- a/widgets/ukui-task-manager/CMakeLists.txt
++++ b/widgets/ukui-task-manager/CMakeLists.txt
+@@ -32,7 +32,7 @@ foreach(external_lib IN ITEMS ${UKUI_TASK_MANAGER_PC_PKGS})
+     endif()
+ endforeach()
+ 
+-file(GLOB TS_FILES *.ts)
++file(GLOB TS_FILES translations/*.ts)
+ 
+ set(TRANSLATION_FILE_DIR "/usr/share/ukui-task-manager/translations")
+ add_compile_definitions(TRANSLATION_FILE_DIR="${TRANSLATION_FILE_DIR}"
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_bo_CN.ts b/widgets/ukui-task-manager/libukui-task-manager_bo_CN.ts
+deleted file mode 100644
+index a3a4800..0000000
+--- a/widgets/ukui-task-manager/libukui-task-manager_bo_CN.ts
++++ /dev/null
+@@ -1,46 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!DOCTYPE TS>
+-<TS version="2.1" language="bo_CN">
+-<context>
+-    <name>TaskManager::TaskManagerItem</name>
+-    <message>
+-        <source>Remove launcher from panel</source>
+-        <translation>ངོས་ལེབ་ཀྱི་ནང་ནས་སྒུལ་བྱེད་འཕྲུལ་ཆས་བསུབ་པ།</translation>
+-    </message>
+-    <message>
+-        <source>Add launcher to panel</source>
+-        <translation>སྒུལ་བྱེད་འཕྲུལ་ཆས་ངོས་ལ་སྦྱོར་བ།</translation>
+-    </message>
+-    <message>
+-        <source>Exit</source>
+-        <translation>ཕྱིར་འཐེན་བྱ་དགོས།</translation>
+-    </message>
+-</context>
+-<context>
+-    <name>TaskManager::UkuiTaskManager</name>
+-    <message>
+-        <source>Close</source>
+-        <translation>སྒོ་རྒྱག་པ།</translation>
+-    </message>
+-    <message>
+-        <source>Restore</source>
+-        <translation>སླར་གསོ་བྱ་དགོས།</translation>
+-    </message>
+-    <message>
+-        <source>Maximize</source>
+-        <translation>ཆེས་ཆེ་བ་བཅས་སུ་འགྱུར་བར་</translation>
+-    </message>
+-    <message>
+-        <source>Minimize</source>
+-        <translation>ཆེས་ཆུང་བ་ཡིན།</translation>
+-    </message>
+-    <message>
+-        <source>Keep above</source>
+-        <translation>Keepaove(ལས་མཐོ་བ་རྒྱུན་འཁྱོངས་བྱེད་པ། )</translation>
+-    </message>
+-    <message>
+-        <source>Unset keep above</source>
+-        <translation>སྒྲིག་གཞི་མེད་པར་བཟོ་བ་བཅས་བྱེད་དགོས།</translation>
+-    </message>
+-</context>
+-</TS>
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_de.ts b/widgets/ukui-task-manager/libukui-task-manager_de.ts
+deleted file mode 100644
+index a60fb39..0000000
+--- a/widgets/ukui-task-manager/libukui-task-manager_de.ts
++++ /dev/null
+@@ -1,46 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!DOCTYPE TS>
+-<TS version="2.1" language="de">
+-<context>
+-    <name>TaskManager::TaskManagerItem</name>
+-    <message>
+-        <source>Remove launcher from panel</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Add launcher to panel</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Exit</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-</context>
+-<context>
+-    <name>TaskManager::UkuiTaskManager</name>
+-    <message>
+-        <source>Close</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Restore</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Maximize</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Minimize</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Keep above</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Unset keep above</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-</context>
+-</TS>
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_es.ts b/widgets/ukui-task-manager/libukui-task-manager_es.ts
+deleted file mode 100644
+index bc98274..0000000
+--- a/widgets/ukui-task-manager/libukui-task-manager_es.ts
++++ /dev/null
+@@ -1,46 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!DOCTYPE TS>
+-<TS version="2.1" language="es">
+-<context>
+-    <name>TaskManager::TaskManagerItem</name>
+-    <message>
+-        <source>Remove launcher from panel</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Add launcher to panel</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Exit</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-</context>
+-<context>
+-    <name>TaskManager::UkuiTaskManager</name>
+-    <message>
+-        <source>Close</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Restore</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Maximize</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Minimize</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Keep above</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Unset keep above</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-</context>
+-</TS>
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_fr.ts b/widgets/ukui-task-manager/libukui-task-manager_fr.ts
+deleted file mode 100644
+index e2efd94..0000000
+--- a/widgets/ukui-task-manager/libukui-task-manager_fr.ts
++++ /dev/null
+@@ -1,46 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!DOCTYPE TS>
+-<TS version="2.1" language="fr">
+-<context>
+-    <name>TaskManager::TaskManagerItem</name>
+-    <message>
+-        <source>Remove launcher from panel</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Add launcher to panel</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Exit</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-</context>
+-<context>
+-    <name>TaskManager::UkuiTaskManager</name>
+-    <message>
+-        <source>Close</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Restore</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Maximize</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Minimize</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Keep above</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Unset keep above</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-</context>
+-</TS>
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_kk.ts b/widgets/ukui-task-manager/libukui-task-manager_kk.ts
+deleted file mode 100644
+index 9eb5c80..0000000
+--- a/widgets/ukui-task-manager/libukui-task-manager_kk.ts
++++ /dev/null
+@@ -1,46 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!DOCTYPE TS>
+-<TS version="2.1" language="kk">
+-<context>
+-    <name>TaskManager::TaskManagerItem</name>
+-    <message>
+-        <source>Remove launcher from panel</source>
+-        <translation>قوزعالتۋ اسبابىن تاقتايدا شىعارىپ وتۋ</translation>
+-    </message>
+-    <message>
+-        <source>Add launcher to panel</source>
+-        <translation>تاقتاعا قوزعالتۋ اسبابى قوسۋ</translation>
+-    </message>
+-    <message>
+-        <source>Exit</source>
+-        <translation>شىعۋ اۋٸزٸ</translation>
+-    </message>
+-</context>
+-<context>
+-    <name>TaskManager::UkuiTaskManager</name>
+-    <message>
+-        <source>Close</source>
+-        <translation>تىعنداۋ</translation>
+-    </message>
+-    <message>
+-        <source>Restore</source>
+-        <translation>قالپىنا كەلتىرىلگەن</translation>
+-    </message>
+-    <message>
+-        <source>Maximize</source>
+-        <translation>ەڭ ۇلكەن شەككە</translation>
+-    </message>
+-    <message>
+-        <source>Minimize</source>
+-        <translation>كىشرەيتۋ</translation>
+-    </message>
+-    <message>
+-        <source>Keep above</source>
+-        <translation>جوعارىدا ساقتاۋ</translation>
+-    </message>
+-    <message>
+-        <source>Unset keep above</source>
+-        <translation>Unset نى جوعارىدا ساقتاۋ</translation>
+-    </message>
+-</context>
+-</TS>
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_ky.ts b/widgets/ukui-task-manager/libukui-task-manager_ky.ts
+deleted file mode 100644
+index be7ce88..0000000
+--- a/widgets/ukui-task-manager/libukui-task-manager_ky.ts
++++ /dev/null
+@@ -1,46 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!DOCTYPE TS>
+-<TS version="2.1" language="ky">
+-<context>
+-    <name>TaskManager::TaskManagerItem</name>
+-    <message>
+-        <source>Remove launcher from panel</source>
+-        <translation>قوزعوتقۇچتۇ  تاختىدىن چىعارۇۇ</translation>
+-    </message>
+-    <message>
+-        <source>Add launcher to panel</source>
+-        <translation>تاختىغا قوزعوتقۇچ  قوشۇۇ</translation>
+-    </message>
+-    <message>
+-        <source>Exit</source>
+-        <translation>سىندىرۇۇ  ووزۇ</translation>
+-    </message>
+-</context>
+-<context>
+-    <name>TaskManager::UkuiTaskManager</name>
+-    <message>
+-        <source>Close</source>
+-        <translation>جابۇۇ</translation>
+-    </message>
+-    <message>
+-        <source>Restore</source>
+-        <translation>العاچىنا كەلتىرۉۉ</translation>
+-    </message>
+-    <message>
+-        <source>Maximize</source>
+-        <translation>ەڭ چوڭ چەككە</translation>
+-    </message>
+-    <message>
+-        <source>Minimize</source>
+-        <translation>كىچىرەيتۉۉ</translation>
+-    </message>
+-    <message>
+-        <source>Keep above</source>
+-        <translation>جوعۇرۇدا ساقتوو</translation>
+-    </message>
+-    <message>
+-        <source>Unset keep above</source>
+-        <translation>Unset نى جوعۇرۇدا ساقتوو</translation>
+-    </message>
+-</context>
+-</TS>
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_mn.ts b/widgets/ukui-task-manager/libukui-task-manager_mn.ts
+deleted file mode 100644
+index 7b31acb..0000000
+--- a/widgets/ukui-task-manager/libukui-task-manager_mn.ts
++++ /dev/null
+@@ -1,46 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!DOCTYPE TS>
+-<TS version="2.1" language="mn">
+-<context>
+-    <name>TaskManager::TaskManagerItem</name>
+-    <message>
+-        <source>Remove launcher from panel</source>
+-        <translation>ᠬᠠᠪᠲᠠᠰᠤᠨ ᠳᠣᠲᠣᠷ᠎ᠠ ᠠᠴᠠ ᠬᠥᠳᠡᠯᠭᠡᠭᠦᠷ ᠢ ᠬᠠᠰᠤᠨ᠎ᠠ</translation>
+-    </message>
+-    <message>
+-        <source>Add launcher to panel</source>
+-        <translation>ᠡᠬᠢᠯᠡᠭᠦᠯᠦᠭᠦᠷ ᠢ ᠬᠠᠪᠲᠠᠰᠤᠨ ᠳᠤ ᠨᠡᠮᠡ</translation>
+-    </message>
+-    <message>
+-        <source>Exit</source>
+-        <translation>ᠤᠬᠤᠷᠢᠵᠤ ᠭᠠᠷᠤᠨ᠎ᠠ</translation>
+-    </message>
+-</context>
+-<context>
+-    <name>TaskManager::UkuiTaskManager</name>
+-    <message>
+-        <source>Close</source>
+-        <translation>ᠬᠠᠭᠠᠬᠤ</translation>
+-    </message>
+-    <message>
+-        <source>Restore</source>
+-        <translation>ᠡᠬᠡᠬᠦᠯᠬᠦ</translation>
+-    </message>
+-    <message>
+-        <source>Maximize</source>
+-        <translation>ᠬᠠᠮᠤᠭ ᠤ᠋ᠨ ᠶᠡᠬᠡᠴᠢᠯᠡᠯ</translation>
+-    </message>
+-    <message>
+-        <source>Minimize</source>
+-        <translation>ᠬᠠᠮᠤᠭ᠎ᠤᠨ ᠪᠠᠭᠠᠴᠢᠯᠠᠯ</translation>
+-    </message>
+-    <message>
+-        <source>Keep above</source>
+-        <translation>ᠳᠡᠭᠡᠷ᠎ᠡ ᠪᠠᠶᠢᠬᠤ ᠶᠢ ᠪᠠᠲᠤᠯᠠᠨ᠎ᠠ</translation>
+-    </message>
+-    <message>
+-        <source>Unset keep above</source>
+-        <translation>ᠳᠡᠭᠡᠷ᠎ᠡ ᠲᠠᠯ᠎ᠠ ᠶᠢᠨ ᠪᠠᠢ᠌ᠷᠢᠯᠠᠭᠤᠯᠤᠯᠲᠠ ᠶᠢ ᠬᠦᠴᠦᠨ ᠦᠭᠡᠢ ᠪᠣᠯᠭᠠᠬᠤ ᠬᠡᠷᠡᠭ᠍ᠲᠡᠢ</translation>
+-    </message>
+-</context>
+-</TS>
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_ug.ts b/widgets/ukui-task-manager/libukui-task-manager_ug.ts
+deleted file mode 100644
+index 7d5a59e..0000000
+--- a/widgets/ukui-task-manager/libukui-task-manager_ug.ts
++++ /dev/null
+@@ -1,46 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!DOCTYPE TS>
+-<TS version="2.1" language="ug">
+-<context>
+-    <name>TaskManager::TaskManagerItem</name>
+-    <message>
+-        <source>Remove launcher from panel</source>
+-        <translation>قوزغاتقۇچنى تاختىدىن چىقىرىۋېتىش</translation>
+-    </message>
+-    <message>
+-        <source>Add launcher to panel</source>
+-        <translation>تاختىغا قوزغاتقۇچ قوشۇش</translation>
+-    </message>
+-    <message>
+-        <source>Exit</source>
+-        <translation>چىقىش ئېغىزى</translation>
+-    </message>
+-</context>
+-<context>
+-    <name>TaskManager::UkuiTaskManager</name>
+-    <message>
+-        <source>Close</source>
+-        <translation>ئېتىش</translation>
+-    </message>
+-    <message>
+-        <source>Restore</source>
+-        <translation>ئەسلىگە كەلتۈرۈش</translation>
+-    </message>
+-    <message>
+-        <source>Maximize</source>
+-        <translation>ئەڭ چوڭ چەككە</translation>
+-    </message>
+-    <message>
+-        <source>Minimize</source>
+-        <translation>كىچىكلىتىش</translation>
+-    </message>
+-    <message>
+-        <source>Keep above</source>
+-        <translation>يۇقىرىدا ساقلاش</translation>
+-    </message>
+-    <message>
+-        <source>Unset keep above</source>
+-        <translation>Unset نى يۇقىرىدا ساقلاش</translation>
+-    </message>
+-</context>
+-</TS>
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_zh_CN.ts b/widgets/ukui-task-manager/libukui-task-manager_zh_CN.ts
+deleted file mode 100644
+index 23c2e42..0000000
+--- a/widgets/ukui-task-manager/libukui-task-manager_zh_CN.ts
++++ /dev/null
+@@ -1,46 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!DOCTYPE TS>
+-<TS version="2.1" language="zh_CN">
+-<context>
+-    <name>TaskManager::TaskManagerItem</name>
+-    <message>
+-        <source>Add launcher to panel</source>
+-        <translation>固定到任务栏</translation>
+-    </message>
+-    <message>
+-        <source>Remove launcher from panel</source>
+-        <translation>从任务栏取消固定</translation>
+-    </message>
+-    <message>
+-        <source>Exit</source>
+-        <translation>退出</translation>
+-    </message>
+-</context>
+-<context>
+-    <name>TaskManager::UkuiTaskManager</name>
+-    <message>
+-        <source>Close</source>
+-        <translation>关闭</translation>
+-    </message>
+-    <message>
+-        <source>Restore</source>
+-        <translation>还原</translation>
+-    </message>
+-    <message>
+-        <source>Maximize</source>
+-        <translation>最大化</translation>
+-    </message>
+-    <message>
+-        <source>Minimize</source>
+-        <translation>最小化</translation>
+-    </message>
+-    <message>
+-        <source>Keep above</source>
+-        <translation>置顶</translation>
+-    </message>
+-    <message>
+-        <source>Unset keep above</source>
+-        <translation>取消置顶</translation>
+-    </message>
+-</context>
+-</TS>
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_zh_HK.ts b/widgets/ukui-task-manager/libukui-task-manager_zh_HK.ts
+deleted file mode 100644
+index d9bcbea..0000000
+--- a/widgets/ukui-task-manager/libukui-task-manager_zh_HK.ts
++++ /dev/null
+@@ -1,46 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!DOCTYPE TS>
+-<TS version="2.1" language="zh_HK">
+-<context>
+-    <name>TaskManager::TaskManagerItem</name>
+-    <message>
+-        <source>Remove launcher from panel</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Add launcher to panel</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Exit</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-</context>
+-<context>
+-    <name>TaskManager::UkuiTaskManager</name>
+-    <message>
+-        <source>Close</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Restore</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Maximize</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Minimize</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Keep above</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Unset keep above</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-</context>
+-</TS>
+diff --git a/widgets/ukui-task-manager/plugin/qml/main.qml b/widgets/ukui-task-manager/plugin/qml/main.qml
+index 2d7cd75..ae1ee28 100644
+--- a/widgets/ukui-task-manager/plugin/qml/main.qml
++++ b/widgets/ukui-task-manager/plugin/qml/main.qml
+@@ -62,6 +62,19 @@ WidgetItem {
+         taskManagerView.view.windowVisible = widgetWindow.visible;
+     }
+ 
++    function filckView(distance) {
++        // 计算轻弹速度
++        let velocity = Math.round(Math.sqrt(2 * Math.abs(distance) * taskManagerView.view.flickDeceleration));
++        // 确定轻弹方向
++        let direction = (distance > 0) ? 1 : -1
++        taskManagerView.view.maximumFlickVelocity = velocity;
++        if (isHorizontal) {
++            taskManagerView.view.flick(velocity * direction, 0);
++        } else {
++            taskManagerView.view.flick(0, velocity * direction);
++        }
++    }
++
+     GridLayout {
+         id: gridLayout
+         width: isHorizontal ? (isIntervactive ? maxLength : taskManagerView.width) : parent.width
+@@ -79,11 +92,7 @@ WidgetItem {
+ 
+             enabled: isIntervactive
+             onWheel: (wheel) => {
+-                if (taskManagerView.view.isHorizontal) {
+-                    taskManagerView.view.flick(wheel.angleDelta.y * 5, 0)
+-                } else {
+-                    taskManagerView.view.flick(0, wheel.angleDelta.y * 5)
+-                }
++                filckView(wheel.angleDelta.y);
+             }
+ 
+             UkuiTaskManager.TaskManagerView {
+@@ -129,7 +138,7 @@ WidgetItem {
+                     Layout.fillHeight: true
+                     Layout.fillWidth: true
+                     onClicked: {
+-                        taskManagerView.view.positionViewAtBeginning();
++                        filckView(isHorizontal ? taskManagerView.view.width: taskManagerView.view.height);
+                     }
+                     Icon {
+                         width: 16; height: width
+@@ -158,8 +167,7 @@ WidgetItem {
+                     Layout.fillHeight: true
+                     Layout.fillWidth: true
+                     onClicked: {
+-                        // taskManagerView.view.positionViewAtEnd()存在显示不全的问题
+-                        taskManagerView.view.positionViewAtIndex(taskManagerView.view.count - 1, ListView.End);
++                        filckView(isHorizontal ? taskManagerView.view.width * -1: taskManagerView.view.height * -1);
+                     }
+                     Icon {
+                         width: 16; height: width
+diff --git a/widgets/ukui-task-manager/qml/TaskManager.qml b/widgets/ukui-task-manager/qml/TaskManager.qml
+index 6871d90..7d32c3a 100644
+--- a/widgets/ukui-task-manager/qml/TaskManager.qml
++++ b/widgets/ukui-task-manager/qml/TaskManager.qml
+@@ -423,16 +423,17 @@ DropArea {
+         clip: true
+         interactive: false
+ 
++        // flickDeceleration： filck减速速率，默认为1500。
++        // 调整减速速率，达到在翻页时，以较快速度进行滑动。
++        flickDeceleration: 10000
++        boundsBehavior: Flickable.StopAtBounds
++        boundsMovement: Flickable.StopAtBounds
++
+         spacing: 4
+         orientation: (Widget.orientation === Items.Types.Horizontal) ? ListView.Horizontal : ListView.Vertical
+         model: taskItemDelegateModel
++        cacheBuffer: taskItemView.isHorizontal ? Math.max(0, contentWidth) : Math.max(0, contentHeight)
+ 
+-        Binding {
+-            target: taskItemView
+-            property: "cacheBuffer"
+-            value: taskItemView.isHorizontal ? Math.max(0, view.contentItem.childrenRect.width) : Math.max(0, view.contentItem.childrenRect.height)
+-            delayed: true
+-        }
+         onTaskItemSizeChanged: {
+             pushAllIndex();
+         }
+diff --git a/widgets/ukui-task-manager/qml/ThumbnailWindow.qml b/widgets/ukui-task-manager/qml/ThumbnailWindow.qml
+index 4e9e49b..9cc9f51 100644
+--- a/widgets/ukui-task-manager/qml/ThumbnailWindow.qml
++++ b/widgets/ukui-task-manager/qml/ThumbnailWindow.qml
+@@ -275,7 +275,7 @@ MouseArea {
+                 property int maximumHeight: 312
+                 property int minimumHeight: 120
+                 property int maximumWidth: 502
+-                property int minimumWidth : 120
++                property int minimumWidth : ((mprisModel.count > 0) && !mprisModel.isCurrentMediaAudio) ? 176 : 120
+ 
+                 // mprisModel.count > 0为mpris音视频预览图
+                 sourceComponent: {
+@@ -445,6 +445,8 @@ MouseArea {
+                         winId: windowVisible ? modelData : ""
+                         playerData: windowThumbnailMprisModel
+                         viewModel: view.model
++                        // 视频预览图需要保证按钮显示完全
++                        clip: false
+                         onWinIdChanged: {
+                             if (winId === "") {
+                                 return;
+diff --git a/widgets/ukui-task-manager/translations/libukui-task-manager_bo_CN.ts b/widgets/ukui-task-manager/translations/libukui-task-manager_bo_CN.ts
+new file mode 100644
+index 0000000..a3a4800
+--- /dev/null
++++ b/widgets/ukui-task-manager/translations/libukui-task-manager_bo_CN.ts
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="bo_CN">
++<context>
++    <name>TaskManager::TaskManagerItem</name>
++    <message>
++        <source>Remove launcher from panel</source>
++        <translation>ངོས་ལེབ་ཀྱི་ནང་ནས་སྒུལ་བྱེད་འཕྲུལ་ཆས་བསུབ་པ།</translation>
++    </message>
++    <message>
++        <source>Add launcher to panel</source>
++        <translation>སྒུལ་བྱེད་འཕྲུལ་ཆས་ངོས་ལ་སྦྱོར་བ།</translation>
++    </message>
++    <message>
++        <source>Exit</source>
++        <translation>ཕྱིར་འཐེན་བྱ་དགོས།</translation>
++    </message>
++</context>
++<context>
++    <name>TaskManager::UkuiTaskManager</name>
++    <message>
++        <source>Close</source>
++        <translation>སྒོ་རྒྱག་པ།</translation>
++    </message>
++    <message>
++        <source>Restore</source>
++        <translation>སླར་གསོ་བྱ་དགོས།</translation>
++    </message>
++    <message>
++        <source>Maximize</source>
++        <translation>ཆེས་ཆེ་བ་བཅས་སུ་འགྱུར་བར་</translation>
++    </message>
++    <message>
++        <source>Minimize</source>
++        <translation>ཆེས་ཆུང་བ་ཡིན།</translation>
++    </message>
++    <message>
++        <source>Keep above</source>
++        <translation>Keepaove(ལས་མཐོ་བ་རྒྱུན་འཁྱོངས་བྱེད་པ། )</translation>
++    </message>
++    <message>
++        <source>Unset keep above</source>
++        <translation>སྒྲིག་གཞི་མེད་པར་བཟོ་བ་བཅས་བྱེད་དགོས།</translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-task-manager/translations/libukui-task-manager_de.ts b/widgets/ukui-task-manager/translations/libukui-task-manager_de.ts
+new file mode 100644
+index 0000000..a60fb39
+--- /dev/null
++++ b/widgets/ukui-task-manager/translations/libukui-task-manager_de.ts
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="de">
++<context>
++    <name>TaskManager::TaskManagerItem</name>
++    <message>
++        <source>Remove launcher from panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Add launcher to panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Exit</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>TaskManager::UkuiTaskManager</name>
++    <message>
++        <source>Close</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Restore</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Maximize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Minimize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Unset keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-task-manager/translations/libukui-task-manager_es.ts b/widgets/ukui-task-manager/translations/libukui-task-manager_es.ts
+new file mode 100644
+index 0000000..bc98274
+--- /dev/null
++++ b/widgets/ukui-task-manager/translations/libukui-task-manager_es.ts
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="es">
++<context>
++    <name>TaskManager::TaskManagerItem</name>
++    <message>
++        <source>Remove launcher from panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Add launcher to panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Exit</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>TaskManager::UkuiTaskManager</name>
++    <message>
++        <source>Close</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Restore</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Maximize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Minimize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Unset keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-task-manager/translations/libukui-task-manager_fr.ts b/widgets/ukui-task-manager/translations/libukui-task-manager_fr.ts
+new file mode 100644
+index 0000000..e2efd94
+--- /dev/null
++++ b/widgets/ukui-task-manager/translations/libukui-task-manager_fr.ts
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="fr">
++<context>
++    <name>TaskManager::TaskManagerItem</name>
++    <message>
++        <source>Remove launcher from panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Add launcher to panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Exit</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>TaskManager::UkuiTaskManager</name>
++    <message>
++        <source>Close</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Restore</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Maximize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Minimize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Unset keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-task-manager/translations/libukui-task-manager_kk.ts b/widgets/ukui-task-manager/translations/libukui-task-manager_kk.ts
+new file mode 100644
+index 0000000..9eb5c80
+--- /dev/null
++++ b/widgets/ukui-task-manager/translations/libukui-task-manager_kk.ts
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="kk">
++<context>
++    <name>TaskManager::TaskManagerItem</name>
++    <message>
++        <source>Remove launcher from panel</source>
++        <translation>قوزعالتۋ اسبابىن تاقتايدا شىعارىپ وتۋ</translation>
++    </message>
++    <message>
++        <source>Add launcher to panel</source>
++        <translation>تاقتاعا قوزعالتۋ اسبابى قوسۋ</translation>
++    </message>
++    <message>
++        <source>Exit</source>
++        <translation>شىعۋ اۋٸزٸ</translation>
++    </message>
++</context>
++<context>
++    <name>TaskManager::UkuiTaskManager</name>
++    <message>
++        <source>Close</source>
++        <translation>تىعنداۋ</translation>
++    </message>
++    <message>
++        <source>Restore</source>
++        <translation>قالپىنا كەلتىرىلگەن</translation>
++    </message>
++    <message>
++        <source>Maximize</source>
++        <translation>ەڭ ۇلكەن شەككە</translation>
++    </message>
++    <message>
++        <source>Minimize</source>
++        <translation>كىشرەيتۋ</translation>
++    </message>
++    <message>
++        <source>Keep above</source>
++        <translation>جوعارىدا ساقتاۋ</translation>
++    </message>
++    <message>
++        <source>Unset keep above</source>
++        <translation>Unset نى جوعارىدا ساقتاۋ</translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-task-manager/translations/libukui-task-manager_ky.ts b/widgets/ukui-task-manager/translations/libukui-task-manager_ky.ts
+new file mode 100644
+index 0000000..be7ce88
+--- /dev/null
++++ b/widgets/ukui-task-manager/translations/libukui-task-manager_ky.ts
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="ky">
++<context>
++    <name>TaskManager::TaskManagerItem</name>
++    <message>
++        <source>Remove launcher from panel</source>
++        <translation>قوزعوتقۇچتۇ  تاختىدىن چىعارۇۇ</translation>
++    </message>
++    <message>
++        <source>Add launcher to panel</source>
++        <translation>تاختىغا قوزعوتقۇچ  قوشۇۇ</translation>
++    </message>
++    <message>
++        <source>Exit</source>
++        <translation>سىندىرۇۇ  ووزۇ</translation>
++    </message>
++</context>
++<context>
++    <name>TaskManager::UkuiTaskManager</name>
++    <message>
++        <source>Close</source>
++        <translation>جابۇۇ</translation>
++    </message>
++    <message>
++        <source>Restore</source>
++        <translation>العاچىنا كەلتىرۉۉ</translation>
++    </message>
++    <message>
++        <source>Maximize</source>
++        <translation>ەڭ چوڭ چەككە</translation>
++    </message>
++    <message>
++        <source>Minimize</source>
++        <translation>كىچىرەيتۉۉ</translation>
++    </message>
++    <message>
++        <source>Keep above</source>
++        <translation>جوعۇرۇدا ساقتوو</translation>
++    </message>
++    <message>
++        <source>Unset keep above</source>
++        <translation>Unset نى جوعۇرۇدا ساقتوو</translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-task-manager/translations/libukui-task-manager_mn.ts b/widgets/ukui-task-manager/translations/libukui-task-manager_mn.ts
+new file mode 100644
+index 0000000..7b31acb
+--- /dev/null
++++ b/widgets/ukui-task-manager/translations/libukui-task-manager_mn.ts
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="mn">
++<context>
++    <name>TaskManager::TaskManagerItem</name>
++    <message>
++        <source>Remove launcher from panel</source>
++        <translation>ᠬᠠᠪᠲᠠᠰᠤᠨ ᠳᠣᠲᠣᠷ᠎ᠠ ᠠᠴᠠ ᠬᠥᠳᠡᠯᠭᠡᠭᠦᠷ ᠢ ᠬᠠᠰᠤᠨ᠎ᠠ</translation>
++    </message>
++    <message>
++        <source>Add launcher to panel</source>
++        <translation>ᠡᠬᠢᠯᠡᠭᠦᠯᠦᠭᠦᠷ ᠢ ᠬᠠᠪᠲᠠᠰᠤᠨ ᠳᠤ ᠨᠡᠮᠡ</translation>
++    </message>
++    <message>
++        <source>Exit</source>
++        <translation>ᠤᠬᠤᠷᠢᠵᠤ ᠭᠠᠷᠤᠨ᠎ᠠ</translation>
++    </message>
++</context>
++<context>
++    <name>TaskManager::UkuiTaskManager</name>
++    <message>
++        <source>Close</source>
++        <translation>ᠬᠠᠭᠠᠬᠤ</translation>
++    </message>
++    <message>
++        <source>Restore</source>
++        <translation>ᠡᠬᠡᠬᠦᠯᠬᠦ</translation>
++    </message>
++    <message>
++        <source>Maximize</source>
++        <translation>ᠬᠠᠮᠤᠭ ᠤ᠋ᠨ ᠶᠡᠬᠡᠴᠢᠯᠡᠯ</translation>
++    </message>
++    <message>
++        <source>Minimize</source>
++        <translation>ᠬᠠᠮᠤᠭ᠎ᠤᠨ ᠪᠠᠭᠠᠴᠢᠯᠠᠯ</translation>
++    </message>
++    <message>
++        <source>Keep above</source>
++        <translation>ᠳᠡᠭᠡᠷ᠎ᠡ ᠪᠠᠶᠢᠬᠤ ᠶᠢ ᠪᠠᠲᠤᠯᠠᠨ᠎ᠠ</translation>
++    </message>
++    <message>
++        <source>Unset keep above</source>
++        <translation>ᠳᠡᠭᠡᠷ᠎ᠡ ᠲᠠᠯ᠎ᠠ ᠶᠢᠨ ᠪᠠᠢ᠌ᠷᠢᠯᠠᠭᠤᠯᠤᠯᠲᠠ ᠶᠢ ᠬᠦᠴᠦᠨ ᠦᠭᠡᠢ ᠪᠣᠯᠭᠠᠬᠤ ᠬᠡᠷᠡᠭ᠍ᠲᠡᠢ</translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-task-manager/translations/libukui-task-manager_ug.ts b/widgets/ukui-task-manager/translations/libukui-task-manager_ug.ts
+new file mode 100644
+index 0000000..7d5a59e
+--- /dev/null
++++ b/widgets/ukui-task-manager/translations/libukui-task-manager_ug.ts
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="ug">
++<context>
++    <name>TaskManager::TaskManagerItem</name>
++    <message>
++        <source>Remove launcher from panel</source>
++        <translation>قوزغاتقۇچنى تاختىدىن چىقىرىۋېتىش</translation>
++    </message>
++    <message>
++        <source>Add launcher to panel</source>
++        <translation>تاختىغا قوزغاتقۇچ قوشۇش</translation>
++    </message>
++    <message>
++        <source>Exit</source>
++        <translation>چىقىش ئېغىزى</translation>
++    </message>
++</context>
++<context>
++    <name>TaskManager::UkuiTaskManager</name>
++    <message>
++        <source>Close</source>
++        <translation>ئېتىش</translation>
++    </message>
++    <message>
++        <source>Restore</source>
++        <translation>ئەسلىگە كەلتۈرۈش</translation>
++    </message>
++    <message>
++        <source>Maximize</source>
++        <translation>ئەڭ چوڭ چەككە</translation>
++    </message>
++    <message>
++        <source>Minimize</source>
++        <translation>كىچىكلىتىش</translation>
++    </message>
++    <message>
++        <source>Keep above</source>
++        <translation>يۇقىرىدا ساقلاش</translation>
++    </message>
++    <message>
++        <source>Unset keep above</source>
++        <translation>Unset نى يۇقىرىدا ساقلاش</translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-task-manager/translations/libukui-task-manager_zh_CN.ts b/widgets/ukui-task-manager/translations/libukui-task-manager_zh_CN.ts
+new file mode 100644
+index 0000000..23c2e42
+--- /dev/null
++++ b/widgets/ukui-task-manager/translations/libukui-task-manager_zh_CN.ts
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="zh_CN">
++<context>
++    <name>TaskManager::TaskManagerItem</name>
++    <message>
++        <source>Add launcher to panel</source>
++        <translation>固定到任务栏</translation>
++    </message>
++    <message>
++        <source>Remove launcher from panel</source>
++        <translation>从任务栏取消固定</translation>
++    </message>
++    <message>
++        <source>Exit</source>
++        <translation>退出</translation>
++    </message>
++</context>
++<context>
++    <name>TaskManager::UkuiTaskManager</name>
++    <message>
++        <source>Close</source>
++        <translation>关闭</translation>
++    </message>
++    <message>
++        <source>Restore</source>
++        <translation>还原</translation>
++    </message>
++    <message>
++        <source>Maximize</source>
++        <translation>最大化</translation>
++    </message>
++    <message>
++        <source>Minimize</source>
++        <translation>最小化</translation>
++    </message>
++    <message>
++        <source>Keep above</source>
++        <translation>置顶</translation>
++    </message>
++    <message>
++        <source>Unset keep above</source>
++        <translation>取消置顶</translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-task-manager/translations/libukui-task-manager_zh_HK.ts b/widgets/ukui-task-manager/translations/libukui-task-manager_zh_HK.ts
+new file mode 100644
+index 0000000..d9bcbea
+--- /dev/null
++++ b/widgets/ukui-task-manager/translations/libukui-task-manager_zh_HK.ts
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="zh_HK">
++<context>
++    <name>TaskManager::TaskManagerItem</name>
++    <message>
++        <source>Remove launcher from panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Add launcher to panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Exit</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>TaskManager::UkuiTaskManager</name>
++    <message>
++        <source>Close</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Restore</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Maximize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Minimize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Unset keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
