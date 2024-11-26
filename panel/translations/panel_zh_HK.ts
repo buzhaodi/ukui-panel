@@ -80,11 +80,11 @@
     </message>
     <message>
         <source>Show Desktop</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">顯示桌面</translation>
     </message>
     <message>
         <source>System Monitor</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">系統監視器</translation>
     </message>
     <message>
         <source>Data Island Form</source>
@@ -104,11 +104,11 @@
     </message>
     <message>
         <source>Auto Hide</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">自動隱藏</translation>
     </message>
     <message>
         <source>Lock Panel</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">鎖定任務欄</translation>
     </message>
     <message>
         <source>Switch to Classical Panel</source>
@@ -116,23 +116,23 @@
     </message>
     <message>
         <source>Panel Size</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">頁面大小</translation>
     </message>
     <message>
         <source>Large</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">大</translation>
     </message>
     <message>
         <source>Medium</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">中</translation>
     </message>
     <message>
         <source>Small</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">小</translation>
     </message>
     <message>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">自訂</translation>
     </message>
 </context>
 <context>
@@ -143,11 +143,11 @@
     </message>
     <message>
         <source>Show Desktop</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">顯示桌面</translation>
     </message>
     <message>
         <source>System Monitor</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">系統監視器</translation>
     </message>
     <message>
         <source>Data Island Form</source>

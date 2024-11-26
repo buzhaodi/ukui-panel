@@ -39,10 +39,6 @@
 <context>
     <name>main</name>
     <message>
-        <source>Start Menu</source>
-        <translation>باشلان تىزىملىكى</translation>
-    </message>
-    <message>
         <source>Power Manager</source>
         <translation>توك باشقۇرغۇچ</translation>
     </message>

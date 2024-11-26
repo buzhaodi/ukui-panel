@@ -80,11 +80,11 @@
     </message>
     <message>
         <source>Show Desktop</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ئۈستەل يۈزىنى كۆرسىتىش</translation>
     </message>
     <message>
         <source>System Monitor</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">سىستېما كۆزەتكۈچ</translation>
     </message>
     <message>
         <source>Data Island Form</source>
@@ -104,11 +104,11 @@
     </message>
     <message>
         <source>Auto Hide</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ئاپتوماتىك يوشۇرۇش</translation>
     </message>
     <message>
         <source>Lock Panel</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ۋەزىپە ئىستونىنى قۇلۇپلاش</translation>
     </message>
     <message>
         <source>Switch to Classical Panel</source>
@@ -116,23 +116,23 @@
     </message>
     <message>
         <source>Panel Size</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ۋەزىپە ئىستونىنىڭ چوڭ-كىچىكلىكى</translation>
     </message>
     <message>
         <source>Large</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">چوڭ</translation>
     </message>
     <message>
         <source>Medium</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ئوتتۇرا</translation>
     </message>
     <message>
         <source>Small</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">كىچىك</translation>
     </message>
     <message>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ئۆرپ-ئادەت</translation>
     </message>
 </context>
 <context>
@@ -143,11 +143,11 @@
     </message>
     <message>
         <source>Show Desktop</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ئۈستەل يۈزىنى كۆرسىتىش</translation>
     </message>
     <message>
         <source>System Monitor</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">سىستېما كۆزەتكۈچ</translation>
     </message>
     <message>
         <source>Data Island Form</source>

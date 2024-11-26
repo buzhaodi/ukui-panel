@@ -80,7 +80,7 @@
     </message>
     <message>
         <source>Show Desktop</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Desktop anzeigen</translation>
     </message>
     <message>
         <source>System Monitor</source>
@@ -108,7 +108,7 @@
     </message>
     <message>
         <source>Lock Panel</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Bedienfeld sperren</translation>
     </message>
     <message>
         <source>Switch to Classical Panel</source>
@@ -116,23 +116,23 @@
     </message>
     <message>
         <source>Panel Size</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Panel-Größe</translation>
     </message>
     <message>
         <source>Large</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Groß</translation>
     </message>
     <message>
         <source>Medium</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Mittel</translation>
     </message>
     <message>
         <source>Small</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Klein</translation>
     </message>
     <message>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gewohnheit</translation>
     </message>
 </context>
 <context>
@@ -143,7 +143,7 @@
     </message>
     <message>
         <source>Show Desktop</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Desktop anzeigen</translation>
     </message>
     <message>
         <source>System Monitor</source>

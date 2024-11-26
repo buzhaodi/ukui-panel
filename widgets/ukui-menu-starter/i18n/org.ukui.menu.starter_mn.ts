@@ -39,10 +39,6 @@
 <context>
     <name>main</name>
     <message>
-        <source>Start Menu</source>
-        <translation>ᠵᠠᠭᠤᠰᠢ ᠶᠢᠨ ᠨᠡᠷᠡᠰ ᠦᠨ ᠬᠠᠭᠤᠳᠠᠰᠤ ᠡᠬᠢᠯᠡᠨ᠎ᠡ</translation>
-    </message>
-    <message>
         <source>Power Manager</source>
         <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠭᠦᠰᠭᠡᠭᠴᠢ ᠶᠢᠨ ᠬᠠᠮᠢᠶᠠᠷᠤᠯᠲᠠ ᠶᠢᠨ ᠪᠠᠭᠠᠵᠢ</translation>
     </message>

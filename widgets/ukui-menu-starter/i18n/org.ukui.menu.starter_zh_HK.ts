@@ -39,10 +39,6 @@
 <context>
     <name>main</name>
     <message>
-        <source>Start Menu</source>
-        <translation>開始菜單</translation>
-    </message>
-    <message>
         <source>Power Manager</source>
         <translation>電源管理</translation>
     </message>

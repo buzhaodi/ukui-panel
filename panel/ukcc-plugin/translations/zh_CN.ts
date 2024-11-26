@@ -6,10 +6,12 @@
     <message>
         <source>Panel</source>
         <translation>任务栏</translation>
+        <extra-contents_path>/Panel/Panel</extra-contents_path>
     </message>
     <message>
         <source>Merge icons on the taskbar</source>
         <translation>合并任务栏上的图标</translation>
+        <extra-contents_path>/Panel/Merge icons on the taskbar</extra-contents_path>
     </message>
     <message>
         <source>Always</source>
@@ -22,6 +24,7 @@
     <message>
         <source>Panel location</source>
         <translation>任务栏在屏幕上的位置</translation>
+        <extra-contents_path>/Panel/Panel location</extra-contents_path>
     </message>
     <message>
         <source>Bottom</source>
@@ -42,6 +45,7 @@
     <message>
         <source>Panel size</source>
         <translation>任务栏大小</translation>
+        <extra-contents_path>/Panel/Panel size</extra-contents_path>
     </message>
     <message>
         <source>Small</source>
@@ -62,14 +66,17 @@
     <message>
         <source>Panel auto hide</source>
         <translation>自动隐藏任务栏</translation>
+        <extra-contents_path>/Panel/Panel auto hide</extra-contents_path>
     </message>
     <message>
         <source>Panel lock</source>
         <translation>锁定任务栏</translation>
+        <extra-contents_path>/Panel/Panel lock</extra-contents_path>
     </message>
     <message>
         <source>Widgets always showed on panel</source>
         <translation>始终显示在任务栏上的图标</translation>
+        <extra-contents_path>/Panel/Widgets always showed on panel</extra-contents_path>
     </message>
     <message>
         <source>Task view</source>
@@ -94,6 +101,7 @@
     <message>
         <source>Icons showed on system tray</source>
         <translation>显示在托盘的系统图标</translation>
+        <extra-contents_path>/Panel/Icons showed on system tray</extra-contents_path>
     </message>
     <message>
         <source>Search</source>
@@ -135,6 +143,18 @@
     <message>
         <source>Show system tray area on all panels </source>
         <translation>在所有任务栏上显示托盘操作区域</translation>
+    </message>
+    <message>
+        <source>Virtual Keyboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>VPN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fcitx</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

@@ -6,10 +6,12 @@
     <message>
         <source>Panel</source>
         <translation>مىلدەت ىستونۇ</translation>
+        <extra-contents_path>/Panel/Panel</extra-contents_path>
     </message>
     <message>
         <source>Merge icons on the taskbar</source>
         <translation>مىلدەت ىستونۇنداعى شارتتۇۇ بەلگىلەردى  بىرلەشتىرىپ</translation>
+        <extra-contents_path>/Panel/Merge icons on the taskbar</extra-contents_path>
     </message>
     <message>
         <source>Always</source>
@@ -22,6 +24,7 @@
     <message>
         <source>Panel location</source>
         <translation>ەكراننان</translation>
+        <extra-contents_path>/Panel/Panel location</extra-contents_path>
     </message>
     <message>
         <source>Bottom</source>
@@ -42,6 +45,7 @@
     <message>
         <source>Panel size</source>
         <translation>مىندەت ۇلكەن-كىشى</translation>
+        <extra-contents_path>/Panel/Panel size</extra-contents_path>
     </message>
     <message>
         <source>Small</source>
@@ -62,14 +66,17 @@
     <message>
         <source>Panel auto hide</source>
         <translation>وزدىگىنەن جاسىرىنۋ مىندەت</translation>
+        <extra-contents_path>/Panel/Panel auto hide</extra-contents_path>
     </message>
     <message>
         <source>Panel lock</source>
         <translation>بەكىتۋ مىندەت</translation>
+        <extra-contents_path>/Panel/Panel lock</extra-contents_path>
     </message>
     <message>
         <source>Widgets always showed on panel</source>
         <translation>ۇنەمى مىندەت بەلگى</translation>
+        <extra-contents_path>/Panel/Widgets always showed on panel</extra-contents_path>
     </message>
     <message>
         <source>Task view</source>
@@ -94,6 +101,60 @@
     <message>
         <source>Icons showed on system tray</source>
         <translation>كورسەتۋ تاباق جۇيەلىك تاڭبا</translation>
+        <extra-contents_path>/Panel/Icons showed on system tray</extra-contents_path>
+    </message>
+    <message>
+        <source>Panel Appearance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>classic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>threeIsland</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show panel on all screens</source>
+        <translation type="unfinished"></translation>
+        <extra-contents_path>/Panel/Show panel on all screens</extra-contents_path>
+    </message>
+    <message>
+        <source>Show system tray area on all panels </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>When existing multiple panels, show window icons on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All panels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Primary screen panel and panel where window is open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Panel where window is open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Virtual Keyboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>VPN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fcitx</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
