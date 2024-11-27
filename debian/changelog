@@ -1,3 +1,20 @@
+ukui-panel (5.0.0.0-ok0.1) huanghe; urgency=medium
+
+  * Issue:无
+  * 其他：
+    - perf(panel-next):优化三岛任务栏自动隐藏逻辑
+    - 显示桌面相关接口换成ukui-quick::platform中的接口
+    - fix(taskManager):删除taskManager无用文件
+    - feat(data-collector)将panel大小和位置改变的数据埋点添加到线程中执行
+    - feat(ukui-panel): 丰富gsetting记录任务栏信息的内容
+    - fix(widgets): 修复切换系统主题图标，任务栏全局搜索图标未变化问题
+    - fix(taskManager):优化翻页按钮功能
+    - fix(taskManager): 修复打开过多应用，有概率出现任务栏卡死的问题
+    - fix(taskManager):修复视频窗口小宽度情况下，预览图内部按钮显示不完全问题
+    - 更新翻译
+
+ -- iaom <zhangpengfei@kylinos.cn>  Wed, 27 Nov 2024 10:23:46 +0800
+
 ukui-panel (4.10.5.1-ok0.2) huanghe; urgency=medium
 
   * 修复编译问题，重新传包
