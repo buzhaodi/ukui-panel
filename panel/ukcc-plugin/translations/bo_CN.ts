@@ -95,6 +95,35 @@
         <source>Icons showed on system tray</source>
         <translation>སྡེར་མའི་མ་ལག་གི་དཔེ་རིས་མཚོན་པ།</translation>
     </message>
+    <message>
+        <source>Search</source>
+        <translation>འཚོལ་ཞིབ་བྱེད་པ།</translation>
+    </message>
+    <message>
+        <source>When existing multiple panels, show window icons on</source>
+        <translation>ལས་འགན་གྱི་ལན་ཀན་མང་པོའི་དུས་སུ་ལས་འགན་གྱི་རི་མོའི་སྟེང་དུ་མངོན་པ་རེད།</translation>
+    </message>
+    <message>
+        <source>All panels</source>
+        <translation>ལས་འགན་གྱི་ལན་ཀན་ཡོད་ཚད</translation>
+    </message>
+    <message>
+        <source>Primary screen panel and panel where window is open</source>
+        <translation>བརྙན་ཤེལ་གཙོ་བོའི་ངོས་དང་སྒེའུ་ཁུང་གི་ལས་འགན་གྱི་སྒྲོམ་བུ་ཕྱེ་ཡོད།</translation>
+    </message>
+    <message>
+        <source>Panel where window is open</source>
+        <translation>སྒེའུ་ཁུང་ཕྱེས་པའི་ལས་འགན་གྱི་ལན་ཀན་ཁོ་ན་མངོན་པ་རེད།</translation>
+    </message>
+    <message>
+        <source>Show panel on all screens</source>
+        <translation>བརྡ་སྟོན་ཡོ་བྱད་ཚང་མའི་སྟེང་ལས་འགན་གྱི་ལན་ཀན་ཡོད།</translation>
+        <extra-contents_path>/Panel/Show panel on all screens</extra-contents_path>
+    </message>
+    <message>
+        <source>Show system tray area on all panels </source>
+        <translation>ལས་འགན་ཡོད་ཚད་ཀྱི་སྟེང་དུ་སྡེར་མ་བཀོལ་སྤྱོད་བྱེད་པའིས་ཁོངས་མངོན་པར་བྱ་དགོས། </translation>
+    </message>
 </context>
 <context>
     <name>SwitchButton</name>
