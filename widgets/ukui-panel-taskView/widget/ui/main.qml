@@ -35,6 +35,18 @@ WidgetItem {
     Layout.fillHeight: isHorizontal
     Layout.preferredWidth: isHorizontal ? height : width
     Layout.preferredHeight: isHorizontal ? height : width
+    //使其右键不显示父窗口的菜单
+    MouseArea {
+        id: iconmouseArea
+        anchors.fill: root
+        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: {
+            if (mouse.button === Qt.RightButton) {
+                return;
+            }
+        }
+    }
 
     StyleBackground {
         id: backGround
