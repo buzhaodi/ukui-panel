@@ -26,6 +26,8 @@ private:
 
     QMap<QString, QVariant> getPanelLengthMap();
 
+    bool isKeysContain(const char * key);
+
     QGSettings *m_qgSettings = nullptr;
 };
 
