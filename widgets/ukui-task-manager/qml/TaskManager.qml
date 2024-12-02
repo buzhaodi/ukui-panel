@@ -106,10 +106,15 @@ DropArea {
             //非合并状态下激活预览图时 对应的winId
             property var singleWinId: []
             property bool iconNeedsUpdate: true
+            property bool isItemActived: model.DemandsAttentionWinIdList ? (model.DemandsAttentionWinIdList.length !== 0) : false
 
             width: taskItemView.isHorizontal ? taskItemLoader.width : taskItemView.taskItemSize
             height: taskItemView.isHorizontal ? taskItemView.taskItemSize : taskItemLoader.height
             visible: DelegateModel.inItems || !isDragStatus
+
+            onIsItemActivedChanged: {
+                taskItemView.updateActivedItem(isItemActived);
+            }
 
             onIconChanged: {
                 iconNeedsUpdate = true;
@@ -174,13 +179,6 @@ DropArea {
                 Drag.active = true;
                 // 不同的Action鼠标光标不同
                 Drag.startDrag(Qt.MoveAction);
-            }
-
-            Binding {
-                target: taskItemListRoot
-                property: "taskManagerActived"
-                when: model.DemandsAttentionWinIdList ? (model.DemandsAttentionWinIdList.length !== 0) : false
-                value: true
             }
 
             MouseArea {
@@ -404,6 +402,11 @@ DropArea {
                 //初始化、拖拽后更新model、切换任务栏方向，都会触发
                 addIndexToGeometryList();
             }
+            Component.onDestruction: {
+                if (isItemActived) {
+                    taskItemView.updateActivedItem(false);
+                }
+            }
             onCurrentWinIdListChanged: {
                 addIndexToGeometryList();
             }
@@ -420,6 +423,7 @@ DropArea {
         }
         property bool isHorizontal: orientation === ListView.Horizontal
         property real taskItemSize: isHorizontal ? taskItemListRoot.parent.height : taskItemListRoot.parent.width
+        property int activedItem: 0
         clip: true
         interactive: false
 
@@ -450,6 +454,10 @@ DropArea {
         }
         onContentYChanged: {
             pushAllIndex();
+        }
+        function updateActivedItem(isActived) {
+            taskItemView.activedItem = isActived ? taskItemView.activedItem + 1 : Math.max(taskItemView.activedItem - 1, 0);
+            taskManagerActived = taskItemView.activedItem > 0;
         }
         function updateIconState() {
             for (let i = 0; i < taskItemDelegateModel.count; ++i) {
