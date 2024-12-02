@@ -210,6 +210,9 @@ void TaskManagerItem::removeWinID(const QString &winID)
     if(d->m_widToScreen.remove(winID)) {
         Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WinIdsOnScreens, UkuiTaskManager::CurrentWinIdList});
     }
+    if(d->m_demandsAttentionWinIDs.removeAll(winID)) {
+        Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::DemandsAttentionWinIdList});
+    }
 }
 
 void TaskManagerItem::setHasActiveWindow(bool has)
