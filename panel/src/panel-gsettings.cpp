@@ -10,6 +10,7 @@ namespace UkuiPanel {
 static std::once_flag onceFlag;
 static PanelGSettings* g_instance = nullptr;
 static GSettings * m_settings = nullptr;
+static GSettingsSchema * m_schema = nullptr;
 static const char *m_panelLengthKey = "panellength";
 UkuiPanel::PanelGSettings *UkuiPanel::PanelGSettings::instance()
 {
@@ -21,7 +22,8 @@ UkuiPanel::PanelGSettings *UkuiPanel::PanelGSettings::instance()
 
 int PanelGSettings::getPanelLength(QString screenName)
 {
-    if (!m_settings) return -1;
+    if (!m_settings || !m_schema) return -1;
+    if (!isKeysContain(m_panelLengthKey)) return -1;
 
     QMap<QString, QVariant> map = getPanelLengthMap();
     if (!map.contains(screenName)) {
@@ -32,7 +34,8 @@ int PanelGSettings::getPanelLength(QString screenName)
 
 void PanelGSettings::setPanelLength(QString screenName, int length)
 {
-    if (!m_settings) return;
+    if (!m_settings || !m_schema) return;
+    if (!isKeysContain(m_panelLengthKey)) return;
 
     QMap<QString, QVariant> map = getPanelLengthMap();
     map.insert(screenName, length);
@@ -60,7 +63,7 @@ void PanelGSettings::setPanelLength(QString screenName, int length)
 
 void PanelGSettings::setPanelType(int type)
 {
-    if (!m_qgSettings) return;
+    if (!m_qgSettings || !m_qgSettings->keys().contains(QStringLiteral("paneltype"))) return;
 
     m_qgSettings->set(QStringLiteral("paneltype"), type);
 }
@@ -68,14 +71,19 @@ void PanelGSettings::setPanelType(int type)
 void PanelGSettings::setIslandPosition(QString islandId, int islandPosition)
 {
     if (!m_qgSettings) return;
-
-    if (islandId == "org.ukui.dataIsland") m_qgSettings->set(QStringLiteral("dataislandposition"), islandPosition);
-    if (islandId == "org.ukui.settingsIsland") m_qgSettings->set(QStringLiteral("settingsislandposition"), islandPosition);
+    if ((islandId == "org.ukui.dataIsland")
+            && (m_qgSettings->keys().contains(QStringLiteral("dataislandposition")))) {
+        m_qgSettings->set(QStringLiteral("dataislandposition"), islandPosition);
+    }
+    if ((islandId == "org.ukui.settingsIsland")
+            && (m_qgSettings->keys().contains(QStringLiteral("settingsislandposition")))) {
+        m_qgSettings->set(QStringLiteral("settingsislandposition"), islandPosition);
+    }
 }
 
 void PanelGSettings::setTopBarSize(int size)
 {
-    if (!m_qgSettings) return;
+    if (!m_qgSettings || !m_qgSettings->keys().contains(QStringLiteral("topbarsize"))) return;
 
     m_qgSettings->set(QStringLiteral("topbarsize"), size);
 }
@@ -85,28 +93,32 @@ UkuiPanel::PanelGSettings::~PanelGSettings()
     if (m_settings) {
         g_object_unref(m_settings);
     }
+    if (m_schema) {
+        g_settings_schema_unref(m_schema);
+    }
+
     g_instance = nullptr;
 }
 
 UkuiPanel::PanelGSettings::PanelGSettings(QObject *parent) : QObject(parent)
 {
     GSettingsSchemaSource *source;
-    GSettingsSchema *schema;
 
     source = g_settings_schema_source_get_default();
-    schema = g_settings_schema_source_lookup(source, "org.ukui.panel.settings", true);
+    m_schema = g_settings_schema_source_lookup(source, "org.ukui.panel.settings", true);
     g_settings_schema_source_unref(source);
 
-    if (!schema) {
+    if (!m_schema) {
         m_settings = nullptr, m_qgSettings = nullptr;
         return;
     }
-    g_settings_schema_unref(schema);
 
     m_settings = g_settings_new_with_path("org.ukui.panel.settings", "/org/ukui/panel/settings/");
 
-    GVariant *empty_a_sv = g_variant_new_array(G_VARIANT_TYPE("{sv}"), NULL, 0);
-    g_settings_set_value(m_settings, m_panelLengthKey, empty_a_sv);
+    if (isKeysContain(m_panelLengthKey)) {
+        GVariant *empty_a_sv = g_variant_new_array(G_VARIANT_TYPE("{sv}"), NULL, 0);
+        g_settings_set_value(m_settings, m_panelLengthKey, empty_a_sv);
+    }
 
     m_qgSettings = new QGSettings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
 }
@@ -133,6 +145,20 @@ QMap<QString, QVariant> PanelGSettings::getPanelLengthMap()
     g_variant_unref(gvalue);
 
     return map;
+}
+
+bool PanelGSettings::isKeysContain(const char *key)
+{
+    if (!m_settings || !m_schema) return false;
+
+    gchar **keys = g_settings_schema_list_keys(m_schema);
+    if (g_strv_contains(keys, key)) {
+        g_strfreev(keys);
+        return true;
+    } else {
+        g_strfreev(keys);
+        return false;
+    }
 }
 
 } // UkuiPanel
