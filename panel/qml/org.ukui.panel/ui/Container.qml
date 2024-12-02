@@ -32,12 +32,9 @@ WidgetContainerItem {
     property int orientation: WidgetContainer.orientation
     property bool isHorizontal: orientation === Types.Horizontal
     LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
-    LayoutMirroring.childrenInherit: true;
+    LayoutMirroring.childrenInherit: true
     property int trayAreaMaxLength: containerItem.WidgetContainer.screen === null
-                              ? 0
-                              : isHorizontal
-                                ? containerItem.WidgetContainer.screen.size.width * 0.382
-                                : containerItem.WidgetContainer.screen.size.height * 0.382
+                              ? 0 : isHorizontal ? panelBase.width * 0.382 : panelBase.height * 0.382
     property int calendarLength: 0
     property int showDesktopLength: 0
     property int systemTrayLength: Math.max(0, trayAreaMaxLength - calendarLength - showDesktopLength)
@@ -82,6 +79,7 @@ WidgetContainerItem {
     }
 
     StyleBackground {
+        id: panelBase
         anchors.fill: parent
         anchors {
             leftMargin: containerItem.WidgetContainer.margin.left
@@ -285,6 +283,7 @@ WidgetContainerItem {
                         otherPluginsTotalLength += length;
                     }
                 }
+                // 需要加上appView、configView间距和mainLayout间距
                 otherPluginsTotalLength += layoutSpacing * (appRepeater.count + configRepeater.count)
             }
 
@@ -332,6 +331,10 @@ WidgetContainerItem {
                 Layout.maximumWidth: containerItem.isHorizontal ? trayAreaMaxLength : mainLayout.width
                 Layout.maximumHeight: containerItem.isHorizontal ? mainLayout.height : trayAreaMaxLength
                 Layout.alignment: containerItem.isHorizontal ? Qt.AlignRight : Qt.AlignBottom
+                Layout.rightMargin: isHorizontal ? 0 : 2 * ratio
+                Layout.leftMargin: isHorizontal ? 0 : 2 * ratio
+                Layout.topMargin: isHorizontal ? 2 * ratio : 0
+                Layout.bottomMargin: isHorizontal ? 2 * ratio : 0
 
                 rows: containerItem.isHorizontal ? 1 : configRepeater.count
                 columns: containerItem.isHorizontal ? configRepeater.count : 1
