@@ -543,7 +543,6 @@ void UkuiTaskManager::addQuickLauncher(const QString &desktopFile, int order)
         //新增的图标
         if(i >= d->m_items.size()) {
             auto item = new TaskManagerItem(desktopFile);
-            order = qMin(order, d->m_quickLaunchersOrder.size() - 1);
             item->setHasLauncher(true);
 
             connect(this, &UkuiTaskManager::unReadMessagesNumberUpdate, item, &TaskManagerItem::updateUnreadMessagesNum);
@@ -556,6 +555,7 @@ void UkuiTaskManager::addQuickLauncher(const QString &desktopFile, int order)
             d->m_items.append(item);
             endInsertRows();
         }
+        order = qMin(order, d->m_quickLaunchersOrder.size());
         d->m_quickLaunchersOrder.insert(order, desktopFile);
         d->save();
         //上传埋点数据
