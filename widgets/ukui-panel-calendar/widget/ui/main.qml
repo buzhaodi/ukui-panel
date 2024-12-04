@@ -28,12 +28,14 @@ import org.ukui.quick.platform 1.0
 
 WidgetItem {
     id: root
-    property bool isHorizontal: Widget.orientation == Types.Horizontal
+    property bool isHorizontal: Widget.orientation === Types.Horizontal
+    property real ratio: parent.ratio ? parent.ratio : 1
+    property bool isInTopBar: isHorizontal && (root.height < 36 || root.height === 36)
 
     Layout.fillWidth: !isHorizontal
     Layout.fillHeight: isHorizontal
-    Layout.preferredWidth: isHorizontal ? backGround.width + 8 + iconBackGround.width : width
-    Layout.preferredHeight: isHorizontal ? height : backGround.height + 8 + iconBackGround.height
+    Layout.preferredWidth: isHorizontal ? layout.width : width
+    Layout.preferredHeight: isHorizontal ? height : layout.height
 
     onWidthChanged: {
         if (!isHorizontal) {
@@ -45,6 +47,9 @@ WidgetItem {
         if (isHorizontal) {
             updateText();
         }
+    }
+    onIsInTopBarChanged: {
+        updateText();
     }
 
     Component.onCompleted: {
@@ -62,7 +67,7 @@ WidgetItem {
 
     function updateText() {
         //单行显示
-        if (isTopBar()) {
+        if (isInTopBar) {
             dateText.text = textInOneline();
             return;
         }
@@ -77,7 +82,7 @@ WidgetItem {
                 var parts = text.split(" ");
                 text = parts[0];
                 for (var i = 1; i < parts.length; ++ i) {
-                    text += "\n" + parts[1];
+                    text += "\n" + parts[i];
                 }
             } else {
                 var match = s.match(/[0-9]/);
@@ -104,8 +109,21 @@ WidgetItem {
         if (isHorizontal) {
             return false;
         }
-        dateText.text = string;
-        return dateText.contentWidth >= (root.width - 4);
+
+        let temp = tempText.createObject(root, {text: string});
+        let tempWidth = temp.contentWidth;
+        temp.destroy();
+        return tempWidth >= (root.width - 4);
+    }
+
+    Component {
+        id: tempText
+        Text {
+            width: root.width - 4
+            height: contentHeight
+            fontSizeMode: Text.HorizontalFit
+            opacity: 0
+        }
     }
 
     function textInOneline() {
@@ -113,25 +131,32 @@ WidgetItem {
         return text;
     }
 
-    function isTopBar() {
-        if (isHorizontal && root.height <= 36) {
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    Grid {
+    GridLayout {
         id: layout
-        anchors.centerIn: parent
+        height: {
+            if (isHorizontal) return parent.height;
+        }
+        width: {
+            if (!isHorizontal) return parent.width;
+        }
         rows: isHorizontal? 1 : 2
         columns: isHorizontal ? 2 : 1
-        verticalItemAlignment: Grid.AlignVCenter
-        horizontalItemAlignment: Grid.AlignHCenter
-        spacing: 0
+        columnSpacing: 4 * ratio
+        rowSpacing: 4 * ratio
+
 
         StyleBackground {
             id: backGround
+            Layout.fillWidth: !isHorizontal
+            Layout.fillHeight: isHorizontal
+            Layout.preferredWidth: isHorizontal ? dateText.contentWidth: width
+            Layout.preferredHeight: isHorizontal ? height : dateText.contentHeight
+            Layout.rightMargin: isHorizontal ? 0 : 2 * ratio
+            Layout.leftMargin: isHorizontal ? 0 : 2 * ratio
+            Layout.topMargin: isHorizontal ? 2 * ratio : 0
+            Layout.bottomMargin: isHorizontal ? 2 * ratio : 0
+            clip: true
+
             useStyleTransparency: false
             paletteRole: Theme.BrightText
             alpha: mouseArea.containsPress? 0.1 : mouseArea.containsMouse? 0.05 : 0
@@ -139,17 +164,16 @@ WidgetItem {
             borderAlpha: mouseArea.containsPress? 0.1 : mouseArea.containsMouse? 0.05 : 0
             border.width: 0
             radius: iconBackGround.radius
-            width: isHorizontal ? dateText.contentWidth + 8 : iconBackGround.width
-            height: isHorizontal ? iconBackGround.height : dateText.contentHeight + 4
 
             StyleText {
                 id: dateText
                 anchors.centerIn: parent
                 verticalAlignment: Text.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
-                width: isHorizontal ? contentWidth : root.width - 4
-                height: isHorizontal ? root.height - 4 : contentHeight
+                width: isHorizontal ? contentWidth : parent.width
+                height: isHorizontal ? parent.height : contentHeight
                 fontSizeMode: isHorizontal ? Text.VerticalFit : Text.HorizontalFit
+                minimumPointSize: 1
             }
 
             MouseArea {
@@ -193,7 +217,6 @@ WidgetItem {
 
                 onClicked: {
                     // TODO: open calendar
-                    //console.log("onClicked:", dateText.contentWidth, dateText.contentHeight)
                     if (mouse.button === Qt.RightButton) {
                         calendarMenu.open();
                     } else {
@@ -205,7 +228,13 @@ WidgetItem {
 
         StyleBackground {
             id: iconBackGround
-            property bool isInTopBar: isTopBar()
+            Layout.fillWidth: !isHorizontal
+            Layout.fillHeight: isHorizontal
+            Layout.rightMargin: isHorizontal ? 0 : 2 * ratio
+            Layout.leftMargin: isHorizontal ? 0 : 2 * ratio
+            Layout.topMargin: isHorizontal ? 2 * ratio : 0
+            Layout.bottomMargin: isHorizontal ? 2 * ratio : 0
+
             useStyleTransparency: false
             paletteRole: Theme.BrightText
             alpha: iconMouseArea.containsPress? 0.1 : iconMouseArea.containsMouse? 0.05 : 0
@@ -216,14 +245,13 @@ WidgetItem {
 
             // 任务栏内容区域默认高度是44
             property real iconZoom: isHorizontal ? (root.height / 44) * 8 : (root.width / 44) * 8
-            width: isInTopBar ? root.height : (isHorizontal ? Math.ceil(iconZoom * 4) : Math.ceil(iconZoom * 5))
-            height: isInTopBar ? root.height : (isHorizontal ? Math.ceil(iconZoom * 5) : Math.ceil(iconZoom * 4))
-
+            Layout.preferredWidth: isInTopBar ? root.height : (isHorizontal ? Math.ceil(iconZoom * 4) : Math.ceil(iconZoom * 5))
+            Layout.preferredHeight: isInTopBar ? root.height : (isHorizontal ? Math.ceil(iconZoom * 5) : Math.ceil(iconZoom * 4))
             Icon {
                 id: icon
                 anchors.centerIn: parent
                 property bool isClearRedpoint: calendar.unreadMsgCount <= 0
-                width: parent.isInTopBar ? parent.width - 8 : Math.ceil(parent.iconZoom * 2)
+                width: isInTopBar ? parent.width - 8 : Math.ceil(parent.iconZoom * 2)
                 height: width
                 source: isClearRedpoint ? "ukui-tool-symbolic" : "ukui-tool-box-null-symbolic"
                 mode: Icon.AutoHighlight
