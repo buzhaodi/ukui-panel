@@ -64,12 +64,13 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
     setPanelScreen(screen);
     initConfig();
     loadWidgetsConfig();
-    loadActions();
 
     setShowSystemTrayStatus();
     loadMainViewItem();
     // 加载任务栏设置
     initPanelConfig();
+    // m_autoHideAction需要先同步配置文件，再加载
+    loadActions();
 
     // 用于执行隐藏的定时器
     m_hideTimer = new QTimer(this);
@@ -78,6 +79,7 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
     connect(m_hideTimer, &QTimer::timeout, this, [this] {
         setHidden(true);
     });
+    updateHideState();
 
     connect(mainView()->config(), &UkuiQuick::Config::configChanged, this, [this] (const QString &key) {
         if (key == QStringLiteral("disabledWidgets")) {
@@ -96,6 +98,7 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
             }
         }
     });
+    m_startUp = false;
 }
 
 void Panel::initIsland()
@@ -152,9 +155,8 @@ void Panel::initPanelConfig()
         value = false;
         config->setValue(QStringLiteral("panelAutoHide"), value);
     }
-    // 初始化为不自动隐藏
-    setAutoHide(false);
-    setAutoHide(value.toBool());
+    m_autoHide = value.toBool();
+    resetWorkArea(!m_autoHide);
 
     connect(config, &UkuiQuick::Config::configChanged, this, [this, config] (const QString &key) {
         if (key == QStringLiteral("position")) {
@@ -256,7 +258,7 @@ void Panel::initConfig()
     // position
     int position = viewConfig->getValue(QStringLiteral("position")).isNull()? UkuiQuick::Types::Pos::Bottom : viewConfig->getValue(QStringLiteral("position")).toInt();
     setPosition(static_cast<UkuiQuick::Types::Pos>(position));
-    connect(cont, &UkuiQuick::WidgetContainer::activeChanged, this, &Panel::onContainerActiveChanged);
+    connect(cont, &UkuiQuick::WidgetContainer::activeChanged, this, &Panel::updateHideState);
 }
 
 void Panel::setPosition(UkuiQuick::Types::Pos position)
@@ -777,14 +779,11 @@ void Panel::setAutoHide(bool autoHide)
     }
 
     m_autoHide = autoHide;
-
-    activeHideTimer(false);
-    setHidden(m_autoHide);
     resetWorkArea(!m_autoHide);
-
     if (m_autoHideAction) {
         m_autoHideAction->setChecked(m_autoHide);
     }
+    updateHideState();
 
     mainView()->config()->setValue(QStringLiteral("panelAutoHide"), m_autoHide);
     QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
@@ -796,17 +795,12 @@ bool Panel::event(QEvent *e)
     switch (e->type()) {
         case QEvent::Leave: {
             m_containsMouse = false;
-            if (m_autoHide && !m_isHidden && !mainView()->active()) {
-                activeHideTimer();
-            }
+            updateHideState();
             break;
         }
         case QEvent::Enter: {
             m_containsMouse = true;
-            if (m_autoHide) {
-                activeHideTimer(false);
-                setHidden(false);
-            }
+            updateHideState();
             break;
         }
         default:
@@ -885,15 +879,13 @@ bool Panel::lockPanel() const
     return m_lockPanel;
 }
 
-void Panel::onContainerActiveChanged()
+void Panel::updateHideState()
 {
-    if (mainView()->active()) {
+    if (m_autoHide && !m_containsMouse && !mainView()->active()) {
+        activeHideTimer();
+    } else {
         activeHideTimer(false);
         setHidden(false);
-    } else {
-        if (m_autoHide && !m_containsMouse) {
-            activeHideTimer();
-        }
     }
 }
 
@@ -951,7 +943,7 @@ void Panel::updateMask()
 void Panel::setHidden(bool hidden)
 {
     auto panelContent = rootItem();
-    if (!panelContent || m_isHidden == hidden) {
+    if (!panelContent || (m_isHidden == hidden && !m_startUp)) {
         return;
     }
 
