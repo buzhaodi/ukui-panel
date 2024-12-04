@@ -70,17 +70,18 @@ private Q_SLOTS:
     void setPosition(UkuiQuick::Types::Pos position);
     void setPanelSize(int size);
     void setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy);
-    void setAutoHide(bool autoHide);
-
     void resetWorkArea(bool cut);
-    void setHidden(bool hidden);
-    void activeHideTimer(bool active = true);
 
     void setLockPanel(bool locked, bool noEmit = false);
     // widget opt
     void widgetActionTriggered(const QAction *);
     void disableWidget(const QString &id, bool disable);
-    void onContainerActiveChanged();
+
+    void updateHideState();
+    void setAutoHide(bool autoHide);
+    void setHidden(bool hidden);
+    void activeHideTimer(bool active = true);
+
 private:
     void initConfig();
     void initPanelConfig();
@@ -112,8 +113,9 @@ private:
     QList<QAction*> m_widgetActions;
     QStringList m_disabledWidgets;
 
-    bool m_autoHide = true;
-    bool m_isHidden = true;
+    bool m_startUp = true;//任务栏是否正在启动
+    bool m_isHidden = false;//当前是否已经隐藏
+    bool m_autoHide = false;//是否自动隐藏(鼠标离开任务栏区域即隐藏)
     bool m_lockPanel = false;
     QTimer *m_hideTimer = nullptr;
     UnavailableArea m_unavailableArea;
