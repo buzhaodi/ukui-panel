@@ -1,3 +1,18 @@
+ukui-panel (5.0.0.1-ok0.1) huanghe; urgency=medium
+
+  * Issue:无
+  * 其他：
+    - fix(taskManager):补充实现超长滚动按钮自适应任务栏大小的功能
+    - fix(widgets):屏蔽多任务视图和显示桌面的右键菜单
+    - feat(widgets):插件元数据新增藏文翻译
+    - fix(panel/src): 修复schema.xml文件未更新时调用gsetting取值崩溃的问题
+    - fix(screen-manager)修改屏幕分辨率一样时，交换位置导致的任务栏消失的问题
+    - fix(taskManager):修复应用激活任务栏之后，不能取消激活的问题
+    - fix(panel):优化panel自动隐藏的逻辑
+    - fix(taskManager):解决新固定到任务栏的应用重启后不在原来位置的问题
+
+ -- iaom <zhangpengfei@kylinos.cn>  Thu, 05 Dec 2024 10:50:32 +0800
+
 ukui-panel (5.0.0.0-ok0.1) huanghe; urgency=medium
 
   * Issue:无
