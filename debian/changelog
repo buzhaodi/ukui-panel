@@ -1,3 +1,17 @@
+ukui-panel (4.10.4.3-ok0.7) nile; urgency=medium
+
+  * Issue: 无
+  * 其他：
+    - fix(taskManager):补充实现超长滚动按钮自适应任务栏大小的功能
+    - fix(widgets):屏蔽多任务视图和显示桌面的右键菜单
+    - feat(widgets):插件元数据新增藏文翻译
+    - fix(screen-manager)修改屏幕分辨率一样时，交换位置导致的任务栏消失的问题
+    - fix(taskManager):修复应用激活任务栏之后，不能取消激活的问题
+    - fix(panel):优化panel自动隐藏的逻辑,修复在一些情况下自动隐藏失效的问题
+    - fix(taskManager):解决新固定到任务栏的应用重启后不在原来位置的问题
+
+ -- iaom <zhangpengfei@kylinos.cn>  Thu, 05 Dec 2024 11:34:07 +0800
+
 ukui-panel (4.10.4.3-ok0.5) nile; urgency=medium
 
   * Issue: IAND5Z 【次要】【任务栏】任务栏应用过多时，点击翻页按钮，只能跳转到第一页和最后一页
