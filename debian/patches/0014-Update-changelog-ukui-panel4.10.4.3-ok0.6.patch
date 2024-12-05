@@ -1,0 +1,1701 @@
+From: iaom <zhangpengfei@kylinos.cn>
+Date: Thu, 5 Dec 2024 10:29:09 +0800
+Subject: Update changelog ukui-panel4.10.4.3-ok0.6
+
+---
+ CMakeLists.txt                                     |   5 +-
+ panel/CMakeLists.txt                               |   3 +
+ panel/autotest/CMakeLists.txt                      |  17 ++
+ panel/autotest/screen-manager-test.cpp             |  32 ++++
+ panel/autotest/screen-manager-test.h               |  37 +++++
+ panel/src/screens-manager.cpp                      |  88 ++++++-----
+ panel/src/screens-manager.h                        |   8 +-
+ panel/src/view/panel.cpp                           |  38 ++---
+ panel/src/view/panel.h                             |  16 +-
+ widgets/ukui-menu-starter/widget/metadata.json     |   3 +
+ widgets/ukui-panel-calendar/widget/metadata.json   |   3 +
+ widgets/ukui-panel-search/widget/metadata.json     |   3 +
+ .../ukui-panel-showDesktop/widget/metadata.json    |   3 +
+ widgets/ukui-panel-showDesktop/widget/ui/main.qml  |  12 ++
+ widgets/ukui-panel-taskView/widget/metadata.json   |   3 +
+ widgets/ukui-panel-taskView/widget/ui/main.qml     |  12 ++
+ widgets/ukui-task-manager/CMakeLists.txt           |  12 +-
+ widgets/ukui-task-manager/container.qrc            |   6 +
+ .../WidgetContainer.qml                            |  74 +++++++++
+ .../org.ukui.taskManagerContainer/metadata.json    |  17 ++
+ widgets/ukui-task-manager/plugin/metadata.json     |   2 +
+ widgets/ukui-task-manager/plugin/qml/main.qml      |  37 +++--
+ widgets/ukui-task-manager/qml/TaskManager.qml      | 133 ++++++++++++++--
+ widgets/ukui-task-manager/qml/TaskManagerView.qml  |   7 +-
+ widgets/ukui-task-manager/qml/icons/back.svg       |   1 +
+ widgets/ukui-task-manager/qml/icons/to.svg         |   1 +
+ widgets/ukui-task-manager/qml/qml.qrc              |   2 +
+ widgets/ukui-task-manager/qmldir                   |   1 +
+ widgets/ukui-task-manager/task-manager-item.cpp    |  22 +++
+ widgets/ukui-task-manager/task-manager-item.h      |   2 +
+ widgets/ukui-task-manager/task-manager-plugin.cpp  |   9 +-
+ widgets/ukui-task-manager/ukui-task-manager.cpp    |   4 +-
+ widgets/ukui-task-manager/ukui-task-manager.h      |   3 +-
+ widgets/ukui-task-manager/widget-delegate.cpp      | 173 +++++++++++++++++++++
+ widgets/ukui-task-manager/widget-delegate.h        | 105 +++++++++++++
+ 35 files changed, 776 insertions(+), 118 deletions(-)
+ create mode 100644 panel/autotest/CMakeLists.txt
+ create mode 100644 panel/autotest/screen-manager-test.cpp
+ create mode 100644 panel/autotest/screen-manager-test.h
+ mode change 100644 => 100755 widgets/ukui-menu-starter/widget/metadata.json
+ mode change 100644 => 100755 widgets/ukui-panel-calendar/widget/metadata.json
+ mode change 100644 => 100755 widgets/ukui-panel-search/widget/metadata.json
+ mode change 100644 => 100755 widgets/ukui-panel-showDesktop/widget/metadata.json
+ mode change 100644 => 100755 widgets/ukui-panel-taskView/widget/metadata.json
+ create mode 100644 widgets/ukui-task-manager/container.qrc
+ create mode 100644 widgets/ukui-task-manager/org.ukui.taskManagerContainer/WidgetContainer.qml
+ create mode 100644 widgets/ukui-task-manager/org.ukui.taskManagerContainer/metadata.json
+ mode change 100644 => 100755 widgets/ukui-task-manager/plugin/metadata.json
+ create mode 100644 widgets/ukui-task-manager/qml/icons/back.svg
+ create mode 100644 widgets/ukui-task-manager/qml/icons/to.svg
+ create mode 100644 widgets/ukui-task-manager/widget-delegate.cpp
+ create mode 100644 widgets/ukui-task-manager/widget-delegate.h
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index efb7f48..b964713 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,6 +1,9 @@
+ cmake_minimum_required(VERSION 3.16)
+ 
+ project(ukui-panel VERSION 4.1)
+-
++if (BUILD_TEST)
++    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fprofile-arcs -ftest-coverage")
++    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fprofile-arcs -ftest-coverage")
++endif ()
+ add_subdirectory(panel)
+ add_subdirectory(widgets)
+diff --git a/panel/CMakeLists.txt b/panel/CMakeLists.txt
+index ae30f40..221ca44 100644
+--- a/panel/CMakeLists.txt
++++ b/panel/CMakeLists.txt
+@@ -99,3 +99,6 @@ install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION "/usr/bin")
+ install(FILES ${QM_FILES} DESTINATION "${PANEL_TRANSLATION_DIR}")
+ install(FILES ukui-panel.desktop DESTINATION /etc/xdg/autostart)
+ install(FILES data/org.ukui.panel.settings.gschema.xml DESTINATION "/usr/share/glib-2.0/schemas")
++if(BUILD_TEST)
++    add_subdirectory(autotest)
++endif()
+\ No newline at end of file
+diff --git a/panel/autotest/CMakeLists.txt b/panel/autotest/CMakeLists.txt
+new file mode 100644
+index 0000000..2780e8d
+--- /dev/null
++++ b/panel/autotest/CMakeLists.txt
+@@ -0,0 +1,17 @@
++set(CMAKE_AUTOMOC on)
++find_package(QT NAMES Qt6 Qt5 COMPONENTS Test Gui REQUIRED)
++find_package(Qt${QT_VERSION_MAJOR} ${REQUIRED_QT_VERSION} CONFIG REQUIRED Test Gui)
++remove_definitions(-DQT_NO_CAST_FROM_ASCII)
++
++include_directories(..)
++
++add_executable(screenManagerTest
++        screen-manager-test.cpp
++        ../src/screens-manager.cpp)
++
++target_link_libraries(screenManagerTest PUBLIC
++        Qt${QT_VERSION_MAJOR}::Core
++        Qt${QT_VERSION_MAJOR}::Test
++        Qt${QT_VERSION_MAJOR}::Gui
++        )
++add_test(screenManagerTest ${CMAKE_BINARY_DIR}/autotests/screenManagerTest)
+diff --git a/panel/autotest/screen-manager-test.cpp b/panel/autotest/screen-manager-test.cpp
+new file mode 100644
+index 0000000..6f211cb
+--- /dev/null
++++ b/panel/autotest/screen-manager-test.cpp
+@@ -0,0 +1,32 @@
++/*
++*
++ * Copyright (C) 2024, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ * Authors: iaom <zhangpengfei@kylinos.cn>
++ *
++ */
++
++#include "screen-manager-test.h"
++#include <QTest>
++#include <QGuiApplication>
++#include "screens-manager.h"
++
++void ScreenManagerTest::testPrimaryScreen()
++{
++    auto primaryScreen = UkuiPanel::ScreensManager().primaryScreen();
++    QCOMPARE(primaryScreen->internal(), QGuiApplication::primaryScreen());
++}
++QTEST_MAIN(ScreenManagerTest)
+\ No newline at end of file
+diff --git a/panel/autotest/screen-manager-test.h b/panel/autotest/screen-manager-test.h
+new file mode 100644
+index 0000000..a29c69f
+--- /dev/null
++++ b/panel/autotest/screen-manager-test.h
+@@ -0,0 +1,37 @@
++/*
++*
++ * Copyright (C) 2024, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ * Authors: iaom <zhangpengfei@kylinos.cn>
++ *
++ */
++
++#ifndef SCREEN_MANAGER_TEST_H
++#define SCREEN_MANAGER_TEST_H
++
++#include <QObject>
++
++class ScreenManagerTest : public QObject
++{
++    Q_OBJECT
++
++private Q_SLOTS:
++    void testPrimaryScreen();
++};
++
++
++
++#endif //SCREEN_MANAGER_TEST_H
+diff --git a/panel/src/screens-manager.cpp b/panel/src/screens-manager.cpp
+index c2b597e..7fdd476 100644
+--- a/panel/src/screens-manager.cpp
++++ b/panel/src/screens-manager.cpp
+@@ -24,8 +24,7 @@
+ namespace UkuiPanel {
+ Screen::Screen(QScreen *screen, QObject *parent): QObject(parent), m_screen(screen)
+ {
+-    checkGeometry();
+-    connect(m_screen, &QScreen::geometryChanged, this, &Screen::onGeometryChanged);
++
+ }
+ 
+ QRect Screen::geometry() const
+@@ -33,31 +32,6 @@ QRect Screen::geometry() const
+     return m_screen->geometry();
+ }
+ 
+-void Screen::checkGeometry()
+-{
+-    for(auto screen : qApp->screens()) {
+-        if(screen->geometry() == m_screen->geometry() && m_screen != screen && m_screen != qApp->primaryScreen()) {
+-            if(m_enable) {
+-                m_enable = false;
+-                Q_EMIT enableChanged(false);
+-            }
+-            return;
+-        }
+-    }
+-    if(!m_enable) {
+-        m_enable = true;
+-        Q_EMIT enableChanged(true);
+-    }
+-}
+-
+-void Screen::onGeometryChanged(const QRect &geometry)
+-{
+-    checkGeometry();
+-    if(m_enable) {
+-        Q_EMIT geometryChanged(geometry);
+-    }
+-}
+-
+ QScreen *Screen::internal()
+ {
+     return m_screen;
+@@ -68,17 +42,18 @@ bool Screen::enable()
+     return m_enable;
+ }
+ 
++void Screen::setEnable(bool enable)
++{
++    if(m_enable != enable) {
++        m_enable = enable;
++        Q_EMIT enableChanged(m_enable);
++    }
++}
++
+ ScreensManager::ScreensManager(QObject *parent) : QObject(parent)
+ {
+     for(auto screen : qApp->screens()) {
+-        auto s = new Screen(screen, this);
+-        connect(s, &Screen::enableChanged, this, [&, s](bool enable){
+-            onEnableChanged(s, enable);
+-        });
+-        if(screen == qApp->primaryScreen()) {
+-            m_primaryScreen = s;
+-        }
+-        m_screens.append(s);
++        onScreenAdded(screen);
+     }
+     connect(qApp, &QGuiApplication::screenAdded, this, &ScreensManager::onScreenAdded);
+     connect(qApp, &QGuiApplication::screenRemoved, this, &ScreensManager::onScreenRemoved);
+@@ -109,13 +84,18 @@ Screen *ScreensManager::primaryScreen()
+ void ScreensManager::onScreenAdded(QScreen *screen)
+ {
+     auto s = new Screen(screen, this);
++    if(screen == qApp->primaryScreen()) {
++        m_primaryScreen = s;
++        Q_EMIT primaryScreenChanged(s);
++    }
+     m_screens.append(s);
++    connect(s->internal(), &QScreen::geometryChanged, this, [&, s](){
++        checkScreensGeometryStatus(s);
++    });
+     connect(s, &Screen::enableChanged, this, [&, s](bool enable){
+         onEnableChanged(s, enable);
+     });
+-    if(s->enable()) {
+-        Q_EMIT screenAdded(s);
+-    }
++    checkScreensGeometryStatus(s);
+ }
+ 
+ void ScreensManager::onScreenRemoved(QScreen *screen)
+@@ -138,6 +118,9 @@ void ScreensManager::onPrimaryScreenChanged(QScreen *screen)
+     if(m_primaryScreen->internal() != screen) {
+         for(auto s : m_screens) {
+             if(s->internal() == screen) {
++                if(!s->enable()) {
++                    s->setEnable(true);
++                }
+                 m_primaryScreen = s;
+                 Q_EMIT primaryScreenChanged(s);
+                 return;
+@@ -155,4 +138,31 @@ void ScreensManager::onEnableChanged(Screen *screen, bool enable)
+     }
+ }
+ 
+-} // UkuiPanel
+\ No newline at end of file
++void ScreensManager::checkScreensGeometryStatus(Screen* screen)
++{
++    if(screen == nullptr || m_primaryScreen == nullptr) {
++        return;
++    }
++
++    for(auto s : m_screens) {
++        if(s == nullptr) {
++            continue;
++        }
++        if(s->internal()->geometry() == screen->geometry() && s != screen && screen != m_primaryScreen) {
++            if(s == m_primaryScreen) {
++                screen->setEnable(false);
++                return;
++            } else {
++                s->setEnable(false);
++                return;
++            }
++        } else {
++            if(!s->enable()) {
++                s->setEnable(true);
++            }
++            Q_EMIT s->geometryChanged(s->internal()->geometry());
++        }
++    }
++}
++
++} // UkuiPanel
+diff --git a/panel/src/screens-manager.h b/panel/src/screens-manager.h
+index feb877c..0e57ad5 100644
+--- a/panel/src/screens-manager.h
++++ b/panel/src/screens-manager.h
+@@ -35,15 +35,11 @@ public:
+     QRect geometry() const;
+     QScreen * internal();
+     bool enable();
+-
++    void setEnable(bool enable);
+ Q_SIGNALS:
+     void geometryChanged(const QRect &geometry);
+     void enableChanged(bool enable);
+ 
+-private Q_SLOTS:
+-    void checkGeometry();
+-    void onGeometryChanged(const QRect &geometry);
+-
+ private:
+     QScreen *m_screen = nullptr;
+     bool m_enable = false;
+@@ -67,7 +63,7 @@ private Q_SLOTS:
+     void onScreenRemoved(QScreen *screen);
+     void onPrimaryScreenChanged(QScreen *screen);
+     void onEnableChanged(Screen *screen, bool enable);
+-
++    void checkScreensGeometryStatus(Screen *screen);
+ private:
+     Screen *m_primaryScreen = nullptr;
+     QList<Screen *> m_screens;
+diff --git a/panel/src/view/panel.cpp b/panel/src/view/panel.cpp
+index a7b7313..72d785e 100644
+--- a/panel/src/view/panel.cpp
++++ b/panel/src/view/panel.cpp
+@@ -64,13 +64,14 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
+     setPanelScreen(screen);
+     initConfig();
+     loadWidgetsConfig();
+-    loadActions();
+ 
+     setShowSystemTrayStatus();
+     loadMainViewItem();
+ 
+     // 加载任务栏设置
+     initPanelConfig();
++    // m_autoHideAction需要先同步配置文件，再加载
++    loadActions();
+ 
+     // 用于执行隐藏的定时器
+     m_hideTimer = new QTimer(this);
+@@ -79,6 +80,7 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
+     connect(m_hideTimer, &QTimer::timeout, this, [this] {
+         setHidden(true);
+     });
++    updateHideState();
+ 
+     connect(mainView()->config(), &UkuiQuick::Config::configChanged, this, [this] (const QString &key) {
+         if (key == QStringLiteral("disabledWidgets")) {
+@@ -97,6 +99,7 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
+             }
+         }
+     });
++    m_startUp = false;
+ }
+ 
+ void Panel::initIsland()
+@@ -153,9 +156,8 @@ void Panel::initPanelConfig()
+         value = false;
+         config->setValue(QStringLiteral("panelAutoHide"), value);
+     }
+-    // 初始化为不自动隐藏
+-    setAutoHide(false);
+-    setAutoHide(value.toBool());
++    m_autoHide = value.toBool();
++    resetWorkArea(!m_autoHide);
+ 
+     connect(config, &UkuiQuick::Config::configChanged, this, [this, config] (const QString &key) {
+         if (key == QStringLiteral("position")) {
+@@ -257,7 +259,7 @@ void Panel::initConfig()
+     // position
+     int position = viewConfig->getValue(QStringLiteral("position")).isNull()? UkuiQuick::Types::Pos::Bottom : viewConfig->getValue(QStringLiteral("position")).toInt();
+     setPosition(static_cast<UkuiQuick::Types::Pos>(position));
+-    connect(cont, &UkuiQuick::WidgetContainer::activeChanged, this, &Panel::onContainerActiveChanged);
++    connect(cont, &UkuiQuick::WidgetContainer::activeChanged, this, &Panel::updateHideState);
+ }
+ 
+ void Panel::setPosition(UkuiQuick::Types::Pos position)
+@@ -778,14 +780,11 @@ void Panel::setAutoHide(bool autoHide)
+     }
+ 
+     m_autoHide = autoHide;
+-
+-    activeHideTimer(false);
+-    setHidden(m_autoHide);
+     resetWorkArea(!m_autoHide);
+-
+     if (m_autoHideAction) {
+         m_autoHideAction->setChecked(m_autoHide);
+     }
++    updateHideState();
+ 
+     mainView()->config()->setValue(QStringLiteral("panelAutoHide"), m_autoHide);
+     QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
+@@ -797,17 +796,12 @@ bool Panel::event(QEvent *e)
+     switch (e->type()) {
+         case QEvent::Leave: {
+             m_containsMouse = false;
+-            if (m_autoHide && !m_isHidden && !mainView()->active()) {
+-                activeHideTimer();
+-            }
++            updateHideState();
+             break;
+         }
+         case QEvent::Enter: {
+             m_containsMouse = true;
+-            if (m_autoHide) {
+-                activeHideTimer(false);
+-                setHidden(false);
+-            }
++            updateHideState();
+             break;
+         }
+         default:
+@@ -886,15 +880,13 @@ bool Panel::lockPanel() const
+     return m_lockPanel;
+ }
+ 
+-void Panel::onContainerActiveChanged()
++void Panel::updateHideState()
+ {
+-    if (mainView()->active()) {
++    if (m_autoHide && !m_containsMouse && !mainView()->active()) {
++        activeHideTimer();
++    } else {
+         activeHideTimer(false);
+         setHidden(false);
+-    } else {
+-        if (m_autoHide && !m_containsMouse) {
+-            activeHideTimer();
+-        }
+     }
+ }
+ 
+@@ -952,7 +944,7 @@ void Panel::updateMask()
+ void Panel::setHidden(bool hidden)
+ {
+     auto panelContent = rootItem();
+-    if (!panelContent || m_isHidden == hidden) {
++    if (!panelContent || (m_isHidden == hidden && !m_startUp)) {
+         return;
+     }
+ 
+diff --git a/panel/src/view/panel.h b/panel/src/view/panel.h
+index 1802b7e..2ad3130 100644
+--- a/panel/src/view/panel.h
++++ b/panel/src/view/panel.h
+@@ -69,17 +69,18 @@ private Q_SLOTS:
+     void setPosition(UkuiQuick::Types::Pos position);
+     void setPanelSize(int size);
+     void setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy);
+-    void setAutoHide(bool autoHide);
+-
+     void resetWorkArea(bool cut);
+-    void setHidden(bool hidden);
+-    void activeHideTimer(bool active = true);
+ 
+     void setLockPanel(bool locked, bool noEmit = false);
+     // widget opt
+     void widgetActionTriggered(const QAction *);
+     void disableWidget(const QString &id, bool disable);
+-    void onContainerActiveChanged();
++
++    void updateHideState();
++    void setAutoHide(bool autoHide);
++    void setHidden(bool hidden);
++    void activeHideTimer(bool active = true);
++
+ private:
+     void initConfig();
+     void initPanelConfig();
+@@ -111,8 +112,9 @@ private:
+     QList<QAction*> m_widgetActions;
+     QStringList m_disabledWidgets;
+ 
+-    bool m_autoHide = true;
+-    bool m_isHidden = true;
++    bool m_startUp = true;//任务栏是否正在启动
++    bool m_isHidden = false;//当前是否已经隐藏
++    bool m_autoHide = false;//是否自动隐藏(鼠标离开任务栏区域即隐藏)
+     bool m_lockPanel = false;
+     QTimer *m_hideTimer = nullptr;
+     UnavailableArea m_unavailableArea;
+diff --git a/widgets/ukui-menu-starter/widget/metadata.json b/widgets/ukui-menu-starter/widget/metadata.json
+old mode 100644
+new mode 100755
+index 153ed68..b0de26a
+--- a/widgets/ukui-menu-starter/widget/metadata.json
++++ b/widgets/ukui-menu-starter/widget/metadata.json
+@@ -9,16 +9,19 @@
+   "Icon": "ukui-menu",
+   "Name": "ukui-menu-starter",
+   "Name[zh_CN]": "开始菜单启动器",
++  "Name[bo_CN]": "འགོ་འཛུགས་འདེམས་བྱང་འགོ་སློང་ཆས།",
+   "Name[ug_CN]": "باشلاش تىزىملىكى قوزغاتقۇچى",
+   "Name[kk_KZ]": "بباستاۋ تٸزٸمدٸگٸ قوزعالتۋ اسپابى",
+   "Name[ky_KG]": "باشتوو تىزىمدىگى   قوزعوتۇۇچۇ",
+   "Tooltip": "ukui-menu",
+   "Tooltip[zh_CN]": "开始菜单",
++  "Tooltip[bo_CN]": "འགོ་འཛུགས་འདེམས་བྱང་།",
+   "Tooltip[ug_CN]": "باشلاش تىزىملىكىنى قوزغىتىش",
+   "Tooltip[kk_KZ]": "باستاۋ تٸزٸمدٸكدٸ قوزعالتۋ",
+   "Tooltip[ky_KG]": "باشتوو تىزىمدىگىن  قوزعوتۇۇ",
+   "Description": "start ukui-menu",
+   "Description[zh_CN]": "启动开始菜单",
++  "Description[bo_CN]": "འགོ་འཛུགས་འདེམས་བྱང་འགོ་སློང་།",
+   "Description[ug_CN]": "باشلاش تىزىملىكىنى قوزغىتىش",
+   "Description[kk_KZ]": "باستاۋ تٸزٸمدٸكدٸ قوزعالتۋ",
+   "Description[ky_KG]": "باشتوو تىزىمدىگىن  قوزعوتۇۇ",
+diff --git a/widgets/ukui-panel-calendar/widget/metadata.json b/widgets/ukui-panel-calendar/widget/metadata.json
+old mode 100644
+new mode 100755
+index e9ddc39..13e1808
+--- a/widgets/ukui-panel-calendar/widget/metadata.json
++++ b/widgets/ukui-panel-calendar/widget/metadata.json
+@@ -9,13 +9,16 @@
+   "Icon": "ukui-calendar",
+   "Name": "Calendar",
+   "Name[zh_CN]": "日历",
++  "Name[bo_CN]": "ལོ་ཐོ།",
+   "Name[ug_CN]": "كالېندار",
+   "Name[kk_KZ]": "كالەندٸر",
+   "Name[ky_KG]": "كالەندار",
+   "Tooltip": "Calendar",
+   "Tooltip[zh_CN]": "显示时间及日期",
++  "Tooltip[bo_CN]": "དུས་ཚོད་དང་ཚེས་གྲངས་འཆར་བ།",
+   "Description": "Calendar",
+   "Description[zh_CN]": "显示时间及日期",
++  "Description[bo_CN]": "དུས་ཚོད་དང་ཚེས་གྲངས་འཆར་བ།",
+   "Version": "1.0",
+   "Website": "https://ukui.org",
+   "BugReport": "https://gitee.com/openkylin/ukui-panel/issues",
+diff --git a/widgets/ukui-panel-search/widget/metadata.json b/widgets/ukui-panel-search/widget/metadata.json
+old mode 100644
+new mode 100755
+index e77b8ee..24e1ac0
+--- a/widgets/ukui-panel-search/widget/metadata.json
++++ b/widgets/ukui-panel-search/widget/metadata.json
+@@ -9,18 +9,21 @@
+   "Icon": "kylin-search",
+   "Name": "ukui-panel-search",
+   "Name[zh_CN]": "搜索",
++  "Name[bo_CN]": "བཤེར་འཚོལ།",
+   "Name[ug_CN]": "ھەممە يەردىن ئىزدەش",
+   "Name[kk_KZ]": "بارلٸق جەردەن ٸزدەۋ",
+   "Name[ky_KG]": "باردىق جەردەن ىزدۅۅ",
+   "Name[mn_MN]": "ᠬᠠᠢᠯᠳᠠ",
+   "Tooltip": "start ukui-search",
+   "Tooltip[zh_CN]": "启动搜索",
++  "Tooltip[bo_CN]": "བཤེར་འཚོལ་འགོ་སློང་།",
+   "Tooltip[ug_CN]": "ھەممە يەرنى ئىزدەشنى قوزغىتىش",
+   "Tooltip[kk_KZ]": "بارلٸق جەردى ىزدەۋدى قوزعالتۋ",
+   "Tooltip[ky_KG]": "باردىق جەردى ىزدەشتى  قوزعوتۇۇ",
+   "Tooltip[mn_MN]": "ᠬᠠᠢᠯᠳᠠ",
+   "Description": "start ukui-search",
+   "Description[zh_CN]": "启动搜索",
++  "Description[bo_CN]": "བཤེར་འཚོལ་འགོ་སློང་།",
+   "Description[ug_CN]": "ھەممە يەرنى ئىزدەشنى قوزغىتىش",
+   "Description[kk_KZ]": "بارلٸق جەردى ىزدەۋدى قوزعالتۋ",
+   "Description[ky_KG]": "باردىق جەردى ىزدەشتى  قوزعوتۇۇ",
+diff --git a/widgets/ukui-panel-showDesktop/widget/metadata.json b/widgets/ukui-panel-showDesktop/widget/metadata.json
+old mode 100644
+new mode 100755
+index 97c0651..efea168
+--- a/widgets/ukui-panel-showDesktop/widget/metadata.json
++++ b/widgets/ukui-panel-showDesktop/widget/metadata.json
+@@ -9,18 +9,21 @@
+   "Icon": "ukui-panel",
+   "Name": "show desktop",
+   "Name[zh_CN]": "显示桌面",
++  "Name[bo_CN]": "ཅོག་ངོས་འཆར་བ།",
+   "Name[ug_CN]": "ئۈستەل يۈزىنى  كۆرسىتىش",
+   "Name[kk_KZ]": "ۇستەل بەتىن  كورسەتۋ",
+   "Name[ky_KG]": "شىرە  بەتىن  كۅرسۅتۉۉ",
+   "Name[mn_MN]": "ᠰᠢᠷᠡᠭᠡᠨ ᠭᠠᠳᠠᠷᠭᠤ ᠶᠢ ᠢᠯᠡᠷᠡᠭᠦᠯᠦᠨ᠎ᠡ",
+   "Tooltip": "show desktop",
+   "Tooltip[zh_CN]": "显示桌面",
++  "Tooltip[bo_CN]": "ཅོག་ངོས་འཆར་བ།",
+   "Tooltip[ug_CN]": "ئۈستەل يۈزىنى  كۆرسىتىش",
+   "Tooltip[kk_KZ]": "ۇستەل بەتىن  كورسەتۋ",
+   "Tooltip[ky_KG]": "شىرە  بەتىن  كۅرسۅتۉۉ",
+   "Tooltip[mn_MN]": "ᠰᠢᠷᠡᠭᠡᠨ ᠭᠠᠳᠠᠷᠭᠤ ᠶᠢ ᠢᠯᠡᠷᠡᠭᠦᠯᠦᠨ᠎ᠡ",
+   "Description": "show desktop",
+   "Description[zh_CN]": "显示桌面",
++  "Description[bo_CN]": "ཅོག་ངོས་འཆར་བ།",
+   "Description[ug_CN]": "ئۈستەل يۈزىنى  كۆرسىتىش",
+   "Description[kk_KZ]": "ۇستەل بەتىن  كورسەتۋ",
+   "Description[ky_KG]": "شىرە  بەتىن  كۅرسۅتۉۉ",
+diff --git a/widgets/ukui-panel-showDesktop/widget/ui/main.qml b/widgets/ukui-panel-showDesktop/widget/ui/main.qml
+index 8a3e7ec..333b060 100644
+--- a/widgets/ukui-panel-showDesktop/widget/ui/main.qml
++++ b/widgets/ukui-panel-showDesktop/widget/ui/main.qml
+@@ -34,6 +34,18 @@ WidgetItem {
+     Layout.fillHeight: isHorizontal
+     Layout.preferredHeight: isHorizontal ? height : 15
+     Layout.preferredWidth: isHorizontal ? 15 : width
++    //使其右键不显示父窗口的菜单
++    MouseArea {
++        id: iconmouseArea
++        anchors.fill: root
++        hoverEnabled: true
++        acceptedButtons: Qt.LeftButton | Qt.RightButton
++        onClicked: {
++            if (mouse.button === Qt.RightButton) {
++                return;
++            }
++        }
++    }
+ 
+     StyleBackground {
+         anchors.left: parent.left
+diff --git a/widgets/ukui-panel-taskView/widget/metadata.json b/widgets/ukui-panel-taskView/widget/metadata.json
+old mode 100644
+new mode 100755
+index fa78fb2..414347f
+--- a/widgets/ukui-panel-taskView/widget/metadata.json
++++ b/widgets/ukui-panel-taskView/widget/metadata.json
+@@ -9,18 +9,21 @@
+   "Icon": "ukui-taskview-black-symbolic",
+   "Name": "ukui-panel-taskView",
+   "Name[zh_CN]": "多任务视图",
++  "Name[bo_CN]": "འགན་མང་མཐོང་རིས།",
+   "Name[ug_CN]": "كۆپ ۋەزىپە ۋىدېيوسى",
+   "Name[kk_KZ]": "كوپ مىندەتتى ۋىدېيوسى",
+   "Name[ky_KG]": "كۅپ مىلدەت ۋىدېيوسى",
+   "Name[mn_MN]": "ᠣᠯᠠᠨ ᠡᠭᠦᠷᠭᠡ ᠶᠢᠨ ᠵᠢᠷᠤᠭ ᠢ ᠦᠵᠡᠨ᠎ᠡ",
+   "Tooltip": "Show task view",
+   "Tooltip[zh_CN]": "显示多任务视图",
++  "Tooltip[bo_CN]": "འགན་མང་མཐོང་རིས་འཆར་བ།",
+   "Tooltip[ug_CN]": "كۆپ ۋەزىپە كۆرۈنۈشىنى كۆرسىتىش",
+   "Tooltip[kk_KZ]": "كوپ مىندەتتى كورىنۋدى كورسەتۋ",
+   "Tooltip[ky_KG]": "كۅپ مىلدەت گۅرۉنۉشۉن   كۅرسۅتۉۉ",
+   "Tooltip[mn_MN]": "ᠣᠯᠠᠨ ᠡᠭᠦᠷᠭᠡ ᠶᠢᠨ ᠵᠢᠷᠤᠭ ᠢ ᠦᠵᠡᠨ᠎ᠡ",
+   "Description": "Show task view",
+   "Description[zh_CN]": "显示多任务视图",
++  "Description[bo_CN]": "འགན་མང་མཐོང་རིས་འཆར་བ།",
+   "Description[ug_CN]": "كۆپ ۋەزىپە كۆرۈنۈشىنى كۆرسىتىش",
+   "Description[kk_KZ]": "كوپ مىندەتتى كورىنۋدى كورسەتۋ",
+   "Description[ky_KG]": "كۅپ مىلدەت گۅرۉنۉشۉن   كۅرسۅتۉۉ",
+diff --git a/widgets/ukui-panel-taskView/widget/ui/main.qml b/widgets/ukui-panel-taskView/widget/ui/main.qml
+index 49354d5..23ee801 100644
+--- a/widgets/ukui-panel-taskView/widget/ui/main.qml
++++ b/widgets/ukui-panel-taskView/widget/ui/main.qml
+@@ -35,6 +35,18 @@ WidgetItem {
+     Layout.fillHeight: isHorizontal
+     Layout.preferredWidth: isHorizontal ? height : width
+     Layout.preferredHeight: isHorizontal ? height : width
++    //使其右键不显示父窗口的菜单
++    MouseArea {
++        id: iconmouseArea
++        anchors.fill: root
++        hoverEnabled: true
++        acceptedButtons: Qt.LeftButton | Qt.RightButton
++        onClicked: {
++            if (mouse.button === Qt.RightButton) {
++                return;
++            }
++        }
++    }
+ 
+     StyleBackground {
+         id: backGround
+diff --git a/widgets/ukui-task-manager/CMakeLists.txt b/widgets/ukui-task-manager/CMakeLists.txt
+index 2e78e59..d640095 100644
+--- a/widgets/ukui-task-manager/CMakeLists.txt
++++ b/widgets/ukui-task-manager/CMakeLists.txt
+@@ -13,8 +13,8 @@ set(CMAKE_AUTORCC ON)
+ set(CMAKE_CXX_STANDARD 11)
+ set(CMAKE_CXX_STANDARD_REQUIRED ON)
+ 
+-find_package(QT NAMES Qt6 Qt5 COMPONENTS Core LinguistTools DBus Widgets Quick X11Extras Qml REQUIRED)
+-find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core LinguistTools DBus Widgets Quick X11Extras Qml REQUIRED)
++find_package(QT NAMES Qt6 Qt5 COMPONENTS Core LinguistTools DBus Widgets Quick X11Extras Qml Concurrent REQUIRED)
++find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core LinguistTools DBus Widgets Quick X11Extras Qml Concurrent REQUIRED)
+ find_package(PkgConfig REQUIRED)
+ find_package(KF5WindowSystem)
+ find_package(KF5Wayland)
+@@ -46,6 +46,7 @@ set(ukuiTaskManager_SRC
+         task-manager-plugin.cpp task-manager-plugin.h
+         task-manager-filter-model.cpp
+         task-manager-filter-model.h
++        widget-delegate.h widget-delegate.cpp
+ )
+ if(COMMAND qt_add_dbus_adaptor)
+     qt_add_dbus_adaptor(ukuiTaskManager_SRC dbus/org.ukui.TaskManager.xml ukui-task-manager.h TaskManager::UkuiTaskManager)
+@@ -59,7 +60,7 @@ else()
+     qt5_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR} ${TS_FILES} OPTIONS -no-obsolete -no-ui-lines)
+ endif()
+ 
+-set(QRC_FILES qml/qml.qrc)
++set(QRC_FILES container.qrc qml/qml.qrc)
+ 
+ add_library(ukui-task-manager SHARED
+         ${ukuiTaskManager_SRC}
+@@ -77,6 +78,7 @@ target_link_libraries(ukui-task-manager PRIVATE
+         Qt${QT_VERSION_MAJOR}::Quick
+         Qt${QT_VERSION_MAJOR}::X11Extras
+         Qt${QT_VERSION_MAJOR}::Qml
++        Qt${QT_VERSION_MAJOR}::Concurrent
+         ${UKUI_TASK_MANAGER_EXTERNAL_LIBS}
+         KF5::WindowSystem
+         KF5::WaylandClient
+@@ -107,7 +109,3 @@ install(FILES "qml/ThumbnailWindow.qml" DESTINATION ${PLUGIN_INSTALL_PATH})
+ install(FILES "qml/ThumbnailContainer.qml" DESTINATION ${PLUGIN_INSTALL_PATH})
+ 
+ install(TARGETS "ukui-task-manager" LIBRARY DESTINATION ${PLUGIN_INSTALL_PATH})
+-
+-if (BUILD_TEST)
+-    add_subdirectory(test)
+-endif ()
+diff --git a/widgets/ukui-task-manager/container.qrc b/widgets/ukui-task-manager/container.qrc
+new file mode 100644
+index 0000000..8b2f44b
+--- /dev/null
++++ b/widgets/ukui-task-manager/container.qrc
+@@ -0,0 +1,6 @@
++<RCC>
++    <qresource prefix="/task-manager">
++        <file>org.ukui.taskManagerContainer/WidgetContainer.qml</file>
++        <file>org.ukui.taskManagerContainer/metadata.json</file>
++    </qresource>
++</RCC>
+diff --git a/widgets/ukui-task-manager/org.ukui.taskManagerContainer/WidgetContainer.qml b/widgets/ukui-task-manager/org.ukui.taskManagerContainer/WidgetContainer.qml
+new file mode 100644
+index 0000000..2d78ac3
+--- /dev/null
++++ b/widgets/ukui-task-manager/org.ukui.taskManagerContainer/WidgetContainer.qml
+@@ -0,0 +1,74 @@
++/*
++ * Copyright (C) 2024, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ * Authors: iaom <zhangpengfei@kylinos.cn>
++ *
++ */
++
++import QtQuick 2.15
++import QtQuick.Layouts 1.15
++import QtQml 2.15
++
++import org.ukui.quick.widgets 1.0
++import org.ukui.quick.container 1.0
++import org.ukui.quick.items 1.0
++
++WidgetContainerItem {
++    id: containerItem
++    anchors.fill: parent
++
++    GridLayout {
++        id: mainLayout
++        z: 10
++
++        height: parent.height
++        width: childrenRect.width
++        rows: 1
++        columns: repeater.count
++
++        Repeater {
++            id: repeater
++            model: containerItem.widgetItemModel
++            delegate: widgetLoaderComponent
++        }
++    }
++    Component {
++        id: widgetLoaderComponent
++
++        Item {
++            id: widgetParent
++            clip: true
++
++            property Item widgetItem: model.widgetItem
++            Layout.fillWidth: widgetItem.Layout.fillWidth
++            Layout.fillHeight: widgetItem.Layout.fillHeight
++            Layout.minimumHeight: widgetItem.Layout.minimumHeight;
++            Layout.maximumHeight: mainLayout.height;
++            Layout.minimumWidth : widgetItem.Layout.minimumWidth
++            Layout.maximumWidth : widgetItem.Layout.maximumWidth
++
++            Layout.preferredHeight: mainLayout.height
++            Layout.preferredWidth: widgetItem.Layout.preferredWidth
++
++            onWidgetItemChanged: {
++                if (widgetItem) {
++                    widgetItem.parent = widgetParent
++                    widgetItem.anchors.fill = Qt.binding(function () {return widgetParent})
++                }
++            }
++        }
++    }
++}
+diff --git a/widgets/ukui-task-manager/org.ukui.taskManagerContainer/metadata.json b/widgets/ukui-task-manager/org.ukui.taskManagerContainer/metadata.json
+new file mode 100644
+index 0000000..6a7d72c
+--- /dev/null
++++ b/widgets/ukui-task-manager/org.ukui.taskManagerContainer/metadata.json
+@@ -0,0 +1,17 @@
++{
++  "Authors": [
++    {
++      "Name": "iaom",
++      "Email": "zhangpengfei@kylinos.cn"
++    }
++  ],
++  "Id": "org.ukui.taskManagerContainer",
++  "Version": "1.0",
++  "Website": "https://ukui.org",
++  "BugReport": "https://gitee.com/openkylin/ukui-panel/issues",
++  "ShowIn": "TaskManager",
++  "WidgetType": "Container",
++  "Contents": {
++    "Main": "WidgetContainer.qml"
++  }
++}
+diff --git a/widgets/ukui-task-manager/plugin/metadata.json b/widgets/ukui-task-manager/plugin/metadata.json
+old mode 100644
+new mode 100755
+index 44c18ea..5e0a754
+--- a/widgets/ukui-task-manager/plugin/metadata.json
++++ b/widgets/ukui-task-manager/plugin/metadata.json
+@@ -9,8 +9,10 @@
+   "Icon": "taskManager",
+   "Name": "taskManager",
+   "Name[zh_CN]": "任务管理器",
++  "Name[bo_CN]": "ལས་འགན་དོ་དམ་ཆས།",
+   "Description": "taskManager",
+   "Description[zh_CN]": "任务管理器",
++  "Description[bo_CN]": "ལས་འགན་དོ་དམ་ཆས།",
+   "Version": "1.0.0",
+   "Website": "https://ukui.org",
+   "BugReport": "https://gitee.com/openkylin/ukui-panel/issues",
+diff --git a/widgets/ukui-task-manager/plugin/qml/main.qml b/widgets/ukui-task-manager/plugin/qml/main.qml
+index ae1ee28..583d53b 100644
+--- a/widgets/ukui-task-manager/plugin/qml/main.qml
++++ b/widgets/ukui-task-manager/plugin/qml/main.qml
+@@ -112,13 +112,14 @@ WidgetItem {
+             }
+         }
+ 
+-        // 超长滚动按钮
++        // 超长滚动按钮 按钮宽高比为 0.8
+         StyleBackground {
+             id: buttonBase
+-            Layout.preferredHeight: taskManagerView.view.isHorizontal ? 40 : 80
+-            Layout.preferredWidth: taskManagerView.view.isHorizontal ? 80 : 40 // TODO
+-            Layout.alignment: taskManagerView.view.isHorizontal ? Qt.AlignVCenter : Qt.AlignHCenter
++            Layout.preferredHeight: isHorizontal ? (parent.height - spacing*2) : (buttonBase.width*0.8*2 + 1)
++            Layout.preferredWidth: isHorizontal ? (buttonBase.height*0.8*2 + 1) : (parent.width - spacing*2)
++            Layout.alignment: isHorizontal ? Qt.AlignVCenter : Qt.AlignHCenter
+             Layout.margins: 2
++            property int iconSize: isHorizontal ? (buttonBase.height / 2) : (buttonBase.width / 2)
+             visible: isIntervactive
+ 
+             paletteRole: Theme.Text
+@@ -126,12 +127,12 @@ WidgetItem {
+             alpha: 0.1
+             radius: 12
+ 
+-            RowLayout {
+-                spacing: 0
+-                width: 80
+-                height: 40
+-                rotation: taskManagerView.view.isHorizontal ? 0 : 90
+-                anchors.centerIn: parent
++            GridLayout {
++                anchors.fill: parent
++                rows: isHorizontal ? 1 : children.length
++                columns: isHorizontal ? children.length : 1
++                rowSpacing: 0
++                columnSpacing: 0
+ 
+                 // 上一页
+                 MouseArea {
+@@ -141,11 +142,12 @@ WidgetItem {
+                         filckView(isHorizontal ? taskManagerView.view.width: taskManagerView.view.height);
+                     }
+                     Icon {
+-                        width: 16; height: width
++                        width: buttonBase.iconSize; height: width
+                         anchors.centerIn: parent
+                         mode: Icon.AutoHighlight
++                        rotation: isHorizontal ? 0 : 90
+                         source: {
+-                            if (taskManagerView.view.isHorizontal) {
++                            if (isHorizontal) {
+                                 return (taskManagerView.view.atXBeginning) ? "://org.ukui.panel.taskManager/qml/icon/ukui-start-symbolic-disable.svg" : "://org.ukui.panel.taskManager/qml/icon/ukui-start-symbolic.svg"
+                             } else {
+                                 return (taskManagerView.view.atYBeginning) ? "://org.ukui.panel.taskManager/qml/icon/ukui-start-symbolic-disable.svg" : "://org.ukui.panel.taskManager/qml/icon/ukui-start-symbolic.svg"
+@@ -155,8 +157,11 @@ WidgetItem {
+                 }
+ 
+                 StyleBackground {
+-                    Layout.fillHeight: true
++                    Layout.fillHeight: isHorizontal
++                    Layout.fillWidth: !isHorizontal
++                    Layout.preferredHeight: 1
+                     Layout.preferredWidth: 1
++
+                     paletteRole: Theme.Text
+                     useStyleTransparency: false
+                     alpha: 0.15
+@@ -170,11 +175,13 @@ WidgetItem {
+                         filckView(isHorizontal ? taskManagerView.view.width * -1: taskManagerView.view.height * -1);
+                     }
+                     Icon {
+-                        width: 16; height: width
++                        width: buttonBase.iconSize; height: width
+                         anchors.centerIn: parent
+                         mode: Icon.AutoHighlight
++                        rotation: isHorizontal ? 0 : 90
++
+                         source: {
+-                            if (taskManagerView.view.isHorizontal) {
++                            if (isHorizontal) {
+                                 return (taskManagerView.view.atXEnd) ? "://org.ukui.panel.taskManager/qml/icon/ukui-end-symbolic-disable.svg" : "://org.ukui.panel.taskManager/qml/icon/ukui-end-symbolic.svg"
+                             } else {
+                                 return (taskManagerView.view.atYEnd) ? "://org.ukui.panel.taskManager/qml/icon/ukui-end-symbolic-disable.svg" : "://org.ukui.panel.taskManager/qml/icon/ukui-end-symbolic.svg"
+diff --git a/widgets/ukui-task-manager/qml/TaskManager.qml b/widgets/ukui-task-manager/qml/TaskManager.qml
+index 7d32c3a..ffd7e5b 100644
+--- a/widgets/ukui-task-manager/qml/TaskManager.qml
++++ b/widgets/ukui-task-manager/qml/TaskManager.qml
+@@ -106,11 +106,18 @@ DropArea {
+             //非合并状态下激活预览图时 对应的winId
+             property var singleWinId: []
+             property bool iconNeedsUpdate: true
++            // 三岛状态下，是否已切换为小插件样式
++            property bool quickWidgetLoaded: false
++            property bool isItemActived: model.DemandsAttentionWinIdList ? (model.DemandsAttentionWinIdList.length !== 0) : false
+ 
+             width: taskItemView.isHorizontal ? taskItemLoader.width : taskItemView.taskItemSize
+             height: taskItemView.isHorizontal ? taskItemView.taskItemSize : taskItemLoader.height
+             visible: DelegateModel.inItems || !isDragStatus
+ 
++            onIsItemActivedChanged: {
++                taskItemView.updateActivedItem(isItemActived);
++            }
++
+             onIconChanged: {
+                 iconNeedsUpdate = true;
+             }
+@@ -176,13 +183,6 @@ DropArea {
+                 Drag.startDrag(Qt.MoveAction);
+             }
+ 
+-            Binding {
+-                target: taskItemListRoot
+-                property: "taskManagerActived"
+-                when: model.DemandsAttentionWinIdList ? (model.DemandsAttentionWinIdList.length !== 0) : false
+-                value: true
+-            }
+-
+             MouseArea {
+                 id: mouseArea
+                 x: 0; y: 0
+@@ -205,7 +205,7 @@ DropArea {
+                 }
+ 
+                 // 为拖拽截图
+-                onPressed:  {
++                onPressed: {
+                     if (iconNeedsUpdate) {
+                         parent.generateDragImage();
+                         iconNeedsUpdate = false;
+@@ -265,7 +265,7 @@ DropArea {
+ 
+                 onEntered: {
+                     // 设置预览图窗口信息
+-                    if (CurrentWinIdList !== undefined && CurrentWinIdList.length > 0) {
++                    if (CurrentWinIdList !== undefined && CurrentWinIdList.length > 0 && !taskItemRoot.quickWidgetLoaded) {
+                         if (taskItemView.isMergeStatus) {
+                             taskItemData.currentTaskItem = taskItemRoot;
+                             taskItemListRoot.requestThumbnailView(true, taskItemData, mouseArea);
+@@ -275,6 +275,7 @@ DropArea {
+ 
+                 onExited: {
+                     taskItemListRoot.requestThumbnailView(false, taskItemData, mouseArea);
++                    pluginButtonLoader.active = false;
+                 }
+ 
+                 TaskItemData {
+@@ -322,10 +323,14 @@ DropArea {
+                         }
+ 
+                         if (taskItemRoot.useSingleItem) {
+-                            return singleTaskItem;
++                            if (taskItemRoot.quickWidgetLoaded) {
++                                return quickWidgetItem;
++                            } else {
++                                return singleTaskItem;
++                            }
++                        } else {
++                            return listTaskItem;
+                         }
+-
+-                        return listTaskItem;
+                     }
+ 
+                     onLoaded: {
+@@ -376,6 +381,93 @@ DropArea {
+                         ratio: taskItemListRoot.ratio
+                     }
+                 }
++                Component {
++                    id: quickWidgetItem
++                    Item {
++                        height: taskItemView.taskItemSize
++                        width: quickWidget.preferredWidth + margins * 2
++                        property int margins: 4 * taskItemListRoot.ratio
++                        UkuiTaskManager.WidgetDelegate {
++                            id: quickWidget
++                            anchors.fill: parent
++                            anchors.margins: parent.margins
++
++                            quickWidgetId: taskItemData.QuickWidgetId
++                            function updateIconGeometry() {
++                                if (taskItemData.CurrentWinIdList) {
++                                    if (taskItemData.CurrentWinIdList.length > 0) {
++                                        Platform.WindowManager.setMinimizedGeometry(taskItemData.CurrentWinIdList, this);
++                                    }
++                                }
++                            }
++                        }
++                    }
++                }
++
++                /**
++                 * 三岛任务栏小插件切换按钮,相关属性：taskItemRoot.quickWidgetLoaded
++                 */
++                property bool hasQuickWidgetId: model.QuickWidgetId !== "" && model.QuickWidgetId !== undefined
++
++                onHasQuickWidgetIdChanged: {
++                    if (hasQuickWidgetId) {
++                        quickWidgetTimer.createObject(mouseArea);
++                    }
++                }
++                Component {
++                    id: quickWidgetTimer
++                    Timer {
++                        interval: 1000
++                        running: mouseArea.containsMouse
++                        onTriggered: {
++                            pluginButtonLoader.active = true;
++                        }
++                    }
++                }
++                Loader {
++                    id: pluginButtonLoader
++                    anchors.top: mouseArea.top
++                    anchors.topMargin: 1
++                    anchors.right: mouseArea.right
++                    anchors.rightMargin: 1
++                    active: false
++                    sourceComponent: pluginButton
++                }
++
++                Component {
++                    id: pluginButton
++                    Items.StyleBackground {
++                        width: 20; height: width
++                        radius: width / 2
++                        useStyleTransparency: false
++                        paletteRole: Platform.Theme.Base
++                        alpha: 0.75
++                        border.width: 1
++                        borderColor: Platform.Theme.BrightText
++                        borderAlpha: 0.15
++                        MouseArea {
++                            anchors.fill: parent
++                            hoverEnabled: true
++                            Items.StyleBackground {
++                                anchors.fill: parent
++                                radius: width / 2
++                                useStyleTransparency: false
++                                paletteRole: Platform.Theme.BrightText
++                                alpha: parent.containsPress ? 0.10 : parent.containsMouse ? 0.05 : 0
++                            }
++                            onClicked: {
++                                taskItemRoot.quickWidgetLoaded = !taskItemRoot.quickWidgetLoaded;
++                                taskManager.hidethumbnail();
++                            }
++                        }
++                        Items.Icon {
++                            anchors.fill: parent
++                            anchors.margins: 2
++                            source: taskItemRoot.quickWidgetLoaded ?
++                                "://org.ukui.panel.taskManager/qml/icons/back.svg" : "://org.ukui.panel.taskManager/qml/icons/to.svg"
++                        }
++                    }
++                }
+             }
+ 
+             /**
+@@ -404,9 +496,20 @@ DropArea {
+                 //初始化、拖拽后更新model、切换任务栏方向，都会触发
+                 addIndexToGeometryList();
+             }
++            Component.onDestruction: {
++                if (isItemActived) {
++                    taskItemView.updateActivedItem(false);
++                }
++            }
+             onCurrentWinIdListChanged: {
+                 addIndexToGeometryList();
+             }
++            Behavior on width {
++                NumberAnimation {
++                    duration: 150
++                    easing.type: Easing.OutQuad
++                }
++            }
+         }
+     }
+ 
+@@ -420,7 +523,7 @@ DropArea {
+         }
+         property bool isHorizontal: orientation === ListView.Horizontal
+         property real taskItemSize: isHorizontal ? taskItemListRoot.parent.height : taskItemListRoot.parent.width
+-        clip: true
++        property int activedItem: 0
+         interactive: false
+ 
+         // flickDeceleration： filck减速速率，默认为1500。
+@@ -451,6 +554,10 @@ DropArea {
+         onContentYChanged: {
+             pushAllIndex();
+         }
++        function updateActivedItem(isActived) {
++            taskItemView.activedItem = isActived ? taskItemView.activedItem + 1 : Math.max(taskItemView.activedItem - 1, 0);
++            taskManagerActived = taskItemView.activedItem > 0;
++        }
+         function updateIconState() {
+             for (let i = 0; i < taskItemDelegateModel.count; ++i) {
+                 taskItemView.itemAtIndex(i).iconNeedsUpdate = true;
+diff --git a/widgets/ukui-task-manager/qml/TaskManagerView.qml b/widgets/ukui-task-manager/qml/TaskManagerView.qml
+index 3dc4841..8063d0c 100644
+--- a/widgets/ukui-task-manager/qml/TaskManagerView.qml
++++ b/widgets/ukui-task-manager/qml/TaskManagerView.qml
+@@ -40,6 +40,10 @@ TaskManager {
+         isTaskMenuShow = false;
+     }
+ 
++    function hidethumbnail() {
++        UkuiTaskManager.TaskManager.activateWindowView([]);
++        thumbnailView.hide();
++    }
+     Component.onCompleted: {
+         taskManager.viewModel.menuAboutToHide.connect(menuAboutToHide)
+     }
+@@ -80,8 +84,7 @@ TaskManager {
+                 ScriptAction {
+                     script: {
+                         if (thumbnailView.visible && (!taskItemData.mouse.containsMouse || isTaskMenuShow)) {
+-                            UkuiTaskManager.TaskManager.activateWindowView([]);
+-                            thumbnailView.hide();
++                            hidethumbnail();
+                         }
+                     }
+                 }
+diff --git a/widgets/ukui-task-manager/qml/icons/back.svg b/widgets/ukui-task-manager/qml/icons/back.svg
+new file mode 100644
+index 0000000..c413381
+--- /dev/null
++++ b/widgets/ukui-task-manager/qml/icons/back.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" version="1.1" width="16" height="16" viewBox="0 0 16 16"><g transform="matrix(1,1.2246468525851679e-16,1.2246468525851679e-16,-1,-1.9594349641362686e-15,32)"><g style="opacity:0;"><path d="M0,16C0,16,16,16,16,16C16,16,16,32,16,32C16,32,0,32,0,32C0,32,0,16,0,16Z" fill-rule="evenodd" fill="#FFFFFF" fill-opacity="1"/></g><g transform="matrix(-1,-1.2246468525851679e-16,-1.2246468525851679e-16,1,24,0)"><g transform="matrix(-1,-8.742277657347586e-8,8.742277657347586e-8,-1,35.99999755216221,56.000002527284295)"><path d="M17.470132,33.46921047683716L17.46967,33.46967047683716Q17.364181,33.575160476837155,17.30709,33.712990476837156Q17.25,33.85082047683716,17.25,34.00000047683716Q17.25,34.07387047683716,17.264411,34.14632047683716Q17.278822,34.21877047683716,17.30709,34.28701047683716Q17.335359,34.35526047683716,17.376398000000002,34.41668047683716Q17.417437,34.478100476837156,17.46967,34.53033047683716Q17.521903000000002,34.58256047683716,17.583322,34.623600476837154Q17.644742,34.66464047683716,17.712987,34.692910476837156Q17.781233,34.72118047683716,17.853682,34.73559047683716Q17.9261315,34.75000047683716,18,34.75000047683716Q18.149184,34.75000047683716,18.287013,34.692910476837156Q18.424841,34.63582047683716,18.53033,34.53033047683716L18.530792,34.52987047683716L24.53033,28.530330476837158L23.46967,27.46967047683716L17.470132,33.46921047683716Z" fill-rule="evenodd" fill="#262626" fill-opacity="1"/></g><g transform="matrix(-1,-8.742277657347586e-8,8.742277657347586e-8,-1,37.99999772700777,52.00000261470707)"><path d="M18.249997,25.24999747683716L18.25,26.000000476837158L18.25,31.000000476837158Q18.25,31.073870476837158,18.264411,31.146320476837158Q18.278822,31.218770476837157,18.30709,31.28701047683716Q18.335359,31.35526047683716,18.376398000000002,31.416680476837158Q18.417437,31.47810047683716,18.46967,31.530330476837158Q18.521903000000002,31.58256047683716,18.583322,31.623600476837158Q18.644742,31.664640476837157,18.712987,31.69291047683716Q18.781233,31.72118047683716,18.853682,31.73559047683716Q18.9261315,31.750000476837158,19,31.750000476837158L24,31.750000476837158L24.75,31.750000476837158L24.75,30.250000476837158L24,30.250000476837158L19.75,30.250000476837158L19.75,26.000000476837158L19.750003,25.24999747683716L18.249997,25.24999747683716Z" fill-rule="evenodd" fill="#262626" fill-opacity="1"/></g></g></g></svg>
+\ No newline at end of file
+diff --git a/widgets/ukui-task-manager/qml/icons/to.svg b/widgets/ukui-task-manager/qml/icons/to.svg
+new file mode 100644
+index 0000000..4fff268
+--- /dev/null
++++ b/widgets/ukui-task-manager/qml/icons/to.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" version="1.1" width="16" height="16" viewBox="0 0 16 16"><g transform="matrix(1,1.2246468525851679e-16,1.2246468525851679e-16,-1,-1.9594349641362686e-15,32)"><g style="opacity:0;"><path d="M0,16C0,16,16,16,16,16C16,16,16,32,16,32C16,32,0,32,0,32C0,32,0,16,0,16Z" fill-rule="evenodd" fill="#FFFFFF" fill-opacity="1"/></g><g transform="matrix(1,1.2246468525851679e-16,1.2246468525851679e-16,-1,-3.552713678800501e-15,54)"><g transform="matrix(-1,-8.742277657347586e-8,8.742277657347586e-8,-1,19.999997027625554,68.00000182790208)"><path d="M9.470132,39.46921047683716L9.46967,39.46967047683716Q9.364181,39.575160476837155,9.30709,39.712990476837156Q9.25,39.85082047683716,9.25,40.00000047683716Q9.25,40.07387047683716,9.264410999999999,40.14632047683716Q9.278822,40.21877047683716,9.30709,40.28701047683716Q9.335359,40.35526047683716,9.376398,40.41668047683716Q9.417437,40.478100476837156,9.46967,40.53033047683716Q9.521903,40.58256047683716,9.583322,40.623600476837154Q9.644742,40.66464047683716,9.712987,40.692910476837156Q9.781233,40.72118047683716,9.853682,40.73559047683716Q9.9261315,40.75000047683716,10,40.75000047683716Q10.149184,40.75000047683716,10.287013,40.692910476837156Q10.424841,40.63582047683716,10.53033,40.53033047683716L10.530792,40.52987047683716L16.53033,34.53033047683716L15.46967,33.46967047683716L9.470132,39.46921047683716Z" fill-rule="evenodd" fill="#262626" fill-opacity="1"/></g><g transform="matrix(-1,-8.742277657347586e-8,8.742277657347586e-8,-1,21.999997202471107,64.00000191532486)"><path d="M10.249997,31.24999747683716L10.25,32.00000047683716L10.25,37.00000047683716Q10.25,37.07387047683716,10.264410999999999,37.14632047683716Q10.278822,37.21877047683716,10.30709,37.28701047683716Q10.335359,37.35526047683716,10.376398,37.41668047683716Q10.417437,37.478100476837156,10.46967,37.53033047683716Q10.521903,37.58256047683716,10.583322,37.623600476837154Q10.644742,37.66464047683716,10.712987,37.692910476837156Q10.781233,37.72118047683716,10.853682,37.73559047683716Q10.9261315,37.75000047683716,11,37.75000047683716L16,37.75000047683716L16.75,37.75000047683716L16.75,36.25000047683716L16,36.25000047683716L11.75,36.25000047683716L11.75,32.00000047683716L11.750003,31.24999747683716L10.249997,31.24999747683716Z" fill-rule="evenodd" fill="#262626" fill-opacity="1"/></g></g></g></svg>
+\ No newline at end of file
+diff --git a/widgets/ukui-task-manager/qml/qml.qrc b/widgets/ukui-task-manager/qml/qml.qrc
+index 5e7895c..3e6fabb 100644
+--- a/widgets/ukui-task-manager/qml/qml.qrc
++++ b/widgets/ukui-task-manager/qml/qml.qrc
+@@ -1,5 +1,7 @@
+ <RCC>
+     <qresource prefix="/org.ukui.panel.taskManager/qml">
++        <file>icons/back.svg</file>
++        <file>icons/to.svg</file>
+         <file>icon/ukui-start-symbolic.svg</file>
+         <file>icon/ukui-start-symbolic-disable.svg</file>
+         <file>icon/ukui-end-symbolic.svg</file>
+diff --git a/widgets/ukui-task-manager/qmldir b/widgets/ukui-task-manager/qmldir
+index f8c7df0..39375c2 100644
+--- a/widgets/ukui-task-manager/qmldir
++++ b/widgets/ukui-task-manager/qmldir
+@@ -7,3 +7,4 @@ TaskItemData 1.0 TaskItemData.qml
+ ThumbnailWindow 1.0 ThumbnailWindow.qml
+ TaskManagerView 1.0 TaskManagerView.qml
+ ThumbnailContainer 1.0 ThumbnailContainer.qml
++WidgetContainer 1.0 WidgetContainer.qml
+\ No newline at end of file
+diff --git a/widgets/ukui-task-manager/task-manager-item.cpp b/widgets/ukui-task-manager/task-manager-item.cpp
+index 42bc9dc..57ae0dc 100644
+--- a/widgets/ukui-task-manager/task-manager-item.cpp
++++ b/widgets/ukui-task-manager/task-manager-item.cpp
+@@ -29,9 +29,12 @@
+ #include <QDBusMessage>
+ #include <QDBusPendingCallWatcher>
+ #include <QDBusConnection>
++#include <QFileInfo>
++
+ #include "window-manager.h"
+ #include "ukui-task-manager.h"
+ #include "utils.h"
++#include "widget-delegate.h"
+ using namespace TaskManager;
+ using namespace UkuiQuick;
+ class TaskManager::TaskManagerItemPrivate
+@@ -56,6 +59,7 @@ public:
+     QMap<QString, QVariant> m_widToTitle;
+     QMap<QString, QVariant> m_widToIcon;
+     bool m_hasActiveWindow = false;
++    QString m_quickWidget;
+ };
+ 
+ TaskManagerItemPrivate::~TaskManagerItemPrivate()
+@@ -135,6 +139,11 @@ const QString &TaskManagerItem::display() const
+     return d->m_display;
+ }
+ 
++QString TaskManagerItem::quickWidget() const
++{
++    return d->m_quickWidget;
++}
++
+ const QString &TaskManagerItem::name() const
+ {
+     return d->m_name;
+@@ -201,6 +210,9 @@ void TaskManagerItem::removeWinID(const QString &winID)
+     if(d->m_widToScreen.remove(winID)) {
+         Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WinIdsOnScreens, UkuiTaskManager::CurrentWinIdList});
+     }
++    if(d->m_demandsAttentionWinIDs.removeAll(winID)) {
++        Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::DemandsAttentionWinIdList});
++    }
+ }
+ 
+ void TaskManagerItem::setHasActiveWindow(bool has)
+@@ -237,7 +249,9 @@ void TaskManagerItem::init()
+     connect(WindowManager::self(), &WindowManager::geometryChanged, this, &TaskManagerItem::geometryChanged);
+     connect(qApp, &QGuiApplication::screenAdded, this, &TaskManagerItem::refreshWinIdsOnScreens);
+     connect(qApp, &QGuiApplication::screenRemoved, this, &TaskManagerItem::refreshWinIdsOnScreens);
++    connect(WidgetInfo::self(), &WidgetInfo::widgetInfoUpdate, this, &TaskManagerItem::onWidgetInfoUpdate);
+ 
++    d->m_quickWidget = WidgetInfo::self()->widgetFor(d->m_ID);
+     d->m_name = d->m_xdf.localizedValue("Name").toString();
+     d->m_icon = QIcon::fromTheme(d->m_xdf.iconName());
+ 
+@@ -488,6 +502,14 @@ void TaskManagerItem::exitActionActive(const QStringList &winIds)
+     }
+ }
+ 
++void TaskManagerItem::onWidgetInfoUpdate(const QString& appid, const QString& widgetId)
++{
++    if(QFileInfo(d->m_ID).baseName() == appid) {
++        d->m_quickWidget = widgetId;
++        Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::QuickWidgetId});
++    }
++}
++
+ const QMap<QString, QScreen *> &TaskManagerItem::winIdOnScreens() const
+ {
+     return d->m_widToScreen;
+diff --git a/widgets/ukui-task-manager/task-manager-item.h b/widgets/ukui-task-manager/task-manager-item.h
+index 4659d73..c97711a 100644
+--- a/widgets/ukui-task-manager/task-manager-item.h
++++ b/widgets/ukui-task-manager/task-manager-item.h
+@@ -64,6 +64,7 @@ public:
+     Actions actions() const;
+     QStringList demandsAttentionWinIDs() const;
+     const QString &display() const;
++    QString quickWidget() const;
+     uint unReadMessagesNum();
+     void init();
+     void updateIconStatus();
+@@ -80,6 +81,7 @@ private Q_SLOTS:
+     void removeQuickLauncherActionActive();
+     void addQuickLauncherActionActive(int index);
+     void exitActionActive(const QStringList &winIds);
++    void onWidgetInfoUpdate(const QString &appid, const QString &widgetId);
+ 
+ Q_SIGNALS:
+     void dataUpdated(QVector<int> roles);
+diff --git a/widgets/ukui-task-manager/task-manager-plugin.cpp b/widgets/ukui-task-manager/task-manager-plugin.cpp
+index a7d39d5..b2d7ffd 100644
+--- a/widgets/ukui-task-manager/task-manager-plugin.cpp
++++ b/widgets/ukui-task-manager/task-manager-plugin.cpp
+@@ -20,13 +20,15 @@
+  */
+ 
+ #include "task-manager-plugin.h"
+-#include "ukui-task-manager.h"
+-#include "actions.h"
+-#include "task-manager-filter-model.h"
+ 
+ #include <QQmlEngine>
+ #include <QQmlContext>
+ 
++#include "ukui-task-manager.h"
++#include "actions.h"
++#include "task-manager-filter-model.h"
++#include "widget-delegate.h"
++
+ void TaskManagerPlugin::registerTypes(const char *uri)
+ {
+     Q_ASSERT(QLatin1String(uri) == QLatin1String("org.ukui.panel.taskManager"));
+@@ -36,6 +38,7 @@ void TaskManagerPlugin::registerTypes(const char *uri)
+     });
+ 
+     qmlRegisterType<TaskManager::TaskManagerFilterModel>(uri, 1, 0, "TaskManagerFilterModel");
++    qmlRegisterType<TaskManager::WidgetDelegate>(uri, 1, 0, "WidgetDelegate");
+     qmlRegisterUncreatableType<TaskManager::Action>(uri, 1, 0, "Action", "Only enumeration variables are required");
+ 
+     qRegisterMetaType<TaskManager::Action::Type>("TaskManager::Action::Type");
+diff --git a/widgets/ukui-task-manager/ukui-task-manager.cpp b/widgets/ukui-task-manager/ukui-task-manager.cpp
+index 405e69d..ee26d5b 100644
+--- a/widgets/ukui-task-manager/ukui-task-manager.cpp
++++ b/widgets/ukui-task-manager/ukui-task-manager.cpp
+@@ -456,6 +456,8 @@ QVariant UkuiTaskManager::data(const QModelIndex &index, int role) const
+             return item->unReadMessagesNum();
+         case HasActiveWindow:
+             return item->hasActiveWindow();
++        case QuickWidgetId:
++            return item->quickWidget();
+         default:
+             return {};
+     }
+@@ -541,7 +543,6 @@ void UkuiTaskManager::addQuickLauncher(const QString &desktopFile, int order)
+         //新增的图标
+         if(i >= d->m_items.size()) {
+             auto item = new TaskManagerItem(desktopFile);
+-            order = qMin(order, d->m_quickLaunchersOrder.size() - 1);
+             item->setHasLauncher(true);
+ 
+             connect(this, &UkuiTaskManager::unReadMessagesNumberUpdate, item, &TaskManagerItem::updateUnreadMessagesNum);
+@@ -554,6 +555,7 @@ void UkuiTaskManager::addQuickLauncher(const QString &desktopFile, int order)
+             d->m_items.append(item);
+             endInsertRows();
+         }
++        order = qMin(order, d->m_quickLaunchersOrder.size());
+         d->m_quickLaunchersOrder.insert(order, desktopFile);
+         d->save();
+         //上传埋点数据
+diff --git a/widgets/ukui-task-manager/ukui-task-manager.h b/widgets/ukui-task-manager/ukui-task-manager.h
+index 9fe3f8a..578361b 100644
+--- a/widgets/ukui-task-manager/ukui-task-manager.h
++++ b/widgets/ukui-task-manager/ukui-task-manager.h
+@@ -49,7 +49,8 @@ public:
+         UnreadMessagesNum,     //未读消息数量
+         HasActiveWindow,
+         ApplicationMenuServiceName,
+-        ApplicationMenuObjectPath
++        ApplicationMenuObjectPath,
++        QuickWidgetId
+     };
+     Q_ENUM(AdditionalRoles)
+     static UkuiTaskManager &self();
+diff --git a/widgets/ukui-task-manager/widget-delegate.cpp b/widgets/ukui-task-manager/widget-delegate.cpp
+new file mode 100644
+index 0000000..71d51c5
+--- /dev/null
++++ b/widgets/ukui-task-manager/widget-delegate.cpp
+@@ -0,0 +1,173 @@
++/*
++*
++ *  * Copyright (C) 2024, KylinSoft Co., Ltd.
++ *  *
++ *  * This program is free software: you can redistribute it and/or modify
++ *  * it under the terms of the GNU General Public License as published by
++ *  * the Free Software Foundation, either version 3 of the License, or
++ *  * (at your option) any later version.
++ *  *
++ *  * This program is distributed in the hope that it will be useful,
++ *  * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ *  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ *  * GNU General Public License for more details.
++ *  *
++ *  * You should have received a copy of the GNU General Public License
++ *  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *  *
++ *  * Authors: iaom <zhangpengfei@kylinos.cn>
++ *
++ */
++
++#include "widget-delegate.h"
++
++#include <QFileInfo>
++#include <QGuiApplication>
++#include <QtConcurrentRun>
++#include <QMutexLocker>
++#include <QQmlContext>
++#include <widget-container-item.h>
++#include <widget-container.h>
++#include <widget-item.h>
++#include <widget.h>
++#include <widget-loader.h>
++#include <shared-engine-component.h>
++
++using namespace TaskManager;
++static std::once_flag flag;
++static WidgetInfo *widgetInfo = nullptr;
++int WidgetUpdateEvent::m_eventType = QEvent::registerEventType();
++int WidgetUpdateEvent::eventType()
++{
++    return m_eventType;
++}
++
++WidgetInfo::WidgetInfo(QObject* parent)
++{
++    m_widgetLoader = new UkuiQuick::WidgetLoader(this);
++    m_widgetLoader->addWidgetSearchPath(QStringLiteral(":/task-manager"));
++    m_widgetLoader->setShowInFilter( UkuiQuick::WidgetMetadata::Host::TaskManager);
++}
++
++WidgetInfo* WidgetInfo::self()
++{
++    std::call_once(flag, [ & ] {
++        widgetInfo = new WidgetInfo();
++    });
++    return widgetInfo;
++}
++
++bool WidgetInfo::hasWidgetFor(const QString& appId)
++{
++    QMutexLocker locker(&m_mutex);
++    return !m_widgetLoader->widgets(appId).isEmpty();
++}
++
++QString WidgetInfo::widgetFor(const QString& appId)
++{
++    if (appId.isEmpty()) {
++        return {};
++    }
++    const auto info  = QFileInfo(appId);
++    QString realId = appId;
++    if(info.exists() || appId.endsWith(QStringLiteral(".desktop"))) {
++        realId = info.baseName();
++    }
++
++    if(m_quickWidgets.contains(realId)) {
++        return m_quickWidgets.value(realId);
++    }
++    QtConcurrent::run([this, realId]() {
++        QMutexLocker locker(&m_mutex);
++        QStringList widgets = m_widgetLoader->widgets(realId);
++
++        if(!widgets.isEmpty()) {
++            QGuiApplication::postEvent(this, new WidgetUpdateEvent(realId, widgets.first()));
++        }
++    });
++    return {};
++}
++
++UkuiQuick::Widget* WidgetInfo::loadWidget(const QString& id)
++{
++    QMutexLocker locker(&m_mutex);
++    return m_widgetLoader->loadWidget(id);
++}
++
++void WidgetInfo::customEvent(QEvent* event)
++{
++    if(event->type() == WidgetUpdateEvent::eventType()) {
++        auto e = dynamic_cast<WidgetUpdateEvent*>(event);
++        m_quickWidgets.insert(e->appId(), e->widgetId());
++        Q_EMIT widgetInfoUpdate(e->appId(), e->widgetId());
++    }
++    QObject::customEvent(event);
++}
++
++WidgetDelegate::WidgetDelegate(QQuickItem* parent) : QQuickItem(parent)
++{
++    loadContainer();
++    connect(this, &QQuickItem::childrenRectChanged, this, [this]() {
++        Q_EMIT preferredWidthChanged();
++    });
++}
++
++WidgetDelegate::~WidgetDelegate()
++{
++    if(m_container) {
++        Q_EMIT m_container->aboutToDeleted();
++        m_container->deleteLater();
++        m_container = nullptr;
++    }
++}
++
++QString WidgetDelegate::quickWidgetId() const
++{
++    return m_quickWidgetId;
++}
++
++void WidgetDelegate::setQuickWidgetId(const QString& id)
++{
++    if(m_quickWidgetId != id) {
++        m_quickWidgetId = id;
++        Q_EMIT quickWidgetIdChanged();
++    }
++    loadWidget();
++}
++
++int WidgetDelegate::preferredWidth()
++{
++    return m_preferredWidth;
++}
++
++void WidgetDelegate::loadContainer()
++{
++    auto widget = WidgetInfo::self()->loadWidget(QStringLiteral("org.ukui.taskManagerContainer"));
++    auto container = qobject_cast<UkuiQuick::WidgetContainer *>(widget);
++    if (!container) {
++        qWarning() << "Load taskManagerContainer failed!";
++        delete widget;
++        return;
++    }
++    m_container = container;
++    auto contItem = qobject_cast<UkuiQuick::WidgetContainerItem *>(UkuiQuick::WidgetQuickItem::loadWidgetItem(m_container, new QQmlContext(UkuiQuick::SharedEngineComponent::sharedEngine(), this)));
++    if (!contItem) {
++        qWarning() << "Load taskManagerContainerItem failed!";
++        return;
++    }
++    contItem->setParentItem(this);
++    m_preferredWidth = contItem->childrenRect().width();
++    connect(contItem, &QQuickItem::childrenRectChanged, this, [&, contItem]() {
++        m_preferredWidth = contItem->childrenRect().width();
++        Q_EMIT preferredWidthChanged();
++    });
++}
++
++void WidgetDelegate::loadWidget()
++{
++    if(m_widget) {
++        m_container->removeWidget(m_widget);
++    }
++    m_widget = WidgetInfo::self()->loadWidget(m_quickWidgetId);
++    m_container->addWidget(m_widget);
++}
+diff --git a/widgets/ukui-task-manager/widget-delegate.h b/widgets/ukui-task-manager/widget-delegate.h
+new file mode 100644
+index 0000000..85a74fa
+--- /dev/null
++++ b/widgets/ukui-task-manager/widget-delegate.h
+@@ -0,0 +1,105 @@
++/*
++*
++ *  * Copyright (C) 2024, KylinSoft Co., Ltd.
++ *  *
++ *  * This program is free software: you can redistribute it and/or modify
++ *  * it under the terms of the GNU General Public License as published by
++ *  * the Free Software Foundation, either version 3 of the License, or
++ *  * (at your option) any later version.
++ *  *
++ *  * This program is distributed in the hope that it will be useful,
++ *  * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ *  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ *  * GNU General Public License for more details.
++ *  *
++ *  * You should have received a copy of the GNU General Public License
++ *  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *  *
++ *  * Authors: iaom <zhangpengfei@kylinos.cn>
++ *
++ */
++
++#ifndef WIDGET_SHELL_H
++#define WIDGET_SHELL_H
++
++#include <QQuickItem>
++#include <QEvent>
++#include <qmutex.h>
++
++namespace UkuiQuick {
++class WidgetContainer;
++class Widget;
++class WidgetLoader;
++}
++
++namespace TaskManager {
++class WidgetUpdateEvent : public QEvent
++{
++public:
++    WidgetUpdateEvent(const QString &appId, const QString &widgetId) : QEvent(static_cast<QEvent::Type>(eventType())), m_appId(appId), m_widgetId(widgetId) {}
++    QString appId() const {return m_appId;};
++    QString widgetId() const {return m_widgetId;};
++    static int eventType();
++private:
++    QString m_appId;
++    QString m_widgetId;
++    static int m_eventType;
++};
++
++class WidgetInfo : public QObject
++{
++    Q_OBJECT
++public:
++    static WidgetInfo *self();
++
++    bool hasWidgetFor(const QString &appId);
++    QString widgetFor(const QString &appId);
++    UkuiQuick::Widget *loadWidget(const QString &id);
++
++Q_SIGNALS:
++    void widgetInfoUpdate(const QString &appid, const QString &widgetId);
++
++protected:
++    void customEvent(QEvent* event) override;
++
++private:
++    explicit WidgetInfo(QObject *parent = nullptr);
++
++    UkuiQuick::WidgetLoader *m_widgetLoader = nullptr;
++    QMap<QString, QString> m_quickWidgets;
++    QMutex m_mutex;
++};
++
++class WidgetDelegate : public QQuickItem
++{
++    Q_OBJECT
++    Q_PROPERTY(QString quickWidgetId READ quickWidgetId WRITE setQuickWidgetId NOTIFY quickWidgetIdChanged)
++    Q_PROPERTY(int preferredWidth READ preferredWidth NOTIFY preferredWidthChanged)
++
++public:
++    explicit WidgetDelegate(QQuickItem *parent = nullptr);
++    ~WidgetDelegate();
++
++    QString quickWidgetId() const;
++    void setQuickWidgetId(const QString &id);
++
++    int preferredWidth();
++
++private:
++    void loadContainer();
++    void loadWidget();
++
++Q_SIGNALS:
++    void quickWidgetIdChanged();
++    void preferredWidthChanged();
++
++private:
++    QString m_quickWidgetId;
++    UkuiQuick::Widget *m_widget = nullptr;
++    UkuiQuick::WidgetContainer *m_container = nullptr;
++    int m_preferredWidth = 0;
++};
++}
++
++
++#endif //WIDGET_SHELL_H
