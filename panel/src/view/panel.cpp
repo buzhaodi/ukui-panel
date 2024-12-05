@@ -164,7 +164,7 @@ void Panel::initPanelConfig()
             setPosition(UkuiQuick::Types::Pos(config->getValue(key).toInt()));
         } else if (key == QStringLiteral("customPanelSize")) {
             auto panelSize = config->getValue(key).value<int>();
-            setPanelSize(panelSize);
+            setPanelSize(panelSize, true);
         } else if (key == QStringLiteral("panelSizePolicy")) {
             auto policy = config->getValue(key).value<GeneralConfigDefine::PanelSizePolicy>();
             setPanelPolicy(policy);
@@ -311,7 +311,7 @@ void Panel::setPosition(UkuiQuick::Types::Pos position)
     }
 }
 
-void Panel::setPanelSize(int size)
+void Panel::setPanelSize(int size, bool saveCustomSize)
 {
     if (size == m_panelSize) {
         return;
@@ -325,11 +325,10 @@ void Panel::setPanelSize(int size)
 
     m_panelSize = size;
     updateGeometry();
-    if(m_sizePolicy == GeneralConfigDefine::Custom) {
+    if(saveCustomSize) {
         mainView()->config()->setValue(QStringLiteral("customPanelSize"), m_panelSize);
-    } else {
-        mainView()->config()->setValue(QStringLiteral("panelSize"), m_panelSize);
     }
+    mainView()->config()->setValue(QStringLiteral("panelSize"), m_panelSize);
 
     // 仅同步到gsetting
     QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
@@ -814,7 +813,7 @@ bool Panel::event(QEvent *e)
 void Panel::customPanelSize(int distance)
 {
     if (m_sizePolicy == GeneralConfigDefine::Custom) {
-        setPanelSize(m_panelSize + distance);
+        setPanelSize(m_panelSize + distance, true);
     }
 }
 
