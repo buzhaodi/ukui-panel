@@ -1,4 +1,4 @@
-ukui-panel (4.10.4.3-ok0.6) nile; urgency=medium
+ukui-panel (4.10.4.3-ok0.7) nile; urgency=medium
 
   * Issue: 无
   * 其他：
@@ -10,7 +10,7 @@ ukui-panel (4.10.4.3-ok0.6) nile; urgency=medium
     - fix(panel):优化panel自动隐藏的逻辑,修复在一些情况下自动隐藏失效的问题
     - fix(taskManager):解决新固定到任务栏的应用重启后不在原来位置的问题
 
- -- iaom <zhangpengfei@kylinos.cn>  Thu, 05 Dec 2024 10:15:32 +0800
+ -- iaom <zhangpengfei@kylinos.cn>  Thu, 05 Dec 2024 11:34:07 +0800
 
 ukui-panel (4.10.4.3-ok0.5) nile; urgency=medium
 
