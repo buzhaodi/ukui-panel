@@ -68,7 +68,7 @@ public Q_SLOTS:
 private Q_SLOTS:
     void onScreenGeometryChanged(const QRect &geometry);
     void setPosition(UkuiQuick::Types::Pos position);
-    void setPanelSize(int size);
+    void setPanelSize(int size, bool saveCustomSize = false);
     void setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy);
     void resetWorkArea(bool cut);
 
