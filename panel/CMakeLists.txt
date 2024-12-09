@@ -65,6 +65,13 @@ set(PROJECT_SOURCES
         src/view/island-drag-helper.h
 )
 qt5_generate_repc(PROJECT_SOURCES src/remote-config.rep SOURCE)
+
+if(COMMAND qt_add_dbus_adaptor)
+    qt_add_dbus_adaptor(PROJECT_SOURCES dbus/org.ukui.panel.xml shell.h UkuiPanel::Shell)
+else()
+    qt5_add_dbus_adaptor(PROJECT_SOURCES dbus/org.ukui.panel.xml shell.h UkuiPanel::Shell)
+endif()
+
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     qt_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/qml ${TS_FILES} OPTIONS -no-obsolete -no-ui-lines)
     qt_add_executable(${PROJECT_NAME}

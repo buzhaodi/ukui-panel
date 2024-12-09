@@ -66,6 +66,8 @@ public:
     void removeIsland(const QString &id);
     void dragRemove(const QString &id);
     void dragAdding(const QString &id, bool addWhenDrop);
+    bool addCustomWidget(const QString &id, int instanceId = -1);
+    bool removeCustomWidget(const QString &id, int instanceId = -1);
 
     Q_INVOKABLE void setPanelLength(int length);
 
@@ -73,6 +75,8 @@ Q_SIGNALS:
     void lockPanelChanged();
     void enableCustomSizeChanged();
     void islandRemoved(const QString &id);
+    void customWidgetAdded(const QString &id, int instanceId);
+    void customWidgetRemoved(const QString &id, int instanceId);
 
 protected:
     bool event(QEvent* e) override;
