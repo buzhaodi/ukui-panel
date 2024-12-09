@@ -963,7 +963,11 @@ void PanelNext::changeForm(const QString&id, GeneralConfigDefine::IslandsForm fo
 void PanelNext::updateHideState()
 {
     if ((m_autoHide || m_needHide) && !m_containsMouse && !mainView()->active()) {
-        activeHideTimer();
+        if (m_startUp) {
+            setHidden(true);
+        } else {
+            activeHideTimer();
+        }
     } else {
         activeHideTimer(false);
         setHidden(false);
