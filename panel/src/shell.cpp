@@ -32,6 +32,7 @@
 #include "panel-top-bar.h"
 #include "island-drag-helper.h"
 #include "panel-gsettings.h"
+#include "paneladaptor.h"
 
 using namespace UkuiPanel;
 static Shell *s_shell = nullptr;
@@ -137,6 +138,11 @@ Shell::Shell(QObject *parent) : QObject(parent)
             m_panelTopBars.insert(screen, toolBar);
         }
     }, Qt::UniqueConnection);
+
+    new PanelAdaptor(this);
+    QDBusConnection dbus = QDBusConnection::sessionBus();
+    dbus.registerObject(QStringLiteral("/panel"), this);
+    dbus.registerService(QStringLiteral("org.ukui.panel"));
 }
 
 void Shell::start()
@@ -257,6 +263,14 @@ PanelNext* Shell::createPanelNext(Screen *screen, const QString& id)
     connect(this, &Shell::islandRemovedFromTopBar, panel, &PanelNext::addIsland);
     //island从任务栏移除，同步给所有任务栏
     connect(this, &Shell::islandRemovedFromPanel, panel, &PanelNext::removeIsland);
+
+    //增加自定义插件
+    connect(panel, &PanelNext::customWidgetAdded, this, &Shell::customWidgetAdded);
+    connect(this, &Shell::customWidgetAdded, panel, &PanelNext::addCustomWidget);
+
+    //移除自定义插件
+    connect(panel, &PanelNext::customWidgetRemoved, this, &Shell::customWidgetRemoved);
+    connect(this, &Shell::customWidgetRemoved, panel, &PanelNext::removeCustomWidget);
     return panel;
 }
 
@@ -276,6 +290,22 @@ PanelTopBar* Shell::createPanelTopBar(Screen* screen, const QString& id)
 Shell::PanelType Shell::currentVersion()
 {
     return m_currentVersion;
+}
+
+bool Shell::addCustomWidget(const QString& id)
+{
+    if(!m_panelsVersion5.isEmpty() && !id.isEmpty()) {
+        return m_panelsVersion5.first()->addCustomWidget(id);
+    }
+    return false;
+}
+
+bool Shell::removeCustomWidget(const QString& id)
+{
+    if(!m_panelsVersion5.isEmpty() && !id.isEmpty()) {
+        return m_panelsVersion5.first()->removeCustomWidget(id);
+    }
+    return false;
 }
 
 bool Shell::event(QEvent* e)

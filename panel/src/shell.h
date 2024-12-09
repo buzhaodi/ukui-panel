@@ -48,14 +48,19 @@ public:
     void switchTo(PanelType type);
     PanelType currentVersion();
 
+public Q_SLOTS:
+    bool addCustomWidget(const QString &id);
+    bool removeCustomWidget(const QString &id);
+
 Q_SIGNALS:
     void islandRemovedFromPanel(const QString &id);
     void islandRemovedFromTopBar(const QString &id);
     void dragRemovingFromPanel(const QString &id, bool );
+    void customWidgetAdded(const QString &id, int instanceId = -1);
+    void customWidgetRemoved(const QString &id, int instanceId = -1);
 
 private Q_SLOTS:
     void onTabletModeChanged(bool);
-
 
 protected:
     bool event(QEvent* e);
