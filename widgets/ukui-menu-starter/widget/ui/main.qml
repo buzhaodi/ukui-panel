@@ -103,7 +103,7 @@ WidgetItem {
             }
         },
         Action {
-            iconName: "network-wired-acquiring-symbolic"
+            iconName: "network-wired-connected-symbolic"
             text: qsTr("Network Settings")
             onTriggered: function () {
                 AppLauncher.runCommand("ukui-control-center -m netconnect");
@@ -120,7 +120,7 @@ WidgetItem {
             }
         },
         Action {
-            iconName: "system-settings-symbolic"
+            iconName: "applications-system-symbolic"
             text: qsTr("Control Center")
             onTriggered: function () {
                 AppLauncher.launchApp("/usr/share/applications/ukui-control-center.desktop");
