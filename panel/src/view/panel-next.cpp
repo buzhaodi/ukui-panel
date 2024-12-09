@@ -289,6 +289,70 @@ void PanelNext::dragAdding(const QString& id, bool addWhenDrop)
     }
 }
 
+bool PanelNext::addCustomWidget(const QString& id, int instanceId)
+{
+    UkuiQuick::WidgetContainer *appIsland = m_islands.value(QStringLiteral("org.ukui.appIsland"));
+    if(appIsland) {
+        QStringList defaultWidgets{QStringLiteral("org.ukui.panel.taskManager"), QStringLiteral("org.ukui.panel.search")};
+        if(defaultWidgets.contains(id)) {
+            return false;
+        }
+        if(instanceId >= 0) {
+            //判断是否已经存在
+            for(auto widget : appIsland->widgets()) {
+                if(widget->instanceId() == instanceId) {
+                    return false;
+                }
+            }
+            appIsland->addWidget(id, instanceId);
+        } else {
+            //找到可用的instanceId
+            QList<int> usedInstanceId;
+            UkuiQuick::ConfigList list = appIsland->config()->children(QStringLiteral("widgets"));
+            for(auto config : list) {
+                usedInstanceId.append(config->id().toInt());
+            }
+            for(instanceId = 0;usedInstanceId.contains(instanceId);instanceId++) {}
+            QVariantList widgetOrder = appIsland->config()->getValue(QStringLiteral("widgetsOrder")).value<QVariantList>();
+            widgetOrder.append(instanceId);
+            appIsland->config()->setValue(QStringLiteral("widgetsOrder"), widgetOrder);
+            appIsland->addWidget(id, instanceId);
+            Q_EMIT customWidgetAdded(id, instanceId);
+        }
+        return true;
+    }
+    return false;
+}
+
+bool PanelNext::removeCustomWidget(const QString& id, int instanceId)
+{
+    UkuiQuick::WidgetContainer *appIsland = m_islands.value(QStringLiteral("org.ukui.appIsland"));
+    if(appIsland) {
+        if(instanceId >= 0) {
+            appIsland->removeWidget(id);
+            return true;
+        }
+        QStringList defaultWidgets{QStringLiteral("org.ukui.panel.taskManager"), QStringLiteral("org.ukui.panel.search")};
+        if(defaultWidgets.contains(id)) {
+            return false;
+        }
+        appIsland->removeWidget(id);
+        //移除配置文件
+        UkuiQuick::ConfigList list = appIsland->config()->children(QStringLiteral("widgets"));
+        QVariantList widgetOrder = appIsland->config()->getValue(QStringLiteral("widgetsOrder")).value<QVariantList>();
+        for(auto config : list) {
+            if(config->getValue(QStringLiteral("id")).toString() == id) {
+                appIsland->config()->removeChild(QStringLiteral("widgets"), config->id());
+                widgetOrder.removeOne(config->id());
+                Q_EMIT customWidgetRemoved(id, config->id().toInt());
+            }
+        }
+        appIsland->config()->setValue(QStringLiteral("widgetsOrder"), widgetOrder);
+        return true;
+    }
+    return false;
+}
+
 void PanelNext::setPanelLength(int length)
 {
     PanelGSettings::instance()->setPanelLength(m_screen->internal()->name(), length);
