@@ -99,6 +99,21 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
             }
         }
     });
+
+    // 自定义拖拽大小，更新毛玻璃区域
+    connect(this, &QQuickView::widthChanged, this, [this]() {
+        if (m_sizePolicy == GeneralConfigDefine::Custom && (mainView()->orientation() == UkuiQuick::Types::Vertical)) {
+            calculatePanelRectFromSize(width() - mainView()->margin()->right() - mainView()->margin()->left());
+            updateMask();
+        }
+    });
+    connect(this, &QQuickView::heightChanged, this, [this]() {
+        if (m_sizePolicy == GeneralConfigDefine::Custom && (mainView()->orientation() == UkuiQuick::Types::Horizontal)) {
+            calculatePanelRectFromSize(height() - mainView()->margin()->bottom() - mainView()->margin()->top());
+            updateMask();
+        }
+    });
+
     m_startUp = false;
 }
 
@@ -138,6 +153,7 @@ void Panel::setPanelScreen(Screen *screen)
 void Panel::onScreenGeometryChanged(const QRect &geometry)
 {
     Q_UNUSED(geometry)
+    updateLimitSize();
     updateGeometry();
 }
 
@@ -162,9 +178,9 @@ void Panel::initPanelConfig()
     connect(config, &UkuiQuick::Config::configChanged, this, [this, config] (const QString &key) {
         if (key == QStringLiteral("position")) {
             setPosition(UkuiQuick::Types::Pos(config->getValue(key).toInt()));
-        } else if (key == QStringLiteral("customPanelSize")) {
+        } else if (key == QStringLiteral("panelSize")) {
             auto panelSize = config->getValue(key).value<int>();
-            setPanelSize(panelSize, true);
+            setPanelSize(panelSize);
         } else if (key == QStringLiteral("panelSizePolicy")) {
             auto policy = config->getValue(key).value<GeneralConfigDefine::PanelSizePolicy>();
             setPanelPolicy(policy);
@@ -286,13 +302,13 @@ void Panel::setPosition(UkuiQuick::Types::Pos position)
         }
 
         container->setPosition(position);
-        updateGeometry();
-
         if (position == UkuiQuick::Types::Left || position == UkuiQuick::Types::Right) {
             container->setOrientation(UkuiQuick::Types::Vertical);
         } else {
             container->setOrientation(UkuiQuick::Types::Horizontal);
         }
+        updateLimitSize();
+        updateGeometry();
 
         mainView()->config()->setValue(QStringLiteral("position"), position);
         // 仅同步到gsetting
@@ -311,7 +327,7 @@ void Panel::setPosition(UkuiQuick::Types::Pos position)
     }
 }
 
-void Panel::setPanelSize(int size, bool saveCustomSize)
+void Panel::setPanelSize(int size)
 {
     if (size == m_panelSize) {
         return;
@@ -324,12 +340,14 @@ void Panel::setPanelSize(int size, bool saveCustomSize)
     }
 
     m_panelSize = size;
-    updateGeometry();
-    if(saveCustomSize) {
-        mainView()->config()->setValue(QStringLiteral("customPanelSize"), m_panelSize);
-    }
-    mainView()->config()->setValue(QStringLiteral("panelSize"), m_panelSize);
 
+    updateGeometry();
+    updateGeometryConfig();
+}
+
+void Panel::updateGeometryConfig()
+{
+    mainView()->config()->setValue(QStringLiteral("panelSize"), m_panelSize);
     // 仅同步到gsetting
     QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
     // TODO: 修改任务栏尺寸m_panelSize为实际占用大小
@@ -338,13 +356,13 @@ void Panel::setPanelSize(int size, bool saveCustomSize)
     } else {
         settings.set(QStringLiteral("panelsize"), m_panelSize + mainView()->margin()->right() + mainView()->margin()->left());
     }
+
     //上传埋点数据
     if(m_screen != nullptr) {
         if(m_screen->internal() == qApp->primaryScreen()) {
-            DataCollector::setPanelSizeEvent(size);
+            DataCollector::setPanelSizeEvent(m_panelSize);
         }
     }
-
 }
 
 void Panel::loadWidgetsConfig()
@@ -428,14 +446,36 @@ void Panel::loadWidgetsConfig()
 
 void Panel::updateGeometry()
 {
-    refreshRect();
+    calculatePanelRectFromSize(m_panelSize);
+    setGeometry();
     updateMask();
     resetWorkArea(!m_autoHide);
 }
 
-void Panel::refreshRect()
+void Panel::setGeometry()
 {
-    int panelSize = m_panelSize;
+    switch (Panel::mainView()->position()) {
+        default:
+        case UkuiQuick::Types::Pos::Bottom:
+            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::BottomEdge);
+            break;
+        case UkuiQuick::Types::Pos::Left:
+            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::LeftEdge);
+            break;
+        case UkuiQuick::Types::Pos::Top:
+            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::TopEdge);
+            break;
+        case UkuiQuick::Types::Pos::Right:
+            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::RightEdge);
+            break;
+    }
+
+    // TODO: 使用WindowProxy2
+    m_windowProxy->setGeometry(m_windowRegion);
+}
+
+void Panel::calculatePanelRectFromSize(int panelSize)
+{
     auto container = Panel::mainView();
     const auto margin = container->margin();
 
@@ -452,8 +492,6 @@ void Panel::refreshRect()
             unavailableArea.bottomWidth = panelRect.height();
             unavailableArea.bottomStart = panelRect.left();
             unavailableArea.bottomEnd   = panelRect.right();
-
-            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::BottomEdge);
             break;
         case UkuiQuick::Types::Pos::Left:
             panelSize += (margin->left() + margin->right());
@@ -462,8 +500,6 @@ void Panel::refreshRect()
             unavailableArea.leftWidth = panelRect.width();
             unavailableArea.leftStart = panelRect.top();
             unavailableArea.leftEnd   = panelRect.bottom();
-
-            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::LeftEdge);
             break;
         case UkuiQuick::Types::Pos::Top:
             panelSize += (margin->top() + margin->bottom());
@@ -472,8 +508,6 @@ void Panel::refreshRect()
             unavailableArea.topWidth = panelRect.height();
             unavailableArea.topStart = panelRect.left();
             unavailableArea.topEnd   = panelRect.right();
-
-            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::TopEdge);
             break;
         case UkuiQuick::Types::Pos::Right:
             panelSize += (margin->left() + margin->right());
@@ -482,18 +516,29 @@ void Panel::refreshRect()
             unavailableArea.rightWidth = panelRect.width();
             unavailableArea.rightStart = panelRect.top();
             unavailableArea.rightEnd   = panelRect.bottom();
-
-            m_windowProxy->slideWindow(UkuiQuick::WindowProxy::RightEdge);
             break;
     }
 
     QRect rect = panelRect.adjusted(margin->left(), margin->top(), -margin->right(), -margin->bottom());
     container->setGeometry(rect);
-
-    // TODO: 使用WindowProxy2
-    m_windowProxy->setGeometry(panelRect);
-
+    m_windowRegion = panelRect;
     m_unavailableArea = unavailableArea;
+}
+
+void Panel::updateLimitSize()
+{
+    auto container = Panel::mainView();
+    const auto margin = container->margin();
+    if (container->orientation() == UkuiQuick::Types::Vertical) {
+        setMaximumWidth(m_panelMaxSize + (margin->left() + margin->right()));
+        setMinimumWidth(m_panelMinSize + (margin->left() + margin->right()));
+        setMaximumHeight(container->screen()->geometry().height());
+
+    } else {
+        setMaximumHeight(m_panelMaxSize + (margin->top() + margin->bottom()));
+        setMinimumHeight(m_panelMinSize + (margin->top() + margin->bottom()));
+        setMaximumWidth(container->screen()->geometry().width());
+    }
 }
 
 void Panel::setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy)
@@ -816,13 +861,6 @@ bool Panel::event(QEvent *e)
     return QQuickWindow::event(e);
 }
 
-void Panel::customPanelSize(int distance)
-{
-    if (m_sizePolicy == GeneralConfigDefine::Custom) {
-        setPanelSize(m_panelSize + distance, true);
-    }
-}
-
 void Panel::changeCursor(const QString &type)
 {
     if (type.isEmpty()) {
@@ -862,6 +900,30 @@ void Panel::changePanelPos(UkuiQuick::Types::Pos pos)
     setPosition(pos);
 }
 
+void Panel::startResizeCustomPanelSize(const Qt::Edges &edge)
+{
+    if (m_sizePolicy == GeneralConfigDefine::Custom) {
+        startSystemResize(edge);
+    }
+}
+
+void Panel::endResizeCustomPanelSize()
+{
+    if (m_sizePolicy == GeneralConfigDefine::Custom) {
+        int size;
+        if (mainView()->orientation() == UkuiQuick::Types::Vertical) {
+            size = width() - mainView()->margin()->right() - mainView()->margin()->left();
+        } else {
+            size = height() - mainView()->margin()->bottom() - mainView()->margin()->top();
+        }
+        if (m_panelSize != size) {
+            m_panelSize = size;
+            mainView()->config()->setValue(QStringLiteral("customPanelSize"), m_panelSize);
+            updateGeometryConfig();
+        }
+    }
+}
+
 void Panel::setLockPanel(bool locked)
 {
     if (locked == m_lockPanel && !m_startUp) {
@@ -888,7 +950,11 @@ bool Panel::lockPanel() const
 void Panel::updateHideState()
 {
     if (m_autoHide && !m_containsMouse && !mainView()->active()) {
-        activeHideTimer();
+        if (m_startUp) {
+            setHidden(true);
+        } else {
+            activeHideTimer();
+        }
     } else {
         activeHideTimer(false);
         setHidden(false);

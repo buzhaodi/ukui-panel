@@ -47,16 +47,11 @@ public:
 
     bool lockPanel() const;
     bool enableCustomSize() const;
-    Q_INVOKABLE void customPanelSize(int distance);
     Q_INVOKABLE void changeCursor(const QString &type);
     Q_INVOKABLE void changePanelPos(UkuiQuick::Types::Pos pos);
-public Q_SLOTS:
-    /**
-     * @brief primaryScreenChanged 主屏改变时修改托盘的显示状态
-     * @param screen 改变之后的主屏
-     * @return
-     */
-    void primaryScreenChanged(Screen *screen);
+    Q_INVOKABLE void startResizeCustomPanelSize(const Qt::Edges &edge);
+    Q_INVOKABLE void endResizeCustomPanelSize();
+
 Q_SIGNALS:
     void lockPanelChanged();
     void enableCustomSizeChanged();
@@ -64,10 +59,17 @@ Q_SIGNALS:
 protected:
     bool event(QEvent *e) override;
 
+public Q_SLOTS:
+    /**
+     * @brief primaryScreenChanged 主屏改变时修改托盘的显示状态
+     * @param screen 改变之后的主屏
+     * @return
+     */
+    void primaryScreenChanged(Screen *screen);
 private Q_SLOTS:
     void onScreenGeometryChanged(const QRect &geometry);
     void setPosition(UkuiQuick::Types::Pos position);
-    void setPanelSize(int size, bool saveCustomSize = false);
+    void setPanelSize(int size);
     void setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy);
     void resetWorkArea(bool cut);
 
@@ -86,7 +88,24 @@ private:
     void initPanelConfig();
     void loadWidgetsConfig();
     void updateGeometry();
-    void refreshRect();
+    /**
+     * 根据panel的大小，计算窗口大小、窗口中panel的对应区域
+     * @param size
+     */
+    void calculatePanelRectFromSize(int size);
+    /**
+     * 更新panel窗口尺寸限制（最大、最小宽高）
+     */
+    void updateLimitSize();
+    /**
+     * 配置文件同步任务栏尺寸（panelSize）
+     * @param saveCustomSize
+     */
+    void updateGeometryConfig();
+    /**
+     * 调用m_windowProxy接口，设置窗口属性（geometry）
+     */
+    void setGeometry();
 
     void loadActions();
     void initSizeAction();
@@ -101,6 +120,7 @@ private:
     void setShowSystemTrayStatus();
 private:
     int m_panelSize {48};
+    QRect m_windowRegion;
     GeneralConfigDefine::PanelSizePolicy m_sizePolicy {GeneralConfigDefine::Small};
     QString m_id;
     Screen *m_screen {nullptr};
