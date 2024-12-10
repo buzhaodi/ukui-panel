@@ -74,6 +74,7 @@ int main(int argc, char *argv[])
     qDebug() << "ukui-panel start on display:" << display << "displayEnv:" << displayEnv << "sessionType:" << sessionType;
     if(sessionType == "wayland") {
         qputenv("QT_WAYLAND_DISABLE_FIXED_POSITIONS", "true");
+        qputenv("QT_WAYLAND_SHELL_INTEGRATION", "ukui-shell");
     }
 
     QtSingleApplication app(appid, argc, argv);
