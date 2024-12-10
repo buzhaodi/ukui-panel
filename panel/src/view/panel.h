@@ -26,6 +26,7 @@
 #include <QRect>
 #include <QTimer>
 #include <types.h>
+#include <QGSettings>
 #include <window-helper.h>
 #include <island-view.h>
 #include "screens-manager.h"
@@ -68,18 +69,19 @@ public Q_SLOTS:
     void primaryScreenChanged(Screen *screen);
 private Q_SLOTS:
     void onScreenGeometryChanged(const QRect &geometry);
-    void setPosition(UkuiQuick::Types::Pos position);
-    void setPanelSize(int size);
-    void setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy);
+    void onConfigChanged(const QString &key);
+    void setPosition(UkuiQuick::Types::Pos position, bool updateConfig = true);
+    void setPanelSize(int size, bool updateConfig = true);
+    void setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy, bool updateConfig = true);
     void resetWorkArea(bool cut);
 
-    void setLockPanel(bool locked);
+    void setLockPanel(bool locked, bool updateConfig = true);
     // widget opt
     void widgetActionTriggered(const QAction *);
     void disableWidget(const QString &id, bool disable);
 
     void updateHideState();
-    void setAutoHide(bool autoHide);
+    void setAutoHide(bool autoHide, bool updateConfig = true);
     void setHidden(bool hidden);
     void activeHideTimer(bool active = true);
 
@@ -98,14 +100,10 @@ private:
      */
     void updateLimitSize();
     /**
-     * 配置文件同步任务栏尺寸（panelSize）
-     * @param saveCustomSize
-     */
-    void updateGeometryConfig();
-    /**
      * 调用m_windowProxy接口，设置窗口属性（geometry）
      */
     void setGeometry();
+    void initGsettings();
 
     void loadActions();
     void initSizeAction();
@@ -118,8 +116,10 @@ private:
     void initIsland();
     //初始化系统托盘是否显示
     void setShowSystemTrayStatus();
+    void setGSettings(const QString &key, const QVariant &value);
 private:
     int m_panelSize {48};
+    int m_panelPosition {0};// 任务栏位置与屏幕：上: 1, 下: 0, 左: 2, 右: 3, 如果为其他值，则说明任务栏不存在
     QRect m_windowRegion;
     GeneralConfigDefine::PanelSizePolicy m_sizePolicy {GeneralConfigDefine::Small};
     QString m_id;
@@ -135,10 +135,12 @@ private:
     bool m_startUp = true;//任务栏是否正在启动
     bool m_isHidden = false;//当前是否已经隐藏
     bool m_autoHide = false;//是否自动隐藏(鼠标离开任务栏区域即隐藏)
+    bool m_isResizingPanel = false;// 任务栏是否正在被拖拽改变大小
     bool m_lockPanel = false;
     QTimer *m_hideTimer = nullptr;
     UnavailableArea m_unavailableArea;
     UkuiQuick::WindowProxy *m_windowProxy = nullptr;
+    QGSettings *m_settings = nullptr;
     bool m_containsMouse = false;
     int m_panelMaxSize = 92;
     int m_panelMinSize = 48;
