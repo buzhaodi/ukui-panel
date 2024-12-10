@@ -1,3 +1,15 @@
+ukui-panel (5.0.0.2-ok0.1) huanghe; urgency=medium
+
+  * Issue:无
+  * 其他：
+    - fix(qml):解决任务栏大尺寸下，没有显示桌面按钮的问题
+    - fix(calendar):调整日历布局，竖向初始化日历插件高度不对问题
+    - fix(panel-next)：修改三岛任务栏初始化后尺寸更新延迟的问题
+    - fix(panel):修复初始化panel时lockpanel action空指针导致的崩溃问题
+    - fix(widgets):修复开始菜单的右键菜单中图标显示错误问题
+
+ -- iaom <zhangpengfei@kylinos.cn>  Tue, 10 Dec 2024 11:24:06 +0800
+
 ukui-panel (5.0.0.1-ok0.1) huanghe; urgency=medium
 
   * Issue:无
