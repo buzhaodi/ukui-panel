@@ -557,7 +557,7 @@ void PanelNext::initPanelConfig()
         value = false;
         config->setValue(QStringLiteral("lockPanel"), value);
     }
-    setLockPanel(value.toBool(), true);
+    setLockPanel(value.toBool());
 
     value = config->getValue(QStringLiteral("panelAutoHide"));
     if (!value.isValid()) {
@@ -733,14 +733,14 @@ void PanelNext::updateSizeAction()
     }
 }
 
-void PanelNext::setLockPanel(bool locked, bool noEmit)
+void PanelNext::setLockPanel(bool locked)
 {
-    if (locked == m_lockPanel) {
+    if (locked == m_lockPanel && !m_startUp) {
         return;
     }
 
     m_lockPanel = locked;
-    if (!noEmit) {
+    if (!m_startUp) {
         updatePositionAction();
         emit lockPanelChanged();
     }
@@ -764,7 +764,12 @@ void PanelNext::initPositionAction()
 
 void PanelNext::updatePositionAction()
 {
-    m_lockPanelAction->setChecked(m_lockPanel);
+    if(m_lockPanelAction) {
+        m_lockPanelAction->setChecked(m_lockPanel);
+    }
+    if(m_sizeAction) {
+        m_sizeAction->setEnabled(!m_lockPanel);
+    }
 }
 
 void PanelNext::initIslandFormAction()
