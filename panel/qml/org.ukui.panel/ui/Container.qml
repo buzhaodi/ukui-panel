@@ -39,10 +39,17 @@ WidgetContainerItem {
     property int showDesktopLength: 0
     property int systemTrayLength: Math.max(0, trayAreaMaxLength - calendarLength - showDesktopLength)
     property int layoutSpacing: 4 * ratio
-    property double ratio: Math.max(Math.min(WidgetContainer.config.panelSize / WidgetContainer.config.panelDefaultSize, 2), 1)
-
+    property double ratio: Math.max(Math.min(panelSize / WidgetContainer.config.panelDefaultSize, 2), 1)
+    property int panelSize: 0
     onParentChanged: {
         anchors.fill = parent
+    }
+
+    Binding {
+        target: containerItem
+        property: "panelSize"
+        value: isHorizontal ? containerItem.height : containerItem.width
+        delayed: true
     }
 
     ContentWindow {
@@ -99,16 +106,23 @@ WidgetContainerItem {
             property bool isResize: false
             property real screenAngle: 0
             property point prePoint: Qt.point(-1, -1)
+            property bool resizing: false
 
             // 计算夹角度数，对边b, 邻边a
             function getAngle(b, a) {
                 return Math.atan(b / a) * 180 / Math.PI;
             }
 
+            onResizingChanged: {
+                if (!resizing) {
+                    panel.endResizeCustomPanelSize();
+                }
+            }
             onExited: {
                 if (!pressed) {
                     panel.changeCursor("");
                 }
+                resizing = false;
             }
 
             onReleased: {
@@ -118,6 +132,7 @@ WidgetContainerItem {
                 if (visible && !panel.lockPanel && (panelPosIndicator.newPanelPos !== containerItem.WidgetContainer.position)) {
                     panel.changePanelPos(panelPosIndicator.newPanelPos);
                 }
+                resizing = false;
             }
 
             // 计算按下点在本地坐标中出发何种操作
@@ -158,6 +173,26 @@ WidgetContainerItem {
                         // 切换鼠标样式
                         panel.changeCursor("move");
                     }
+                } else {
+                    let edge;
+                    switch (containerItem.WidgetContainer.position) {
+                        case Types.Left:
+                            edge = Qt.RightEdge;
+                            break;
+                        case Types.Right:
+                            edge = Qt.LeftEdge;
+                            break;
+                        case Types.Top:
+                            edge = Qt.BottomEdge;
+                            break;
+                        case Types.Bottom:
+                            edge = Qt.TopEdge;
+                            break;
+                        default:
+                            return;
+                    }
+                    resizing = true;
+                    panel.startResizeCustomPanelSize(edge);
                 }
             }
 
@@ -173,36 +208,7 @@ WidgetContainerItem {
 
                 let globalPos = mapToGlobal(localPos);
 
-                if (isResize) {
-                    // 拖拽自定义大小功能
-                    let distance = 0;
-                    switch (containerItem.WidgetContainer.position) {
-                        case Types.Left:
-                            distance = globalPos.x - prePoint.x;
-                            break;
-                        case Types.Right:
-                            distance = prePoint.x - globalPos.x;
-                            break;
-                        case Types.Top:
-                            distance = globalPos.y - prePoint.y;
-                            break;
-                        case Types.Bottom:
-                            distance = prePoint.y - globalPos.y;
-                            break;
-                        default:
-                            return;
-                    }
-
-                    if (distance !== 0) {
-                        if (distance > 0) {
-                            panel.customPanelSize(Math.ceil(distance));
-                        } else if (distance < 0) {
-                            panel.customPanelSize(-Math.ceil(Math.abs(distance)));
-                        }
-                        startPoint = globalPos;
-                    }
-
-                } else {
+                if (!isResize) {
                     // 拖拽换位功能
                     if (Math.abs(startPoint.x - globalPos.x) < 20 || Math.abs(startPoint.y - globalPos.y) < 20) {
                         panelPosIndicator.newPanelPos = containerItem.WidgetContainer.position;
