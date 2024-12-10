@@ -1,3 +1,13 @@
+ukui-panel (4.10.4.3-ok0.8) nile; urgency=medium
+
+  * Issue: 无
+  * 其他：
+    - fix(qml):解决任务栏大尺寸下，没有显示桌面按钮的问题
+    - fix(calendar):调整日历布局，竖向初始化日历插件高度不对问题
+    - fix(panel):修复初始化panel时lockpanel action空指针导致的崩溃问题
+
+ -- iaom <zhangpengfei@kylinos.cn>  Tue, 10 Dec 2024 10:31:56 +0800
+
 ukui-panel (4.10.4.3-ok0.7) nile; urgency=medium
 
   * Issue: 无

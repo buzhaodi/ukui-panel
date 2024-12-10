@@ -1,0 +1,352 @@
+From: iaom <zhangpengfei@kylinos.cn>
+Date: Tue, 10 Dec 2024 10:37:58 +0800
+Subject: Update changelog ukui-panel4.10.4.3-ok0.8
+
+---
+ panel/qml/org.ukui.panel/ui/Container.qml      | 13 ++--
+ panel/src/view/panel.cpp                       | 33 +++++----
+ panel/src/view/panel.h                         |  4 +-
+ widgets/ukui-panel-calendar/widget/ui/main.qml | 93 ++++++++++++++++++++------
+ 4 files changed, 100 insertions(+), 43 deletions(-)
+
+diff --git a/panel/qml/org.ukui.panel/ui/Container.qml b/panel/qml/org.ukui.panel/ui/Container.qml
+index fc13bff..dd31b20 100644
+--- a/panel/qml/org.ukui.panel/ui/Container.qml
++++ b/panel/qml/org.ukui.panel/ui/Container.qml
+@@ -32,12 +32,9 @@ WidgetContainerItem {
+     property int orientation: WidgetContainer.orientation
+     property bool isHorizontal: orientation === Types.Horizontal
+     LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
+-    LayoutMirroring.childrenInherit: true;
++    LayoutMirroring.childrenInherit: true
+     property int trayAreaMaxLength: containerItem.WidgetContainer.screen === null
+-                              ? 0
+-                              : isHorizontal
+-                                ? containerItem.WidgetContainer.screen.size.width * 0.382
+-                                : containerItem.WidgetContainer.screen.size.height * 0.382
++                              ? 0 : isHorizontal ? panelBase.width * 0.382 : panelBase.height * 0.382
+     property int calendarLength: 0
+     property int showDesktopLength: 0
+     property int systemTrayLength: Math.max(0, trayAreaMaxLength - calendarLength - showDesktopLength)
+@@ -82,6 +79,7 @@ WidgetContainerItem {
+     }
+ 
+     StyleBackground {
++        id: panelBase
+         anchors.fill: parent
+         anchors {
+             leftMargin: containerItem.WidgetContainer.margin.left
+@@ -285,6 +283,7 @@ WidgetContainerItem {
+                         otherPluginsTotalLength += length;
+                     }
+                 }
++                // 需要加上appView、configView间距和mainLayout间距
+                 otherPluginsTotalLength += layoutSpacing * (appRepeater.count + configRepeater.count)
+             }
+ 
+@@ -332,6 +331,10 @@ WidgetContainerItem {
+                 Layout.maximumWidth: containerItem.isHorizontal ? trayAreaMaxLength : mainLayout.width
+                 Layout.maximumHeight: containerItem.isHorizontal ? mainLayout.height : trayAreaMaxLength
+                 Layout.alignment: containerItem.isHorizontal ? Qt.AlignRight : Qt.AlignBottom
++                Layout.rightMargin: isHorizontal ? 0 : 2 * ratio
++                Layout.leftMargin: isHorizontal ? 0 : 2 * ratio
++                Layout.topMargin: isHorizontal ? 2 * ratio : 0
++                Layout.bottomMargin: isHorizontal ? 2 * ratio : 0
+ 
+                 rows: containerItem.isHorizontal ? 1 : configRepeater.count
+                 columns: containerItem.isHorizontal ? configRepeater.count : 1
+diff --git a/panel/src/view/panel.cpp b/panel/src/view/panel.cpp
+index 72d785e..cc00b35 100644
+--- a/panel/src/view/panel.cpp
++++ b/panel/src/view/panel.cpp
+@@ -149,7 +149,7 @@ void Panel::initPanelConfig()
+         value = false;
+         config->setValue(QStringLiteral("lockPanel"), value);
+     }
+-    setLockPanel(value.toBool(), true);
++    setLockPanel(value.toBool());
+ 
+     value = config->getValue(QStringLiteral("panelAutoHide"));
+     if (!value.isValid()) {
+@@ -164,7 +164,7 @@ void Panel::initPanelConfig()
+             setPosition(UkuiQuick::Types::Pos(config->getValue(key).toInt()));
+         } else if (key == QStringLiteral("customPanelSize")) {
+             auto panelSize = config->getValue(key).value<int>();
+-            setPanelSize(panelSize);
++            setPanelSize(panelSize, true);
+         } else if (key == QStringLiteral("panelSizePolicy")) {
+             auto policy = config->getValue(key).value<GeneralConfigDefine::PanelSizePolicy>();
+             setPanelPolicy(policy);
+@@ -311,7 +311,7 @@ void Panel::setPosition(UkuiQuick::Types::Pos position)
+     }
+ }
+ 
+-void Panel::setPanelSize(int size)
++void Panel::setPanelSize(int size, bool saveCustomSize)
+ {
+     if (size == m_panelSize) {
+         return;
+@@ -325,11 +325,10 @@ void Panel::setPanelSize(int size)
+ 
+     m_panelSize = size;
+     updateGeometry();
+-    if(m_sizePolicy == GeneralConfigDefine::Custom) {
++    if(saveCustomSize) {
+         mainView()->config()->setValue(QStringLiteral("customPanelSize"), m_panelSize);
+-    } else {
+-        mainView()->config()->setValue(QStringLiteral("panelSize"), m_panelSize);
+     }
++    mainView()->config()->setValue(QStringLiteral("panelSize"), m_panelSize);
+ 
+     // 仅同步到gsetting
+     QGSettings settings("org.ukui.panel.settings", "/org/ukui/panel/settings/", this);
+@@ -738,9 +737,15 @@ void Panel::initLockPanelAction()
+ 
+ void Panel::updateLockPanelAction()
+ {
+-    m_lockPanelAction->setChecked(m_lockPanel);
+-    m_sizeAction->setEnabled(!m_lockPanel);
+-    m_positionAction->setEnabled(!m_lockPanel);
++    if(m_lockPanelAction) {
++        m_lockPanelAction->setChecked(m_lockPanel);
++    }
++    if(m_sizeAction) {
++        m_sizeAction->setEnabled(!m_lockPanel);
++    }
++    if(m_positionAction) {
++        m_positionAction->setEnabled(!m_lockPanel);
++    }
+ }
+ 
+ void Panel::resetWorkArea(bool cut)
+@@ -814,7 +819,7 @@ bool Panel::event(QEvent *e)
+ void Panel::customPanelSize(int distance)
+ {
+     if (m_sizePolicy == GeneralConfigDefine::Custom) {
+-        setPanelSize(m_panelSize + distance);
++        setPanelSize(m_panelSize + distance, true);
+     }
+ }
+ 
+@@ -857,16 +862,16 @@ void Panel::changePanelPos(UkuiQuick::Types::Pos pos)
+     setPosition(pos);
+ }
+ 
+-void Panel::setLockPanel(bool locked, bool noEmit)
++void Panel::setLockPanel(bool locked)
+ {
+-    if (locked == m_lockPanel) {
++    if (locked == m_lockPanel && !m_startUp) {
+         return;
+     }
+ 
+     m_lockPanel = locked;
+-    updateLockPanelAction();
+ 
+-    if (!noEmit) {
++    if (!m_startUp) {
++        updateLockPanelAction();
+         emit lockPanelChanged();
+     }
+ 
+diff --git a/panel/src/view/panel.h b/panel/src/view/panel.h
+index 2ad3130..4fc991a 100644
+--- a/panel/src/view/panel.h
++++ b/panel/src/view/panel.h
+@@ -67,11 +67,11 @@ protected:
+ private Q_SLOTS:
+     void onScreenGeometryChanged(const QRect &geometry);
+     void setPosition(UkuiQuick::Types::Pos position);
+-    void setPanelSize(int size);
++    void setPanelSize(int size, bool saveCustomSize = false);
+     void setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy);
+     void resetWorkArea(bool cut);
+ 
+-    void setLockPanel(bool locked, bool noEmit = false);
++    void setLockPanel(bool locked);
+     // widget opt
+     void widgetActionTriggered(const QAction *);
+     void disableWidget(const QString &id, bool disable);
+diff --git a/widgets/ukui-panel-calendar/widget/ui/main.qml b/widgets/ukui-panel-calendar/widget/ui/main.qml
+index 34b37b2..b3c7587 100644
+--- a/widgets/ukui-panel-calendar/widget/ui/main.qml
++++ b/widgets/ukui-panel-calendar/widget/ui/main.qml
+@@ -28,12 +28,14 @@ import org.ukui.quick.platform 1.0
+ 
+ WidgetItem {
+     id: root
+-    property bool isHorizontal: Widget.orientation == Types.Horizontal
++    property bool isHorizontal: Widget.orientation === Types.Horizontal
++    property real ratio: parent.ratio ? parent.ratio : 1
++    property bool isInTopBar: isHorizontal && (root.height < 36 || root.height === 36)
+ 
+     Layout.fillWidth: !isHorizontal
+     Layout.fillHeight: isHorizontal
+-    Layout.preferredWidth: isHorizontal ? backGround.width + 8 + iconBackGround.width : width
+-    Layout.preferredHeight: isHorizontal ? height : backGround.height + 8 + iconBackGround.height
++    Layout.preferredWidth: isHorizontal ? layout.width : width
++    Layout.preferredHeight: isHorizontal ? height : layout.height
+ 
+     onWidthChanged: {
+         if (!isHorizontal) {
+@@ -46,6 +48,9 @@ WidgetItem {
+             updateText();
+         }
+     }
++    onIsInTopBarChanged: {
++        updateText();
++    }
+ 
+     Component.onCompleted: {
+         updateText();
+@@ -61,6 +66,13 @@ WidgetItem {
+     }
+ 
+     function updateText() {
++        //单行显示
++        if (isInTopBar) {
++            dateText.text = textInOneline();
++            return;
++        }
++
++        //多行显示
+         let text = calendar.time;
+ 
+         //time ap
+@@ -70,7 +82,7 @@ WidgetItem {
+                 var parts = text.split(" ");
+                 text = parts[0];
+                 for (var i = 1; i < parts.length; ++ i) {
+-                    text += "\n" + parts[1];
++                    text += "\n" + parts[i];
+                 }
+             } else {
+                 var match = s.match(/[0-9]/);
+@@ -97,39 +109,71 @@ WidgetItem {
+         if (isHorizontal) {
+             return false;
+         }
+-        dateText.text = string;
+-        return dateText.contentWidth >= (root.width - 4);
++
++        let temp = tempText.createObject(root, {text: string});
++        let tempWidth = temp.contentWidth;
++        temp.destroy();
++        return tempWidth >= (root.width - 4);
++    }
++
++    Component {
++        id: tempText
++        Text {
++            width: root.width - 4
++            height: contentHeight
++            fontSizeMode: Text.HorizontalFit
++            opacity: 0
++        }
+     }
+ 
+-    Grid {
++    function textInOneline() {
++        let text = calendar.time + " " + calendar.week + " " + calendar.year + calendar.separator + calendar.month;
++        return text;
++    }
++
++    GridLayout {
+         id: layout
+-        anchors.centerIn: parent
++        height: {
++            if (isHorizontal) return parent.height;
++        }
++        width: {
++            if (!isHorizontal) return parent.width;
++        }
+         rows: isHorizontal? 1 : 2
+         columns: isHorizontal ? 2 : 1
+-        verticalItemAlignment: Grid.AlignVCenter
+-        horizontalItemAlignment: Grid.AlignHCenter
+-        spacing: 0
++        columnSpacing: 4 * ratio
++        rowSpacing: 4 * ratio
++
+ 
+         StyleBackground {
+             id: backGround
++            Layout.fillWidth: !isHorizontal
++            Layout.fillHeight: isHorizontal
++            Layout.preferredWidth: isHorizontal ? dateText.contentWidth: width
++            Layout.preferredHeight: isHorizontal ? height : dateText.contentHeight
++            Layout.rightMargin: isHorizontal ? 0 : 2 * ratio
++            Layout.leftMargin: isHorizontal ? 0 : 2 * ratio
++            Layout.topMargin: isHorizontal ? 2 * ratio : 0
++            Layout.bottomMargin: isHorizontal ? 2 * ratio : 0
++            clip: true
++
+             useStyleTransparency: false
+             paletteRole: Theme.BrightText
+             alpha: mouseArea.containsPress? 0.1 : mouseArea.containsMouse? 0.05 : 0
+             borderColor: Theme.BrightText
+             borderAlpha: mouseArea.containsPress? 0.1 : mouseArea.containsMouse? 0.05 : 0
+             border.width: 0
+-            radius: Theme.normalRadius
+-            width: isHorizontal ? dateText.contentWidth + 8 : root.width
+-            height: isHorizontal ? root.height : dateText.contentHeight + 4
++            radius: iconBackGround.radius
+ 
+             StyleText {
+                 id: dateText
+                 anchors.centerIn: parent
+                 verticalAlignment: Text.AlignVCenter
+                 horizontalAlignment: Text.AlignHCenter
+-                width: isHorizontal ? contentWidth : root.width - 4
+-                height: isHorizontal ? root.height - 4 : contentHeight
++                width: isHorizontal ? contentWidth : parent.width
++                height: isHorizontal ? parent.height : contentHeight
+                 fontSizeMode: isHorizontal ? Text.VerticalFit : Text.HorizontalFit
++                minimumPointSize: 1
+             }
+ 
+             MouseArea {
+@@ -173,7 +217,6 @@ WidgetItem {
+ 
+                 onClicked: {
+                     // TODO: open calendar
+-                    //console.log("onClicked:", dateText.contentWidth, dateText.contentHeight)
+                     if (mouse.button === Qt.RightButton) {
+                         calendarMenu.open();
+                     } else {
+@@ -185,24 +228,30 @@ WidgetItem {
+ 
+         StyleBackground {
+             id: iconBackGround
++            Layout.fillWidth: !isHorizontal
++            Layout.fillHeight: isHorizontal
++            Layout.rightMargin: isHorizontal ? 0 : 2 * ratio
++            Layout.leftMargin: isHorizontal ? 0 : 2 * ratio
++            Layout.topMargin: isHorizontal ? 2 * ratio : 0
++            Layout.bottomMargin: isHorizontal ? 2 * ratio : 0
++
+             useStyleTransparency: false
+             paletteRole: Theme.BrightText
+             alpha: iconMouseArea.containsPress? 0.1 : iconMouseArea.containsMouse? 0.05 : 0
+             borderColor: Theme.BrightText
+             borderAlpha: iconMouseArea.containsPress? 0.1 : iconMouseArea.containsMouse? 0.05 : 0
+             border.width: 0
+-            radius: Theme.normalRadius
++            radius: isInTopBar ? 0 : Theme.normalRadius
+ 
+             // 任务栏内容区域默认高度是44
+             property real iconZoom: isHorizontal ? (root.height / 44) * 8 : (root.width / 44) * 8
+-            width: isHorizontal ? Math.ceil(iconZoom * 4) : Math.ceil(iconZoom * 5)
+-            height: isHorizontal ? Math.ceil(iconZoom * 5) : Math.ceil(iconZoom * 4)
+-
++            Layout.preferredWidth: isInTopBar ? root.height : (isHorizontal ? Math.ceil(iconZoom * 4) : Math.ceil(iconZoom * 5))
++            Layout.preferredHeight: isInTopBar ? root.height : (isHorizontal ? Math.ceil(iconZoom * 5) : Math.ceil(iconZoom * 4))
+             Icon {
+                 id: icon
+                 anchors.centerIn: parent
+                 property bool isClearRedpoint: calendar.unreadMsgCount <= 0
+-                width: Math.ceil(parent.iconZoom * 2)
++                width: isInTopBar ? parent.width - 8 : Math.ceil(parent.iconZoom * 2)
+                 height: width
+                 source: isClearRedpoint ? "ukui-tool-symbolic" : "ukui-tool-box-null-symbolic"
+                 mode: Icon.AutoHighlight
