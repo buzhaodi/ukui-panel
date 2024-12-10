@@ -71,7 +71,7 @@ private Q_SLOTS:
     void setPanelPolicy(GeneralConfigDefine::PanelSizePolicy sizePolicy);
     void resetWorkArea(bool cut);
 
-    void setLockPanel(bool locked, bool noEmit = false);
+    void setLockPanel(bool locked);
     // widget opt
     void widgetActionTriggered(const QAction *);
     void disableWidget(const QString &id, bool disable);

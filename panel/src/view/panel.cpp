@@ -149,7 +149,7 @@ void Panel::initPanelConfig()
         value = false;
         config->setValue(QStringLiteral("lockPanel"), value);
     }
-    setLockPanel(value.toBool(), true);
+    setLockPanel(value.toBool());
 
     value = config->getValue(QStringLiteral("panelAutoHide"));
     if (!value.isValid()) {
@@ -737,9 +737,15 @@ void Panel::initLockPanelAction()
 
 void Panel::updateLockPanelAction()
 {
-    m_lockPanelAction->setChecked(m_lockPanel);
-    m_sizeAction->setEnabled(!m_lockPanel);
-    m_positionAction->setEnabled(!m_lockPanel);
+    if(m_lockPanelAction) {
+        m_lockPanelAction->setChecked(m_lockPanel);
+    }
+    if(m_sizeAction) {
+        m_sizeAction->setEnabled(!m_lockPanel);
+    }
+    if(m_positionAction) {
+        m_positionAction->setEnabled(!m_lockPanel);
+    }
 }
 
 void Panel::resetWorkArea(bool cut)
@@ -856,16 +862,16 @@ void Panel::changePanelPos(UkuiQuick::Types::Pos pos)
     setPosition(pos);
 }
 
-void Panel::setLockPanel(bool locked, bool noEmit)
+void Panel::setLockPanel(bool locked)
 {
-    if (locked == m_lockPanel) {
+    if (locked == m_lockPanel && !m_startUp) {
         return;
     }
 
     m_lockPanel = locked;
-    updateLockPanelAction();
 
-    if (!noEmit) {
+    if (!m_startUp) {
+        updateLockPanelAction();
         emit lockPanelChanged();
     }
 
