@@ -344,7 +344,6 @@ UkuiTaskManager::UkuiTaskManager(QObject *parent) : QAbstractListModel(parent), 
         qWarning() << "Load translations file" << QLocale::system().name() << "failed!";;
     }
     qApp->installTranslator(d->m_translator);
-    new TaskManagerAdaptor(this);
     //加载配置文件，初始化快速启动按钮
     d->loadSettings();
     d->addQuickLaunchers();
