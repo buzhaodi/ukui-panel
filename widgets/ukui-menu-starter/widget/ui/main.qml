@@ -33,16 +33,22 @@ WidgetItem {
 
     Layout.fillWidth: !isHorizontal
     Layout.fillHeight: isHorizontal
-    Layout.preferredWidth: isHorizontal ? height : width
-    Layout.preferredHeight: isHorizontal ? height : width
+    Layout.preferredWidth: isHorizontal ? height - mouseArea.anchors.topMargin -  mouseArea.anchors.bottomMargin : width
+    Layout.preferredHeight: isHorizontal ? height : width - mouseArea.anchors.leftMargin -  mouseArea.anchors.rightMargin
 
     //  更新tooltip
     Widget.tooltip: Widget.tooltip
 
     MouseArea {
+        id: mouseArea
         anchors.fill: parent
         hoverEnabled: true
-        anchors.margins: 4 * root.ratio
+        anchors {
+            leftMargin: root.isHorizontal? 0 : 4 * root.ratio
+            topMargin: root.isHorizontal? 4 * root.ratio : 0
+            rightMargin: root.isHorizontal? 0 : 4 * root.ratio
+            bottomMargin: root.isHorizontal? 4 * root.ratio : 0
+        }
 
         StyleBackground {
             anchors.fill: parent
