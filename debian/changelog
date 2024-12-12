@@ -1,3 +1,12 @@
+ukui-panel (4.10.4.3-ok0.9) nile; urgency=medium
+
+  * Issue: 无
+  * 其他：
+    - fix(widgets):修复开始菜单的右键菜单中图标显示错误问题
+    - fix(panel):panel优化自定义拖拽调整大小功能
+
+ -- iaom <zhangpengfei@kylinos.cn>  Thu, 12 Dec 2024 15:13:52 +0800
+
 ukui-panel (4.10.4.3-ok0.8) nile; urgency=medium
 
   * Issue: 无
