@@ -53,7 +53,7 @@ WidgetContainerItem {
                 if(mainLayout.fillWidth) {
                     return parent.width - containerItem.WidgetContainer.margin.left - containerItem.WidgetContainer.margin.right
                 } else {
-                    return Math.max(1, (mainLayout.dataIslandWidth + mainLayout.settingsIslandWidth + mainLayout.appIslandWidth))
+                    return Math.max(1, (mainLayout.dataIslandWidth + mainLayout.settingsIslandWidth + mainLayout.appIslandWidth + mainLayout.columnSpacing * (repeater.count - 1)))
                 }
             }
             delayed: true;
@@ -124,7 +124,7 @@ WidgetContainerItem {
                 Layout.maximumHeight: backGround.height;
                 Layout.minimumWidth : widgetItem.WidgetContainer.config.minimumWidth * ratio
                 Layout.maximumWidth : (widgetItem.WidgetContainer.config.type === "app") ?
-                                    (containerItem.width - mainLayout.settingsIslandWidth - mainLayout.dataIslandWidth - mainLayout.columnSpacing*repeater.count)
+                                    (containerItem.width - mainLayout.settingsIslandWidth - mainLayout.dataIslandWidth - mainLayout.columnSpacing * (repeater.count -1))
                                     : widgetItem.WidgetContainer.config.maximumWidth * ratio
 
                 Layout.preferredHeight: mainLayout.height

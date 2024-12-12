@@ -94,8 +94,8 @@ WidgetContainerItem {
             }
             rows: containerItem.isHorizontal ? 1 : repeater.count
             columns: containerItem.isHorizontal ? repeater.count : 1
-            rowSpacing: 8 * backGround.ratio
-            columnSpacing: 8 * backGround.ratio
+            rowSpacing: 16 * backGround.ratio
+            columnSpacing: 16 * backGround.ratio
             opacity: controlRod.Drag.active ? 0 :
                     IslandDragHelper.dragging && IslandDragHelper.draggingIsland === WidgetContainer.id ? 0 : 1
 
