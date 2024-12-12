@@ -29,15 +29,14 @@ import org.ukui.quick.platform 1.0
 WidgetItem {
     id: root
     property bool isHorizontal: Widget.orientation == Types.Horizontal
-    property int spacing: parent.ratio ? 4*parent.ratio : 4
+    property int spacing: parent.ratio ? 4 * parent.ratio : 4
 
     Layout.fillWidth: !isHorizontal
     Layout.fillHeight: isHorizontal
-    Layout.preferredWidth: isHorizontal ? height : width
-    Layout.preferredHeight: isHorizontal ? height : width
+    Layout.preferredWidth: isHorizontal ? height - mouseArea.anchors.topMargin -  mouseArea.anchors.bottomMargin : width
+    Layout.preferredHeight: isHorizontal ? height : width - mouseArea.anchors.leftMargin -  mouseArea.anchors.rightMargin
     //使其右键不显示父窗口的菜单
     MouseArea {
-        id: iconmouseArea
         anchors.fill: root
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -48,27 +47,33 @@ WidgetItem {
         }
     }
 
-    StyleBackground {
-        id: backGround
-        anchors.fill: parent
-        anchors.margins: spacing
-        radius: 8
-        paletteRole: Theme.BrightText
-        useStyleTransparency: false
-        alpha: mouseArea.containsPress ? 0.10 : mouseArea.containsMouse ? 0.05 : 0
-        Icon {
-            id: icon
-            anchors.fill: parent
-            anchors.margins: spacing
-            source: "ukui-taskview-black-symbolic"
-            mode: Icon.AutoHighlight
-            scale: mouseArea.containsPress ? 0.9 : 1.0
-        }
-    }
     MouseArea {
         id: mouseArea
-        anchors.fill: backGround
+        anchors.fill: parent
         hoverEnabled: true
+        anchors {
+            leftMargin: root.isHorizontal? 0 : spacing
+            topMargin: root.isHorizontal? spacing : 0
+            rightMargin: root.isHorizontal? 0 : spacing
+            bottomMargin: root.isHorizontal? spacing : 0
+        }
+
+        StyleBackground {
+            id: backGround
+            anchors.fill: parent
+            radius: Theme.normalRadius
+            paletteRole: Theme.BrightText
+            useStyleTransparency: false
+            alpha: mouseArea.containsPress ? 0.10 : mouseArea.containsMouse ? 0.05 : 0
+            Icon {
+                id: icon
+                anchors.fill: parent
+                anchors.margins: spacing
+                source: "ukui-taskview-black-symbolic"
+                mode: Icon.AutoHighlight
+                scale: mouseArea.containsPress ? 0.9 : 1.0
+            }
+        }
 
         // TaskViewButton {
         //     id: taskviewButton
