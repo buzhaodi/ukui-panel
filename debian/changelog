@@ -1,3 +1,15 @@
+ukui-panel (5.0.0.3-ok0.1) huanghe; urgency=medium
+
+  * Issue:无
+  * 其他：
+    - fix(panel-next):修复锁定任务栏时，任务栏右键菜单中任务栏大小的选项未置灰的问题
+    - fix(panel):panel优化自定义拖拽调整大小功能
+    - feat(panel-next):三岛任务栏增加一个可添加插件的dbus接口
+    - Fix(panel-next):修复三岛任务栏布局长度错误问题
+    - fix(widgets):调整开始菜单，数据管理和多任务视图的三个插件布局，适配三岛任务栏
+
+ -- iaom <zhangpengfei@kylinos.cn>  Fri, 13 Dec 2024 10:06:50 +0800
+
 ukui-panel (5.0.0.2-ok0.1) huanghe; urgency=medium
 
   * Issue:无
