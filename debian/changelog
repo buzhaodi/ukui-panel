@@ -1,3 +1,11 @@
+ukui-panel (5.0.0.4-ok0.1) huanghe; urgency=medium
+
+  * Issue:无
+  * 其他：
+    - feat(panel-next):添加自定义拖拽调整大小功能，并优化configChanged代码
+
+ -- iaom <zhangpengfei@kylinos.cn>  Mon, 16 Dec 2024 15:58:24 +0800
+
 ukui-panel (5.0.0.3-ok0.1) huanghe; urgency=medium
 
   * Issue:无
