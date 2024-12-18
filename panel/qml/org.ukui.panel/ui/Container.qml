@@ -68,7 +68,7 @@ WidgetContainerItem {
         StyleBackground {
             radius: containerItem.WidgetContainer.radius
             paletteRole: Theme.BrightText
-            opacity: panelPosIndicator.hideIndicator ? 0 : 1
+            opacity: panelPosIndicator.hideIndicator ? 0 : 0.3
             width: {
                 if (panelPosIndicator.isHorizontal) {
                     return containerItem.WidgetContainer.screen.availableGeometry.width - 6;
