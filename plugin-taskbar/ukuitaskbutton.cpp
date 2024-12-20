@@ -190,7 +190,7 @@ void UKUITaskButton::updateIcon()
             qDebug() << "Window's icon is NULL. Get icon from desktop";
             XdgDesktopFile xdg;
             if (xdg.load(m_desktopFileName)) {
-                m_icon = xdg.icon();
+                m_icon = QIcon::fromTheme(xdg.iconName());
             } else {
                 m_icon = QIcon::fromTheme("application-x-desktop");
             }
@@ -286,7 +286,7 @@ void UKUITaskButton::quickLaunchAction()
         if (appName.isEmpty()) {
             appName = xdg.localizedValue("Name").toString();
         }
-        QIcon appIcon = QIcon::fromTheme(xdg.localizedValue("Icon").toString());
+        QIcon appIcon = QIcon::fromTheme(xdg.iconName());
 
         if (appIcon.isNull()) {
             appIcon = xdg.icon();

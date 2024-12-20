@@ -25,11 +25,9 @@ set(CMAKE_AUTORCC ON)
 
 set(KF5_MINIMUM_VERSION "5.18.0")
 set(QT_MINIMUM_VERSION "5.6.1")
-set(QTXDG_MINIMUM_VERSION "3.3.1")
 
 find_package(KF5WindowSystem ${KF5_MINIMUM_VERSION} REQUIRED)
 find_package(Qt5 ${QT_MINIMUM_VERSION} CONFIG REQUIRED Widgets Core Quick QuickWidgets DBus X11Extras LinguistTools Xml)
-find_package(Qt5Xdg ${QTXDG_MINIMUM_VERSION} REQUIRED)
 find_package(X11 REQUIRED)
 
 find_package(PkgConfig)

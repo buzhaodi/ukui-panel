@@ -36,8 +36,7 @@
 #include <QDebug>
 #include "ukuiglobals.h"
 
-#include <XdgDesktopFile>
-
+#include "../xdg-desktop-file/xdgdesktopfile.h"
 class QLibrary;
 
 namespace UKUi

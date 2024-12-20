@@ -23,7 +23,8 @@
 #include "../panel/common/common.h"
 #include <QDBusVariant>
 #include <QToolTip>
-#include <XdgDesktopFile>
+#include "../panel/xdg-desktop-file/xdgdesktopfile.h"
+
 
 #define SMALL_PANEL_SIZE   46
 #define MIDDLE_PANEL_SIZE  70

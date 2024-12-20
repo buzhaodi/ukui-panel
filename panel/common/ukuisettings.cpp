@@ -36,7 +36,7 @@
 #include <QTimerEvent>
 #include <QTextCodec>
 
-#include <XdgDirs>
+#include "../xdg-desktop-file/xdgdirs.h"
 #if QT_VERSION < QT_VERSION_CHECK(5, 6, 0)
 #include <algorithm>
 #endif

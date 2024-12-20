@@ -29,7 +29,6 @@
 #include "ukuipanel.h"
 #include "ukuipanelapplication.h"
 #include <QPointer>
-#include <XdgIcon>
 #include "common/ukuisettings.h"
 #include <QDebug>
 
@@ -76,9 +75,9 @@ QVariant PanelPluginsModel::data(const QModelIndex & index, int role/* = Qt::Dis
             break;
         case Qt::DecorationRole:
             if (plugin.second.isNull())
-                ret = XdgIcon::fromTheme("preferences-plugin");
+                ret = QIcon::fromTheme("preferences-plugin");
             else
-                ret = plugin.second->desktopFile().icon(XdgIcon::fromTheme("preferences-plugin"));
+                ret = plugin.second->desktopFile().icon(QIcon::fromTheme("preferences-plugin"));
             break;
         case Qt::UserRole:
             ret = QVariant::fromValue(const_cast<Plugin const *>(plugin.second.data()));

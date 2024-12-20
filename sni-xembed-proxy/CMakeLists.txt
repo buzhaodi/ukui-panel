@@ -18,6 +18,12 @@ find_package(KF5WindowSystem REQUIRED)
 find_package(Qt5X11Extras REQUIRED)
 find_package(X11 REQUIRED)
 
+
+QT5_ADD_DBUS_INTERFACE(libqtxdg_DBUS_INTERFACE_SRCS
+    ../panel/xdg-desktop-file/dbus/org.freedesktop.Application.xml
+    application_interface
+)
+
 add_executable(sni-xembed-proxy
         main.cpp
         snixembedproxy.cpp
@@ -25,6 +31,10 @@ add_executable(sni-xembed-proxy
         snidbus.cpp
         statusnotifierwatcher_interface.cpp
         xtestsender.cpp
+        ../panel/xdg-desktop-file/desktopenvironment_p.cpp
+        ../panel/xdg-desktop-file/xdgdesktopfile.cpp
+        ../panel/xdg-desktop-file/xdgdirs.cpp
+
 
         snixembedproxy.h
         sniproxy.h
@@ -33,7 +43,15 @@ add_executable(sni-xembed-proxy
         systemtraytypedefs.h
         xcbutilss.h
         xtestsender.h
+        ../panel/xdg-desktop-file/xdgdesktopfile_p.h
+        ../panel/xdg-desktop-file/xdgdesktopfile.h
+        ../panel/xdg-desktop-file/xdgdirs.h
+        ../panel/xdg-desktop-file/xdgmacros.h
+        ${libqtxdg_DBUS_INTERFACE_SRCS}
+
 )
+
+
 
 target_link_libraries(sni-xembed-proxy
     Qt5::X11Extras
@@ -47,7 +65,6 @@ target_link_libraries(sni-xembed-proxy
     xcb-composite
     xcb-shape
     -lukui-log4qt
-    -lQt5Xdg
     ${XCB_LIBS}
     ${X11_XTest_LIB}
     )

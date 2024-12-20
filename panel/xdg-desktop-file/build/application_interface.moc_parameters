@@ -1,0 +1,5 @@
+-I/home/kylin/ukui/ukui-panel/panel/xdg-desktop-file
+-I/home/kylin/ukui/ukui-panel/panel/xdg-desktop-file/build
+-o
+/home/kylin/ukui/ukui-panel/panel/xdg-desktop-file/build/application_interface.moc
+/home/kylin/ukui/ukui-panel/panel/xdg-desktop-file/build/application_interface.h

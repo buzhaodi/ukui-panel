@@ -41,7 +41,6 @@ set(UKUI_PKG_CONFIG_DESCRIPTION "Shared library for UKUi applications")
 set(HEADERS
     ukuisettings.h
     ukuiplugininfo.h
-    ukuitranslator.h
 
     ukuigridlayout.h
     ukuiglobals.h
@@ -52,7 +51,6 @@ set(PUBLIC_CLASSES
     PluginInfo
     Application
     SingleApplication
-    Translator
 
     PageSelectWidget
 
@@ -63,7 +61,6 @@ set(PUBLIC_CLASSES
 set(SOURCES
     ukuiplugininfo.cpp
     ukuisettings.cpp
-    ukuitranslator.cpp
     ukuiprogramfinder.cpp
 
     ukuigridlayout.cpp

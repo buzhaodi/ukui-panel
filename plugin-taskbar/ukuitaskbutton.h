@@ -34,7 +34,7 @@
 #include <QApplication>
 #include <QDesktopWidget>
 #include <QtX11Extras/QX11Info>
-#include <XdgDesktopFile>
+#include "../panel/xdg-desktop-file/xdgdesktopfile.h"
 #include <QtDBus>
 #include <QPropertyAnimation>
 

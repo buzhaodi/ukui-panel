@@ -44,8 +44,6 @@
 #include <QMenu>
 #include <QMessageBox>
 #include <QDropEvent>
-#include <XdgIcon>
-#include <XdgDirs>
 #include <QPainter>
 #include <QMetaEnum>
 #include <QtDBus>
@@ -63,6 +61,7 @@
 #include "common_fun/dbus-adaptor.h"
 #include "common_fun/panel_commission.h"
 #include "windowmanager/windowmanager.h"
+#include "xdg-desktop-file/xdgdirs.h"
 
 /************************************************
  Returns the Position by the string.
@@ -491,7 +490,7 @@ void UKUIPanel::show()
 }
 
 
-QStringList pluginDesktopDirs()
+QStringList UKUIPanel::pluginDesktopDirs()
 {
     QStringList dirs;
     dirs << QString(getenv("UKUI_PANEL_PLUGINS_DIR")).split(':', QString::SkipEmptyParts);
@@ -678,7 +677,7 @@ void UKUIPanel::setPanelGeometry(bool animate)
     args.append(m_primaryScreenGeometry.width());
     args.append(m_primaryScreenGeometry.height());
     args.append(panelSize());
-    args.append(m_gsettings->get(PANEL_POSITION_KEY).toInt());
+    args.append(m_position);
     message.setArguments(args);
     QDBusConnection::sessionBus().send(message);
 }

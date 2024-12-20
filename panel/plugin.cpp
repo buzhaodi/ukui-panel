@@ -47,8 +47,6 @@
 //#include <UKUi/Settings>
 #include "common/ukuisettings.h"
 //#include <UKUi/Translator>
-#include "../panel/common/ukuitranslator.h"
-#include <XdgIcon>
 
 
 QColor Plugin::m_moveMarkerColor= QColor(255, 0, 0, 255);

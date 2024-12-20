@@ -413,6 +413,8 @@ private Q_SLOTS:
      * @param plug
      */
     void pluginMoved(Plugin * plug);
+    QStringList pluginDesktopDirs();
+
 private:
     KScreen::ConfigPtr m_config;
     bool m_isWaylandEnv;

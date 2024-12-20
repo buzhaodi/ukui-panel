@@ -44,8 +44,7 @@
 #include <math.h>
 #include <stdio.h>
 
-#include <qt5xdg/XdgDesktopFile>
-#include <qt5xdg/XdgIcon>
+#include "../panel//xdg-desktop-file/xdgdesktopfile.h"
 
 //#include "statusnotifieritemadaptor.h"
 #include "statusnotifierwatcher_interface.h"
