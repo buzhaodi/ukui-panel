@@ -1,2 +1,0 @@
-/home/kylin/ukui/ukui-panel/panel/xdg-desktop-file/build/CMakeFiles/edit_cache.dir
-/home/kylin/ukui/ukui-panel/panel/xdg-desktop-file/build/CMakeFiles/rebuild_cache.dir

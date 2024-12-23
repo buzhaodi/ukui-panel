@@ -115,10 +115,6 @@ Files: panel/xdg-desktop-file/*
 Copyright: LGPL2+ / 2024, KylinSoft Co., Ltd. / 2010-2011, Razor team
 License: LGPL-2.1+
 
-Files: panel/xdg-desktop-file/build/*
-Copyright: 2019, 2020, Tianjin KYLIN Information Technology Co., Ltd.
-License: LGPL-2.1+
-
 Files: panel/xdg-desktop-file/desktopenvironment_p.cpp
 Copyright: LGPL2+ / 2024, KylinSoft Co., Ltd. / 2014, LXQt team
 License: LGPL-2.1+
