@@ -47,6 +47,8 @@ WidgetItem {
     }
     property real ratio: parent.ratio ? parent.ratio : 1
     property int spacing: parent ? (parent.ratio ? 4 * parent.ratio : 4) : 4
+    property bool isIslandMode: parent.isIslandMode ? parent.isIslandMode : false
+
     Layout.fillWidth: !isHorizontal
     Layout.fillHeight: isHorizontal
     Layout.preferredWidth: isHorizontal ? childrenRect.width : width
