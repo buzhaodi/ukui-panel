@@ -253,7 +253,10 @@ MouseArea {
                     var actions = UkuiTaskManager.TaskManager.windowActions(model.winId);
                     baseMouseArea.menuVisible = taskManager.viewModel.openMenu(true, actions, viewLoader);
                 } else {
+                    // 需要先激活窗口再隐藏预览图
+                    // 如果先隐藏预览图再激活窗口，会因为先取消highlight窗口，导致屏幕闪一下其他窗口的问题
                     UkuiTaskManager.TaskManager.activateWindow(model.winId);
+                    taskManager.hidethumbnail();
                 }
             }
             Loader {
