@@ -115,6 +115,8 @@ WidgetContainerItem {
                 property double ratio: backGround.ratio
                 property Item widgetItem: model.widgetItem
                 property string itemId: widgetItem.Widget.id
+                property bool isIslandMode: true
+
                 Layout.fillWidth: widgetItem.Layout.fillWidth
                 Layout.fillHeight: widgetItem.Layout.fillHeight
 
