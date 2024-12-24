@@ -393,11 +393,11 @@ DropArea {
                             anchors.margins: parent.margins
 
                             quickWidgetId: taskItemData.QuickWidgetId
-                            function updateIconGeometry() {
-                                if (taskItemData.CurrentWinIdList) {
-                                    if (taskItemData.CurrentWinIdList.length > 0) {
-                                        Platform.WindowManager.setMinimizedGeometry(taskItemData.CurrentWinIdList, this);
-                                    }
+                        }
+                        function updateIconGeometry() {
+                            if (taskItemData.CurrentWinIdList) {
+                                if (taskItemData.CurrentWinIdList.length > 0) {
+                                    Platform.WindowManager.setMinimizedGeometry(taskItemData.CurrentWinIdList, this);
                                 }
                             }
                         }
@@ -407,7 +407,7 @@ DropArea {
                 /**
                  * 三岛任务栏小插件切换按钮,相关属性：taskItemRoot.quickWidgetLoaded
                  */
-                property bool hasQuickWidgetId: model.QuickWidgetId !== "" && model.QuickWidgetId !== undefined
+                property bool hasQuickWidgetId: model.QuickWidgetId !== "" && model.QuickWidgetId !== undefined && root.isIslandMode
 
                 onHasQuickWidgetIdChanged: {
                     if (hasQuickWidgetId) {
