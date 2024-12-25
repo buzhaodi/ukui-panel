@@ -193,8 +193,6 @@ DropArea {
                 property string currentWid: ""
 
                 function activeWinId(winId) {
-                    // 隐藏预览图
-                    taskItemListRoot.requestThumbnailView(false, null, mouseArea);
                     if (UkuiTaskManager.TaskManager.windowIsActivated(winId)) {
                         UkuiTaskManager.TaskManager.execSpecifiedAction(UkuiTaskManager.Action.Minimize, winId);
                     } else {
@@ -226,7 +224,6 @@ DropArea {
                         taskItemProxyModel.openMenu(false, model.Actions, taskItemView);
                         taskManagerActived = true;
                         isTaskMenuShow = true;
-                        taskItemListRoot.requestThumbnailView(false, null, mouseArea);
 
                     } else {
                         if (CurrentWinIdList.length === 0) {
@@ -259,6 +256,7 @@ DropArea {
                         currentWid = CurrentWinIdList[index];
                         activeWinId(currentWid);
                     }
+                    taskManager.hidethumbnail();
                 }
 
                 onEntered: {
