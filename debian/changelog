@@ -1,3 +1,13 @@
+ukui-panel (4.10.4.3-ok0.10) nile; urgency=medium
+
+  * Issue: IA4QEK
+  * 其他：
+    - fix(panel)调整panelPosIndicator透明度，避免出现纯黑情况
+    - fix(taskManager):补充点击已打开预览图，预览图隐藏功能(issue:IA4QEK)
+    - fix(taskManager):添加点击图标，激活窗口并隐藏预览图功能
+
+ -- iaom <zhangpengfei@kylinos.cn>  Wed, 25 Dec 2024 15:14:22 +0800
+
 ukui-panel (4.10.4.3-ok0.9) nile; urgency=medium
 
   * Issue: 无
