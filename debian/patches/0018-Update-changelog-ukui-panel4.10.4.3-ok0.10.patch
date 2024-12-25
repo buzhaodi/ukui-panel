@@ -1,0 +1,67 @@
+From: iaom <zhangpengfei@kylinos.cn>
+Date: Wed, 25 Dec 2024 15:16:34 +0800
+Subject: Update changelog ukui-panel4.10.4.3-ok0.10
+
+---
+ panel/qml/org.ukui.panel/ui/Container.qml         | 2 +-
+ widgets/ukui-task-manager/qml/TaskManager.qml     | 4 +---
+ widgets/ukui-task-manager/qml/ThumbnailWindow.qml | 3 +++
+ 3 files changed, 5 insertions(+), 4 deletions(-)
+
+diff --git a/panel/qml/org.ukui.panel/ui/Container.qml b/panel/qml/org.ukui.panel/ui/Container.qml
+index 227478d..0c65012 100644
+--- a/panel/qml/org.ukui.panel/ui/Container.qml
++++ b/panel/qml/org.ukui.panel/ui/Container.qml
+@@ -68,7 +68,7 @@ WidgetContainerItem {
+         StyleBackground {
+             radius: containerItem.WidgetContainer.radius
+             paletteRole: Theme.BrightText
+-            opacity: panelPosIndicator.hideIndicator ? 0 : 1
++            opacity: panelPosIndicator.hideIndicator ? 0 : 0.3
+             width: {
+                 if (panelPosIndicator.isHorizontal) {
+                     return containerItem.WidgetContainer.screen.availableGeometry.width - 6;
+diff --git a/widgets/ukui-task-manager/qml/TaskManager.qml b/widgets/ukui-task-manager/qml/TaskManager.qml
+index bd035e0..4f0548a 100644
+--- a/widgets/ukui-task-manager/qml/TaskManager.qml
++++ b/widgets/ukui-task-manager/qml/TaskManager.qml
+@@ -193,8 +193,6 @@ DropArea {
+                 property string currentWid: ""
+ 
+                 function activeWinId(winId) {
+-                    // 隐藏预览图
+-                    taskItemListRoot.requestThumbnailView(false, null, mouseArea);
+                     if (UkuiTaskManager.TaskManager.windowIsActivated(winId)) {
+                         UkuiTaskManager.TaskManager.execSpecifiedAction(UkuiTaskManager.Action.Minimize, winId);
+                     } else {
+@@ -226,7 +224,6 @@ DropArea {
+                         taskItemProxyModel.openMenu(false, model.Actions, taskItemView);
+                         taskManagerActived = true;
+                         isTaskMenuShow = true;
+-                        taskItemListRoot.requestThumbnailView(false, null, mouseArea);
+ 
+                     } else {
+                         if (CurrentWinIdList.length === 0) {
+@@ -259,6 +256,7 @@ DropArea {
+                         currentWid = CurrentWinIdList[index];
+                         activeWinId(currentWid);
+                     }
++                    taskManager.hidethumbnail();
+                 }
+ 
+                 onEntered: {
+diff --git a/widgets/ukui-task-manager/qml/ThumbnailWindow.qml b/widgets/ukui-task-manager/qml/ThumbnailWindow.qml
+index 9cc9f51..99dc57e 100644
+--- a/widgets/ukui-task-manager/qml/ThumbnailWindow.qml
++++ b/widgets/ukui-task-manager/qml/ThumbnailWindow.qml
+@@ -253,7 +253,10 @@ MouseArea {
+                     var actions = UkuiTaskManager.TaskManager.windowActions(model.winId);
+                     baseMouseArea.menuVisible = taskManager.viewModel.openMenu(true, actions, viewLoader);
+                 } else {
++                    // 需要先激活窗口再隐藏预览图
++                    // 如果先隐藏预览图再激活窗口，会因为先取消highlight窗口，导致屏幕闪一下其他窗口的问题
+                     UkuiTaskManager.TaskManager.activateWindow(model.winId);
++                    taskManager.hidethumbnail();
+                 }
+             }
+             Loader {
