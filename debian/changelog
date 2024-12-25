@@ -1,3 +1,15 @@
+ukui-panel (5.0.1.0-ok0.1) huanghe; urgency=medium
+
+  * Issue:无
+  * 其他：
+    - fix(panel)调整panelPosIndicator透明度，避免出现纯黑情况
+    - fix(taskManager):解决切换为小插件后，setIconGeometry不生效问题
+    - fix(appIsland):限制小插件功能只在三岛模式可用
+    - fix(taskManager):补充点击已打开预览图，预览图隐藏功能(issue:IA4QEK)
+    - fix(taskManager):添加点击图标，激活窗口并隐藏预览图功能
+
+ -- iaom <zhangpengfei@kylinos.cn>  Wed, 25 Dec 2024 15:22:51 +0800
+
 ukui-panel (5.0.0.4-ok0.1) huanghe; urgency=medium
 
   * Issue:无
