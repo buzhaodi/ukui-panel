@@ -242,7 +242,15 @@ void TaskManagerItem::init()
     connect(qApp, &QGuiApplication::screenRemoved, this, &TaskManagerItem::refreshWinIdsOnScreens);
 
     d->m_name = d->m_xdf.localizedValue("Name").toString();
-    d->m_icon = QIcon::fromTheme(d->m_xdf.iconName());
+
+    QString iconName = d->m_xdf.iconName();
+    if(iconName.startsWith("/")) {
+        if(QFile::exists(iconName)) {
+            d->m_icon = QIcon(iconName);
+        }
+    } else {
+        d->m_icon = QIcon::fromTheme(iconName);
+    }
 
     if(!winIDs().isEmpty()) {
         //TODO： 获取groupLeader窗口的图标？
