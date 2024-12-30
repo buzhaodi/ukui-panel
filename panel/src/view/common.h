@@ -53,7 +53,7 @@ public:
     int min{0};
     int max{0};
 };
-#define PANEL_CONFIG_VERSION "1.0"
+#define PANEL_CONFIG_VERSION "1.1"
 #define QWINDOWSIZE_MAX ((1<<24)-1)
 }
 #endif //UKUI_PANEL_COMMON_H
