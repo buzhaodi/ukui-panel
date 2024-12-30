@@ -213,10 +213,10 @@ void Panel::initConfig()
     defaultList.insert(QStringLiteral("topMargin"), 0);
     defaultList.insert(QStringLiteral("rightMargin"), 0);
     defaultList.insert(QStringLiteral("bottomMargin"), 0);
-    defaultList.insert(QStringLiteral("leftPadding"), 2);
-    defaultList.insert(QStringLiteral("topPadding"), 2);
-    defaultList.insert(QStringLiteral("rightPadding"), 2);
-    defaultList.insert(QStringLiteral("bottomPadding"), 2);
+    defaultList.insert(QStringLiteral("leftPadding"), 0);
+    defaultList.insert(QStringLiteral("topPadding"), 0);
+    defaultList.insert(QStringLiteral("rightPadding"), 0);
+    defaultList.insert(QStringLiteral("bottomPadding"), 0);
     defaultList.insert(QStringLiteral("panelMinimumSize"), 48);
     defaultList.insert(QStringLiteral("panelMaximumSize"), 92);
     defaultList.insert(QStringLiteral("panelSize"), DEFAULT_PANEL_SIZE);
@@ -230,18 +230,39 @@ void Panel::initConfig()
 
     QString version = config()->getValue(QStringLiteral("panelConfigVersion")).toString();
     auto viewConfig = mainView()->config();
-    if(PANEL_CONFIG_VERSION != version) {
-        for (const auto &key : defaultList.keys()) {
-            if(!config()->getValue(key).isNull()) {
-                defaultList.insert(key, config()->getValue(key).toInt());
-                config()->removeKey(key);
+
+    // 当前版本号不等于PANEL_CONFIG_VERSION时，配置文件内容更新
+    if (PANEL_CONFIG_VERSION != version) {
+        if (version.isEmpty()) {
+            for (const auto&key : defaultList.keys()) {
+                if (!config()->getValue(key).isNull()) {
+                    defaultList.insert(key, config()->getValue(key).toInt());
+                    config()->removeKey(key);
+                }
+
+                if (viewConfig->getValue(key).isNull()) {
+                    viewConfig->setValue(key, defaultList.value(key));
+                }
             }
-            if(viewConfig->getValue(key).isNull()) {
+
+        } else if (version == "1.0") {
+            // 1.0 -> 1.1版本更改默认padding值为0(原来默认值为2），如果用户之前设置过padding将不会修改
+            QStringList paddingList = {"bottomPadding", "leftPadding", "topPadding", "rightPadding"};
+            for (const auto padding : paddingList) {
+                if (viewConfig->getValue(padding).toInt() == 2 || viewConfig->getValue(padding).isNull()) {
+                    viewConfig->setValue(padding, defaultList.value(padding));
+                }
+            }
+
+        } else {
+            for (const auto&key : defaultList.keys()) {
                 viewConfig->setValue(key, defaultList.value(key));
             }
         }
+
         config()->setValue(QStringLiteral("panelConfigVersion"), PANEL_CONFIG_VERSION);
     }
+
     for (const auto &key : defaultList.keys()) {
         if(viewConfig->getValue(key).isNull()) {
             viewConfig->setValue(key, defaultList.value(key));

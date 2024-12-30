@@ -272,7 +272,12 @@ WidgetContainerItem {
             id: mainLayout
             z: 10
             anchors.fill: parent
-
+            anchors {
+                leftMargin: containerItem.WidgetContainer.padding.left
+                topMargin: containerItem.WidgetContainer.padding.top
+                rightMargin: containerItem.WidgetContainer.padding.right
+                bottomMargin: containerItem.WidgetContainer.padding.bottom
+            }
             rows: containerItem.isHorizontal ? 1 : children.length
             columns: containerItem.isHorizontal ? children.length : 1
             rowSpacing: layoutSpacing
