@@ -38,7 +38,8 @@ WidgetContainerItem {
     property int calendarLength: 0
     property int showDesktopLength: 0
     property int systemTrayLength: Math.max(0, trayAreaMaxLength - calendarLength - showDesktopLength)
-    property int layoutSpacing: 4 * ratio
+    property int appViewSpacing: 8 * ratio
+    property int configSpacing: 4 * ratio
     property double ratio: Math.max(Math.min(panelSize / WidgetContainer.config.panelDefaultSize, 2), 1)
     property int panelSize: 0
     onParentChanged: {
@@ -280,8 +281,8 @@ WidgetContainerItem {
             }
             rows: containerItem.isHorizontal ? 1 : children.length
             columns: containerItem.isHorizontal ? children.length : 1
-            rowSpacing: layoutSpacing
-            columnSpacing: layoutSpacing
+            rowSpacing: appViewSpacing
+            columnSpacing: appViewSpacing
 
             property var otherPluginsLength: {"": 0}
             property int otherPluginsTotalLength: 0
@@ -295,7 +296,7 @@ WidgetContainerItem {
                     }
                 }
                 // 需要加上appView、configView间距和mainLayout间距
-                otherPluginsTotalLength += layoutSpacing * (appRepeater.count + configRepeater.count)
+                otherPluginsTotalLength += (appViewSpacing * appRepeater.count + configSpacing * (configRepeater.count - 1))
             }
 
             /**
@@ -308,14 +309,16 @@ WidgetContainerItem {
                 z: 5
                 Layout.fillWidth: !containerItem.isHorizontal
                 Layout.fillHeight: containerItem.isHorizontal
-                Layout.maximumWidth: containerItem.isHorizontal ? (mainLayout.width - configView.width - layoutSpacing) : mainLayout.width
-                Layout.maximumHeight: containerItem.isHorizontal ? mainLayout.height : (mainLayout.height - configView.height - layoutSpacing)
+                Layout.maximumWidth: containerItem.isHorizontal ? (mainLayout.width - configView.width - appViewSpacing) : mainLayout.width
+                Layout.maximumHeight: containerItem.isHorizontal ? mainLayout.height : (mainLayout.height - configView.height - appViewSpacing)
 
                 Layout.alignment: containerItem.isHorizontal ? Qt.AlignLeft : Qt.AlignTop
+                Layout.leftMargin: containerItem.isHorizontal ? 4 : 0
+                Layout.topMargin: containerItem.isHorizontal ? 0 : 4
                 rows: containerItem.isHorizontal ? 1 : appRepeater.count
                 columns: containerItem.isHorizontal ? appRepeater.count : 1
-                rowSpacing: layoutSpacing
-                columnSpacing: layoutSpacing
+                rowSpacing: appViewSpacing
+                columnSpacing: appViewSpacing
                 Repeater {
                     id: appRepeater
                     model: Panel.WidgetSortModel
@@ -345,8 +348,8 @@ WidgetContainerItem {
 
                 rows: containerItem.isHorizontal ? 1 : configRepeater.count
                 columns: containerItem.isHorizontal ? configRepeater.count : 1
-                rowSpacing: layoutSpacing
-                columnSpacing: layoutSpacing
+                rowSpacing: configSpacing
+                columnSpacing: configSpacing
 
                 Repeater {
                     id: configRepeater
