@@ -342,10 +342,6 @@ WidgetContainerItem {
                 Layout.maximumWidth: containerItem.isHorizontal ? trayAreaMaxLength : mainLayout.width
                 Layout.maximumHeight: containerItem.isHorizontal ? mainLayout.height : trayAreaMaxLength
                 Layout.alignment: containerItem.isHorizontal ? Qt.AlignRight : Qt.AlignBottom
-                Layout.rightMargin: isHorizontal ? 0 : 2 * ratio
-                Layout.leftMargin: isHorizontal ? 0 : 2 * ratio
-                Layout.topMargin: isHorizontal ? 2 * ratio : 0
-                Layout.bottomMargin: isHorizontal ? 2 * ratio : 0
 
                 rows: containerItem.isHorizontal ? 1 : configRepeater.count
                 columns: containerItem.isHorizontal ? configRepeater.count : 1
