@@ -49,7 +49,7 @@
     </message>
     <message>
         <source>Bottom</source>
-        <translation>底部</translation>
+        <translation>ཞབས་ཁུལ།</translation>
     </message>
     <message>
         <source>Left</source>
