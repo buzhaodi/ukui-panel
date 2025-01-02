@@ -151,10 +151,10 @@ WidgetItem {
             Layout.fillHeight: isHorizontal
             Layout.preferredWidth: isHorizontal ? dateText.contentWidth: width
             Layout.preferredHeight: isHorizontal ? height : dateText.contentHeight
-            Layout.rightMargin: isHorizontal ? 0 : 2 * ratio
-            Layout.leftMargin: isHorizontal ? 0 : 2 * ratio
-            Layout.topMargin: isHorizontal ? 2 * ratio : 0
-            Layout.bottomMargin: isHorizontal ? 2 * ratio : 0
+            Layout.rightMargin: isHorizontal ? 0 : 4 * ratio
+            Layout.leftMargin: isHorizontal ? 0 : 4 * ratio
+            Layout.topMargin: isHorizontal ? 4 * ratio : 0
+            Layout.bottomMargin: isHorizontal ? 4 * ratio : 0
             clip: true
 
             useStyleTransparency: false
@@ -230,10 +230,10 @@ WidgetItem {
             id: iconBackGround
             Layout.fillWidth: !isHorizontal
             Layout.fillHeight: isHorizontal
-            Layout.rightMargin: isHorizontal ? 0 : 2 * ratio
-            Layout.leftMargin: isHorizontal ? 0 : 2 * ratio
-            Layout.topMargin: isHorizontal ? 2 * ratio : 0
-            Layout.bottomMargin: isHorizontal ? 2 * ratio : 0
+            Layout.rightMargin: isHorizontal ? 0 : 4 * ratio
+            Layout.leftMargin: isHorizontal ? 0 : 4 * ratio
+            Layout.topMargin: isHorizontal ? 4 * ratio : 0
+            Layout.bottomMargin: isHorizontal ? 4 * ratio : 0
 
             useStyleTransparency: false
             paletteRole: Theme.BrightText
