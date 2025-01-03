@@ -1,0 +1,325 @@
+From: iaom <zhangpengfei@kylinos.cn>
+Date: Fri, 3 Jan 2025 09:45:27 +0800
+Subject: Update changelog ukui-panel4.10.4.3-ok0.11
+
+---
+ panel/qml/org.ukui.panel/ui/Container.qml       | 11 +++---
+ panel/src/view/common.h                         | 24 ++++++++++--
+ panel/src/view/panel.cpp                        | 41 ++++++++++++++++-----
+ panel/translations/panel_bo_CN.ts               |  2 +-
+ widgets/ukui-menu-starter/widget/ui/main.qml    | 12 ++++--
+ widgets/ukui-panel-calendar/widget/ui/main.qml  | 16 ++++----
+ widgets/ukui-panel-idm/widget/ui/main.qml       |  0
+ widgets/ukui-panel-taskView/widget/ui/main.qml  | 49 ++++++++++++++-----------
+ widgets/ukui-task-manager/task-manager-item.cpp | 10 ++++-
+ 9 files changed, 111 insertions(+), 54 deletions(-)
+ create mode 100644 widgets/ukui-panel-idm/widget/ui/main.qml
+
+diff --git a/panel/qml/org.ukui.panel/ui/Container.qml b/panel/qml/org.ukui.panel/ui/Container.qml
+index 0c65012..9d0b347 100644
+--- a/panel/qml/org.ukui.panel/ui/Container.qml
++++ b/panel/qml/org.ukui.panel/ui/Container.qml
+@@ -272,7 +272,12 @@ WidgetContainerItem {
+             id: mainLayout
+             z: 10
+             anchors.fill: parent
+-
++            anchors {
++                leftMargin: containerItem.WidgetContainer.padding.left
++                topMargin: containerItem.WidgetContainer.padding.top
++                rightMargin: containerItem.WidgetContainer.padding.right
++                bottomMargin: containerItem.WidgetContainer.padding.bottom
++            }
+             rows: containerItem.isHorizontal ? 1 : children.length
+             columns: containerItem.isHorizontal ? children.length : 1
+             rowSpacing: layoutSpacing
+@@ -337,10 +342,6 @@ WidgetContainerItem {
+                 Layout.maximumWidth: containerItem.isHorizontal ? trayAreaMaxLength : mainLayout.width
+                 Layout.maximumHeight: containerItem.isHorizontal ? mainLayout.height : trayAreaMaxLength
+                 Layout.alignment: containerItem.isHorizontal ? Qt.AlignRight : Qt.AlignBottom
+-                Layout.rightMargin: isHorizontal ? 0 : 2 * ratio
+-                Layout.leftMargin: isHorizontal ? 0 : 2 * ratio
+-                Layout.topMargin: isHorizontal ? 2 * ratio : 0
+-                Layout.bottomMargin: isHorizontal ? 2 * ratio : 0
+ 
+                 rows: containerItem.isHorizontal ? 1 : configRepeater.count
+                 columns: containerItem.isHorizontal ? configRepeater.count : 1
+diff --git a/panel/src/view/common.h b/panel/src/view/common.h
+index 08aa227..2b25e74 100644
+--- a/panel/src/view/common.h
++++ b/panel/src/view/common.h
+@@ -1,6 +1,21 @@
+-//
+-// Created by zpf on 2024/6/17.
+-//
++/*
++* Copyright (C) 2024, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ * Authors: iaom <zhangpengfei@kylinos.cn>
++ */
+ 
+ #ifndef UKUI_PANEL_COMMON_H
+ #define UKUI_PANEL_COMMON_H
+@@ -38,6 +53,7 @@ public:
+     int min{0};
+     int max{0};
+ };
+-#define PANEL_CONFIG_VERSION "1.0"
++#define PANEL_CONFIG_VERSION "1.1"
++#define QWINDOWSIZE_MAX ((1<<24)-1)
+ }
+ #endif //UKUI_PANEL_COMMON_H
+diff --git a/panel/src/view/panel.cpp b/panel/src/view/panel.cpp
+index 847c00e..67b1369 100644
+--- a/panel/src/view/panel.cpp
++++ b/panel/src/view/panel.cpp
+@@ -213,10 +213,10 @@ void Panel::initConfig()
+     defaultList.insert(QStringLiteral("topMargin"), 0);
+     defaultList.insert(QStringLiteral("rightMargin"), 0);
+     defaultList.insert(QStringLiteral("bottomMargin"), 0);
+-    defaultList.insert(QStringLiteral("leftPadding"), 2);
+-    defaultList.insert(QStringLiteral("topPadding"), 2);
+-    defaultList.insert(QStringLiteral("rightPadding"), 2);
+-    defaultList.insert(QStringLiteral("bottomPadding"), 2);
++    defaultList.insert(QStringLiteral("leftPadding"), 0);
++    defaultList.insert(QStringLiteral("topPadding"), 0);
++    defaultList.insert(QStringLiteral("rightPadding"), 0);
++    defaultList.insert(QStringLiteral("bottomPadding"), 0);
+     defaultList.insert(QStringLiteral("panelMinimumSize"), 48);
+     defaultList.insert(QStringLiteral("panelMaximumSize"), 92);
+     defaultList.insert(QStringLiteral("panelSize"), DEFAULT_PANEL_SIZE);
+@@ -230,18 +230,39 @@ void Panel::initConfig()
+ 
+     QString version = config()->getValue(QStringLiteral("panelConfigVersion")).toString();
+     auto viewConfig = mainView()->config();
+-    if(PANEL_CONFIG_VERSION != version) {
+-        for (const auto &key : defaultList.keys()) {
+-            if(!config()->getValue(key).isNull()) {
+-                defaultList.insert(key, config()->getValue(key).toInt());
+-                config()->removeKey(key);
++
++    // 当前版本号不等于PANEL_CONFIG_VERSION时，配置文件内容更新
++    if (PANEL_CONFIG_VERSION != version) {
++        if (version.isEmpty()) {
++            for (const auto&key : defaultList.keys()) {
++                if (!config()->getValue(key).isNull()) {
++                    defaultList.insert(key, config()->getValue(key).toInt());
++                    config()->removeKey(key);
++                }
++
++                if (viewConfig->getValue(key).isNull()) {
++                    viewConfig->setValue(key, defaultList.value(key));
++                }
++            }
++
++        } else if (version == "1.0") {
++            // 1.0 -> 1.1版本更改默认padding值为0(原来默认值为2），如果用户之前设置过padding将不会修改
++            QStringList paddingList = {"bottomPadding", "leftPadding", "topPadding", "rightPadding"};
++            for (const auto padding : paddingList) {
++                if (viewConfig->getValue(padding).toInt() == 2 || viewConfig->getValue(padding).isNull()) {
++                    viewConfig->setValue(padding, defaultList.value(padding));
++                }
+             }
+-            if(viewConfig->getValue(key).isNull()) {
++
++        } else {
++            for (const auto&key : defaultList.keys()) {
+                 viewConfig->setValue(key, defaultList.value(key));
+             }
+         }
++
+         config()->setValue(QStringLiteral("panelConfigVersion"), PANEL_CONFIG_VERSION);
+     }
++
+     for (const auto &key : defaultList.keys()) {
+         if(viewConfig->getValue(key).isNull()) {
+             viewConfig->setValue(key, defaultList.value(key));
+diff --git a/panel/translations/panel_bo_CN.ts b/panel/translations/panel_bo_CN.ts
+index 9759460..11f0f7e 100644
+--- a/panel/translations/panel_bo_CN.ts
++++ b/panel/translations/panel_bo_CN.ts
+@@ -49,7 +49,7 @@
+     </message>
+     <message>
+         <source>Bottom</source>
+-        <translation>底部</translation>
++        <translation>ཞབས་ཁུལ།</translation>
+     </message>
+     <message>
+         <source>Left</source>
+diff --git a/widgets/ukui-menu-starter/widget/ui/main.qml b/widgets/ukui-menu-starter/widget/ui/main.qml
+index d768a64..f19cfec 100644
+--- a/widgets/ukui-menu-starter/widget/ui/main.qml
++++ b/widgets/ukui-menu-starter/widget/ui/main.qml
+@@ -33,16 +33,22 @@ WidgetItem {
+ 
+     Layout.fillWidth: !isHorizontal
+     Layout.fillHeight: isHorizontal
+-    Layout.preferredWidth: isHorizontal ? height : width
+-    Layout.preferredHeight: isHorizontal ? height : width
++    Layout.preferredWidth: isHorizontal ? height - mouseArea.anchors.topMargin -  mouseArea.anchors.bottomMargin : width
++    Layout.preferredHeight: isHorizontal ? height : width - mouseArea.anchors.leftMargin -  mouseArea.anchors.rightMargin
+ 
+     //  更新tooltip
+     Widget.tooltip: Widget.tooltip
+ 
+     MouseArea {
++        id: mouseArea
+         anchors.fill: parent
+         hoverEnabled: true
+-        anchors.margins: 4 * root.ratio
++        anchors {
++            leftMargin: root.isHorizontal? 0 : 4 * root.ratio
++            topMargin: root.isHorizontal? 4 * root.ratio : 0
++            rightMargin: root.isHorizontal? 0 : 4 * root.ratio
++            bottomMargin: root.isHorizontal? 4 * root.ratio : 0
++        }
+ 
+         StyleBackground {
+             anchors.fill: parent
+diff --git a/widgets/ukui-panel-calendar/widget/ui/main.qml b/widgets/ukui-panel-calendar/widget/ui/main.qml
+index b3c7587..15b4029 100644
+--- a/widgets/ukui-panel-calendar/widget/ui/main.qml
++++ b/widgets/ukui-panel-calendar/widget/ui/main.qml
+@@ -151,10 +151,10 @@ WidgetItem {
+             Layout.fillHeight: isHorizontal
+             Layout.preferredWidth: isHorizontal ? dateText.contentWidth: width
+             Layout.preferredHeight: isHorizontal ? height : dateText.contentHeight
+-            Layout.rightMargin: isHorizontal ? 0 : 2 * ratio
+-            Layout.leftMargin: isHorizontal ? 0 : 2 * ratio
+-            Layout.topMargin: isHorizontal ? 2 * ratio : 0
+-            Layout.bottomMargin: isHorizontal ? 2 * ratio : 0
++            Layout.rightMargin: isHorizontal ? 0 : 4 * ratio
++            Layout.leftMargin: isHorizontal ? 0 : 4 * ratio
++            Layout.topMargin: isHorizontal ? 4 * ratio : 0
++            Layout.bottomMargin: isHorizontal ? 4 * ratio : 0
+             clip: true
+ 
+             useStyleTransparency: false
+@@ -230,10 +230,10 @@ WidgetItem {
+             id: iconBackGround
+             Layout.fillWidth: !isHorizontal
+             Layout.fillHeight: isHorizontal
+-            Layout.rightMargin: isHorizontal ? 0 : 2 * ratio
+-            Layout.leftMargin: isHorizontal ? 0 : 2 * ratio
+-            Layout.topMargin: isHorizontal ? 2 * ratio : 0
+-            Layout.bottomMargin: isHorizontal ? 2 * ratio : 0
++            Layout.rightMargin: isHorizontal ? 0 : 4 * ratio
++            Layout.leftMargin: isHorizontal ? 0 : 4 * ratio
++            Layout.topMargin: isHorizontal ? 4 * ratio : 0
++            Layout.bottomMargin: isHorizontal ? 4 * ratio : 0
+ 
+             useStyleTransparency: false
+             paletteRole: Theme.BrightText
+diff --git a/widgets/ukui-panel-idm/widget/ui/main.qml b/widgets/ukui-panel-idm/widget/ui/main.qml
+new file mode 100644
+index 0000000..e69de29
+diff --git a/widgets/ukui-panel-taskView/widget/ui/main.qml b/widgets/ukui-panel-taskView/widget/ui/main.qml
+index 23ee801..80c440e 100644
+--- a/widgets/ukui-panel-taskView/widget/ui/main.qml
++++ b/widgets/ukui-panel-taskView/widget/ui/main.qml
+@@ -29,15 +29,14 @@ import org.ukui.quick.platform 1.0
+ WidgetItem {
+     id: root
+     property bool isHorizontal: Widget.orientation == Types.Horizontal
+-    property int spacing: parent.ratio ? 4*parent.ratio : 4
++    property int spacing: parent.ratio ? 4 * parent.ratio : 4
+ 
+     Layout.fillWidth: !isHorizontal
+     Layout.fillHeight: isHorizontal
+-    Layout.preferredWidth: isHorizontal ? height : width
+-    Layout.preferredHeight: isHorizontal ? height : width
++    Layout.preferredWidth: isHorizontal ? height - mouseArea.anchors.topMargin -  mouseArea.anchors.bottomMargin : width
++    Layout.preferredHeight: isHorizontal ? height : width - mouseArea.anchors.leftMargin -  mouseArea.anchors.rightMargin
+     //使其右键不显示父窗口的菜单
+     MouseArea {
+-        id: iconmouseArea
+         anchors.fill: root
+         hoverEnabled: true
+         acceptedButtons: Qt.LeftButton | Qt.RightButton
+@@ -48,27 +47,33 @@ WidgetItem {
+         }
+     }
+ 
+-    StyleBackground {
+-        id: backGround
+-        anchors.fill: parent
+-        anchors.margins: spacing
+-        radius: 8
+-        paletteRole: Theme.BrightText
+-        useStyleTransparency: false
+-        alpha: mouseArea.containsPress ? 0.10 : mouseArea.containsMouse ? 0.05 : 0
+-        Icon {
+-            id: icon
+-            anchors.fill: parent
+-            anchors.margins: spacing
+-            source: "ukui-taskview-black-symbolic"
+-            mode: Icon.AutoHighlight
+-            scale: mouseArea.containsPress ? 0.9 : 1.0
+-        }
+-    }
+     MouseArea {
+         id: mouseArea
+-        anchors.fill: backGround
++        anchors.fill: parent
+         hoverEnabled: true
++        anchors {
++            leftMargin: root.isHorizontal? 0 : spacing
++            topMargin: root.isHorizontal? spacing : 0
++            rightMargin: root.isHorizontal? 0 : spacing
++            bottomMargin: root.isHorizontal? spacing : 0
++        }
++
++        StyleBackground {
++            id: backGround
++            anchors.fill: parent
++            radius: Theme.normalRadius
++            paletteRole: Theme.BrightText
++            useStyleTransparency: false
++            alpha: mouseArea.containsPress ? 0.10 : mouseArea.containsMouse ? 0.05 : 0
++            Icon {
++                id: icon
++                anchors.fill: parent
++                anchors.margins: spacing
++                source: "ukui-taskview-black-symbolic"
++                mode: Icon.AutoHighlight
++                scale: mouseArea.containsPress ? 0.9 : 1.0
++            }
++        }
+ 
+         // TaskViewButton {
+         //     id: taskviewButton
+diff --git a/widgets/ukui-task-manager/task-manager-item.cpp b/widgets/ukui-task-manager/task-manager-item.cpp
+index 2827338..0a1ad8a 100644
+--- a/widgets/ukui-task-manager/task-manager-item.cpp
++++ b/widgets/ukui-task-manager/task-manager-item.cpp
+@@ -242,7 +242,15 @@ void TaskManagerItem::init()
+     connect(qApp, &QGuiApplication::screenRemoved, this, &TaskManagerItem::refreshWinIdsOnScreens);
+ 
+     d->m_name = d->m_xdf.localizedValue("Name").toString();
+-    d->m_icon = QIcon::fromTheme(d->m_xdf.iconName());
++
++    QString iconName = d->m_xdf.iconName();
++    if(iconName.startsWith("/")) {
++        if(QFile::exists(iconName)) {
++            d->m_icon = QIcon(iconName);
++        }
++    } else {
++        d->m_icon = QIcon::fromTheme(iconName);
++    }
+ 
+     if(!winIDs().isEmpty()) {
+         //TODO： 获取groupLeader窗口的图标？
