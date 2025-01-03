@@ -1,3 +1,13 @@
+ukui-panel (4.10.4.3-ok0.11) nile; urgency=medium
+
+  * Issue:无
+  * 其他：
+    - fix(taskManager):修复desktop文件中Icon路径不存在时图标处理错误的问题
+    - fix(panel):解决显示桌面插件，在任务栏中有间隙问题
+    - fix(panel):修复右键菜单中“底部”没有藏文翻译问题
+
+ -- iaom <zhangpengfei@kylinos.cn>  Fri, 03 Jan 2025 09:43:25 +0800
+
 ukui-panel (4.10.4.3-ok0.10) nile; urgency=medium
 
   * Issue: IA4QEK
