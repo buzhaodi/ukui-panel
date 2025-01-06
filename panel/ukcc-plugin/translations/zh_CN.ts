@@ -146,15 +146,15 @@
     </message>
     <message>
         <source>Virtual Keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>麒麟虚拟键盘</translation>
     </message>
     <message>
         <source>VPN</source>
-        <translation type="unfinished"></translation>
+        <translation>VPN工具</translation>
     </message>
     <message>
         <source>Fcitx</source>
-        <translation type="unfinished"></translation>
+        <translation>输入法</translation>
     </message>
 </context>
 <context>
