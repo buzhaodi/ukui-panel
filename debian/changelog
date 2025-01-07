@@ -1,3 +1,12 @@
+ukui-panel (4.10.4.3-ok0.12) nile; urgency=medium
+
+  * Issue:无
+  * 其他：
+    - fix(panel):根据开始菜单、多任务视图插件尺寸变化，调整panel布局间距
+    - fix(panel/ukcc-plugin): 修改可在托盘隐藏的应用名单
+
+ -- iaom <zhangpengfei@kylinos.cn>  Tue, 07 Jan 2025 11:28:56 +0800
+
 ukui-panel (4.10.4.3-ok0.11) nile; urgency=medium
 
   * Issue:无
