@@ -331,7 +331,11 @@ QStringList TaskManagerItem::demandsAttentionWinIDs() const
 void TaskManagerItem::iconChanged(const QString &windowId)
 {
     if(d->m_winIDs.contains(windowId)) {
-        d->m_widToIcon.insert(windowId, WindowManager::windowIcon(windowId).isNull() ? QVariant("application-x-desktop") : WindowManager::windowIcon(windowId));
+        QIcon icon = WindowManager::windowIcon(windowId);
+        if(icon.isNull()) {
+            return;
+        }
+        d->m_widToIcon.insert(windowId, icon);
         Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WindowIcons});
         if(d->m_icon.isNull() && windowId == winIDs().first()) {
             d->m_icon = WindowManager::windowIcon(winIDs().at(0));
