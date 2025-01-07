@@ -1,0 +1,138 @@
+From: iaom <zhangpengfei@kylinos.cn>
+Date: Tue, 7 Jan 2025 11:30:37 +0800
+Subject: Update changelog ukui-panel4.10.4.3-ok0.12
+
+---
+ panel/qml/org.ukui.panel/ui/Container.qml | 23 +++++++++++++----------
+ panel/ukcc-plugin/panel-ukcc-plugin.cpp   |  7 +++++--
+ panel/ukcc-plugin/panel-ukcc-plugin.h     |  5 ++++-
+ panel/ukcc-plugin/translations/zh_CN.ts   | 12 ++++++++++++
+ 4 files changed, 34 insertions(+), 13 deletions(-)
+
+diff --git a/panel/qml/org.ukui.panel/ui/Container.qml b/panel/qml/org.ukui.panel/ui/Container.qml
+index 9d0b347..6cb4289 100644
+--- a/panel/qml/org.ukui.panel/ui/Container.qml
++++ b/panel/qml/org.ukui.panel/ui/Container.qml
+@@ -38,7 +38,8 @@ WidgetContainerItem {
+     property int calendarLength: 0
+     property int showDesktopLength: 0
+     property int systemTrayLength: Math.max(0, trayAreaMaxLength - calendarLength - showDesktopLength)
+-    property int layoutSpacing: 4 * ratio
++    property int appViewSpacing: 8 * ratio
++    property int configSpacing: 4 * ratio
+     property double ratio: Math.max(Math.min(panelSize / WidgetContainer.config.panelDefaultSize, 2), 1)
+     property int panelSize: 0
+     onParentChanged: {
+@@ -280,8 +281,8 @@ WidgetContainerItem {
+             }
+             rows: containerItem.isHorizontal ? 1 : children.length
+             columns: containerItem.isHorizontal ? children.length : 1
+-            rowSpacing: layoutSpacing
+-            columnSpacing: layoutSpacing
++            rowSpacing: appViewSpacing
++            columnSpacing: appViewSpacing
+ 
+             property var otherPluginsLength: {"": 0}
+             property int otherPluginsTotalLength: 0
+@@ -295,7 +296,7 @@ WidgetContainerItem {
+                     }
+                 }
+                 // 需要加上appView、configView间距和mainLayout间距
+-                otherPluginsTotalLength += layoutSpacing * (appRepeater.count + configRepeater.count)
++                otherPluginsTotalLength += (appViewSpacing * appRepeater.count + configSpacing * (configRepeater.count - 1))
+             }
+ 
+             /**
+@@ -308,14 +309,16 @@ WidgetContainerItem {
+                 z: 5
+                 Layout.fillWidth: !containerItem.isHorizontal
+                 Layout.fillHeight: containerItem.isHorizontal
+-                Layout.maximumWidth: containerItem.isHorizontal ? (mainLayout.width - configView.width - layoutSpacing) : mainLayout.width
+-                Layout.maximumHeight: containerItem.isHorizontal ? mainLayout.height : (mainLayout.height - configView.height - layoutSpacing)
++                Layout.maximumWidth: containerItem.isHorizontal ? (mainLayout.width - configView.width - appViewSpacing) : mainLayout.width
++                Layout.maximumHeight: containerItem.isHorizontal ? mainLayout.height : (mainLayout.height - configView.height - appViewSpacing)
+ 
+                 Layout.alignment: containerItem.isHorizontal ? Qt.AlignLeft : Qt.AlignTop
++                Layout.leftMargin: containerItem.isHorizontal ? 4 : 0
++                Layout.topMargin: containerItem.isHorizontal ? 0 : 4
+                 rows: containerItem.isHorizontal ? 1 : appRepeater.count
+                 columns: containerItem.isHorizontal ? appRepeater.count : 1
+-                rowSpacing: layoutSpacing
+-                columnSpacing: layoutSpacing
++                rowSpacing: appViewSpacing
++                columnSpacing: appViewSpacing
+                 Repeater {
+                     id: appRepeater
+                     model: Panel.WidgetSortModel
+@@ -345,8 +348,8 @@ WidgetContainerItem {
+ 
+                 rows: containerItem.isHorizontal ? 1 : configRepeater.count
+                 columns: containerItem.isHorizontal ? configRepeater.count : 1
+-                rowSpacing: layoutSpacing
+-                columnSpacing: layoutSpacing
++                rowSpacing: configSpacing
++                columnSpacing: configSpacing
+ 
+                 Repeater {
+                     id: configRepeater
+diff --git a/panel/ukcc-plugin/panel-ukcc-plugin.cpp b/panel/ukcc-plugin/panel-ukcc-plugin.cpp
+index a6ab0f8..07ce0d4 100644
+--- a/panel/ukcc-plugin/panel-ukcc-plugin.cpp
++++ b/panel/ukcc-plugin/panel-ukcc-plugin.cpp
+@@ -326,11 +326,14 @@ void PanelUkccPlugin::initUI()
+     m_vLayout3->setContentsMargins(0, 0, 0, 0);
+     m_vLayout3->setSpacing(0);
+ 
+-   m_systemTrayIconIdName = {
++    m_systemTrayIconIdName = {
+         {"ukui-power-manager-tray",tr("Power")},
+         {"ukui-volume-control-applet-qt", tr("Volume")},
++        {"kylin-virtual-keyboard", tr("Virtual Keyboard")},
+         {"kylin-nm", tr("Network")},
+-        {"ukui-bluetooth", tr("Bluetooth")}
++        {"kylin-vpn", tr("VPN")},
++        {"ukui-bluetooth", tr("Bluetooth")},
++        {"Fcitx", tr("Fcitx")}
+     };
+ 
+     for(const QString &id : m_systemTrayIconId) {
+diff --git a/panel/ukcc-plugin/panel-ukcc-plugin.h b/panel/ukcc-plugin/panel-ukcc-plugin.h
+index 3fab7c4..b8b6805 100644
+--- a/panel/ukcc-plugin/panel-ukcc-plugin.h
++++ b/panel/ukcc-plugin/panel-ukcc-plugin.h
+@@ -137,8 +137,11 @@ private:
+     QStringList m_systemTrayIconId = {
+             "ukui-power-manager-tray",
+             "ukui-volume-control-applet-qt",
++            "kylin-virtual-keyboard",
+             "kylin-nm",
+-            "ukui-bluetooth"
++            "kylin-vpn",
++            "ukui-bluetooth",
++            "Fcitx"
+     };
+     QMap<QString, QString> m_systemTrayIconIdName;
+ };
+diff --git a/panel/ukcc-plugin/translations/zh_CN.ts b/panel/ukcc-plugin/translations/zh_CN.ts
+index dd2fa23..998cb8d 100644
+--- a/panel/ukcc-plugin/translations/zh_CN.ts
++++ b/panel/ukcc-plugin/translations/zh_CN.ts
+@@ -124,6 +124,18 @@
+         <source>Show system tray area on all panels </source>
+         <translation>在所有任务栏上显示托盘操作区域</translation>
+     </message>
++    <message>
++        <source>Virtual Keyboard</source>
++        <translation>麒麟虚拟键盘</translation>
++    </message>
++    <message>
++        <source>VPN</source>
++        <translation>VPN工具</translation>
++    </message>
++    <message>
++        <source>Fcitx</source>
++        <translation>输入法</translation>
++    </message>
+ </context>
+ <context>
+     <name>SwitchButton</name>
