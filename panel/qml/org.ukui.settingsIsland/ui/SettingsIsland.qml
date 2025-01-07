@@ -57,7 +57,6 @@ WidgetContainerItem {
 
     StyleBackground {
         id: backGround
-        property double ratio: containerItem.ratio
         Binding on width {
             value: parent.width
             delayed: true;
@@ -121,6 +120,7 @@ WidgetContainerItem {
                 id: widgetParent
                 clip: true
 
+                property double ratio: containerItem.ratio
                 property int index: model.index
                 property Item widgetItem: model.widgetItem
                 property string itemId: widgetItem.Widget.id
