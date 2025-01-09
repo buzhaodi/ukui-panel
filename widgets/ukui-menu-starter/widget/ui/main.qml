@@ -35,6 +35,7 @@ WidgetItem {
     Layout.fillHeight: isHorizontal
     Layout.preferredWidth: isHorizontal ? height - mouseArea.anchors.topMargin -  mouseArea.anchors.bottomMargin : width
     Layout.preferredHeight: isHorizontal ? height : width - mouseArea.anchors.leftMargin -  mouseArea.anchors.rightMargin
+    property bool isMiniLayout: isHorizontal && (height <= 36)
 
     //  更新tooltip
     Widget.tooltip: Widget.tooltip
@@ -45,9 +46,9 @@ WidgetItem {
         hoverEnabled: true
         anchors {
             leftMargin: root.isHorizontal? 0 : 4 * root.ratio
-            topMargin: root.isHorizontal? 4 * root.ratio : 0
+            topMargin: isMiniLayout ? 2 * root.ratio : root.isHorizontal? 4 * root.ratio : 0
             rightMargin: root.isHorizontal? 0 : 4 * root.ratio
-            bottomMargin: root.isHorizontal? 4 * root.ratio : 0
+            bottomMargin: isMiniLayout ? 2 * root.ratio : root.isHorizontal? 4 * root.ratio : 0
         }
 
         StyleBackground {
@@ -79,7 +80,7 @@ WidgetItem {
 
         Icon {
             anchors.fill: parent
-            anchors.margins: 4 * root.ratio
+            anchors.margins: isMiniLayout ? 2 * root.ratio : 4 * root.ratio
             source: "kylin-startmenu"
             scale: parent.containsPress ? 0.95 : 1.0
         }

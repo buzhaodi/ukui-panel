@@ -30,7 +30,7 @@ WidgetItem {
     id: root
     property bool isHorizontal: Widget.orientation === Types.Horizontal
     property real ratio: parent.ratio ? parent.ratio : 1
-    property bool isInTopBar: isHorizontal && (root.height < 36 || root.height === 36)
+    property bool isInTopBar: isHorizontal && (root.height <= 36)
 
     Layout.fillWidth: !isHorizontal
     Layout.fillHeight: isHorizontal
@@ -153,8 +153,8 @@ WidgetItem {
             Layout.preferredHeight: isHorizontal ? height : dateText.contentHeight
             Layout.rightMargin: isHorizontal ? 0 : 4 * ratio
             Layout.leftMargin: isHorizontal ? 0 : 4 * ratio
-            Layout.topMargin: isHorizontal ? 4 * ratio : 0
-            Layout.bottomMargin: isHorizontal ? 4 * ratio : 0
+            Layout.topMargin: isInTopBar ? 2 * ratio : isHorizontal ? 4 * ratio : 0
+            Layout.bottomMargin: isInTopBar ? 2 * ratio : isHorizontal ? 4 * ratio : 0
             clip: true
 
             useStyleTransparency: false
