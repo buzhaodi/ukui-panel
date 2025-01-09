@@ -397,7 +397,7 @@ MouseArea {
                         Layout.margins: thumbnailMargin
                         Layout.bottomMargin: 0
 
-                        ThemeIcon {
+                        Icon {
                             Layout.preferredHeight: 24
                             Layout.preferredWidth: 24
                             Layout.rightMargin: thumbnailMargin
