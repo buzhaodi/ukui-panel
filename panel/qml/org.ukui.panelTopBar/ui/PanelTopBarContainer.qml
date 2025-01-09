@@ -37,23 +37,20 @@ WidgetContainerItem {
     }
     Item {
         id: backGround
-        // anchors.horizontalCenter: parent.horizontalCenter
-
+        anchors.fill: parent
         anchors {
             leftMargin: containerItem.WidgetContainer.margin.left
             topMargin: containerItem.WidgetContainer.margin.top
             rightMargin: containerItem.WidgetContainer.margin.right
             bottomMargin: containerItem.WidgetContainer.margin.bottom
         }
-        height: parent.height - anchors.topMargin - anchors.bottomMargin
-        width : parent.width - containerItem.WidgetContainer.margin.left - containerItem.WidgetContainer.margin.right
 
         RowLayout {
             id: mainLayout
             z: 10
             anchors.fill: parent
-            property int settingsIslandWidth: 0
-            property int dataIslandWidth: 0
+            property int settingsIslandWidth: (repeater.count === 1) ? mainLayout.width : mainLayout.width * 0.6
+            property int dataIslandWidth: (repeater.count === 1) ? mainLayout.width : mainLayout.width * 0.4
             spacing: 0
             Repeater {
                 id: repeater
@@ -80,33 +77,32 @@ WidgetContainerItem {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
-                Layout.minimumHeight: mainLayout.height;
-                Layout.maximumHeight: mainLayout.height;
-                Layout.minimumWidth : {
+                Layout.minimumHeight: mainLayout.height
+                Layout.maximumHeight: mainLayout.height
+
+                Layout.minimumWidth: {
                     const type = widgetItem.WidgetContainer.id
                     if(type === "org.ukui.dataIsland") {
-                        return mainLayout.width * 0.4;
+                        return mainLayout.dataIslandWidth;
                     } else if (type === "org.ukui.settingsIsland") {
-                        return mainLayout.width * 0.6;
+                        return mainLayout.settingsIslandWidth;
                     }
                 }
-                Layout.maximumWidth : mainLayout.width
+                Layout.maximumWidth: {
+                    const type = widgetItem.WidgetContainer.id
+                    if(type === "org.ukui.dataIsland") {
+                        return mainLayout.dataIslandWidth;
+                    } else if (type === "org.ukui.settingsIsland") {
+                        return mainLayout.settingsIslandWidth;
+                    }
+                }
+
                 Layout.preferredHeight: mainLayout.height
                 Layout.preferredWidth: {
                     const type = widgetItem.WidgetContainer.id
                     if(type === "org.ukui.dataIsland") {
-                        if(mainLayout.settingsIslandWidth > 0) {
-                            mainLayout.dataIslandWidth = mainLayout.width * 0.4;
-                        } else {
-                            mainLayout.dataIslandWidth = mainLayout.width;
-                        }
                         return mainLayout.dataIslandWidth;
                     } else if (type === "org.ukui.settingsIsland"){
-                        if(mainLayout.dataIslandWidth > 0) {
-                            mainLayout.settingsIslandWidth = mainLayout.width - mainLayout.settingsIslandWidth;
-                        } else {
-                            mainLayout.settingsIslandWidth = mainLayout.width;
-                        }
                         return mainLayout.settingsIslandWidth;
                     }
                 }
@@ -118,7 +114,6 @@ WidgetContainerItem {
                     }
                 }
             }
-
         }
     }
 }
