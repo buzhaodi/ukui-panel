@@ -29,7 +29,8 @@ import org.ukui.quick.platform 1.0
 WidgetItem {
     id: root
     property bool isHorizontal: Widget.orientation == Types.Horizontal
-    property int spacing: parent.ratio ? 4 * parent.ratio : 4
+    property int spacing: isMiniLayout ? 2 : parent.ratio ? 4 * parent.ratio : 4
+    property bool isMiniLayout: isHorizontal && (height <= 36)
 
     Layout.fillWidth: !isHorizontal
     Layout.fillHeight: isHorizontal
