@@ -36,6 +36,7 @@ WidgetContainerItem {
     property bool isHorizontal: orientation === Types.Horizontal
     property bool fillWidth: false
     property double ratio: parent.ratio ? parent.ratio : 1
+    property bool isMiniLayout: isHorizontal && (height <= 36)
     property int widgetsWidth : controlRod.width + mainLayout.childrenRect.width + mainLayout.anchors.leftMargin + mainLayout.anchors.rightMargin
     property int widgetsHeight: mainLayout.height
     property string containerType: parent.containerType
@@ -97,8 +98,8 @@ WidgetContainerItem {
             anchors.right: controlRod.left
             rows: containerItem.isHorizontal ? 1 : repeater.count
             columns: containerItem.isHorizontal ? repeater.count : 1
-            rowSpacing: 4
-            columnSpacing: 4
+            rowSpacing: isMiniLayout ? 6 * ratio : 4 * ratio
+            columnSpacing: isMiniLayout ? 6 * ratio : 4 * ratio
             opacity: controlRod.Drag.active ? 0 :
                     IslandDragHelper.dragging && IslandDragHelper.draggingIsland === WidgetContainer.id ? 0 : 1
 
