@@ -1,3 +1,13 @@
+ukui-panel (4.10.4.3-ok0.13) nile; urgency=medium
+
+  * Issue:无
+  * 其他：
+    - fix(taskManager):当窗口图标更新为空时，不更新预览图中的窗口图标
+    - fix(panel):根据开始菜单、多任务视图插件尺寸变化，调整panel布局间距
+    - fix(widgets/taskManager):将预览图窗口图标由ThemeIcon换为Icon
+
+ -- iaom <zhangpengfei@kylinos.cn>  Wed, 15 Jan 2025 16:57:43 +0800
+
 ukui-panel (4.10.4.3-ok0.12) nile; urgency=medium
 
   * Issue:无
