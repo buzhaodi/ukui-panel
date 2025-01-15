@@ -1,0 +1,113 @@
+From: iaom <zhangpengfei@kylinos.cn>
+Date: Wed, 15 Jan 2025 17:00:09 +0800
+Subject: Update changelog ukui-panel4.10.4.3-ok0.13
+
+---
+ widgets/ukui-menu-starter/widget/ui/main.qml      | 7 ++++---
+ widgets/ukui-panel-calendar/widget/ui/main.qml    | 6 +++---
+ widgets/ukui-panel-taskView/widget/ui/main.qml    | 3 ++-
+ widgets/ukui-task-manager/qml/ThumbnailWindow.qml | 2 +-
+ widgets/ukui-task-manager/task-manager-item.cpp   | 6 +++++-
+ 5 files changed, 15 insertions(+), 9 deletions(-)
+
+diff --git a/widgets/ukui-menu-starter/widget/ui/main.qml b/widgets/ukui-menu-starter/widget/ui/main.qml
+index f19cfec..d4f11fc 100644
+--- a/widgets/ukui-menu-starter/widget/ui/main.qml
++++ b/widgets/ukui-menu-starter/widget/ui/main.qml
+@@ -35,6 +35,7 @@ WidgetItem {
+     Layout.fillHeight: isHorizontal
+     Layout.preferredWidth: isHorizontal ? height - mouseArea.anchors.topMargin -  mouseArea.anchors.bottomMargin : width
+     Layout.preferredHeight: isHorizontal ? height : width - mouseArea.anchors.leftMargin -  mouseArea.anchors.rightMargin
++    property bool isMiniLayout: isHorizontal && (height <= 36)
+ 
+     //  更新tooltip
+     Widget.tooltip: Widget.tooltip
+@@ -45,9 +46,9 @@ WidgetItem {
+         hoverEnabled: true
+         anchors {
+             leftMargin: root.isHorizontal? 0 : 4 * root.ratio
+-            topMargin: root.isHorizontal? 4 * root.ratio : 0
++            topMargin: isMiniLayout ? 2 * root.ratio : root.isHorizontal? 4 * root.ratio : 0
+             rightMargin: root.isHorizontal? 0 : 4 * root.ratio
+-            bottomMargin: root.isHorizontal? 4 * root.ratio : 0
++            bottomMargin: isMiniLayout ? 2 * root.ratio : root.isHorizontal? 4 * root.ratio : 0
+         }
+ 
+         StyleBackground {
+@@ -79,7 +80,7 @@ WidgetItem {
+ 
+         Icon {
+             anchors.fill: parent
+-            anchors.margins: 4 * root.ratio
++            anchors.margins: isMiniLayout ? 2 * root.ratio : 4 * root.ratio
+             source: "kylin-startmenu"
+             scale: parent.containsPress ? 0.95 : 1.0
+         }
+diff --git a/widgets/ukui-panel-calendar/widget/ui/main.qml b/widgets/ukui-panel-calendar/widget/ui/main.qml
+index 15b4029..f516041 100644
+--- a/widgets/ukui-panel-calendar/widget/ui/main.qml
++++ b/widgets/ukui-panel-calendar/widget/ui/main.qml
+@@ -30,7 +30,7 @@ WidgetItem {
+     id: root
+     property bool isHorizontal: Widget.orientation === Types.Horizontal
+     property real ratio: parent.ratio ? parent.ratio : 1
+-    property bool isInTopBar: isHorizontal && (root.height < 36 || root.height === 36)
++    property bool isInTopBar: isHorizontal && (root.height <= 36)
+ 
+     Layout.fillWidth: !isHorizontal
+     Layout.fillHeight: isHorizontal
+@@ -153,8 +153,8 @@ WidgetItem {
+             Layout.preferredHeight: isHorizontal ? height : dateText.contentHeight
+             Layout.rightMargin: isHorizontal ? 0 : 4 * ratio
+             Layout.leftMargin: isHorizontal ? 0 : 4 * ratio
+-            Layout.topMargin: isHorizontal ? 4 * ratio : 0
+-            Layout.bottomMargin: isHorizontal ? 4 * ratio : 0
++            Layout.topMargin: isInTopBar ? 2 * ratio : isHorizontal ? 4 * ratio : 0
++            Layout.bottomMargin: isInTopBar ? 2 * ratio : isHorizontal ? 4 * ratio : 0
+             clip: true
+ 
+             useStyleTransparency: false
+diff --git a/widgets/ukui-panel-taskView/widget/ui/main.qml b/widgets/ukui-panel-taskView/widget/ui/main.qml
+index 80c440e..e0b63e9 100644
+--- a/widgets/ukui-panel-taskView/widget/ui/main.qml
++++ b/widgets/ukui-panel-taskView/widget/ui/main.qml
+@@ -29,7 +29,8 @@ import org.ukui.quick.platform 1.0
+ WidgetItem {
+     id: root
+     property bool isHorizontal: Widget.orientation == Types.Horizontal
+-    property int spacing: parent.ratio ? 4 * parent.ratio : 4
++    property int spacing: isMiniLayout ? 2 : parent.ratio ? 4 * parent.ratio : 4
++    property bool isMiniLayout: isHorizontal && (height <= 36)
+ 
+     Layout.fillWidth: !isHorizontal
+     Layout.fillHeight: isHorizontal
+diff --git a/widgets/ukui-task-manager/qml/ThumbnailWindow.qml b/widgets/ukui-task-manager/qml/ThumbnailWindow.qml
+index 99dc57e..c21befc 100644
+--- a/widgets/ukui-task-manager/qml/ThumbnailWindow.qml
++++ b/widgets/ukui-task-manager/qml/ThumbnailWindow.qml
+@@ -397,7 +397,7 @@ MouseArea {
+                         Layout.margins: thumbnailMargin
+                         Layout.bottomMargin: 0
+ 
+-                        ThemeIcon {
++                        Icon {
+                             Layout.preferredHeight: 24
+                             Layout.preferredWidth: 24
+                             Layout.rightMargin: thumbnailMargin
+diff --git a/widgets/ukui-task-manager/task-manager-item.cpp b/widgets/ukui-task-manager/task-manager-item.cpp
+index 0a1ad8a..df385ba 100644
+--- a/widgets/ukui-task-manager/task-manager-item.cpp
++++ b/widgets/ukui-task-manager/task-manager-item.cpp
+@@ -320,7 +320,11 @@ QStringList TaskManagerItem::demandsAttentionWinIDs() const
+ void TaskManagerItem::iconChanged(const QString &windowId)
+ {
+     if(d->m_winIDs.contains(windowId)) {
+-        d->m_widToIcon.insert(windowId, WindowManager::windowIcon(windowId).isNull() ? QVariant("application-x-desktop") : WindowManager::windowIcon(windowId));
++        QIcon icon = WindowManager::windowIcon(windowId);
++        if(icon.isNull()) {
++            return;
++        }
++        d->m_widToIcon.insert(windowId, icon);
+         Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WindowIcons});
+         if(d->m_icon.isNull() && windowId == winIDs().first()) {
+             d->m_icon = WindowManager::windowIcon(winIDs().at(0));
