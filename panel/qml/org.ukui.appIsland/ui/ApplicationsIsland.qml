@@ -36,6 +36,9 @@ WidgetContainerItem {
     Layout.preferredWidth: backGround.width
     Layout.maximumWidth: parent.Layout.maximumWidth
 
+    Layout.onMaximumWidthChanged: {
+        mainLayout.updateTaskManagerMaxLength();
+    }
     Component.onCompleted: {
         fillWidth = Qt.binding(function (){
             for (var i = 0; i < repeater.count; i++) {
@@ -55,7 +58,8 @@ WidgetContainerItem {
                 if (containerItem.fillWidth) {
                     return containerItem.width
                 } else {
-                    return mainLayout.childrenRect.width + mainLayout.anchors.leftMargin + mainLayout.anchors.rightMargin
+                    return Math.min(mainLayout.childrenRect.width + mainLayout.anchors.leftMargin + mainLayout.anchors.rightMargin,
+                                    containerItem.Layout.maximumWidth)
                 }
             }
             delayed: true;
@@ -80,6 +84,7 @@ WidgetContainerItem {
             columns: containerItem.isHorizontal ? repeater.count : 1
             rowSpacing: 4 * backGround.ratio
             columnSpacing: 4 * backGround.ratio
+            property int taskManagerMaxLength: containerItem.Layout.maximumWidth
             property var otherPluginsWidth: {"": 0}
 
             function otherPluginsTotalWidth() {
@@ -92,6 +97,11 @@ WidgetContainerItem {
                     }
                 }
                 return sum;
+            }
+
+            function updateTaskManagerMaxLength() {
+                let spacing = mainLayout.rowSpacing*repeater.count + mainLayout.anchors.leftMargin + mainLayout.anchors.rightMargin;
+                taskManagerMaxLength = Math.max(0, (containerItem.Layout.maximumWidth - spacing - otherPluginsTotalWidth()));
             }
             Repeater {
                 id: repeater
@@ -111,6 +121,16 @@ WidgetContainerItem {
                 id: widgetParent
                 clip: true
 
+                Component.onDestruction: {
+                    if (itemId !== "org.ukui.panel.taskManager" && widgetItem.Widget.instanceId > -1) {
+                        let instanceId = widgetItem.Widget.instanceId;
+                        let success = delete mainLayout.otherPluginsWidth[instanceId];
+                        if (!success) {
+                            mainLayout.otherPluginsWidth[instanceId] = 0;
+                        }
+                        mainLayout.updateTaskManagerMaxLength();
+                    }
+                }
                 property int index: model.index
                 property double ratio: backGround.ratio
                 property Item widgetItem: model.widgetItem
@@ -123,10 +143,7 @@ WidgetContainerItem {
                 Layout.minimumWidth: widgetItem.Layout.minimumWidth
                 Layout.minimumHeight: widgetItem.Layout.minimumHeight
 
-                Layout.maximumWidth: (itemId === "org.ukui.panel.taskManager") ?
-                                     (containerItem.Layout.maximumWidth - mainLayout.otherPluginsTotalWidth()
-                                     - mainLayout.rowSpacing*repeater.count - mainLayout.anchors.leftMargin - mainLayout.anchors.rightMargin)
-                                     : widgetItem.Layout.maximumWidth
+                Layout.maximumWidth: (itemId === "org.ukui.panel.taskManager") ? mainLayout.taskManagerMaxLength : widgetItem.Layout.maximumWidth
 
                 Layout.maximumHeight: widgetItem.Layout.maximumHeight
 
@@ -134,8 +151,9 @@ WidgetContainerItem {
                 Layout.preferredHeight: widgetItem.Layout.preferredHeight
 
                 onWidthChanged: {
-                    if (itemId !== "org.ukui.panel.taskManager") {
+                    if (itemId !== "org.ukui.panel.taskManager" && widgetItem.Widget.instanceId > -1) {
                         mainLayout.otherPluginsWidth[widgetItem.Widget.instanceId] = width;
+                        mainLayout.updateTaskManagerMaxLength();
                     }
                 }
                 onWidgetItemChanged: {
