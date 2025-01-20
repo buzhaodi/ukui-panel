@@ -33,7 +33,15 @@ WidgetItem {
     property bool isHorizontal: Widget.orientation === Types.Horizontal
     property int maxLength: {
         if (isHorizontal) {
-            return parent.Layout.maximumWidth ? parent.Layout.maximumWidth : parent.width;
+            if (parent.Layout.maximumWidth > 0) {
+                return parent.Layout.maximumWidth;
+            } else {
+                if (parent.width > 0) {
+                    return parent.width;
+                } else {
+                    return height + buttonBase.width;
+                }
+            }
         } else {
             return parent.Layout.maximumHeight ? parent.Layout.maximumHeight : parent.height;
         }
@@ -51,6 +59,7 @@ WidgetItem {
     Layout.fillHeight: isHorizontal
     Layout.preferredWidth: isHorizontal ? childrenRect.width : width
     Layout.preferredHeight: isHorizontal ? height : childrenRect.height
+    Layout.minimumWidth: isHorizontal ? (height + buttonBase.width) : 0
 
     onWidgetWindowChanged: {
         if (widgetWindow) {
@@ -105,10 +114,28 @@ WidgetItem {
 
                 view.clip: isIntervactive
                 view.spacing: root.spacing
-                view.width: maxLength < view.contentItem.childrenRect.width ? (maxLength - buttonBase.width - root.spacing)
-                                                                            : view.contentItem.childrenRect.width
-                view.height: maxLength < view.contentItem.childrenRect.height ? (maxLength - buttonBase.height - root.spacing)
-                                                                            : view.contentItem.childrenRect.height
+                view.width: {
+                    if (isHorizontal) {
+                        if (maxLength < view.contentItem.childrenRect.width) {
+                            return maxLength - buttonBase.width - root.spacing;
+                        } else {
+                            return view.contentItem.childrenRect.width
+                        }
+                    } else {
+                        return parent.width
+                    }
+                }
+                view.height: {
+                    if (isHorizontal) {
+                        return parent.height
+                    } else {
+                        if (maxLength < view.contentItem.childrenRect.height) {
+                            return maxLength - buttonBase.height - root.spacing
+                        } else {
+                           return view.contentItem.childrenRect.height;
+                        }
+                    }
+                }
             }
         }
 
@@ -120,7 +147,6 @@ WidgetItem {
             Layout.alignment: isHorizontal ? Qt.AlignVCenter : Qt.AlignHCenter
             Layout.margins: 2
             property int iconSize: isHorizontal ? (buttonBase.height / 2) : (buttonBase.width / 2)
-            visible: isIntervactive
 
             paletteRole: Theme.Text
             useStyleTransparency: false
