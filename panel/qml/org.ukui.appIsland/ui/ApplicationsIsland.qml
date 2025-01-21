@@ -58,7 +58,7 @@ WidgetContainerItem {
                 if (containerItem.fillWidth) {
                     return containerItem.width
                 } else {
-                    return Math.min(mainLayout.childrenRect.width + mainLayout.anchors.leftMargin + mainLayout.anchors.rightMargin,
+                    return Math.min(mainLayout.width + flickView.anchors.leftMargin + flickView.anchors.rightMargin,
                                     containerItem.Layout.maximumWidth)
                 }
             }
@@ -70,8 +70,15 @@ WidgetContainerItem {
         border.width: 1
         radius: ratio * Theme.windowRadius
 
-        GridLayout {
-            id: mainLayout
+        MouseArea {
+            anchors.fill: parent
+            enabled: flickView.contentWidth > flickView.width
+            onWheel: (wheel) => {
+                flickView.flick(wheel.angleDelta.y * 10, 0);
+            }
+        }
+        Flickable {
+            id: flickView
             z: 10
             anchors.fill: parent
             anchors {
@@ -80,40 +87,53 @@ WidgetContainerItem {
                 rightMargin: 12 * backGround.ratio
                 bottomMargin: 0
             }
-            rows: containerItem.isHorizontal ? 1 : repeater.count
-            columns: containerItem.isHorizontal ? repeater.count : 1
-            rowSpacing: 4 * backGround.ratio
-            columnSpacing: 4 * backGround.ratio
-            property int taskManagerMaxLength: containerItem.Layout.maximumWidth
-            property var otherPluginsWidth: {"": 0}
 
-            function otherPluginsTotalWidth() {
-                let sum = 0;
+            contentWidth: mainLayout.width
+            contentHeight: backGround.height
 
-                for (var key in mainLayout.otherPluginsWidth) {
-                    var width = mainLayout.otherPluginsWidth[key];
-                    if (typeof width === 'number') {
-                        sum += width;
+            boundsBehavior: Flickable.StopAtBounds
+            boundsMovement: Flickable.StopAtBounds
+
+            GridLayout {
+                id: mainLayout
+                height: backGround.height
+
+                rows: containerItem.isHorizontal ? 1 : repeater.count
+                columns: containerItem.isHorizontal ? repeater.count : 1
+                rowSpacing: 4 * backGround.ratio
+                columnSpacing: 4 * backGround.ratio
+                property int taskManagerMaxLength: containerItem.Layout.maximumWidth
+                property var otherPluginsWidth: {"": 0}
+
+                function otherPluginsTotalWidth() {
+                    let sum = 0;
+
+                    for (var key in mainLayout.otherPluginsWidth) {
+                        var width = mainLayout.otherPluginsWidth[key];
+                        if (typeof width === 'number') {
+                            sum += width;
+                        }
                     }
+                    return sum;
                 }
-                return sum;
-            }
 
-            function updateTaskManagerMaxLength() {
-                let spacing = mainLayout.rowSpacing*repeater.count + mainLayout.anchors.leftMargin + mainLayout.anchors.rightMargin;
-                taskManagerMaxLength = Math.max(0, (containerItem.Layout.maximumWidth - spacing - otherPluginsTotalWidth()));
-            }
-            Repeater {
-                id: repeater
-                model: Panel.WidgetSortModel {
-                    // TODO: use config
-                    widgetOrder: containerItem.WidgetContainer.config.widgetsOrder
-                    sourceModel: containerItem.widgetItemModel
+                function updateTaskManagerMaxLength() {
+                    let spacing = mainLayout.rowSpacing * repeater.count + flickView.anchors.leftMargin + flickView.anchors.rightMargin;
+                    taskManagerMaxLength = Math.max(0, (containerItem.Layout.maximumWidth - spacing - otherPluginsTotalWidth()));
                 }
-                delegate: widgetLoaderComponent
+
+                Repeater {
+                    id: repeater
+                    model: Panel.WidgetSortModel
+                    {
+                        // TODO: use config
+                        widgetOrder: containerItem.WidgetContainer.config.widgetsOrder
+                        sourceModel: containerItem.widgetItemModel
+                    }
+                    delegate: widgetLoaderComponent
+                }
             }
         }
-
         Component {
             id: widgetLoaderComponent
 
@@ -143,7 +163,8 @@ WidgetContainerItem {
                 Layout.minimumWidth: widgetItem.Layout.minimumWidth
                 Layout.minimumHeight: widgetItem.Layout.minimumHeight
 
-                Layout.maximumWidth: (itemId === "org.ukui.panel.taskManager") ? mainLayout.taskManagerMaxLength : widgetItem.Layout.maximumWidth
+                Layout.maximumWidth: (itemId === "org.ukui.panel.taskManager") ?
+                                    Math.max(widgetItem.Layout.minimumWidth, mainLayout.taskManagerMaxLength) : widgetItem.Layout.maximumWidth
 
                 Layout.maximumHeight: widgetItem.Layout.maximumHeight
 
