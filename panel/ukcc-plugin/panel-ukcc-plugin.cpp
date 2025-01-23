@@ -98,7 +98,8 @@ void PanelUkccPlugin::initUI()
     m_mainLayout->setContentsMargins(0, 0, 0, 0);
 
     // panel
-    m_titleLabel1 = new TitleLabel(m_widget);
+    m_titleLabel1 = new kdk::KLabel(m_widget);
+    m_titleLabel1->setContentsMargins(16, 0, 0, 0);
     //~ contents_path /Panel/Panel
     m_titleLabel1->setText(tr("Panel"));
     m_mainLayout->addWidget(m_titleLabel1);
@@ -267,7 +268,8 @@ void PanelUkccPlugin::initUI()
     m_mainLayout->addSpacerItem(new QSpacerItem(40, 40, QSizePolicy::Fixed));
 
     //widgets showed on panel
-    m_titleLabel2 = new TitleLabel(m_widget);
+    m_titleLabel2 = new kdk::KLabel(m_widget);
+    m_titleLabel2->setContentsMargins(16, 0, 0, 0);
     //~ contents_path /Panel/Widgets always showed on panel
     m_titleLabel2->setText(tr("Widgets always showed on panel"));
     m_mainLayout->addWidget(m_titleLabel2);
@@ -314,7 +316,8 @@ void PanelUkccPlugin::initUI()
     m_mainLayout->addSpacerItem(new QSpacerItem(40, 40, QSizePolicy::Fixed));
 
     //Icons showed on system tray
-    m_titleLabel3 = new TitleLabel(m_widget);
+    m_titleLabel3 = new kdk::KLabel(m_widget);
+    m_titleLabel3->setContentsMargins(16, 0, 0, 0);
     //~ contents_path /Panel/Icons showed on system tray
     m_titleLabel3->setText(tr("Icons showed on system tray"));
     m_mainLayout->addWidget(m_titleLabel3);
