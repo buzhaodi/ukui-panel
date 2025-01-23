@@ -25,12 +25,11 @@
 #include <QObject>
 #include <QVBoxLayout>
 #include <QtRemoteObjects/qremoteobjectnode.h>
+#include <QComboBox>
 #include <ukcc/interface/interface.h>
 #include <ukcc/interface/interface.h>
-#include <ukcc/widgets/titlelabel.h>
-#include <ukcc/widgets/comboxframe.h>
-#include <ukcc/widgets/fixlabel.h>
-#include <kswitchbutton.h>
+#include <kysdk/applications/kswitchbutton.h>
+#include <kysdk/applications/klabel.h>
 #include "rep_remote-config_replica.h"
 
 class PanelUkccPlugin : public QObject, public CommonInterface
@@ -66,7 +65,7 @@ private:
 
     //"panel"
     QVBoxLayout *m_mainLayout = nullptr;
-    TitleLabel *m_titleLabel1 = nullptr;
+    kdk::KLabel *m_titleLabel1 = nullptr;
     QFrame *m_frame1 = nullptr;
     QVBoxLayout *m_vLayout1 = nullptr;
 
@@ -128,7 +127,7 @@ private:
     QComboBox *m_iconsShowedOn = nullptr;
 
     //"widgets showed on panel"
-    TitleLabel *m_titleLabel2{};
+    kdk::KLabel *m_titleLabel2{};
     QFrame *m_frame2{};
     QVBoxLayout *m_vLayout2{};
 
@@ -145,7 +144,7 @@ private:
     kdk::KSwitchButton *m_showSearch = nullptr;
 
     //"widgets showed on panel"
-    TitleLabel *m_titleLabel3{};
+    kdk::KLabel *m_titleLabel3{};
     QFrame *m_frame3{};
     QVBoxLayout *m_vLayout3{};
 
