@@ -29,6 +29,8 @@
 #include <QGSettings>
 #include <window-helper.h>
 #include <island-view.h>
+#include <QLoggingCategory>
+
 #include "screens-manager.h"
 #include "general-config-define.h"
 #include "common.h"
@@ -36,7 +38,7 @@
 class QAction;
 
 namespace UkuiPanel {
-
+Q_DECLARE_LOGGING_CATEGORY(PANEL_PANEL)
 class Panel : public UkuiQuick::IslandView
 {
     Q_OBJECT
