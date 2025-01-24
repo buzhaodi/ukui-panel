@@ -24,6 +24,7 @@
 #include <types.h>
 #include <QGSettings>
 #include <island-view.h>
+#include <QLoggingCategory>
 #include <window-helper.h>
 #include <widget-container.h>
 
@@ -33,6 +34,9 @@
 #include "general-config-define.h"
 
 namespace UkuiPanel {
+
+Q_DECLARE_LOGGING_CATEGORY(PANEL_PANELNEXT)
+
 class AutoHideHelper : public QObject
 {
     Q_OBJECT
