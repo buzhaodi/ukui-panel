@@ -44,6 +44,7 @@ namespace UkuiPanel {
 #define DEFAULT_PANEL_SIZE       48
 #define UKUI_PANEL_SETTINGS_ID   "org.ukui.panel.settings"
 #define UKUI_PANEL_SETTINGS_PATH "/org/ukui/panel/settings/"
+Q_LOGGING_CATEGORY(PANEL_PANEL, "org.ukui.panel.panel")
 // 如果需要不同Panel加载不同的Config,将id设置为不同即可
 Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
   : UkuiQuick::IslandView(QStringLiteral("panel"), QStringLiteral("ukui-panel")),
@@ -102,6 +103,7 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
     });
 
     m_startUp = false;
+    qCDebug(PANEL_PANEL) << "panel init finished with id:" << m_id;
 }
 
 void Panel::initIsland()
