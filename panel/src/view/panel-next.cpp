@@ -39,7 +39,7 @@
 
 namespace UkuiPanel {
 using WindowManager = UkuiQuick::WindowManager;
-
+Q_LOGGING_CATEGORY(PANEL_PANELNEXT, "org.ukui.panel.panelNext")
 void AutoHideHelper::setScreen(Screen* screen)
 {
     m_screen = screen;
@@ -130,6 +130,7 @@ PanelNext::PanelNext(Screen* screen, const QString&id, QWindow* parent): UkuiQui
             setGSettings(QStringLiteral("panelsize"), m_windowRegion.height());
         }
     });
+    qCDebug(PANEL_PANELNEXT) << "panel next init finished with id:" << m_id;
 }
 
 PanelNext::~PanelNext()
@@ -217,7 +218,7 @@ void PanelNext::initIslandsConfig()
                     defaultWidgets << QStringLiteral("org.ukui.systemTray");
                     defaultWidgets << QStringLiteral("org.ukui.panel.calendar");
                 }
-                qDebug() << "defaultWidgets" << type << defaultWidgets;
+                qCDebug(PANEL_PANELNEXT) << "defaultWidgets" << type << defaultWidgets;
                 QVariantList order;
                 for (const auto&widget: defaultWidgets) {
                     int instanceId = order.count();
