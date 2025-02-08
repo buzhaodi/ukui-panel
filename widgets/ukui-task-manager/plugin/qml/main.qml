@@ -59,7 +59,9 @@ WidgetItem {
     Layout.fillHeight: isHorizontal
     Layout.preferredWidth: isHorizontal ? childrenRect.width : width
     Layout.preferredHeight: isHorizontal ? height : childrenRect.height
-    Layout.minimumWidth: isHorizontal ? (height + buttonBase.width) : 0
+
+    // 最小宽高：保证taskManager在滚动状态时，能够至少显示一个图标和翻页按钮
+    Layout.minimumWidth: isHorizontal ? Math.min((taskManagerView.view.contentWidth + taskManagerView.view.taskItemSize + spacing), (height + buttonBase.width)) : 0
 
     onWidgetWindowChanged: {
         if (widgetWindow) {
