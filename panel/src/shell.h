@@ -34,6 +34,7 @@ namespace UkuiPanel {
 class Panel;
 class PanelNext;
 class PanelTopBar;
+class Desktop;
 
 class Shell : public QObject
 {
@@ -61,6 +62,10 @@ Q_SIGNALS:
 
 private Q_SLOTS:
     void onTabletModeChanged(bool);
+    void onScreenAdd(UkuiPanel::Screen *screen);
+    void onScreenRemoved(UkuiPanel::Screen *screen);
+    void onPrimaryScreenChanged(UkuiPanel::Screen *screen);
+    void onConfigChanged(const QString &key);
 
 protected:
     bool event(QEvent* e);
@@ -72,6 +77,7 @@ private:
     void initDbus();
     void startVersion4panel();
     void startVersion5Panel();
+    void startDesktop();
     PanelNext *createPanelNext(Screen *screen, const QString &id);
     PanelTopBar *createPanelTopBar(Screen *screen, const QString &id);
 
@@ -80,6 +86,7 @@ private:
     QMap<Screen*, Panel*> m_panelsVersion4;
     QMap<Screen*, PanelNext*> m_panelsVersion5;
     QMap<Screen*, PanelTopBar*> m_panelTopBars;
+    QMap<Screen*, Desktop*> m_desktops;
     RemoteConfig *m_remoteConfig = nullptr;
     QRemoteObjectHost m_qroHost;
     ScreensManager *m_screenManager = nullptr;

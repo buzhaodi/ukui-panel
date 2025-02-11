@@ -24,7 +24,7 @@ include_directories(src)
 include_directories(src/view)
 
 file(GLOB TS_FILES translations/*.ts)
-set(QRC_FILES qml/qml.qrc)
+set(QRC_FILES widgets/qml.qrc)
 
 set(UKUI_PANEL_EXTERNAL_LIBS "")
 set(UKUI_PANEL_PC_PKGS gsettings-qt kysdk-waylandhelper kysdk-datacollect gio-2.0)
@@ -63,6 +63,8 @@ set(PROJECT_SOURCES
         src/view/panel-top-bar.h
         src/view/island-drag-helper.cpp
         src/view/island-drag-helper.h
+        src/view/desktop.cpp
+        src/view/desktop.h
 )
 qt5_generate_repc(PROJECT_SOURCES src/remote-config.rep SOURCE)
 
@@ -73,7 +75,7 @@ else()
 endif()
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
-    qt_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/qml ${TS_FILES} OPTIONS -no-obsolete -no-ui-lines)
+    qt_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/widgets ${TS_FILES} OPTIONS -no-obsolete -no-ui-lines)
     qt_add_executable(${PROJECT_NAME}
             MANUAL_FINALIZATION
             ${PROJECT_SOURCES}
@@ -82,7 +84,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     )
 
 else()
-    qt5_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/qml ${TS_FILES} OPTIONS -no-obsolete -no-ui-lines)
+    qt5_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/widgets ${TS_FILES} OPTIONS -no-obsolete -no-ui-lines)
     add_executable(${PROJECT_NAME}
             ${PROJECT_SOURCES}
             ${QRC_FILES}
