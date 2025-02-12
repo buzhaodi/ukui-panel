@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024, KylinSoft Co., Ltd.
+* Copyright (C) 2025, KylinSoft Co., Ltd.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -14,27 +14,22 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
- * Authors: hxf <hewenfei@kylinos.cn>
+ * Authors: iaom <zhangpengfei@kylinos.cn>
  *
  */
 
-import QtQuick 2.15
-import QtQuick.Layouts 1.15
+#ifndef UKUI_WALLPAPER_PLUGIN_H
+#define UKUI_WALLPAPER_PLUGIN_H
 
-import org.ukui.quick.widgets 1.0
-import org.ukui.quick.container 1.0
-import org.ukui.quick.items 1.0
-import org.ukui.quick.platform 1.0
+#include <QQmlExtensionPlugin>
 
-WidgetItem {
-    id: containerItem
+class UkuiWallpaperPlugin : public QQmlExtensionPlugin
+{
+    Q_OBJECT
+    Q_PLUGIN_METADATA(IID QQmlExtensionInterface_iid)
+public:
+    void registerTypes(const char *uri) override;
+};
 
-    LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
-    LayoutMirroring.childrenInherit: true
-    anchors.fill: parent
-    //此处显示壁纸
-    Rectangle {
-        anchors.fill: parent
-        color: "red"
-    }
-}
+
+#endif //UKUI_WALLPAPER_PLUGIN_H

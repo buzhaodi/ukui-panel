@@ -15,8 +15,6 @@
         <file>org.ukui.panelTopBar/metadata.json</file>
         <file>org.ukui.desktop/ui/Container.qml</file>
         <file>org.ukui.desktop/metadata.json</file>
-        <file>org.ukui.wallpaper/ui/Main.qml</file>
-        <file>org.ukui.wallpaper/metadata.json</file>
         <file>org.ukui.desktopView/ui/Container.qml</file>
         <file>org.ukui.desktopView/metadata.json</file>
     </qresource>

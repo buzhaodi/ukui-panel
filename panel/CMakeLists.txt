@@ -115,6 +115,7 @@ target_link_libraries(${PROJECT_NAME}
 )
 
 add_subdirectory(ukcc-plugin)
+add_subdirectory(widgets/org.ukui.wallpaper)
 install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION "/usr/bin")
 install(FILES ${QM_FILES} DESTINATION "${PANEL_TRANSLATION_DIR}")
 install(FILES ukui-panel.desktop DESTINATION /etc/xdg/autostart)
