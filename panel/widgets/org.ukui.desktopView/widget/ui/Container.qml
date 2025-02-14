@@ -25,6 +25,7 @@ import org.ukui.quick.widgets 1.0
 import org.ukui.quick.container 1.0
 import org.ukui.quick.items 1.0
 import org.ukui.quick.platform 1.0
+import org.ukui.desktopView 1.0
 
 WidgetContainerItem {
     id: containerItem
@@ -41,5 +42,6 @@ WidgetContainerItem {
         anchors.fill: parent
         anchors.margins: 100
         color: "blue"
+        opacity: 0.4
     }
 }
