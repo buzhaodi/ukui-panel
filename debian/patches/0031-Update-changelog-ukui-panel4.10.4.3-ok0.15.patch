@@ -1,0 +1,23 @@
+From: iaom <zhangpengfei@kylinos.cn>
+Date: Mon, 17 Feb 2025 16:31:38 +0800
+Subject: Update changelog ukui-panel4.10.4.3-ok0.15
+
+---
+ widgets/ukui-task-manager/plugin/qml/main.qml | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/widgets/ukui-task-manager/plugin/qml/main.qml b/widgets/ukui-task-manager/plugin/qml/main.qml
+index 8c8f1d7..a31064d 100644
+--- a/widgets/ukui-task-manager/plugin/qml/main.qml
++++ b/widgets/ukui-task-manager/plugin/qml/main.qml
+@@ -59,7 +59,9 @@ WidgetItem {
+     Layout.fillHeight: isHorizontal
+     Layout.preferredWidth: isHorizontal ? childrenRect.width : width
+     Layout.preferredHeight: isHorizontal ? height : childrenRect.height
+-    Layout.minimumWidth: isHorizontal ? (height + buttonBase.width) : 0
++
++    // 最小宽高：保证taskManager在滚动状态时，能够至少显示一个图标和翻页按钮
++    Layout.minimumWidth: isHorizontal ? Math.min((taskManagerView.view.contentWidth + taskManagerView.view.taskItemSize + spacing), (height + buttonBase.width)) : 0
+ 
+     onWidgetWindowChanged: {
+         if (widgetWindow) {
