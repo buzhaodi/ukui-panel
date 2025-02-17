@@ -1,0 +1,61 @@
+From: KevinDuan <duankaiwen@kylinos.cn>
+Date: Mon, 17 Feb 2025 09:37:51 +0800
+Subject: Added translation using Weblate (Arabic)
+
+---
+ .../ukui-task-manager/libukui-task-manager_ar.ts   | 46 ++++++++++++++++++++++
+ 1 file changed, 46 insertions(+)
+ create mode 100644 widgets/ukui-task-manager/libukui-task-manager_ar.ts
+
+diff --git a/widgets/ukui-task-manager/libukui-task-manager_ar.ts b/widgets/ukui-task-manager/libukui-task-manager_ar.ts
+new file mode 100644
+index 0000000..80cd1f4
+--- /dev/null
++++ b/widgets/ukui-task-manager/libukui-task-manager_ar.ts
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="ar">
++<context>
++    <name>TaskManager::TaskManagerItem</name>
++    <message>
++        <source>Add launcher to panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Remove launcher from panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Exit</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>TaskManager::UkuiTaskManager</name>
++    <message>
++        <source>Close</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Restore</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Maximize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Minimize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Unset keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
