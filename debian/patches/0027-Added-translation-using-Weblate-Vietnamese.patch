@@ -1,0 +1,86 @@
+From: KevinDuan <duankaiwen@kylinos.cn>
+Date: Mon, 17 Feb 2025 15:01:49 +0800
+Subject: Added translation using Weblate (Vietnamese)
+
+---
+ panel/translations/panel_vi.ts | 71 ++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 71 insertions(+)
+ create mode 100644 panel/translations/panel_vi.ts
+
+diff --git a/panel/translations/panel_vi.ts b/panel/translations/panel_vi.ts
+new file mode 100644
+index 0000000..08a3683
+--- /dev/null
++++ b/panel/translations/panel_vi.ts
+@@ -0,0 +1,71 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="vi">
++<context>
++    <name>UkuiPanel::Panel</name>
++    <message>
++        <source>Top</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Bottom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Left</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Right</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Large</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Medium</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Small</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Custom</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Position</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Size</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Lock Panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Auto Hide</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>System Monitor</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Show Desktop</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Panel Setting</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Show</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
