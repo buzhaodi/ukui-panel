@@ -1,3 +1,11 @@
+ukui-panel (4.10.4.3-ok0.15) nile; urgency=medium
+
+  * Issue:无
+  * 其他：
+    - fix(taskManager):解决taskManager在没有图标时，会显示部分翻页按钮的问题
+
+ -- iaom <zhangpengfei@kylinos.cn>  Mon, 17 Feb 2025 16:30:50 +0800
+
 ukui-panel (4.10.4.3-ok0.14) nile; urgency=medium
 
   * Issue:无
