@@ -1,0 +1,235 @@
+From: iaom <zhangpengfei@kylinos.cn>
+Date: Mon, 17 Feb 2025 15:51:52 +0800
+Subject: Update changelog ukui-panel4.10.4.3-ok0.14
+
+---
+ panel/src/log-utils.cpp                       | 10 +++----
+ panel/src/view/panel.cpp                      |  2 ++
+ panel/src/view/panel.h                        |  4 ++-
+ panel/ukcc-plugin/panel-ukcc-plugin.cpp       |  9 ++++---
+ panel/ukcc-plugin/panel-ukcc-plugin.h         | 13 +++++----
+ widgets/ukui-task-manager/plugin/qml/main.qml | 38 ++++++++++++++++++++++-----
+ 6 files changed, 54 insertions(+), 22 deletions(-)
+
+diff --git a/panel/src/log-utils.cpp b/panel/src/log-utils.cpp
+index 1d77bd0..bd0ed1a 100644
+--- a/panel/src/log-utils.cpp
++++ b/panel/src/log-utils.cpp
+@@ -51,19 +51,19 @@ void LogUtils::messageOutput(QtMsgType type, const QMessageLogContext &context,
+         if (!log_file) {
+             break;
+         }
+-        fprintf(log_file, "Debug: %s: %s (%s:%u, %s)\n", currentTime.constData(), localMsg.constData(), file, context.line, function);
++        fprintf(log_file, "%s:Debug: %s: %s (%s:%u, %s)\n", context.category, currentTime.constData(), localMsg.constData(), file, context.line, function);
+         break;
+     case QtInfoMsg:
+-        fprintf(log_file? log_file: stdout, "Info: %s: %s (%s:%u, %s)\n", currentTime.constData(), localMsg.constData(), file, context.line, function);
++        fprintf(log_file? log_file: stdout, "%s:Info: %s: %s (%s:%u, %s)\n", context.category, currentTime.constData(), localMsg.constData(), file, context.line, function);
+         break;
+     case QtWarningMsg:
+-        fprintf(log_file? log_file: stderr, "Warning: %s: %s (%s:%u, %s)\n", currentTime.constData(), localMsg.constData(), file, context.line, function);
++        fprintf(log_file? log_file: stderr, "%s:Warning: %s: %s (%s:%u, %s)\n", context.category, currentTime.constData(), localMsg.constData(), file, context.line, function);
+         break;
+     case QtCriticalMsg:
+-        fprintf(log_file? log_file: stderr, "Critical: %s: %s (%s:%u, %s)\n", currentTime.constData(), localMsg.constData(), file, context.line, function);
++        fprintf(log_file? log_file: stderr, "%s:Critical: %s: %s (%s:%u, %s)\n", context.category, currentTime.constData(), localMsg.constData(), file, context.line, function);
+         break;
+     case QtFatalMsg:
+-        fprintf(log_file? log_file: stderr, "Fatal: %s: %s (%s:%u, %s)\n", currentTime.constData(), localMsg.constData(), file, context.line, function);
++        fprintf(log_file? log_file: stderr, "%s:Fatal: %s: %s (%s:%u, %s)\n", context.category, currentTime.constData(), localMsg.constData(), file, context.line, function);
+         break;
+     }
+ 
+diff --git a/panel/src/view/panel.cpp b/panel/src/view/panel.cpp
+index 67b1369..f512703 100644
+--- a/panel/src/view/panel.cpp
++++ b/panel/src/view/panel.cpp
+@@ -44,6 +44,7 @@ namespace UkuiPanel {
+ #define DEFAULT_PANEL_SIZE       48
+ #define UKUI_PANEL_SETTINGS_ID   "org.ukui.panel.settings"
+ #define UKUI_PANEL_SETTINGS_PATH "/org/ukui/panel/settings/"
++Q_LOGGING_CATEGORY(PANEL_PANEL, "org.ukui.panel.panel")
+ // 如果需要不同Panel加载不同的Config,将id设置为不同即可
+ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
+   : UkuiQuick::IslandView(QStringLiteral("panel"), QStringLiteral("ukui-panel")),
+@@ -102,6 +103,7 @@ Panel::Panel(Screen *screen, const QString &id, QWindow *parent)
+     });
+ 
+     m_startUp = false;
++    qCDebug(PANEL_PANEL) << "panel init finished with id:" << m_id;
+ }
+ 
+ void Panel::initIsland()
+diff --git a/panel/src/view/panel.h b/panel/src/view/panel.h
+index 3b90f96..225442a 100644
+--- a/panel/src/view/panel.h
++++ b/panel/src/view/panel.h
+@@ -29,6 +29,8 @@
+ #include <QGSettings>
+ #include <window-helper.h>
+ #include <island-view.h>
++#include <QLoggingCategory>
++
+ #include "screens-manager.h"
+ #include "general-config-define.h"
+ #include "common.h"
+@@ -36,7 +38,7 @@
+ class QAction;
+ 
+ namespace UkuiPanel {
+-
++Q_DECLARE_LOGGING_CATEGORY(PANEL_PANEL)
+ class Panel : public UkuiQuick::IslandView
+ {
+     Q_OBJECT
+diff --git a/panel/ukcc-plugin/panel-ukcc-plugin.cpp b/panel/ukcc-plugin/panel-ukcc-plugin.cpp
+index 07ce0d4..69c805a 100644
+--- a/panel/ukcc-plugin/panel-ukcc-plugin.cpp
++++ b/panel/ukcc-plugin/panel-ukcc-plugin.cpp
+@@ -98,7 +98,8 @@ void PanelUkccPlugin::initUI()
+     m_mainLayout->setContentsMargins(0, 0, 0, 0);
+ 
+     // panel
+-    m_titleLabel1 = new TitleLabel(m_widget);
++    m_titleLabel1 = new kdk::KLabel(m_widget);
++    m_titleLabel1->setContentsMargins(16, 0, 0, 0);
+     //~ contents_path /Panel/Panel
+     m_titleLabel1->setText(tr("Panel"));
+     m_mainLayout->addWidget(m_titleLabel1);
+@@ -267,7 +268,8 @@ void PanelUkccPlugin::initUI()
+     m_mainLayout->addSpacerItem(new QSpacerItem(40, 40, QSizePolicy::Fixed));
+ 
+     //widgets showed on panel
+-    m_titleLabel2 = new TitleLabel(m_widget);
++    m_titleLabel2 = new kdk::KLabel(m_widget);
++    m_titleLabel2->setContentsMargins(16, 0, 0, 0);
+     //~ contents_path /Panel/Widgets always showed on panel
+     m_titleLabel2->setText(tr("Widgets always showed on panel"));
+     m_mainLayout->addWidget(m_titleLabel2);
+@@ -314,7 +316,8 @@ void PanelUkccPlugin::initUI()
+     m_mainLayout->addSpacerItem(new QSpacerItem(40, 40, QSizePolicy::Fixed));
+ 
+     //Icons showed on system tray
+-    m_titleLabel3 = new TitleLabel(m_widget);
++    m_titleLabel3 = new kdk::KLabel(m_widget);
++    m_titleLabel3->setContentsMargins(16, 0, 0, 0);
+     //~ contents_path /Panel/Icons showed on system tray
+     m_titleLabel3->setText(tr("Icons showed on system tray"));
+     m_mainLayout->addWidget(m_titleLabel3);
+diff --git a/panel/ukcc-plugin/panel-ukcc-plugin.h b/panel/ukcc-plugin/panel-ukcc-plugin.h
+index b8b6805..599020c 100644
+--- a/panel/ukcc-plugin/panel-ukcc-plugin.h
++++ b/panel/ukcc-plugin/panel-ukcc-plugin.h
+@@ -25,12 +25,11 @@
+ #include <QObject>
+ #include <QVBoxLayout>
+ #include <QtRemoteObjects/qremoteobjectnode.h>
++#include <QComboBox>
+ #include <ukcc/interface/interface.h>
+ #include <ukcc/interface/interface.h>
+-#include <ukcc/widgets/titlelabel.h>
+-#include <ukcc/widgets/comboxframe.h>
+-#include <ukcc/widgets/fixlabel.h>
+-#include <kswitchbutton.h>
++#include <kysdk/applications/kswitchbutton.h>
++#include <kysdk/applications/klabel.h>
+ #include "rep_remote-config_replica.h"
+ 
+ class PanelUkccPlugin : public QObject, public CommonInterface
+@@ -65,7 +64,7 @@ private:
+ 
+     //"panel"
+     QVBoxLayout *m_mainLayout = nullptr;
+-    TitleLabel *m_titleLabel1 = nullptr;
++    kdk::KLabel *m_titleLabel1 = nullptr;
+     QFrame *m_frame1 = nullptr;
+     QVBoxLayout *m_vLayout1 = nullptr;
+     //merge icons
+@@ -113,7 +112,7 @@ private:
+     QComboBox *m_iconsShowedOn = nullptr;
+ 
+     //"widgets showed on panel"
+-    TitleLabel *m_titleLabel2{};
++    kdk::KLabel *m_titleLabel2{};
+     QFrame *m_frame2{};
+     QVBoxLayout *m_vLayout2{};
+ 
+@@ -130,7 +129,7 @@ private:
+     kdk::KSwitchButton *m_showSearch = nullptr;
+ 
+     //"widgets showed on panel"
+-    TitleLabel *m_titleLabel3{};
++    kdk::KLabel *m_titleLabel3{};
+     QFrame *m_frame3{};
+     QVBoxLayout *m_vLayout3{};
+ 
+diff --git a/widgets/ukui-task-manager/plugin/qml/main.qml b/widgets/ukui-task-manager/plugin/qml/main.qml
+index 583d53b..8c8f1d7 100644
+--- a/widgets/ukui-task-manager/plugin/qml/main.qml
++++ b/widgets/ukui-task-manager/plugin/qml/main.qml
+@@ -33,7 +33,15 @@ WidgetItem {
+     property bool isHorizontal: Widget.orientation === Types.Horizontal
+     property int maxLength: {
+         if (isHorizontal) {
+-            return parent.Layout.maximumWidth ? parent.Layout.maximumWidth : parent.width;
++            if (parent.Layout.maximumWidth > 0) {
++                return parent.Layout.maximumWidth;
++            } else {
++                if (parent.width > 0) {
++                    return parent.width;
++                } else {
++                    return height + buttonBase.width;
++                }
++            }
+         } else {
+             return parent.Layout.maximumHeight ? parent.Layout.maximumHeight : parent.height;
+         }
+@@ -51,6 +59,7 @@ WidgetItem {
+     Layout.fillHeight: isHorizontal
+     Layout.preferredWidth: isHorizontal ? childrenRect.width : width
+     Layout.preferredHeight: isHorizontal ? height : childrenRect.height
++    Layout.minimumWidth: isHorizontal ? (height + buttonBase.width) : 0
+ 
+     onWidgetWindowChanged: {
+         if (widgetWindow) {
+@@ -105,10 +114,28 @@ WidgetItem {
+ 
+                 view.clip: isIntervactive
+                 view.spacing: root.spacing
+-                view.width: maxLength < view.contentItem.childrenRect.width ? (maxLength - buttonBase.width - root.spacing)
+-                                                                            : view.contentItem.childrenRect.width
+-                view.height: maxLength < view.contentItem.childrenRect.height ? (maxLength - buttonBase.height - root.spacing)
+-                                                                            : view.contentItem.childrenRect.height
++                view.width: {
++                    if (isHorizontal) {
++                        if (maxLength < view.contentItem.childrenRect.width) {
++                            return maxLength - buttonBase.width - root.spacing;
++                        } else {
++                            return view.contentItem.childrenRect.width
++                        }
++                    } else {
++                        return parent.width
++                    }
++                }
++                view.height: {
++                    if (isHorizontal) {
++                        return parent.height
++                    } else {
++                        if (maxLength < view.contentItem.childrenRect.height) {
++                            return maxLength - buttonBase.height - root.spacing
++                        } else {
++                           return view.contentItem.childrenRect.height;
++                        }
++                    }
++                }
+             }
+         }
+ 
+@@ -120,7 +147,6 @@ WidgetItem {
+             Layout.alignment: isHorizontal ? Qt.AlignVCenter : Qt.AlignHCenter
+             Layout.margins: 2
+             property int iconSize: isHorizontal ? (buttonBase.height / 2) : (buttonBase.width / 2)
+-            visible: isIntervactive
+ 
+             paletteRole: Theme.Text
+             useStyleTransparency: false

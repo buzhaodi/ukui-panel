@@ -1,3 +1,13 @@
+ukui-panel (4.10.4.3-ok0.14) nile; urgency=medium
+
+  * Issue:无
+  * 其他：
+    - fix(taskManager):解决taskManager最大宽度变化时，会有概率导致任务栏崩溃问题;添加最小宽度
+    - fix(ukcc-plugin):去除bukcc控件，替换为kysdk控件
+    - feat(panel):使用QLoggingCategory机制增加日志打印目录
+
+ -- iaom <zhangpengfei@kylinos.cn>  Mon, 17 Feb 2025 15:48:15 +0800
+
 ukui-panel (4.10.4.3-ok0.13) nile; urgency=medium
 
   * Issue:无
