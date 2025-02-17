@@ -1,3 +1,27 @@
+ukui-panel (5.0.2.0-ok0.1) huanghe; urgency=medium
+
+  * Issue:无
+  * 其他：
+    - fix(taskManager):修复desktop文件中Icon路径不存在时图标处理错误的问题
+    - fix(panel):调整padding数值
+    - fix(panel):解决显示桌面插件，在任务栏中有间隙问题
+    - fix(panel):修复右键菜单中“底部”没有藏文翻译问题
+    - feat(ukcc-plugin):添加虚拟键盘，vpn和输入法的中文翻译
+    - fix(panel-next):补充添加配置岛ratio
+    - fix(taskManager):当窗口图标更新为空时，不更新预览图中的窗口图
+    - fix(widgets):调整处在小尺寸（例如顶栏）时，开始菜单、日历、数据管理、多任务视图插件的边距
+    - fix(panel-next):根据设计稿调整处于顶栏时，数据岛、配置岛的布局间距和最大长
+    - fix(widgets/taskManager):将预览图窗口图标由Theme换为Icon
+    - fix(panel-next):解决应用岛移除小插件后，taskManager的最大长度不会更新的问题
+    - fix(taskManager):解决taskManager最大宽度变化时，会有概率导致任务栏崩溃问题;添加最小宽度
+    - fix(panel-next):实现应用岛内容超长后，可以滚动的功能
+    - fix(ukcc-plugin):去除libukcc控件，替换为sdk控件
+    - feat(panel):使用QLoggingCategory机制增加日志打印目录
+    - feat(panel-next):使用QLoggingCategory机制增加日志打印目录
+    - fix(taskManager):解决taskManager在没有图标时，会显示部分翻页按钮的问题
+
+ -- iaom <zhangpengfei@kylinos.cn>  Mon, 17 Feb 2025 16:00:43 +0800
+
 ukui-panel (5.0.1.0-ok0.1) huanghe; urgency=medium
 
   * Issue:无
