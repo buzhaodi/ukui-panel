@@ -254,6 +254,10 @@ DropArea {
                         }
 
                         currentWid = CurrentWinIdList[index];
+                        /**
+                         * 鼠标点击，更新窗口最小化和激活动画。
+                         */
+                        updateIconGeometry();
                         activeWinId(currentWid);
                     }
                     taskManager.hidethumbnail();
@@ -494,7 +498,7 @@ DropArea {
 
         Timer {
             id: updateGeometryList
-            interval: 1000
+            interval: 500
 
             onTriggered: {
                 for (let i = 0; i < taskItemView.pendingUpdatesList.length; ++i) {
