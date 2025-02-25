@@ -1,0 +1,53 @@
+From: =?utf-8?b?5Y2c6JCn5bqG?= <buxiaoqing@kylinos.cn>
+Date: Tue, 25 Feb 2025 15:19:21 +0800
+Subject: Added translation using Weblate (Chinese (Traditional))
+
+---
+ .../translations/org.ukui.panel.search_ar.ts              | 15 +++++++++++++++
+ .../translations/org.ukui.panel.search_zh_Hant.ts         | 15 +++++++++++++++
+ 2 files changed, 30 insertions(+)
+ create mode 100644 widgets/ukui-panel-search/translations/org.ukui.panel.search_ar.ts
+ create mode 100644 widgets/ukui-panel-search/translations/org.ukui.panel.search_zh_Hant.ts
+
+diff --git a/widgets/ukui-panel-search/translations/org.ukui.panel.search_ar.ts b/widgets/ukui-panel-search/translations/org.ukui.panel.search_ar.ts
+new file mode 100644
+index 0000000..271c886
+--- /dev/null
++++ b/widgets/ukui-panel-search/translations/org.ukui.panel.search_ar.ts
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="ar">
++<context>
++    <name>main</name>
++    <message>
++        <source>Search</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Search settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-panel-search/translations/org.ukui.panel.search_zh_Hant.ts b/widgets/ukui-panel-search/translations/org.ukui.panel.search_zh_Hant.ts
+new file mode 100644
+index 0000000..91497ce
+--- /dev/null
++++ b/widgets/ukui-panel-search/translations/org.ukui.panel.search_zh_Hant.ts
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="zh_Hant">
++<context>
++    <name>main</name>
++    <message>
++        <source>Search</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Search settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
