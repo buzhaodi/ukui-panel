@@ -1,0 +1,30 @@
+From: =?utf-8?b?5Y2c6JCn5bqG?= <buxiaoqing@kylinos.cn>
+Date: Tue, 25 Feb 2025 03:31:42 +0000
+Subject: Translated using Weblate (Chinese (Traditional))
+
+Currently translated at 100.0% (9 of 9 strings)
+
+Translation: openkylin-nile-new/ukui-task-manager
+Translate-URL: http://weblate.openkylin.top/projects/openkylin-nile-new/ukui-task-manager/zh_Hant/
+---
+ .../ukui-task-manager/translations/libukui-task-manager_zh_Hant.ts    | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/widgets/ukui-task-manager/translations/libukui-task-manager_zh_Hant.ts b/widgets/ukui-task-manager/translations/libukui-task-manager_zh_Hant.ts
+index fd02f5d..544489f 100644
+--- a/widgets/ukui-task-manager/translations/libukui-task-manager_zh_Hant.ts
++++ b/widgets/ukui-task-manager/translations/libukui-task-manager_zh_Hant.ts
+@@ -36,11 +36,11 @@
+     </message>
+     <message>
+         <source>Keep above</source>
+-        <translation>Keep above （保持高於）</translation>
++        <translation>保持高於</translation>
+     </message>
+     <message>
+         <source>Unset keep above</source>
+-        <translation>取消設置keep above</translation>
++        <translation>取消設置</translation>
+     </message>
+ </context>
+ </TS>
