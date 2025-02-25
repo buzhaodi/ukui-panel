@@ -65,7 +65,7 @@
     </message>
     <message>
         <source>Show</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠢᠯᠡᠷᠡᠭᠦᠯᠦᠯᠲᠡ</translation>
     </message>
 </context>
 </TS>
