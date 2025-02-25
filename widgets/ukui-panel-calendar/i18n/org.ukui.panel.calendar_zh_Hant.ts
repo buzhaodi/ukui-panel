@@ -5,30 +5,30 @@
     <name>Calendar</name>
     <message>
         <source> notification</source>
-        <translation type="unfinished"></translation>
+        <translation> 條通知</translation>
     </message>
     <message>
         <source> notifications</source>
-        <translation type="unfinished"></translation>
+        <translation> 條通知</translation>
     </message>
     <message>
         <source>Notification center</source>
-        <translation type="unfinished"></translation>
+        <translation>通知中心</translation>
     </message>
 </context>
 <context>
     <name>main</name>
     <message>
         <source>Time and Date Setting</source>
-        <translation type="unfinished"></translation>
+        <translation>時間日期設置</translation>
     </message>
     <message>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation>打開</translation>
     </message>
     <message>
         <source>Set up notification center</source>
-        <translation type="unfinished"></translation>
+        <translation>設置通知中心</translation>
     </message>
 </context>
 </TS>
