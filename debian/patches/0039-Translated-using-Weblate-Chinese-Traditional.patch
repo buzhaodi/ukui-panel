@@ -1,0 +1,30 @@
+From: =?utf-8?b?5Y2c6JCn5bqG?= <buxiaoqing@kylinos.cn>
+Date: Tue, 25 Feb 2025 07:20:23 +0000
+Subject: Translated using Weblate (Chinese (Traditional))
+
+Currently translated at 100.0% (2 of 2 strings)
+
+Translation: openkylin-nile-new/ukui-panel-search
+Translate-URL: http://weblate.openkylin.top/projects/openkylin-nile-new/ukui-panel-search/zh_Hant/
+---
+ .../ukui-panel-search/translations/org.ukui.panel.search_zh_Hant.ts   | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/widgets/ukui-panel-search/translations/org.ukui.panel.search_zh_Hant.ts b/widgets/ukui-panel-search/translations/org.ukui.panel.search_zh_Hant.ts
+index 91497ce..6312285 100644
+--- a/widgets/ukui-panel-search/translations/org.ukui.panel.search_zh_Hant.ts
++++ b/widgets/ukui-panel-search/translations/org.ukui.panel.search_zh_Hant.ts
+@@ -5,11 +5,11 @@
+     <name>main</name>
+     <message>
+         <source>Search</source>
+-        <translation type="unfinished"></translation>
++        <translation>搜索</translation>
+     </message>
+     <message>
+         <source>Search settings</source>
+-        <translation type="unfinished"></translation>
++        <translation>設置搜索項</translation>
+     </message>
+ </context>
+ </TS>
