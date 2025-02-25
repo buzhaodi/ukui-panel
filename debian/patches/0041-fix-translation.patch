@@ -1,0 +1,231 @@
+From: buxiaoqing <buxiaoqing@kylinos.cn>
+Date: Tue, 25 Feb 2025 15:32:27 +0800
+Subject: =?utf-8?b?Zml4KHRyYW5zbGF0aW9uKTrmm7TmlrDmkJzntKLmj5Lku7bnmoTnuYE=?=
+ =?utf-8?b?5paH57+76K+R?=
+
+---
+ .../i18n/org.ukui.panel.calendar_zh_HK.ts          | 12 +++---
+ .../translations/org.ukui.panel.search_zh_HK.ts    |  4 +-
+ .../translations/libukui-task-manager_zh_HK.ts     | 46 ++++++++++++++++++++++
+ .../translations/libukui-task-manager_zh_Hant.ts   | 46 ----------------------
+ .../libukui-task-manager_zh_Hant_HK.ts             | 46 ----------------------
+ 5 files changed, 54 insertions(+), 100 deletions(-)
+ create mode 100644 widgets/ukui-task-manager/translations/libukui-task-manager_zh_HK.ts
+ delete mode 100644 widgets/ukui-task-manager/translations/libukui-task-manager_zh_Hant.ts
+ delete mode 100644 widgets/ukui-task-manager/translations/libukui-task-manager_zh_Hant_HK.ts
+
+diff --git a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_zh_HK.ts b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_zh_HK.ts
+index bc52e61..f5305f5 100644
+--- a/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_zh_HK.ts
++++ b/widgets/ukui-panel-calendar/i18n/org.ukui.panel.calendar_zh_HK.ts
+@@ -5,30 +5,30 @@
+     <name>Calendar</name>
+     <message>
+         <source> notification</source>
+-        <translation type="unfinished"></translation>
++        <translation> 條通知</translation>
+     </message>
+     <message>
+         <source> notifications</source>
+-        <translation type="unfinished"></translation>
++        <translation> 條通知</translation>
+     </message>
+     <message>
+         <source>Notification center</source>
+-        <translation type="unfinished"></translation>
++        <translation>通知中心</translation>
+     </message>
+ </context>
+ <context>
+     <name>main</name>
+     <message>
+         <source>Time and Date Setting</source>
+-        <translation type="unfinished"></translation>
++        <translation>時間日期設置</translation>
+     </message>
+     <message>
+         <source>Open</source>
+-        <translation type="unfinished"></translation>
++        <translation>打開</translation>
+     </message>
+     <message>
+         <source>Set up notification center</source>
+-        <translation type="unfinished"></translation>
++        <translation>設置通知中心</translation>
+     </message>
+ </context>
+ </TS>
+diff --git a/widgets/ukui-panel-search/translations/org.ukui.panel.search_zh_HK.ts b/widgets/ukui-panel-search/translations/org.ukui.panel.search_zh_HK.ts
+index 27a7302..e77527a 100644
+--- a/widgets/ukui-panel-search/translations/org.ukui.panel.search_zh_HK.ts
++++ b/widgets/ukui-panel-search/translations/org.ukui.panel.search_zh_HK.ts
+@@ -5,11 +5,11 @@
+     <name>main</name>
+     <message>
+         <source>Search</source>
+-        <translation type="unfinished"></translation>
++        <translation>搜索</translation>
+     </message>
+     <message>
+         <source>Search settings</source>
+-        <translation type="unfinished"></translation>
++        <translation>設置搜索項</translation>
+     </message>
+ </context>
+ </TS>
+diff --git a/widgets/ukui-task-manager/translations/libukui-task-manager_zh_HK.ts b/widgets/ukui-task-manager/translations/libukui-task-manager_zh_HK.ts
+new file mode 100644
+index 0000000..544489f
+--- /dev/null
++++ b/widgets/ukui-task-manager/translations/libukui-task-manager_zh_HK.ts
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="zh_Hant">
++<context>
++    <name>TaskManager::TaskManagerItem</name>
++    <message>
++        <source>Add launcher to panel</source>
++        <translation>將啟動器添加到面板</translation>
++    </message>
++    <message>
++        <source>Remove launcher from panel</source>
++        <translation>從面板中刪除啟動器</translation>
++    </message>
++    <message>
++        <source>Exit</source>
++        <translation>退出</translation>
++    </message>
++</context>
++<context>
++    <name>TaskManager::UkuiTaskManager</name>
++    <message>
++        <source>Close</source>
++        <translation>關閉</translation>
++    </message>
++    <message>
++        <source>Restore</source>
++        <translation>恢復</translation>
++    </message>
++    <message>
++        <source>Maximize</source>
++        <translation>最大化</translation>
++    </message>
++    <message>
++        <source>Minimize</source>
++        <translation>最小化</translation>
++    </message>
++    <message>
++        <source>Keep above</source>
++        <translation>保持高於</translation>
++    </message>
++    <message>
++        <source>Unset keep above</source>
++        <translation>取消設置</translation>
++    </message>
++</context>
++</TS>
+diff --git a/widgets/ukui-task-manager/translations/libukui-task-manager_zh_Hant.ts b/widgets/ukui-task-manager/translations/libukui-task-manager_zh_Hant.ts
+deleted file mode 100644
+index 544489f..0000000
+--- a/widgets/ukui-task-manager/translations/libukui-task-manager_zh_Hant.ts
++++ /dev/null
+@@ -1,46 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!DOCTYPE TS>
+-<TS version="2.1" language="zh_Hant">
+-<context>
+-    <name>TaskManager::TaskManagerItem</name>
+-    <message>
+-        <source>Add launcher to panel</source>
+-        <translation>將啟動器添加到面板</translation>
+-    </message>
+-    <message>
+-        <source>Remove launcher from panel</source>
+-        <translation>從面板中刪除啟動器</translation>
+-    </message>
+-    <message>
+-        <source>Exit</source>
+-        <translation>退出</translation>
+-    </message>
+-</context>
+-<context>
+-    <name>TaskManager::UkuiTaskManager</name>
+-    <message>
+-        <source>Close</source>
+-        <translation>關閉</translation>
+-    </message>
+-    <message>
+-        <source>Restore</source>
+-        <translation>恢復</translation>
+-    </message>
+-    <message>
+-        <source>Maximize</source>
+-        <translation>最大化</translation>
+-    </message>
+-    <message>
+-        <source>Minimize</source>
+-        <translation>最小化</translation>
+-    </message>
+-    <message>
+-        <source>Keep above</source>
+-        <translation>保持高於</translation>
+-    </message>
+-    <message>
+-        <source>Unset keep above</source>
+-        <translation>取消設置</translation>
+-    </message>
+-</context>
+-</TS>
+diff --git a/widgets/ukui-task-manager/translations/libukui-task-manager_zh_Hant_HK.ts b/widgets/ukui-task-manager/translations/libukui-task-manager_zh_Hant_HK.ts
+deleted file mode 100644
+index d330000..0000000
+--- a/widgets/ukui-task-manager/translations/libukui-task-manager_zh_Hant_HK.ts
++++ /dev/null
+@@ -1,46 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!DOCTYPE TS>
+-<TS version="2.1" language="zh_Hant_HK">
+-<context>
+-    <name>TaskManager::TaskManagerItem</name>
+-    <message>
+-        <source>Add launcher to panel</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Remove launcher from panel</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Exit</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-</context>
+-<context>
+-    <name>TaskManager::UkuiTaskManager</name>
+-    <message>
+-        <source>Close</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Restore</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Maximize</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Minimize</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Keep above</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Unset keep above</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-</context>
+-</TS>
