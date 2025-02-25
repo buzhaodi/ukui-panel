@@ -1,0 +1,61 @@
+From: KevinDuan <duankaiwen@kylinos.cn>
+Date: Tue, 25 Feb 2025 11:04:44 +0800
+Subject: Deleted translation using Weblate (Chinese (Traditional, Hong Kong))
+
+---
+ .../translations/libukui-task-manager_zh_HK.ts     | 46 ----------------------
+ 1 file changed, 46 deletions(-)
+ delete mode 100644 widgets/ukui-task-manager/translations/libukui-task-manager_zh_HK.ts
+
+diff --git a/widgets/ukui-task-manager/translations/libukui-task-manager_zh_HK.ts b/widgets/ukui-task-manager/translations/libukui-task-manager_zh_HK.ts
+deleted file mode 100644
+index d9bcbea..0000000
+--- a/widgets/ukui-task-manager/translations/libukui-task-manager_zh_HK.ts
++++ /dev/null
+@@ -1,46 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!DOCTYPE TS>
+-<TS version="2.1" language="zh_HK">
+-<context>
+-    <name>TaskManager::TaskManagerItem</name>
+-    <message>
+-        <source>Remove launcher from panel</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Add launcher to panel</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Exit</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-</context>
+-<context>
+-    <name>TaskManager::UkuiTaskManager</name>
+-    <message>
+-        <source>Close</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Restore</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Maximize</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Minimize</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Keep above</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <source>Unset keep above</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-</context>
+-</TS>
