@@ -36,11 +36,11 @@
     </message>
     <message>
         <source>Keep above</source>
-        <translation>Keep above （保持高於）</translation>
+        <translation>保持高於</translation>
     </message>
     <message>
         <source>Unset keep above</source>
-        <translation>取消設置keep above</translation>
+        <translation>取消設置</translation>
     </message>
 </context>
 </TS>
