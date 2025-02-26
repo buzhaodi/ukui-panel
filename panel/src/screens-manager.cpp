@@ -148,12 +148,14 @@ void ScreensManager::checkScreensGeometryStatus(Screen* screen)
         if(s == nullptr) {
             continue;
         }
-        if(s->internal()->geometry() == screen->geometry() && s != screen && screen != m_primaryScreen) {
+        if(s->internal()->geometry() == screen->geometry() && s != screen) {
             if(s == m_primaryScreen) {
                 screen->setEnable(false);
+                Q_EMIT s->geometryChanged(s->internal()->geometry());
                 return;
             } else {
                 s->setEnable(false);
+                Q_EMIT screen->geometryChanged(screen->internal()->geometry());
                 return;
             }
         } else {
