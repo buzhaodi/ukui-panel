@@ -121,33 +121,31 @@ bool TaskManagerFilterModel::filterAcceptsRow(int source_row, const QModelIndex 
 {
     QModelIndex sourceIndex = sourceModel()->index(source_row, 0, source_parent);
     if (!sourceIndex.data(UkuiTaskManager::HasLauncher).toBool()) {
-        QMap<QString, QScreen *> widToScreen = sourceIndex.data(
-                UkuiTaskManager::WinIdsOnScreens).value<QMap<QString, QScreen *>>();
-        if (widToScreen.isEmpty()) {
+        if (sourceIndex.data(UkuiTaskManager::CurrentDesktopWinIdList).toStringList().isEmpty()) {
             return false;
         }
-        for (const QString &wid: sourceIndex.data(UkuiTaskManager::CurrentDesktopWinIdList).toStringList()) {
-            switch(m_iconsShowedonScreen) {
-            case TaskBarIconsShowedOn::AllPanels:
-                return true;
-            case TaskBarIconsShowedOn::PrimaryScreenPanelAndPanelWhereWindowIsOpen:
-                if (widToScreen.value(wid) == m_screen || m_screen == qApp->primaryScreen()) {
+        if (!sourceIndex.data(UkuiTaskManager::HasLauncher).toBool()) {
+            switch (m_iconsShowedonScreen) {
+                case AllPanels:
                     return true;
-                }
+                case PrimaryScreenPanelAndPanelWhereWindowIsOpen:
+                    if (m_screen == qApp->primaryScreen() || onCurrentScreen(sourceIndex)) {
+                        return true;
+                    }
                 break;
-            case TaskBarIconsShowedOn::PanelWhereWindowIsOpen:
-                if (widToScreen.value(wid) == m_screen) {
-                    return true;
-                }
+                case PanelWhereWindowIsOpen:
+                    if (onCurrentScreen(sourceIndex)) {
+                        return true;
+                    }
                 break;
-            default:
-                return false;
+                default:
+                    return false;
             }
+            return false;
         }
-        return false;
-    } else {
-        return true;
     }
+
+    return true;
 }
 
 bool TaskManagerFilterModel::openMenu(const bool &showDisabledActions, const TaskManager::Actions &actions, QQuickItem *item)
@@ -183,25 +181,24 @@ bool TaskManagerFilterModel::openMenu(const bool &showDisabledActions, const Tas
 
 QStringList TaskManagerFilterModel::currentWinIdList(const QModelIndex &index) const
 {
+    if (m_iconsShowedonScreen == AllPanels) {
+        return mapToSource(index).data(UkuiTaskManager::CurrentDesktopWinIdList).toStringList();
+    }
     QStringList wins;
-    auto winIdOnScreen = mapToSource(index).data(UkuiTaskManager::WinIdsOnScreens).value<QMap<QString, QScreen *>>();
-    for(const QString &wid : mapToSource(index).data(UkuiTaskManager::CurrentDesktopWinIdList).toStringList()) {
-        switch(m_iconsShowedonScreen) {
-        case TaskBarIconsShowedOn::AllPanels:
-            wins.append(wid);
-            break;
-        case TaskBarIconsShowedOn::PrimaryScreenPanelAndPanelWhereWindowIsOpen:
-            if (winIdOnScreen.value(wid) == m_screen || m_screen == qApp->primaryScreen()) {
-                wins.append(wid);
-            }
-            break;
-        case TaskBarIconsShowedOn::PanelWhereWindowIsOpen:
-            if (winIdOnScreen.value(wid) == m_screen) {
-                wins.append(wid);
-            }
-            break;
-        default:
-            continue;
+    auto windowGeometries = mapToSource(index).data(UkuiTaskManager::WindowGeometries).value<QMap<QString, QRect>>();
+    for (const QString&wid: mapToSource(index).data(UkuiTaskManager::CurrentDesktopWinIdList).toStringList()) {
+        switch (m_iconsShowedonScreen) {
+            case PrimaryScreenPanelAndPanelWhereWindowIsOpen:
+                if (windowOnCurrentScreen(windowGeometries.value(wid)) || m_screen == qApp->primaryScreen()) {
+                    wins.append(wid);
+                }
+                break;
+            case PanelWhereWindowIsOpen:
+                if (windowOnCurrentScreen(windowGeometries.value(wid))) {
+                    wins.append(wid);
+                }
+                break;
+            default:;
         }
     }
     return wins;
@@ -211,9 +208,39 @@ void TaskManagerFilterModel::onDataChanged(const QModelIndex &topLeft, const QMo
                                            const QVector<int> &roles)
 {
     Q_EMIT dataChanged(mapFromSource(topLeft), mapFromSource(bottomRight), roles);
-    if(roles.contains(UkuiTaskManager::CurrentDesktopWinIdList) || roles.contains(UkuiTaskManager::WinIdsOnScreens)) {
+    if(roles.contains(UkuiTaskManager::CurrentDesktopWinIdList) || roles.contains(UkuiTaskManager::WindowGeometries)) {
         Q_EMIT dataChanged(mapFromSource(topLeft), mapFromSource(bottomRight), {UkuiTaskManager::HasActiveWindow});
     }
+}
+
+bool TaskManagerFilterModel::onCurrentScreen(const QModelIndex& index) const
+{
+    //item在当前desktop上的窗口中是否包含一个在当前屏幕上的窗口
+    auto windowGeometries = index.data(UkuiTaskManager::WindowGeometries).value<QMap<QString,QRect>>();
+    for(const QString &wid : index.data(UkuiTaskManager::CurrentDesktopWinIdList).toStringList()) {
+        if(windowOnCurrentScreen(windowGeometries.value(wid))) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool TaskManagerFilterModel::windowOnCurrentScreen(const QRect &rect) const
+{
+    auto intersectedRect = m_screen->geometry().intersected(rect);
+    if(intersectedRect.isEmpty()) {
+        return false;
+    }
+    for(const auto &screen : qGuiApp->screens()) {
+        QRect r = screen->geometry().intersected(rect);
+        if(r.isEmpty()) {
+            continue;
+        }
+        if(r.width() * r.height() > intersectedRect.width() * intersectedRect.height() && screen != m_screen) {
+            return false;
+        }
+    }
+    return true;
 }
 
 void TaskManagerFilterModel::launch(const QModelIndex &index)

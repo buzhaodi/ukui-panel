@@ -52,7 +52,7 @@ public:
     XdgDesktopFile m_xdf;
     uint m_unreadMessagesNum = 0;
     QStringList m_demandsAttentionWinIDs;
-    QMap<QString, QScreen *> m_widToScreen;
+    QMap<QString, QRect> m_widToGeometry;
     QMap<QString, QVariant> m_widToTitle;
     QMap<QString, QVariant> m_widToIcon;
     bool m_hasActiveWindow = false;
@@ -198,8 +198,8 @@ void TaskManagerItem::removeWinID(const QString &winID)
     if(d->m_winIDsOnCurrentDesktop.removeAll(winID)) {
         Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::CurrentDesktopWinIdList, UkuiTaskManager::CurrentWinIdList});
     }
-    if(d->m_widToScreen.remove(winID)) {
-        Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WinIdsOnScreens, UkuiTaskManager::CurrentWinIdList});
+    if(d->m_widToGeometry.remove(winID)) {
+        Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WindowGeometries, UkuiTaskManager::CurrentWinIdList});
     }
     if(d->m_demandsAttentionWinIDs.removeAll(winID)) {
         Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::DemandsAttentionWinIdList});
@@ -238,8 +238,6 @@ void TaskManagerItem::init()
     connect(WindowManager::self(), &WindowManager::iconChanged, this, &TaskManagerItem::iconChanged);
     connect(WindowManager::self(), &WindowManager::demandsAttentionChanged, this, &TaskManagerItem::demandsAttentionChanged);
     connect(WindowManager::self(), &WindowManager::geometryChanged, this, &TaskManagerItem::geometryChanged);
-    connect(qApp, &QGuiApplication::screenAdded, this, &TaskManagerItem::refreshWinIdsOnScreens);
-    connect(qApp, &QGuiApplication::screenRemoved, this, &TaskManagerItem::refreshWinIdsOnScreens);
 
     d->m_name = d->m_xdf.localizedValue("Name").toString();
 
@@ -382,19 +380,8 @@ void TaskManagerItem::geometryChanged(const QString &windowId)
     if(!d->m_winIDs.contains(windowId)) {
         return;
     }
-    const QScreen *oldScreen = d->m_widToScreen.value(windowId);
-    if(oldScreen) {
-        if(oldScreen->geometry().contains(WindowManager::geometry(windowId).center())) {
-            return;
-        }
-    }
-    for(QScreen *screen : QGuiApplication::screens()) {
-        if(screen->geometry().contains(WindowManager::geometry(windowId).center())) {
-            d->m_widToScreen.insert(windowId, screen);
-            break;
-        }
-    }
-    Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WinIdsOnScreens, UkuiTaskManager::CurrentWinIdList});
+    d->m_widToGeometry.insert(windowId, WindowManager::geometry(windowId));
+    Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WindowGeometries, UkuiTaskManager::CurrentWinIdList});
 }
 
 void TaskManagerItem::refreshWinIdsOnCurrentDesktop()
@@ -410,18 +397,11 @@ void TaskManagerItem::refreshWinIdsOnCurrentDesktop()
 
 void TaskManagerItem::refreshWinIdsOnScreens()
 {
-    d->m_widToScreen.clear();
-    auto winIds = d->m_winIDs;
-    for (QScreen *screen : QGuiApplication::screens()) {
-        for(const QString &wid : winIds) {
-            if(screen->geometry().contains(WindowManager::geometry(wid).center())) {
-                d->m_widToScreen.insert(wid, screen);
-                winIds.removeAll(wid);
-                break;
-            }
-        }
+    d->m_widToGeometry.clear();
+    for (const QString &wid: d->m_winIDs) {
+        d->m_widToGeometry.insert(wid, WindowManager::geometry(wid));
     }
-    Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WinIdsOnScreens, UkuiTaskManager::CurrentWinIdList});
+    Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WindowGeometries, UkuiTaskManager::CurrentWinIdList});
 }
 
 void TaskManagerItem::refreshWindowTitlesAndIcons()
@@ -503,9 +483,9 @@ void TaskManagerItem::exitActionActive(const QStringList &winIds)
     }
 }
 
-const QMap<QString, QScreen *> &TaskManagerItem::winIdOnScreens() const
+const QMap<QString, QRect> &TaskManagerItem::WindowGeometries() const
 {
-    return d->m_widToScreen;
+    return d->m_widToGeometry;
 }
 
 const QMap<QString, QVariant> &TaskManagerItem::windowTitles() const
@@ -520,5 +500,5 @@ const QMap<QString, QVariant> &TaskManagerItem::windowIcons() const
 
 void TaskManagerItem::updateIconStatus()
 {
-    Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::HasActiveWindow, UkuiTaskManager::WinIdsOnScreens, UkuiTaskManager::CurrentWinIdList});
+    Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::HasActiveWindow, UkuiTaskManager::WindowGeometries, UkuiTaskManager::CurrentWinIdList});
 }

@@ -427,8 +427,8 @@ QVariant UkuiTaskManager::data(const QModelIndex &index, int role) const
             return item->winIDs();
         case CurrentDesktopWinIdList:
             return item->currentDesktopWinIDs();
-        case WinIdsOnScreens:
-            return QVariant::fromValue(item->winIdOnScreens());
+        case WindowGeometries:
+            return QVariant::fromValue(item->WindowGeometries());
         case WindowTitles:
             return QVariant::fromValue(item->windowTitles());
         case WindowIcons:

@@ -44,7 +44,7 @@ public:
     const QIcon &icon() const;
     const QStringList &winIDs() const;
     const QStringList &currentDesktopWinIDs();
-    const QMap<QString, QScreen *> &winIdOnScreens() const;
+    const QMap<QString,QRect> &WindowGeometries() const;
     const QMap<QString, QVariant> &windowTitles() const;
     const QMap<QString, QVariant> &windowIcons() const;
     void addWinID(const QString &winId);
