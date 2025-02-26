@@ -39,7 +39,7 @@ public:
         Icon,                  //图标
         WinIdList,               //winID列表
         CurrentDesktopWinIdList, //当前工作区的窗口
-        WinIdsOnScreens,
+        WindowGeometries,
         WindowTitles,
         WindowIcons,
         CurrentWinIdList,
