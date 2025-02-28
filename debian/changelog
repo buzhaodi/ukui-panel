@@ -1,3 +1,15 @@
+ukui-panel (5.0.2.1-ok0.1) huanghe; urgency=medium
+
+  * Issue:无
+  * 其他：
+    - 将日志输出格式修改为日期+时间
+    - fix(widgets/ukui-menu-starter): 添加任务栏开始菜单按钮悬浮时的蒙古语显示
+    - fix(taskManager):解决应用启动后，窗口最小化动画不能立即生效问题
+    - fix(screens-manager)修改wlcom下切换镜像模式时，出现多个任务栏的问题
+    - fix(task-manager)：修复多屏下偶现窗口位置计算错误导致图标消失的问题
+
+ -- iaom <zhangpengfei@kylinos.cn>  Fri, 28 Feb 2025 10:10:15 +0800
+
 ukui-panel (5.0.2.0-ok0.1) huanghe; urgency=medium
 
   * Issue:无
@@ -31,7 +43,6 @@ ukui-panel (5.0.1.0-ok0.1) huanghe; urgency=medium
     - fix(appIsland):限制小插件功能只在三岛模式可用
     - fix(taskManager):补充点击已打开预览图，预览图隐藏功能(issue:IA4QEK)
     - fix(taskManager):添加点击图标，激活窗口并隐藏预览图功能
-
  -- iaom <zhangpengfei@kylinos.cn>  Wed, 25 Dec 2024 15:22:51 +0800
 
 ukui-panel (5.0.0.4-ok0.1) huanghe; urgency=medium
