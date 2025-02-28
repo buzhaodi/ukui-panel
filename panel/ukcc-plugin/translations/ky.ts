@@ -95,6 +95,47 @@
         <source>Icons showed on system tray</source>
         <translation>كورسەتۋ تاباق جۇيەلىك تاڭبا</translation>
     </message>
+<message>
+        <source>Search</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>When existing multiple panels, show window icons on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All panels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Primary screen panel and panel where window is open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Panel where window is open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show panel on all screens</source>
+        <translation type="unfinished"></translation>
+        <extra-contents_path>/Panel/Show panel on all screens</extra-contents_path>
+    </message>
+    <message>
+        <source>Show system tray area on all panels </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Virtual Keyboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>VPN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fcitx</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SwitchButton</name>
