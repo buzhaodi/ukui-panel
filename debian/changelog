@@ -1,3 +1,17 @@
+ukui-panel (4.10.4.3-ok0.16) nile; urgency=medium
+
+  * Issue: IBITH6【任务栏】【窗口动效】应用启动后立即点击最小化窗口，窗口最小化动效不对(等待5s左右再次点击任务栏图标最小化窗口动效符合预期)
+  * Issue: IB1B95【次要】【藏文】悬浮任务栏开始菜单图标，显示为英文
+  * Issue: IB3FUH【次要】【繁体】【任务栏】右键任务栏打开应用图标，显示为英文
+  * Issue: IB3FWP【次要】【繁体】【任务栏】悬浮任务栏图标，右键预览图，菜单显示为英文
+  * Issue: IB1BC0【次要】【繁文】鼠标悬浮任务栏全局搜索显示为英文
+  * 其他：
+    - 将日志输出格式修改为日期+时间
+    - fix(screens-manager)修改wlcom下切换镜像模式时，出现多个任务栏的问题
+    - fix(task-manager)：修复多屏下偶现窗口位置计算错误导致图标消失的问题
+
+ -- iaom <zhangpengfei@kylinos.cn>  Fri, 28 Feb 2025 09:30:48 +0800
+
 ukui-panel (4.10.4.3-ok0.15) nile; urgency=medium
 
   * Issue:无

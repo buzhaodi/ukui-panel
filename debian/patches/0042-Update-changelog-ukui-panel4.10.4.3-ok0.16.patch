@@ -1,0 +1,417 @@
+From: iaom <zhangpengfei@kylinos.cn>
+Date: Fri, 28 Feb 2025 09:46:32 +0800
+Subject: Update changelog ukui-panel4.10.4.3-ok0.16
+
+---
+ panel/src/log-utils.cpp                            |  12 +--
+ panel/src/screens-manager.cpp                      |   4 +-
+ widgets/ukui-menu-starter/widget/metadata.json     |   3 +
+ widgets/ukui-task-manager/qml/TaskManager.qml      |   6 +-
+ .../task-manager-filter-model.cpp                  | 103 +++++++++++++--------
+ .../ukui-task-manager/task-manager-filter-model.h  |   2 +
+ widgets/ukui-task-manager/task-manager-item.cpp    |  44 +++------
+ widgets/ukui-task-manager/task-manager-item.h      |   2 +-
+ widgets/ukui-task-manager/ukui-task-manager.cpp    |   4 +-
+ widgets/ukui-task-manager/ukui-task-manager.h      |   2 +-
+ 10 files changed, 100 insertions(+), 82 deletions(-)
+
+diff --git a/panel/src/log-utils.cpp b/panel/src/log-utils.cpp
+index bd0ed1a..53db7f8 100644
+--- a/panel/src/log-utils.cpp
++++ b/panel/src/log-utils.cpp
+@@ -40,7 +40,7 @@ void LogUtils::messageOutput(QtMsgType type, const QMessageLogContext &context,
+     checkLogFile();
+ 
+     QByteArray localMsg = msg.toLocal8Bit();
+-    QByteArray currentTime = QTime::currentTime().toString().toLocal8Bit();
++    QByteArray currentDateTime = QDateTime::currentDateTime().toString(Qt::ISODate).toLocal8Bit();
+     const char *file = context.file ? context.file : "";
+     const char *function = context.function ? context.function : "";
+ 
+@@ -51,19 +51,19 @@ void LogUtils::messageOutput(QtMsgType type, const QMessageLogContext &context,
+         if (!log_file) {
+             break;
+         }
+-        fprintf(log_file, "%s:Debug: %s: %s (%s:%u, %s)\n", context.category, currentTime.constData(), localMsg.constData(), file, context.line, function);
++        fprintf(log_file, "%s:Debug: %s: %s (%s:%u, %s)\n", context.category, currentDateTime.constData(), localMsg.constData(), file, context.line, function);
+         break;
+     case QtInfoMsg:
+-        fprintf(log_file? log_file: stdout, "%s:Info: %s: %s (%s:%u, %s)\n", context.category, currentTime.constData(), localMsg.constData(), file, context.line, function);
++        fprintf(log_file? log_file: stdout, "%s:Info: %s: %s (%s:%u, %s)\n", context.category, currentDateTime.constData(), localMsg.constData(), file, context.line, function);
+         break;
+     case QtWarningMsg:
+-        fprintf(log_file? log_file: stderr, "%s:Warning: %s: %s (%s:%u, %s)\n", context.category, currentTime.constData(), localMsg.constData(), file, context.line, function);
++        fprintf(log_file? log_file: stderr, "%s:Warning: %s: %s (%s:%u, %s)\n", context.category, currentDateTime.constData(), localMsg.constData(), file, context.line, function);
+         break;
+     case QtCriticalMsg:
+-        fprintf(log_file? log_file: stderr, "%s:Critical: %s: %s (%s:%u, %s)\n", context.category, currentTime.constData(), localMsg.constData(), file, context.line, function);
++        fprintf(log_file? log_file: stderr, "%s:Critical: %s: %s (%s:%u, %s)\n", context.category, currentDateTime.constData(), localMsg.constData(), file, context.line, function);
+         break;
+     case QtFatalMsg:
+-        fprintf(log_file? log_file: stderr, "%s:Fatal: %s: %s (%s:%u, %s)\n", context.category, currentTime.constData(), localMsg.constData(), file, context.line, function);
++        fprintf(log_file? log_file: stderr, "%s:Fatal: %s: %s (%s:%u, %s)\n", context.category, currentDateTime.constData(), localMsg.constData(), file, context.line, function);
+         break;
+     }
+ 
+diff --git a/panel/src/screens-manager.cpp b/panel/src/screens-manager.cpp
+index 7fdd476..fccc01a 100644
+--- a/panel/src/screens-manager.cpp
++++ b/panel/src/screens-manager.cpp
+@@ -148,12 +148,14 @@ void ScreensManager::checkScreensGeometryStatus(Screen* screen)
+         if(s == nullptr) {
+             continue;
+         }
+-        if(s->internal()->geometry() == screen->geometry() && s != screen && screen != m_primaryScreen) {
++        if(s->internal()->geometry() == screen->geometry() && s != screen) {
+             if(s == m_primaryScreen) {
+                 screen->setEnable(false);
++                Q_EMIT s->geometryChanged(s->internal()->geometry());
+                 return;
+             } else {
+                 s->setEnable(false);
++                Q_EMIT screen->geometryChanged(screen->internal()->geometry());
+                 return;
+             }
+         } else {
+diff --git a/widgets/ukui-menu-starter/widget/metadata.json b/widgets/ukui-menu-starter/widget/metadata.json
+index b0de26a..1451d01 100755
+--- a/widgets/ukui-menu-starter/widget/metadata.json
++++ b/widgets/ukui-menu-starter/widget/metadata.json
+@@ -13,18 +13,21 @@
+   "Name[ug_CN]": "باشلاش تىزىملىكى قوزغاتقۇچى",
+   "Name[kk_KZ]": "بباستاۋ تٸزٸمدٸگٸ قوزعالتۋ اسپابى",
+   "Name[ky_KG]": "باشتوو تىزىمدىگى   قوزعوتۇۇچۇ",
++  "Name[mn_CN]": "ᠡᠬᠢᠯᠡᠯᠲᠡ ᠶᠢᠨ ᠲᠣᠪᠶᠣᠭ ᠤᠨ ᠬᠥᠳᠡᠯᠭᠡᠭᠦᠷ",
+   "Tooltip": "ukui-menu",
+   "Tooltip[zh_CN]": "开始菜单",
+   "Tooltip[bo_CN]": "འགོ་འཛུགས་འདེམས་བྱང་།",
+   "Tooltip[ug_CN]": "باشلاش تىزىملىكىنى قوزغىتىش",
+   "Tooltip[kk_KZ]": "باستاۋ تٸزٸمدٸكدٸ قوزعالتۋ",
+   "Tooltip[ky_KG]": "باشتوو تىزىمدىگىن  قوزعوتۇۇ",
++  "Tooltip[mn_CN]": "ᠡᠬᠢᠯᠡᠯᠲᠡ ᠶᠢᠨ ᠲᠣᠪᠶᠣᠭ",
+   "Description": "start ukui-menu",
+   "Description[zh_CN]": "启动开始菜单",
+   "Description[bo_CN]": "འགོ་འཛུགས་འདེམས་བྱང་འགོ་སློང་།",
+   "Description[ug_CN]": "باشلاش تىزىملىكىنى قوزغىتىش",
+   "Description[kk_KZ]": "باستاۋ تٸزٸمدٸكدٸ قوزعالتۋ",
+   "Description[ky_KG]": "باشتوو تىزىمدىگىن  قوزعوتۇۇ",
++  "Description[mn_CN]": "ᠡᠬᠢᠯᠡᠯᠲᠡ ᠶᠢᠨ ᠲᠣᠪᠶᠣᠭ",
+   "Version": "1.0",
+   "Website": "https://ukui.org",
+   "BugReport": "https://gitee.com/openkylin/ukui-panel/issues",
+diff --git a/widgets/ukui-task-manager/qml/TaskManager.qml b/widgets/ukui-task-manager/qml/TaskManager.qml
+index 4f0548a..074f4fa 100644
+--- a/widgets/ukui-task-manager/qml/TaskManager.qml
++++ b/widgets/ukui-task-manager/qml/TaskManager.qml
+@@ -254,6 +254,10 @@ DropArea {
+                         }
+ 
+                         currentWid = CurrentWinIdList[index];
++                        /**
++                         * 鼠标点击，更新窗口最小化和激活动画。
++                         */
++                        updateIconGeometry();
+                         activeWinId(currentWid);
+                     }
+                     taskManager.hidethumbnail();
+@@ -494,7 +498,7 @@ DropArea {
+ 
+         Timer {
+             id: updateGeometryList
+-            interval: 1000
++            interval: 500
+ 
+             onTriggered: {
+                 for (let i = 0; i < taskItemView.pendingUpdatesList.length; ++i) {
+diff --git a/widgets/ukui-task-manager/task-manager-filter-model.cpp b/widgets/ukui-task-manager/task-manager-filter-model.cpp
+index 8026c0b..4038d72 100644
+--- a/widgets/ukui-task-manager/task-manager-filter-model.cpp
++++ b/widgets/ukui-task-manager/task-manager-filter-model.cpp
+@@ -121,33 +121,31 @@ bool TaskManagerFilterModel::filterAcceptsRow(int source_row, const QModelIndex
+ {
+     QModelIndex sourceIndex = sourceModel()->index(source_row, 0, source_parent);
+     if (!sourceIndex.data(UkuiTaskManager::HasLauncher).toBool()) {
+-        QMap<QString, QScreen *> widToScreen = sourceIndex.data(
+-                UkuiTaskManager::WinIdsOnScreens).value<QMap<QString, QScreen *>>();
+-        if (widToScreen.isEmpty()) {
++        if (sourceIndex.data(UkuiTaskManager::CurrentDesktopWinIdList).toStringList().isEmpty()) {
+             return false;
+         }
+-        for (const QString &wid: sourceIndex.data(UkuiTaskManager::CurrentDesktopWinIdList).toStringList()) {
+-            switch(m_iconsShowedonScreen) {
+-            case TaskBarIconsShowedOn::AllPanels:
+-                return true;
+-            case TaskBarIconsShowedOn::PrimaryScreenPanelAndPanelWhereWindowIsOpen:
+-                if (widToScreen.value(wid) == m_screen || m_screen == qApp->primaryScreen()) {
++        if (!sourceIndex.data(UkuiTaskManager::HasLauncher).toBool()) {
++            switch (m_iconsShowedonScreen) {
++                case AllPanels:
+                     return true;
+-                }
++                case PrimaryScreenPanelAndPanelWhereWindowIsOpen:
++                    if (m_screen == qApp->primaryScreen() || onCurrentScreen(sourceIndex)) {
++                        return true;
++                    }
+                 break;
+-            case TaskBarIconsShowedOn::PanelWhereWindowIsOpen:
+-                if (widToScreen.value(wid) == m_screen) {
+-                    return true;
+-                }
++                case PanelWhereWindowIsOpen:
++                    if (onCurrentScreen(sourceIndex)) {
++                        return true;
++                    }
+                 break;
+-            default:
+-                return false;
++                default:
++                    return false;
+             }
++            return false;
+         }
+-        return false;
+-    } else {
+-        return true;
+     }
++
++    return true;
+ }
+ 
+ bool TaskManagerFilterModel::openMenu(const bool &showDisabledActions, const TaskManager::Actions &actions, QQuickItem *item)
+@@ -183,25 +181,24 @@ bool TaskManagerFilterModel::openMenu(const bool &showDisabledActions, const Tas
+ 
+ QStringList TaskManagerFilterModel::currentWinIdList(const QModelIndex &index) const
+ {
++    if (m_iconsShowedonScreen == AllPanels) {
++        return mapToSource(index).data(UkuiTaskManager::CurrentDesktopWinIdList).toStringList();
++    }
+     QStringList wins;
+-    auto winIdOnScreen = mapToSource(index).data(UkuiTaskManager::WinIdsOnScreens).value<QMap<QString, QScreen *>>();
+-    for(const QString &wid : mapToSource(index).data(UkuiTaskManager::CurrentDesktopWinIdList).toStringList()) {
+-        switch(m_iconsShowedonScreen) {
+-        case TaskBarIconsShowedOn::AllPanels:
+-            wins.append(wid);
+-            break;
+-        case TaskBarIconsShowedOn::PrimaryScreenPanelAndPanelWhereWindowIsOpen:
+-            if (winIdOnScreen.value(wid) == m_screen || m_screen == qApp->primaryScreen()) {
+-                wins.append(wid);
+-            }
+-            break;
+-        case TaskBarIconsShowedOn::PanelWhereWindowIsOpen:
+-            if (winIdOnScreen.value(wid) == m_screen) {
+-                wins.append(wid);
+-            }
+-            break;
+-        default:
+-            continue;
++    auto windowGeometries = mapToSource(index).data(UkuiTaskManager::WindowGeometries).value<QMap<QString, QRect>>();
++    for (const QString&wid: mapToSource(index).data(UkuiTaskManager::CurrentDesktopWinIdList).toStringList()) {
++        switch (m_iconsShowedonScreen) {
++            case PrimaryScreenPanelAndPanelWhereWindowIsOpen:
++                if (windowOnCurrentScreen(windowGeometries.value(wid)) || m_screen == qApp->primaryScreen()) {
++                    wins.append(wid);
++                }
++                break;
++            case PanelWhereWindowIsOpen:
++                if (windowOnCurrentScreen(windowGeometries.value(wid))) {
++                    wins.append(wid);
++                }
++                break;
++            default:;
+         }
+     }
+     return wins;
+@@ -211,11 +208,41 @@ void TaskManagerFilterModel::onDataChanged(const QModelIndex &topLeft, const QMo
+                                            const QVector<int> &roles)
+ {
+     Q_EMIT dataChanged(mapFromSource(topLeft), mapFromSource(bottomRight), roles);
+-    if(roles.contains(UkuiTaskManager::CurrentDesktopWinIdList) || roles.contains(UkuiTaskManager::WinIdsOnScreens)) {
++    if(roles.contains(UkuiTaskManager::CurrentDesktopWinIdList) || roles.contains(UkuiTaskManager::WindowGeometries)) {
+         Q_EMIT dataChanged(mapFromSource(topLeft), mapFromSource(bottomRight), {UkuiTaskManager::HasActiveWindow});
+     }
+ }
+ 
++bool TaskManagerFilterModel::onCurrentScreen(const QModelIndex& index) const
++{
++    //item在当前desktop上的窗口中是否包含一个在当前屏幕上的窗口
++    auto windowGeometries = index.data(UkuiTaskManager::WindowGeometries).value<QMap<QString,QRect>>();
++    for(const QString &wid : index.data(UkuiTaskManager::CurrentDesktopWinIdList).toStringList()) {
++        if(windowOnCurrentScreen(windowGeometries.value(wid))) {
++            return true;
++        }
++    }
++    return false;
++}
++
++bool TaskManagerFilterModel::windowOnCurrentScreen(const QRect &rect) const
++{
++    auto intersectedRect = m_screen->geometry().intersected(rect);
++    if(intersectedRect.isEmpty()) {
++        return false;
++    }
++    for(const auto &screen : qGuiApp->screens()) {
++        QRect r = screen->geometry().intersected(rect);
++        if(r.isEmpty()) {
++            continue;
++        }
++        if(r.width() * r.height() > intersectedRect.width() * intersectedRect.height() && screen != m_screen) {
++            return false;
++        }
++    }
++    return true;
++}
++
+ void TaskManagerFilterModel::launch(const QModelIndex &index)
+ {
+     m_sourceModel->launch(mapToSource(index));
+diff --git a/widgets/ukui-task-manager/task-manager-filter-model.h b/widgets/ukui-task-manager/task-manager-filter-model.h
+index a14fc56..89ea76d 100644
+--- a/widgets/ukui-task-manager/task-manager-filter-model.h
++++ b/widgets/ukui-task-manager/task-manager-filter-model.h
+@@ -70,6 +70,8 @@ protected:
+ private:
+     QStringList currentWinIdList(const QModelIndex &index) const;
+     void onDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight, const QVector<int> &roles = QVector<int>());
++    bool onCurrentScreen(const QModelIndex &index) const;
++    bool windowOnCurrentScreen(const QRect &rect) const;
+     UkuiTaskManager *m_sourceModel = nullptr;
+     QScreen *m_screen = nullptr;
+     QPointer<QMenu> m_contextMenu;
+diff --git a/widgets/ukui-task-manager/task-manager-item.cpp b/widgets/ukui-task-manager/task-manager-item.cpp
+index df385ba..eb5a81c 100644
+--- a/widgets/ukui-task-manager/task-manager-item.cpp
++++ b/widgets/ukui-task-manager/task-manager-item.cpp
+@@ -52,7 +52,7 @@ public:
+     XdgDesktopFile m_xdf;
+     uint m_unreadMessagesNum = 0;
+     QStringList m_demandsAttentionWinIDs;
+-    QMap<QString, QScreen *> m_widToScreen;
++    QMap<QString, QRect> m_widToGeometry;
+     QMap<QString, QVariant> m_widToTitle;
+     QMap<QString, QVariant> m_widToIcon;
+     bool m_hasActiveWindow = false;
+@@ -198,8 +198,8 @@ void TaskManagerItem::removeWinID(const QString &winID)
+     if(d->m_winIDsOnCurrentDesktop.removeAll(winID)) {
+         Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::CurrentDesktopWinIdList, UkuiTaskManager::CurrentWinIdList});
+     }
+-    if(d->m_widToScreen.remove(winID)) {
+-        Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WinIdsOnScreens, UkuiTaskManager::CurrentWinIdList});
++    if(d->m_widToGeometry.remove(winID)) {
++        Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WindowGeometries, UkuiTaskManager::CurrentWinIdList});
+     }
+     if(d->m_demandsAttentionWinIDs.removeAll(winID)) {
+         Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::DemandsAttentionWinIdList});
+@@ -238,8 +238,6 @@ void TaskManagerItem::init()
+     connect(WindowManager::self(), &WindowManager::iconChanged, this, &TaskManagerItem::iconChanged);
+     connect(WindowManager::self(), &WindowManager::demandsAttentionChanged, this, &TaskManagerItem::demandsAttentionChanged);
+     connect(WindowManager::self(), &WindowManager::geometryChanged, this, &TaskManagerItem::geometryChanged);
+-    connect(qApp, &QGuiApplication::screenAdded, this, &TaskManagerItem::refreshWinIdsOnScreens);
+-    connect(qApp, &QGuiApplication::screenRemoved, this, &TaskManagerItem::refreshWinIdsOnScreens);
+ 
+     d->m_name = d->m_xdf.localizedValue("Name").toString();
+ 
+@@ -382,19 +380,8 @@ void TaskManagerItem::geometryChanged(const QString &windowId)
+     if(!d->m_winIDs.contains(windowId)) {
+         return;
+     }
+-    const QScreen *oldScreen = d->m_widToScreen.value(windowId);
+-    if(oldScreen) {
+-        if(oldScreen->geometry().contains(WindowManager::geometry(windowId).center())) {
+-            return;
+-        }
+-    }
+-    for(QScreen *screen : QGuiApplication::screens()) {
+-        if(screen->geometry().contains(WindowManager::geometry(windowId).center())) {
+-            d->m_widToScreen.insert(windowId, screen);
+-            break;
+-        }
+-    }
+-    Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WinIdsOnScreens, UkuiTaskManager::CurrentWinIdList});
++    d->m_widToGeometry.insert(windowId, WindowManager::geometry(windowId));
++    Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WindowGeometries, UkuiTaskManager::CurrentWinIdList});
+ }
+ 
+ void TaskManagerItem::refreshWinIdsOnCurrentDesktop()
+@@ -410,18 +397,11 @@ void TaskManagerItem::refreshWinIdsOnCurrentDesktop()
+ 
+ void TaskManagerItem::refreshWinIdsOnScreens()
+ {
+-    d->m_widToScreen.clear();
+-    auto winIds = d->m_winIDs;
+-    for (QScreen *screen : QGuiApplication::screens()) {
+-        for(const QString &wid : winIds) {
+-            if(screen->geometry().contains(WindowManager::geometry(wid).center())) {
+-                d->m_widToScreen.insert(wid, screen);
+-                winIds.removeAll(wid);
+-                break;
+-            }
+-        }
++    d->m_widToGeometry.clear();
++    for (const QString &wid: d->m_winIDs) {
++        d->m_widToGeometry.insert(wid, WindowManager::geometry(wid));
+     }
+-    Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WinIdsOnScreens, UkuiTaskManager::CurrentWinIdList});
++    Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::WindowGeometries, UkuiTaskManager::CurrentWinIdList});
+ }
+ 
+ void TaskManagerItem::refreshWindowTitlesAndIcons()
+@@ -503,9 +483,9 @@ void TaskManagerItem::exitActionActive(const QStringList &winIds)
+     }
+ }
+ 
+-const QMap<QString, QScreen *> &TaskManagerItem::winIdOnScreens() const
++const QMap<QString, QRect> &TaskManagerItem::WindowGeometries() const
+ {
+-    return d->m_widToScreen;
++    return d->m_widToGeometry;
+ }
+ 
+ const QMap<QString, QVariant> &TaskManagerItem::windowTitles() const
+@@ -520,5 +500,5 @@ const QMap<QString, QVariant> &TaskManagerItem::windowIcons() const
+ 
+ void TaskManagerItem::updateIconStatus()
+ {
+-    Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::HasActiveWindow, UkuiTaskManager::WinIdsOnScreens, UkuiTaskManager::CurrentWinIdList});
++    Q_EMIT dataUpdated(QVector<int>{UkuiTaskManager::HasActiveWindow, UkuiTaskManager::WindowGeometries, UkuiTaskManager::CurrentWinIdList});
+ }
+diff --git a/widgets/ukui-task-manager/task-manager-item.h b/widgets/ukui-task-manager/task-manager-item.h
+index 4659d73..84b1c4b 100644
+--- a/widgets/ukui-task-manager/task-manager-item.h
++++ b/widgets/ukui-task-manager/task-manager-item.h
+@@ -44,7 +44,7 @@ public:
+     const QIcon &icon() const;
+     const QStringList &winIDs() const;
+     const QStringList &currentDesktopWinIDs();
+-    const QMap<QString, QScreen *> &winIdOnScreens() const;
++    const QMap<QString,QRect> &WindowGeometries() const;
+     const QMap<QString, QVariant> &windowTitles() const;
+     const QMap<QString, QVariant> &windowIcons() const;
+     void addWinID(const QString &winId);
+diff --git a/widgets/ukui-task-manager/ukui-task-manager.cpp b/widgets/ukui-task-manager/ukui-task-manager.cpp
+index 17ae71e..5a5f0a7 100644
+--- a/widgets/ukui-task-manager/ukui-task-manager.cpp
++++ b/widgets/ukui-task-manager/ukui-task-manager.cpp
+@@ -427,8 +427,8 @@ QVariant UkuiTaskManager::data(const QModelIndex &index, int role) const
+             return item->winIDs();
+         case CurrentDesktopWinIdList:
+             return item->currentDesktopWinIDs();
+-        case WinIdsOnScreens:
+-            return QVariant::fromValue(item->winIdOnScreens());
++        case WindowGeometries:
++            return QVariant::fromValue(item->WindowGeometries());
+         case WindowTitles:
+             return QVariant::fromValue(item->windowTitles());
+         case WindowIcons:
+diff --git a/widgets/ukui-task-manager/ukui-task-manager.h b/widgets/ukui-task-manager/ukui-task-manager.h
+index 9fe3f8a..00e0a6f 100644
+--- a/widgets/ukui-task-manager/ukui-task-manager.h
++++ b/widgets/ukui-task-manager/ukui-task-manager.h
+@@ -39,7 +39,7 @@ public:
+         Icon,                  //图标
+         WinIdList,               //winID列表
+         CurrentDesktopWinIdList, //当前工作区的窗口
+-        WinIdsOnScreens,
++        WindowGeometries,
+         WindowTitles,
+         WindowIcons,
+         CurrentWinIdList,
