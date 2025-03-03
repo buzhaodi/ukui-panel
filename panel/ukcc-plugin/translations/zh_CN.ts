@@ -156,6 +156,18 @@
         <source>Fcitx</source>
         <translation>输入法</translation>
     </message>
+    <message>
+        <source>Never Show</source>
+        <translation>从不显示</translation>
+    </message>
+    <message>
+        <source>Always Show</source>
+        <translation>始终显示</translation>
+    </message>
+    <message>
+        <source>Show When Keyboard Is Connected</source>
+        <translation>未连接键盘时显示</translation>
+    </message>
 </context>
 <context>
     <name>SwitchButton</name>

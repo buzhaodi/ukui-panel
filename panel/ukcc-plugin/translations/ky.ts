@@ -145,15 +145,27 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Virtual Keyboard</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>VPN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Fcitx</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Virtual Keyboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Never Show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Always Show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show When Keyboard Is Connected</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
