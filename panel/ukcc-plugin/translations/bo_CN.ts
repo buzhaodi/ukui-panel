@@ -124,6 +124,42 @@
         <source>Show system tray area on all panels </source>
         <translation>ལས་འགན་ཡོད་ཚད་ཀྱི་སྟེང་དུ་སྡེར་མ་བཀོལ་སྤྱོད་བྱེད་པའིས་ཁོངས་མངོན་པར་བྱ་དགོས། </translation>
     </message>
+    <message>
+        <source>Panel Appearance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>classic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>threeIsland</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>VPN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fcitx</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Virtual Keyboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Never Show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Always Show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show When Keyboard Is Connected</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SwitchButton</name>
