@@ -40,6 +40,7 @@ class PanelUkccPlugin : public QObject, public CommonInterface
 
 public:
     explicit PanelUkccPlugin(QObject *parent = nullptr);
+    ~PanelUkccPlugin();
 
     QString plugini18nName()   Q_DECL_OVERRIDE;
     int pluginTypes()       Q_DECL_OVERRIDE;
@@ -50,6 +51,13 @@ public:
     QIcon icon() const Q_DECL_OVERRIDE;
     bool isEnable() const Q_DECL_OVERRIDE;
 
+    //Virtual Keyboard
+    enum VirtualKeyboardPolicy {
+        NeverShow = 0,
+        AlwaysSHow,
+        ShowWhenKeyboardIsConnected
+    };
+
 private:
     void initUI();
     QFrame * setLine(QFrame *parent = nullptr);
@@ -57,6 +65,8 @@ private:
     void initData();
     void sourceStateChanged(QRemoteObjectReplica::State state, QRemoteObjectReplica::State oldState);
     void updateData();
+    int virtualKeyboardCurrentIndex();
+
     QRemoteObjectNode m_qroNode;
     RemoteConfigReplica *m_configReplica = nullptr;
 
@@ -151,13 +161,19 @@ private:
     QStringList m_systemTrayIconId = {
             "ukui-power-manager-tray",
             "ukui-volume-control-applet-qt",
-            "kylin-virtual-keyboard",
             "kylin-nm",
             "kylin-vpn",
             "ukui-bluetooth",
             "Fcitx"
     };
     QMap<QString, QString> m_systemTrayIconIdName;
+
+    //Virtual Keyboard
+    QFrame *m_virtualKeyboardFrame = nullptr;
+    QHBoxLayout *m_virtualKeyboardLayout = nullptr;
+    QLabel *m_virtualKeyboardLabel = nullptr;
+    QComboBox *m_virtualKeyboardPolicy = nullptr;
+    QGSettings *m_gsetting = nullptr;
     GeneralConfigDefine::PanelType m_panelType = GeneralConfigDefine::PanelType::Version4;
 };
 

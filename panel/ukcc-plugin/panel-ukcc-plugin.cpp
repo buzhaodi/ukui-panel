@@ -26,6 +26,8 @@
 #include "switch-button.h"
 #include <QButtonGroup>
 
+#define TRAY_ICON_SHOW_POLICY      "trayIconShowPolicy"
+
 PanelUkccPlugin::PanelUkccPlugin(QObject *parent): QObject(parent)
 {
     auto translator = new QTranslator(this);
@@ -35,6 +37,15 @@ PanelUkccPlugin::PanelUkccPlugin(QObject *parent): QObject(parent)
     QApplication::installTranslator(translator);
     initUI();
     connectToSource();
+}
+
+PanelUkccPlugin::~PanelUkccPlugin()
+{
+    if (m_gsetting) {
+        delete m_gsetting;
+        m_gsetting = nullptr;
+    }
+
 }
 
 QString PanelUkccPlugin::plugini18nName()
@@ -402,7 +413,6 @@ void PanelUkccPlugin::initUI()
     m_systemTrayIconIdName = {
         {"ukui-power-manager-tray",tr("Power")},
         {"ukui-volume-control-applet-qt", tr("Volume")},
-        {"kylin-virtual-keyboard", tr("Virtual Keyboard")},
         {"kylin-nm", tr("Network")},
         {"kylin-vpn", tr("VPN")},
         {"ukui-bluetooth", tr("Bluetooth")},
@@ -418,6 +428,27 @@ void PanelUkccPlugin::initUI()
             m_vLayout3->addWidget(setLine(m_frame3));
         }
     }
+
+    //Virtual Keyboard
+    m_virtualKeyboardFrame = new QFrame(m_frame3);
+    m_virtualKeyboardFrame->setFixedHeight(56);
+    m_virtualKeyboardLayout = new QHBoxLayout(m_virtualKeyboardFrame);
+    m_virtualKeyboardLayout->setContentsMargins(16, 0, 16, 0);
+
+    m_virtualKeyboardLabel = new QLabel(m_virtualKeyboardFrame);
+    m_virtualKeyboardLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    m_virtualKeyboardLabel->setText(tr("Virtual Keyboard"));
+    m_virtualKeyboardPolicy = new QComboBox(m_virtualKeyboardFrame);
+    m_virtualKeyboardPolicy->setEnabled(false);
+    m_virtualKeyboardPolicy->setMinimumWidth(320);
+    m_virtualKeyboardPolicy->addItem(tr("Never Show"));
+    m_virtualKeyboardPolicy->addItem(tr("Always Show"));
+    m_virtualKeyboardPolicy->addItem(tr("Show When Keyboard Is Connected"));
+    m_virtualKeyboardLayout->addWidget(m_virtualKeyboardLabel);
+    m_virtualKeyboardLayout->addWidget(m_virtualKeyboardPolicy);
+    m_vLayout3->addWidget(m_virtualKeyboardFrame);
+    m_vLayout3->addWidget(setLine(m_frame3));
+
     m_mainLayout->addWidget(m_frame3);
     m_mainLayout->addStretch();
 }
@@ -658,6 +689,43 @@ void PanelUkccPlugin::initData()
             button->setEnabled(true);
         }
     }
+
+    //Virtual Keyboard
+    const QByteArray id("org.ukui.virtualkeyboard");
+    if (QGSettings::isSchemaInstalled(id)) {
+        m_gsetting = new QGSettings(id);
+        if (m_gsetting->keys().contains(TRAY_ICON_SHOW_POLICY)) {
+            //若旧配置中已经禁用虚拟键盘，需要取消禁用
+            QStringList icons = m_configReplica->trayIconsInhibited();
+            if (icons.contains("kylin-virtual-keyboard")) {
+                icons.removeAll("kylin-virtual-keyboard");
+                m_configReplica->setTrayIconsInhibited(icons);
+            }
+
+            m_virtualKeyboardPolicy->setEnabled(true);
+            m_virtualKeyboardPolicy->setCurrentIndex(virtualKeyboardCurrentIndex());
+            connect(m_virtualKeyboardPolicy, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [&](int index){
+                switch (index) {
+                case VirtualKeyboardPolicy::NeverShow:
+                    m_gsetting->set(TRAY_ICON_SHOW_POLICY, "NeverShow");
+                    break;
+                case VirtualKeyboardPolicy::AlwaysSHow:
+                    m_gsetting->set(TRAY_ICON_SHOW_POLICY, "AlwaysShow");
+                    break;
+                case VirtualKeyboardPolicy::ShowWhenKeyboardIsConnected:
+                    m_gsetting->set(TRAY_ICON_SHOW_POLICY, "ShowWhenKeyboardIsConnected");
+                    break;
+                default:
+                    break;
+                }
+            });
+            connect(m_gsetting, &QGSettings::changed, this, [&](const QString &key){
+                if (key == TRAY_ICON_SHOW_POLICY) {
+                    m_virtualKeyboardPolicy->setCurrentIndex(virtualKeyboardCurrentIndex());
+                }
+            });
+        }
+    }
 }
 
 void PanelUkccPlugin::sourceStateChanged(QRemoteObjectReplica::State state, QRemoteObjectReplica::State oldState)
@@ -734,4 +802,19 @@ void PanelUkccPlugin::updateData()
     m_mergeIcons->setEnabled(m_panelType == GeneralConfigDefine::PanelType::Version4);
     m_showSystemTrayOnAllPanels->setEnabled(m_panelType == GeneralConfigDefine::PanelType::Version4);
     m_panelLocation->setEnabled(!m_configReplica->panelLock() && m_panelType == GeneralConfigDefine::PanelType::Version4);
+}
+
+int PanelUkccPlugin::virtualKeyboardCurrentIndex()
+{
+    if (m_gsetting && m_gsetting->keys().contains(TRAY_ICON_SHOW_POLICY)) {
+        QString policy = m_gsetting->get(TRAY_ICON_SHOW_POLICY).toString();
+        if (policy == "NeverShow")
+            return VirtualKeyboardPolicy::NeverShow;
+        if (policy == "AlwaysShow")
+            return VirtualKeyboardPolicy::AlwaysSHow;
+        if (policy == "ShowWhenKeyboardIsConnected")
+            return VirtualKeyboardPolicy::ShowWhenKeyboardIsConnected;
+    }
+
+    return VirtualKeyboardPolicy::AlwaysSHow;
 }
