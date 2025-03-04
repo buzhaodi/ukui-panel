@@ -29,6 +29,7 @@
 #include "qtsingleapplication.h"
 #include "shell.h"
 #include "log-utils.h"
+#include "message-processor.h"
 
 void loadTranslation() {
     const QString dir = PANEL_TRANSLATION_DIR;
@@ -79,9 +80,16 @@ int main(int argc, char *argv[])
 
     QtSingleApplication app(appid, argc, argv);
     if (app.isRunning()) {
-        qDebug() << "ukui-panel is running.";
-        return 0;
+        MessageProcessor processor;
+        if(processor.preprocessMessage(QtSingleApplication::arguments())) {
+            app.sendMessage(QtSingleApplication::arguments().join(" ").toUtf8());
+        }
+        return QtSingleApplication::exec();
     }
+    //no message need process yet.
+    QObject::connect(&app, &QtSingleApplication::messageReceived, &app, [&](const QString &message) {
+        qDebug() << "ukui-panel receive message:" << message;
+    });
 
     // --_-- //
     QCoreApplication::instance()->setProperty("display", display);

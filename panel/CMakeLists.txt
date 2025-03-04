@@ -53,8 +53,12 @@ set(PROJECT_SOURCES
         src/view/common.h
         src/data-collector.h
         src/data-collector.cpp
+        src/message-processor.cpp
+        src/message-processor.h
 )
 qt5_generate_repc(PROJECT_SOURCES src/remote-config.rep SOURCE)
+qt5_generate_repc(PROJECT_SOURCES src/remote-config.rep REPLICA)
+
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     qt_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/qml ${TS_FILES} OPTIONS -no-obsolete -no-ui-lines)
     qt_add_executable(${PROJECT_NAME}
@@ -74,6 +78,7 @@ else()
 
 endif()
 
+target_include_directories(${PROJECT_NAME} BEFORE PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 target_compile_definitions(${PROJECT_NAME} PRIVATE $<$<CONFIG:Debug>:PANEL_DISABLE_LOG_FILE>)
 target_compile_definitions(${PROJECT_NAME} PRIVATE $<$<CONFIG:Debug>:QT_QML_DEBUG>)
 set(PANEL_TRANSLATION_DIR "/usr/share/ukui-panel/translations/")
