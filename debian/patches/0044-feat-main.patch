@@ -1,0 +1,249 @@
+From: iaom <zhangpengfei@kylinos.cn>
+Date: Tue, 4 Mar 2025 15:57:28 +0800
+Subject: =?utf-8?b?ZmVhdChtYWluKTrlop7liqDlkb3ku6TooYzvvIzlj6/mn6Xor6LlvZM=?=
+ =?utf-8?b?5YmN5LiA5Lqb6K6+572u6aG554q25oCB?=
+
+---
+ panel/CMakeLists.txt            |   7 ++-
+ panel/src/main.cpp              |  12 ++++-
+ panel/src/message-processor.cpp | 115 ++++++++++++++++++++++++++++++++++++++++
+ panel/src/message-processor.h   |  45 ++++++++++++++++
+ 4 files changed, 176 insertions(+), 3 deletions(-)
+ create mode 100644 panel/src/message-processor.cpp
+ create mode 100644 panel/src/message-processor.h
+
+diff --git a/panel/CMakeLists.txt b/panel/CMakeLists.txt
+index 221ca44..e3850d3 100644
+--- a/panel/CMakeLists.txt
++++ b/panel/CMakeLists.txt
+@@ -53,8 +53,12 @@ set(PROJECT_SOURCES
+         src/view/common.h
+         src/data-collector.h
+         src/data-collector.cpp
++        src/message-processor.cpp
++        src/message-processor.h
+ )
+ qt5_generate_repc(PROJECT_SOURCES src/remote-config.rep SOURCE)
++qt5_generate_repc(PROJECT_SOURCES src/remote-config.rep REPLICA)
++
+ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
+     qt_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/qml ${TS_FILES} OPTIONS -no-obsolete -no-ui-lines)
+     qt_add_executable(${PROJECT_NAME}
+@@ -74,6 +78,7 @@ else()
+ 
+ endif()
+ 
++target_include_directories(${PROJECT_NAME} BEFORE PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+ target_compile_definitions(${PROJECT_NAME} PRIVATE $<$<CONFIG:Debug>:PANEL_DISABLE_LOG_FILE>)
+ target_compile_definitions(${PROJECT_NAME} PRIVATE $<$<CONFIG:Debug>:QT_QML_DEBUG>)
+ set(PANEL_TRANSLATION_DIR "/usr/share/ukui-panel/translations/")
+@@ -101,4 +106,4 @@ install(FILES ukui-panel.desktop DESTINATION /etc/xdg/autostart)
+ install(FILES data/org.ukui.panel.settings.gschema.xml DESTINATION "/usr/share/glib-2.0/schemas")
+ if(BUILD_TEST)
+     add_subdirectory(autotest)
+-endif()
+\ No newline at end of file
++endif()
+diff --git a/panel/src/main.cpp b/panel/src/main.cpp
+index 69d5577..be50fe6 100644
+--- a/panel/src/main.cpp
++++ b/panel/src/main.cpp
+@@ -29,6 +29,7 @@
+ #include "qtsingleapplication.h"
+ #include "shell.h"
+ #include "log-utils.h"
++#include "message-processor.h"
+ 
+ void loadTranslation() {
+     const QString dir = PANEL_TRANSLATION_DIR;
+@@ -79,9 +80,16 @@ int main(int argc, char *argv[])
+ 
+     QtSingleApplication app(appid, argc, argv);
+     if (app.isRunning()) {
+-        qDebug() << "ukui-panel is running.";
+-        return 0;
++        MessageProcessor processor;
++        if(processor.preprocessMessage(QtSingleApplication::arguments())) {
++            app.sendMessage(QtSingleApplication::arguments().join(" ").toUtf8());
++        }
++        return QtSingleApplication::exec();
+     }
++    //no message need process yet.
++    QObject::connect(&app, &QtSingleApplication::messageReceived, &app, [&](const QString &message) {
++        qDebug() << "ukui-panel receive message:" << message;
++    });
+ 
+     // --_-- //
+     QCoreApplication::instance()->setProperty("display", display);
+diff --git a/panel/src/message-processor.cpp b/panel/src/message-processor.cpp
+new file mode 100644
+index 0000000..f23346d
+--- /dev/null
++++ b/panel/src/message-processor.cpp
+@@ -0,0 +1,115 @@
++/*
++* Copyright (C) 2025, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ * Authors: iaom <zhangpengfei@kylinos.cn>
++ *
++ */
++
++#include "message-processor.h"
++
++#include <QCommandLineParser>
++#include <QDebug>
++#include "rep_remote-config_replica.h"
++
++MessageProcessor::MessageProcessor(QObject* parent) : QObject(parent)
++{
++}
++
++MessageProcessor::~MessageProcessor()
++{
++    if(m_configReplica) {
++        m_configReplica->disconnect();
++        delete m_configReplica;
++        m_configReplica = nullptr;
++    }
++}
++
++bool MessageProcessor::preprocessMessage(const QStringList &message)
++{
++    QCommandLineOption helpOption = m_parser.addHelpOption();
++    QCommandLineOption versionOption = m_parser.addVersionOption();
++    QCommandLineOption panelLocationOption("panelLocation", QObject::tr("Show current panel location"));
++    QCommandLineOption panelSizePolicyOption("panelSizePolicy", QObject::tr("Show current panel size policy"));
++    QCommandLineOption panelAutoHideOption("panelAutoHide", QObject::tr("Show current panel auto hide status"));
++    QCommandLineOption panelLockOption("panelLock", QObject::tr("Show current panel lock status"));
++    QCommandLineOption disabledWidgetsOption("disabledWidgets", QObject::tr("Show current panel disabledWidgets"));
++    QCommandLineOption trayIconsInhibitedOption("trayIconsInhibited", QObject::tr("Show current inhibited tray icons"));
++    QCommandLineOption taskBarIconsShowedOnOption("taskBarIconsShowedOn", QObject::tr("Show where taskBar icons showed on"));
++    QCommandLineOption showPanelOnAllScreensOption("showPanelOnAllScreens", QObject::tr("Whether show panel on all screens"));
++    QCommandLineOption showSystemTrayOnAllPanelsOption("showSystemTrayOnAllPanels", QObject::tr("Whether show system tray on all panels"));
++
++    m_parser.addOption(panelLocationOption);
++    m_parser.addOption(panelSizePolicyOption);
++    m_parser.addOption(panelAutoHideOption);
++    m_parser.addOption(panelLockOption);
++    m_parser.addOption(disabledWidgetsOption);
++    m_parser.addOption(trayIconsInhibitedOption);
++    m_parser.addOption(taskBarIconsShowedOnOption);
++    m_parser.addOption(showPanelOnAllScreensOption);
++    m_parser.addOption(showSystemTrayOnAllPanelsOption);
++
++    m_parser.parse(message);
++
++    if(message.size() <= 1 || !m_parser.unknownOptionNames().isEmpty() || m_parser.isSet(helpOption)) {
++        m_parser.showHelp();
++    }
++
++    if (m_parser.isSet(versionOption)) {
++        m_parser.showVersion();
++    }
++    m_qroNode.connectToNode(nodeUrl());
++    m_configReplica = m_qroNode.acquire<RemoteConfigReplica>();
++    connect(m_configReplica, &QRemoteObjectReplica::initialized, this, [=, this]() {
++        QString message;
++        if (m_parser.isSet(panelLocationOption)) {
++            QMetaEnum me = QMetaEnum::fromType<GeneralConfigDefine::PanelLocation>();
++            message = me.valueToKey(m_configReplica->panelLocation());
++        } else if (m_parser.isSet(panelSizePolicyOption)) {
++            QMetaEnum me = QMetaEnum::fromType<GeneralConfigDefine::PanelSizePolicy>();
++            message = me.valueToKey(m_configReplica->panelSizePolicy());
++        } else if (m_parser.isSet(panelAutoHideOption)) {
++            message = m_configReplica->panelAutoHide() ? "true" : "false";
++        } else if (m_parser.isSet(panelLockOption)) {
++            message = m_configReplica->panelLock() ? "true" : "false";
++        } else if (m_parser.isSet(disabledWidgetsOption)) {
++            message = m_configReplica->disabledWidgets().join(",");
++        } else if (m_parser.isSet(trayIconsInhibitedOption)) {
++            message = m_configReplica->trayIconsInhibited().join(",");
++        } else if (m_parser.isSet(taskBarIconsShowedOnOption)) {
++            QMetaEnum me = QMetaEnum::fromType<GeneralConfigDefine::TaskBarIconsShowedOn>();
++            message = me.valueToKey(m_configReplica->taskBarIconsShowedOn());
++        } else if (m_parser.isSet(showPanelOnAllScreensOption)) {
++            message =m_configReplica->showPanelOnAllScreens()? "true" : "false";
++        } else if (m_parser.isSet(showSystemTrayOnAllPanelsOption)) {
++            message =m_configReplica->showSystemTrayOnAllPanels()? "true" : "false";
++        } else {
++            m_parser.showHelp();
++        }
++        fputs(qPrintable(message + "\n"), stdout);
++        qApp->quit();
++    });
++
++    return false;
++}
++
++QUrl MessageProcessor::nodeUrl()
++{
++    QString displayEnv = (qgetenv("XDG_SESSION_TYPE") == "wayland")
++                             ? QLatin1String("WAYLAND_DISPLAY")
++                             : QLatin1String("DISPLAY");
++    QString display(qgetenv(displayEnv.toUtf8().data()));
++    return QUrl(QStringLiteral("local:ukui-panel-config-") + QString(qgetenv("USER")) + display);
++}
+diff --git a/panel/src/message-processor.h b/panel/src/message-processor.h
+new file mode 100644
+index 0000000..84563f1
+--- /dev/null
++++ b/panel/src/message-processor.h
+@@ -0,0 +1,45 @@
++/*
++* Copyright (C) 2025, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ * Authors: iaom <zhangpengfei@kylinos.cn>
++ *
++ */
++
++#ifndef MESSAGE_PROCESSOR_H
++#define MESSAGE_PROCESSOR_H
++#include <QCommandLineParser>
++#include <QObject>
++#include <QRemoteObjectNode>
++
++class RemoteConfigReplica;
++
++class MessageProcessor : public QObject
++{
++    Q_OBJECT
++public:
++    explicit MessageProcessor(QObject *parent = nullptr);
++    ~MessageProcessor();
++    bool preprocessMessage(const QStringList& message);
++private:
++    static QUrl nodeUrl();
++    QRemoteObjectNode m_qroNode;
++    RemoteConfigReplica *m_configReplica = nullptr;
++    QCommandLineParser m_parser;
++};
++
++
++
++#endif //MESSAGE_PROCESSOR_H
