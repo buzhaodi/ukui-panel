@@ -63,8 +63,11 @@ set(PROJECT_SOURCES
         src/view/panel-top-bar.h
         src/view/island-drag-helper.cpp
         src/view/island-drag-helper.h
+        src/message-processor.cpp
+        src/message-processor.h
 )
 qt5_generate_repc(PROJECT_SOURCES src/remote-config.rep SOURCE)
+qt5_generate_repc(PROJECT_SOURCES src/remote-config.rep REPLICA)
 
 if(COMMAND qt_add_dbus_adaptor)
     qt_add_dbus_adaptor(PROJECT_SOURCES dbus/org.ukui.panel.xml shell.h UkuiPanel::Shell)
@@ -91,6 +94,7 @@ else()
 
 endif()
 
+target_include_directories(${PROJECT_NAME} BEFORE PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 target_compile_definitions(${PROJECT_NAME} PRIVATE $<$<CONFIG:Debug>:PANEL_DISABLE_LOG_FILE>)
 target_compile_definitions(${PROJECT_NAME} PRIVATE $<$<CONFIG:Debug>:QT_QML_DEBUG>)
 set(PANEL_TRANSLATION_DIR "/usr/share/ukui-panel/translations/")
