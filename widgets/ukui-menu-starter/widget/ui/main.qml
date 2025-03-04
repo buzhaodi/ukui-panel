@@ -51,12 +51,13 @@ WidgetItem {
             bottomMargin: isMiniLayout ? 2 * root.ratio : root.isHorizontal? 4 * root.ratio : 0
         }
 
-        StyleBackground {
+        DtThemeBackground {
             anchors.fill: parent
-            radius: Theme.normalRadius
+            radius: GlobalTheme.kRadiusNormal
             useStyleTransparency: false
-            paletteRole: Theme.WindowText
-            alpha: parent.containsPress ? 0.16 : parent.containsMouse ? 0.08 : 0
+            backgroundColor: mouseArea.containsPress ? GlobalTheme.kContainAlphaClick
+                                                        : mouseArea.containsMouse ? GlobalTheme.kContainAlphaHover
+                                                                             : GlobalTheme.kContainGeneralAlphaNormal
             Tooltip {
                 id: tooltip
                 anchors.fill: parent
