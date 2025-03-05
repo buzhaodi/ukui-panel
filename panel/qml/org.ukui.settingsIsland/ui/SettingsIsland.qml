@@ -56,17 +56,17 @@ WidgetContainerItem {
     }
     WidgetContainer.active: IslandDragHelper.dragging;
 
-    StyleBackground {
+    DtThemeBackground {
         id: backGround
         Binding on width {
             value: parent.width
             delayed: true;
         }
         height: parent.height
-        borderColor: Theme.ButtonText
+        borderColor: GlobalTheme.buttonTextActive
         borderAlpha: 0.25
         border.width: containerItem.containerType === "panel"? 1 : 0
-        radius: containerItem.containerType === "panel" ? Theme.windowRadius * ratio: 0
+        radius: containerItem.containerType === "panel" ? GlobalTheme.kRadiusWindow * ratio: 0
         layer.enabled: true;
         layer.effect: OpacityMask {
             maskSource: Rectangle {
