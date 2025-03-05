@@ -66,9 +66,9 @@ WidgetContainerItem {
 
         enableBlurEffect: !hideIndicator
 
-        StyleBackground {
+        DtThemeBackground {
             radius: containerItem.WidgetContainer.radius
-            paletteRole: Theme.BrightText
+            backgroundColor: GlobalTheme.brightTextActive
             opacity: panelPosIndicator.hideIndicator ? 0 : 0.3
             width: {
                 if (panelPosIndicator.isHorizontal) {
@@ -86,7 +86,7 @@ WidgetContainerItem {
         }
     }
 
-    StyleBackground {
+    DtThemeBackground {
         id: panelBase
         anchors.fill: parent
         anchors {
