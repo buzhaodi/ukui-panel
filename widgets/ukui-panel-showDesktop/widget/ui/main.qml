@@ -34,39 +34,18 @@ WidgetItem {
     Layout.fillHeight: isHorizontal
     Layout.preferredHeight: isHorizontal ? height : 15
     Layout.preferredWidth: isHorizontal ? 15 : width
-    //使其右键不显示父窗口的菜单
-    MouseArea {
-        id: iconmouseArea
-        anchors.fill: root
-        hoverEnabled: true
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onClicked: {
-            if (mouse.button === Qt.RightButton) {
-                return;
-            }
-        }
-    }
-
-    StyleBackground {
-        anchors.left: parent.left
-        anchors.top: parent.top
-        width: isHorizontal ? 1 : parent.width
-        height: isHorizontal ? parent.height : 1
-
-        alpha: 0.3
-        paletteRole: Theme.Light
-        useStyleTransparency: false
-    }
 
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
 
-        StyleBackground {
+        DtThemeBackground {
             anchors.fill: parent
             useStyleTransparency: false
-            paletteRole: Theme.BrightText
-            alpha: parent.containsPress ? 0.15 : parent.containsMouse ? 0.1 : 0.05
+            backgroundColor: parent.containsPress ? GlobalTheme.kComponentAlphaClick
+                                                  : parent.containsMouse ? GlobalTheme.kComponentAlphaHover
+                                                                       : GlobalTheme.kComponentAlphaNormal
         }
 
         ShowDesktop {
@@ -74,6 +53,10 @@ WidgetItem {
         }
 
         onClicked: {
+            //使其右键不显示父窗口的菜单
+            if (mouse.button === Qt.RightButton) {
+                return;
+            }
             showDesktop.showDesktop();
         }
 
