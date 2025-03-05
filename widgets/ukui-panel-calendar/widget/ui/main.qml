@@ -145,7 +145,7 @@ WidgetItem {
         rowSpacing: 4 * ratio
 
 
-        StyleBackground {
+        DtThemeBackground {
             id: backGround
             Layout.fillWidth: !isHorizontal
             Layout.fillHeight: isHorizontal
@@ -158,14 +158,13 @@ WidgetItem {
             clip: true
 
             useStyleTransparency: false
-            paletteRole: Theme.BrightText
-            alpha: mouseArea.containsPress? 0.1 : mouseArea.containsMouse? 0.05 : 0
-            borderColor: Theme.BrightText
-            borderAlpha: mouseArea.containsPress? 0.1 : mouseArea.containsMouse? 0.05 : 0
-            border.width: 0
+            backgroundColor: mouseArea.containsPress ? GlobalTheme.kContainAlphaClick
+                                                        : mouseArea.containsMouse ? GlobalTheme.kContainAlphaHover
+                                                                             : GlobalTheme.kContainGeneralAlphaNormal
+
             radius: iconBackGround.radius
 
-            StyleText {
+            DtThemeText {
                 id: dateText
                 anchors.centerIn: parent
                 verticalAlignment: Text.AlignVCenter
@@ -226,7 +225,7 @@ WidgetItem {
             }
         }
 
-        StyleBackground {
+        DtThemeBackground {
             id: iconBackGround
             Layout.fillWidth: !isHorizontal
             Layout.fillHeight: isHorizontal
@@ -236,12 +235,11 @@ WidgetItem {
             Layout.bottomMargin: isHorizontal ? 4 * ratio : 0
 
             useStyleTransparency: false
-            paletteRole: Theme.BrightText
-            alpha: iconMouseArea.containsPress? 0.1 : iconMouseArea.containsMouse? 0.05 : 0
-            borderColor: Theme.BrightText
-            borderAlpha: iconMouseArea.containsPress? 0.1 : iconMouseArea.containsMouse? 0.05 : 0
-            border.width: 0
-            radius: isInTopBar ? 0 : Theme.normalRadius
+            backgroundColor: iconMouseArea.containsPress ? GlobalTheme.kContainAlphaClick
+                                                        : iconMouseArea.containsMouse ? GlobalTheme.kContainAlphaHover
+                                                                             : GlobalTheme.kContainGeneralAlphaNormal
+
+            radius: isInTopBar ? 0 : GlobalTheme.kRadiusNormal
 
             // 任务栏内容区域默认高度是44
             property real iconZoom: isHorizontal ? (root.height / 44) * 8 : (root.width / 44) * 8
