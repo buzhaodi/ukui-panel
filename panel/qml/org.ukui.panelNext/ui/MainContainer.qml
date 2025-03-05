@@ -225,14 +225,14 @@ WidgetContainerItem {
                         blurRegionHelper.removeItem(widgetParent);
                         return 0;
                     } else {
-                        blurRegionHelper.addItem(widgetParent, Theme.windowRadius * ratio);
+                        blurRegionHelper.addItem(widgetParent, GlobalTheme.kRadiusWindow * ratio);
                         return 1;
                     }
                 }
 
                 Component.onCompleted: {
-                    blurRegionHelper.addItem(widgetParent, Theme.windowRadius * ratio);
-                    widgetParent.onRatioChanged.connect(function () {blurRegionHelper.addItem(widgetParent, Theme.windowRadius * ratio);})
+                    blurRegionHelper.addItem(widgetParent, GlobalTheme.kRadiusWindow * ratio);
+                    widgetParent.onRatioChanged.connect(function () {blurRegionHelper.addItem(widgetParent, GlobalTheme.kRadiusWindow * ratio);})
                 }
                 onXChanged: {
                     blurRegionHelper.requestUpdate(widgetParent)

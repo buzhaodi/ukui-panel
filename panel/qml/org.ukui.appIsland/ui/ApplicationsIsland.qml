@@ -50,7 +50,7 @@ WidgetContainerItem {
         });
     }
 
-    StyleBackground {
+    DtThemeBackground {
         id: backGround
         property double ratio: containerItem.ratio
         Binding on width {
@@ -65,10 +65,10 @@ WidgetContainerItem {
             delayed: true;
         }
         height: parent.height
-        borderColor: Theme.ButtonText
+        borderColor: GlobalTheme.buttonTextActive
         borderAlpha: 0.25
         border.width: 1
-        radius: ratio * Theme.windowRadius
+        radius: ratio * GlobalTheme.kRadiusWindow
 
         MouseArea {
             anchors.fill: parent
