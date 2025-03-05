@@ -59,13 +59,14 @@ WidgetItem {
             bottomMargin: root.isHorizontal? spacing : 0
         }
 
-        StyleBackground {
+        DtThemeBackground {
             id: backGround
             anchors.fill: parent
-            radius: Theme.normalRadius
-            paletteRole: Theme.BrightText
+            radius: GlobalTheme.kRadiusNormal
+            backgroundColor: mouseArea.containsPress ? GlobalTheme.kContainAlphaClick
+                                                                    : mouseArea.containsMouse ? GlobalTheme.kContainAlphaHover
+                                                                                         : GlobalTheme.kContainGeneralAlphaNormal
             useStyleTransparency: false
-            alpha: mouseArea.containsPress ? 0.10 : mouseArea.containsMouse ? 0.05 : 0
             Icon {
                 id: icon
                 anchors.fill: parent
