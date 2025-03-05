@@ -105,11 +105,11 @@ MouseArea {
         visible: false;
     }
 
-    StyleBackground {
+    DtThemeBackground {
         id: backgroundBase
         anchors.fill: parent
 
-        paletteRole: Theme.Window
+        backgroundColor: GlobalTheme.windowActive
         useStyleTransparency: false
 
         Icon {
