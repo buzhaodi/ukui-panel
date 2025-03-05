@@ -36,7 +36,7 @@ WidgetItem {
     Layout.preferredWidth: isHorizontal ? childrenRect.width : width
     Layout.preferredHeight: isHorizontal ? height : childrenRect.height
 
-    StyleBackground {
+    DtThemeBackground {
         id: backGround
         anchors.left: parent.left
         anchors.top: parent.top
@@ -46,12 +46,12 @@ WidgetItem {
         width: root.isHorizontal? icon.width + searchText.width + 32 : parent.width - anchors.leftMargin * 2
         height: root.isHorizontal? parent.height - anchors.topMargin * 2 : icon.height + icon.anchors.margins * 2
         radius: root.isHorizontal? height / 2 : width / 2
-        paletteRole: Theme.BrightText
+        backgroundColor: mouseArea.containsPress ? GlobalTheme.kContainClick
+                                              : mouseArea.containsMouse ? GlobalTheme.kContainHover
+                                                                   : GlobalTheme.kContainGeneralNormal
         useStyleTransparency: false
-        alpha: mouseArea.containsPress? 0.15 : mouseArea.containsMouse? 0.05 : 0
         border.width: 1
-        borderColor: Theme.BrightText
-        borderAlpha: mouseArea.containsPress? 0.15 : 0.05
+        borderColor: GlobalTheme.kLineNormal
         Icon {
             id: icon
             anchors.left: parent.left
@@ -62,7 +62,7 @@ WidgetItem {
             source: "kylin-search"
             mode: Icon.AutoHighlight
         }
-        StyleText {
+        DtThemeText {
             id: searchText
             anchors.left: icon.right
             anchors.top: backGround.top
@@ -72,16 +72,8 @@ WidgetItem {
             width: contentWidth
             text: qsTr("Search")
             visible: root.isHorizontal
-            alpha: 0.55
+            textColor: GlobalTheme.kFontPrimaryDisable
         }
-    }
-    StyleBackground {
-        anchors.fill: backGround
-        z: -1
-        paletteRole: Theme.Base
-        useStyleTransparency: false
-        alpha: 0.95
-        radius: backGround.radius
     }
     MouseArea {
         id: mouseArea
@@ -125,6 +117,4 @@ WidgetItem {
             }
         }
     ]
-
-
 }
