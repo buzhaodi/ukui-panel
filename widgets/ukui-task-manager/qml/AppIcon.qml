@@ -40,20 +40,20 @@ Item {
         }
     }
 
-    UkuiItems.StyleBackground {
+    UkuiItems.DtThemeBackground {
         id: backgroud
         anchors.fill: parent
         anchors.margins: 4 * ratio
         useStyleTransparency: false
-        paletteRole: Platform.Theme.BrightText
-        radius: Platform.Theme.normalRadius
+        backgroundColor:Platform.GlobalTheme.kContainGeneralAlphaNormal
+        radius: Platform.GlobalTheme.kRadiusNormal
 
         Rectangle {
             id: demandsAttention
             anchors.fill: parent
             color: "#FF9100"
             z: -1
-            radius: 8
+            radius: backgroud.radius
             visible: taskItemData.DemandsAttentionWinIdList ? (taskItemData.DemandsAttentionWinIdList.length > 0) : false
 
             NumberAnimation on opacity {
@@ -94,19 +94,18 @@ Item {
                         return 12;
                     }
                 }
-                color: "#F3222D"
-                opacity: 0.75
+                color: Platform.GlobalTheme.kErrorNormal.pureColor
                 layer.enabled: isOpenCV
                 layer.effect: DropShadow {
                     radius: 2
                     samples: 5
-                    color: Platform.Theme.color(Platform.Theme.Shadow, Platform.Theme.Active, 1)
+                    color: Platform.GlobalTheme.kGrayAlpha10.pureColor
                 }
-                UkuiItems.StyleText {
+                UkuiItems.DtThemeText {
                     id: unreadMessagesNum
                     anchors.fill: parent
                     horizontalAlignment: Text.AlignHCenter
-                    paletteRole: Platform.Theme.Light
+                    textColor: Platform.GlobalTheme.kFontWhite
                     pointSizeOffset: -2
                     text: {
                         if (taskItemData.UnreadMessagesNum < 100) {
@@ -119,7 +118,7 @@ Item {
             }
         }
     }
-    UkuiItems.StyleBackground {
+    UkuiItems.DtThemeBackground {
         height: 4 * ratio
         width: taskItemData.CurrentWinIdList ? Math.min(taskItemData.CurrentWinIdList.length * 8 * ratio, 16 * ratio) : 16
         radius: 2 * ratio
@@ -127,8 +126,7 @@ Item {
         anchors.verticalCenter: backgroud.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         useStyleTransparency: false
-        paletteRole: taskItemData.HasActiveWindow? Platform.Theme.Highlight : Platform.Theme.BrightText
-        alpha: taskItemData.HasActiveWindow? 1 : 0.3
+        backgroundColor: taskItemData.HasActiveWindow? Platform.GlobalTheme.kBrandNormal : Platform.GlobalTheme.kGrayAlpha9
         Behavior on width {
             NumberAnimation { duration: 200 }
         }

@@ -162,7 +162,7 @@ TaskManager {
                 y: 0
                 width: 240
                 height: 368
-                radius: Platform.Theme.windowRadius
+                radius: Platform.GlobalTheme.kRadiusWindow
             }
         }
 

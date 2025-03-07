@@ -27,7 +27,7 @@ import org.ukui.windowThumbnail 1.0
 import org.ukui.quick.platform 1.0
 import org.ukui.panel.taskManager 1.0 as UkuiTaskManager
 
-StyleBackground {
+DtThemeBackground {
     id: container
     property int spacing: 8
     property var containerIcon
@@ -39,22 +39,22 @@ StyleBackground {
 
     signal closeButtonClicked()
 
-    paletteRole: Theme.Base
-    alpha: !isList ? 0.75 : 0
+    backgroundColor: GlobalTheme.baseActive
+    alpha: !isList ? 0.65 : 0
     useStyleTransparency: false
-    radius: Theme.windowRadius
-    borderColor: Theme.Text
-    borderAlpha: 0.15
+    radius: GlobalTheme.kRadiusWindow
+    borderColor: GlobalTheme.kLineNormal
     border.width: !isList ? 1 : 0
 
     Loader {
         id: layoutLoader
-        StyleBackground {
+        DtThemeBackground {
             anchors.fill: parent
-            paletteRole: Theme.BrightText
-            alpha: containsPress ? 0.10 : containsMouse ? 0.05 : 0
+            backgroundColor: containsPress ? GlobalTheme.kGrayAlpha3 :
+                                             containsMouse ? GlobalTheme.kGrayAlpha1 :
+                                                             GlobalTheme.kGrayAlpha0
             useStyleTransparency: false
-            radius: isList ? 4 : Theme.windowRadius
+            radius: isList ? 4 : GlobalTheme.kRadiusWindow
         }
         sourceComponent: isList ? listLayout : thumbnailLayout
     }
@@ -100,28 +100,33 @@ StyleBackground {
                     Layout.rightMargin: container.spacing
                     source: containerIcon
                 }
-                StyleText {
+                DtThemeText {
                     Layout.fillHeight: true
                     Layout.fillWidth: true
                     text: containerTitle
+                    textColor: GlobalTheme.kFontPrimary
                     elide: Text.ElideRight
                     verticalAlignment: Text.AlignVCenter
                 }
                 MouseArea {
-                    Layout.preferredHeight: 16
-                    Layout.preferredWidth: 16
+                    id: closeButtonArea
+                    Layout.preferredHeight: 24
+                    Layout.preferredWidth: 24
                     Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
                     hoverEnabled: true
                     visible: container.containsMouse
 
-                    Rectangle {
-                        color: "red"
-                        radius: 4
+                    DtThemeBackground {
+                        backgroundColor: closeButtonArea.containsPress ? GlobalTheme.kErrorClick :
+                                                                         GlobalTheme.kErrorNormal
+                        radius: GlobalTheme.kRadiusNormal
                         anchors.fill: parent
                         visible: parent.containsMouse
                     }
                     Icon {
-                        anchors.fill: parent
+                        anchors.centerIn: parent
+                        width: 16
+                        height: width
                         mode: parent.containsMouse ? Icon.Highlight : Icon.AutoHighlight
                         source: "window-close-symbolic"
                     }
@@ -174,28 +179,32 @@ StyleBackground {
                     Layout.preferredWidth: 16
                     source: containerIcon
                 }
-                StyleText {
+                DtThemeText {
                     Layout.fillHeight: true
                     Layout.fillWidth: true
                     text: containerTitle
+                    textColor: GlobalTheme.kFontPrimary
                     elide: Text.ElideRight
                     verticalAlignment: Text.AlignVCenter
                 }
                 MouseArea {
+                    id: listCloseButtonArea
                     Layout.preferredHeight: 16
                     Layout.preferredWidth: 16
                     Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
                     hoverEnabled: true
                     visible: container.containsMouse
 
-                    Rectangle {
-                        color: "red"
-                        radius: 4
+                    DtThemeBackground {
+                        backgroundColor: listCloseButtonArea.containsPress ? GlobalTheme.kErrorClick :
+                                                                             GlobalTheme.kErrorNormal
+                        radius: GlobalTheme.kRadiusMin
                         anchors.fill: parent
                         visible: parent.containsMouse
                     }
                     Icon {
                         anchors.fill: parent
+                        mode: parent.containsMouse ? Icon.Highlight : Icon.AutoHighlight
                         source: "window-close-symbolic"
                     }
                     onClicked: {
