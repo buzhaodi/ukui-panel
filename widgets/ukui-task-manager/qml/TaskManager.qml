@@ -377,7 +377,10 @@ DropArea {
                     AppIcon {
                         width: taskItemView.taskItemSize
                         height: taskItemView.taskItemSize
-                        appBackgroud.alpha: mouseArea.containsPress ? 0.10 : mouseArea.containsMouse ? 0.05 : 0
+                        appBackgroud.backgroundColor: mouseArea.containsPress ?
+                                                          Platform.GlobalTheme.kComponentAlphaClick : mouseArea.containsMouse ?
+                                                              Platform.GlobalTheme.kComponentAlphaHover :
+                                                              Platform.GlobalTheme.kContainGeneralAlphaNormal
                         appIcon.source: taskItemData.Icon
                         appIcon.scale: mouseArea.containsPress ? 0.9 : 1.0
                         ratio: taskItemListRoot.ratio
@@ -438,25 +441,17 @@ DropArea {
 
                 Component {
                     id: pluginButton
-                    Items.StyleBackground {
+                    Items.DtThemeBackground {
                         width: 20; height: width
                         radius: width / 2
                         useStyleTransparency: false
-                        paletteRole: Platform.Theme.Base
-                        alpha: 0.75
-                        border.width: 1
-                        borderColor: Platform.Theme.BrightText
-                        borderAlpha: 0.15
+                        backgroundColor: mousearea.containsPress ? Platform.GlobalTheme.kGray7 :
+                                                                   mousearea.containsMouse ? Platform.GlobalTheme.kGray6 :
+                                                                                             Platform.GlobalTheme.kContainSecondaryNormal
                         MouseArea {
+                            id:mousearea
                             anchors.fill: parent
                             hoverEnabled: true
-                            Items.StyleBackground {
-                                anchors.fill: parent
-                                radius: width / 2
-                                useStyleTransparency: false
-                                paletteRole: Platform.Theme.BrightText
-                                alpha: parent.containsPress ? 0.10 : parent.containsMouse ? 0.05 : 0
-                            }
                             onClicked: {
                                 taskItemRoot.quickWidgetLoaded = !taskItemRoot.quickWidgetLoaded;
                                 taskManager.hidethumbnail();
