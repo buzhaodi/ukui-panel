@@ -62,7 +62,7 @@ Item {
         delegate: Item {
             width: normalView.isHorizontal ? visualDelegate.width : root.itemSize
             height: normalView.isHorizontal ? root.itemSize : visualDelegate.height
-            UkuiItems.StyleBackground {
+            UkuiItems.DtThemeBackground {
                 id: visualDelegate
                 width: viewLayout.width
                 height: root.itemSize - itemMargin*2
@@ -70,12 +70,10 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
 
                 useStyleTransparency: false
-                paletteRole: normalLayout.containsMouse ? Platform.Theme.BrightText : Platform.Theme.Base
-                alpha: normalLayout.containsMouse ? 0.05 : 0.65
-                border.width: 1
-                borderColor: Platform.Theme.BrightText
-                borderAlpha: 0.15
-                radius: Platform.Theme.normalRadius
+                backgroundColor: normalLayout.containsPress ? Platform.GlobalTheme.kComponentAlphaClick :
+                                                              normalLayout.containsMouse ? Platform.GlobalTheme.kComponentAlphaHover :
+                                                                                           Platform.GlobalTheme.kComponentAlphaNormal
+                radius: Platform.GlobalTheme.kRadiusNormal
                 opacity: !root.isDragged
 
 
@@ -99,7 +97,7 @@ Item {
                         }
                     }
 
-                    UkuiItems.StyleText {
+                    UkuiItems.DtThemeText {
                         id: text
                         Layout.preferredWidth: text.implicitWidth
                         Layout.maximumWidth: 192
@@ -108,6 +106,7 @@ Item {
                         visible: normalView.isHorizontal
 
                         text: (taskItemData.WindowTitles[modelData] === undefined) ? "" : taskItemData.WindowTitles[modelData]
+                        textColor: Platform.GlobalTheme.kFontPrimary
                         verticalAlignment: Text.AlignVCenter
                         horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight

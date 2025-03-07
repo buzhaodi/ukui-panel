@@ -68,18 +68,17 @@ MouseArea {
         }
     }
 
-    StyleBackground {
+    DtThemeBackground {
         id: listViewBase
-        paletteRole: Platform.Theme.Base
+        backgroundColor: Platform.GlobalTheme.baseActive
         useStyleTransparency: false
 
         width: viewLoader.width
         height: viewLoader.height
-        alpha: isList ? 0.75 : 0
-        borderColor: Platform.Theme.Text
-        borderAlpha: 0.15
+        alpha: isList ? 0.65 : 0
+        borderColor: Platform.GlobalTheme.kLineNormal
         border.width: isList ? 1 : 0
-        radius: Platform.Theme.windowRadius
+        radius: Platform.GlobalTheme.kRadiusWindow
 
         // 窗口尺寸不能为0
         onWidthChanged: {
@@ -195,11 +194,10 @@ MouseArea {
                 height: 360
                 width: (size < 1 && size > 0) ? 12 : 0
                 padding: 4
-                contentItem: StyleBackground {
+                contentItem: DtThemeBackground {
                     radius: width / 2
                     useStyleTransparency: false
-                    paletteRole: Platform.Theme.Text
-                    alpha: 0.3
+                    backgroundColor: Platform.GlobalTheme.kGrayAlpha3
                 }
             }
         }
@@ -323,15 +321,14 @@ MouseArea {
     }
     Component {
         id: musicThumbanilComponent
-        StyleBackground {
-            paletteRole: Platform.Theme.Base
-            radius: Platform.Theme.windowRadius
+        DtThemeBackground {
+            backgroundColor: Platform.GlobalTheme.baseActive
+            radius: Platform.GlobalTheme.kRadiusWindow
             useStyleTransparency: false
-            alpha: 0.75
+            alpha: 0.65
             width: childrenRect.width
             height: childrenRect.height
-            borderColor: Platform.Theme.Text
-            borderAlpha: 0.15
+            borderColor: Platform.GlobalTheme.kLineNormal
             border.width: 1
 
 
@@ -348,16 +345,15 @@ MouseArea {
     }
     Component {
         id: videoThumbnailComponent
-        StyleBackground {
-            paletteRole: Platform.Theme.Base
-            radius: Platform.Theme.windowRadius
+        DtThemeBackground {
+            backgroundColor: Platform.GlobalTheme.baseActive
+            radius: Platform.GlobalTheme.kRadiusWindow
             useStyleTransparency: false
-            alpha: 0.75
+            alpha: 0.65
             width: childrenRect.width
             height: childrenRect.height
             property int thumbnailMargin: 8
-            borderColor: Platform.Theme.Text
-            borderAlpha: 0.15
+            borderColor: Platform.GlobalTheme.kLineNormal
             border.width: 1
 
 
@@ -403,28 +399,33 @@ MouseArea {
                             Layout.rightMargin: thumbnailMargin
                             source: icon
                         }
-                        StyleText {
+                        DtThemeText {
                             Layout.fillHeight: true
                             Layout.fillWidth: true
                             text: title === undefined ? "" : title
+                            textColor: Platform.GlobalTheme.kFontPrimary
                             elide: Text.ElideRight
                             verticalAlignment: Text.AlignVCenter
                         }
                         MouseArea {
-                            Layout.preferredHeight: 16
-                            Layout.preferredWidth: 16
+                            id: closeButtonArea
+                            Layout.preferredHeight: 24
+                            Layout.preferredWidth: 24
                             Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
                             hoverEnabled: true
                             visible: mouseAreaContainsMouse
 
-                            Rectangle {
-                                color: "red"
-                                radius: 4
+                            DtThemeBackground {
+                                backgroundColor: closeButtonArea.containsPress ? Platform.GlobalTheme.kErrorClick :
+                                                                                 Platform.GlobalTheme.kErrorNormal
+                                radius: Platform.GlobalTheme.kRadiusMin
                                 anchors.fill: parent
                                 visible: parent.containsMouse
                             }
                             Icon {
-                                anchors.fill: parent
+                                anchors.centerIn: parent
+                                width: 16
+                                height: width
                                 mode: parent.containsMouse ? Icon.Highlight : Icon.AutoHighlight
                                 source: "window-close-symbolic"
                             }
