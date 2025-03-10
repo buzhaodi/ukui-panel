@@ -263,6 +263,9 @@ void TaskManagerItem::init()
 
     if(!winIDs().isEmpty()) {
         //TODO： 获取groupLeader窗口的图标？
+        if (winIDs().contains(WindowManager::currentActiveWindow())) {
+            this->setHasActiveWindow(true);
+        }
         if(d->m_icon.isNull()) {
             d->m_icon = WindowManager::windowIcon(winIDs().at(0));
         }
