@@ -1,0 +1,73 @@
+From: iaom <zhangpengfei@kylinos.cn>
+Date: Wed, 12 Mar 2025 14:24:34 +0800
+Subject: Update changelog ukui-panel4.10.4.3-ok0.17
+
+---
+ widgets/ukui-menu-starter/widget/metadata.json      | 4 ++--
+ widgets/ukui-panel-search/widget/metadata.json      | 4 ++--
+ widgets/ukui-panel-showDesktop/widget/metadata.json | 4 ++--
+ 3 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/widgets/ukui-menu-starter/widget/metadata.json b/widgets/ukui-menu-starter/widget/metadata.json
+index 1451d01..b3e1f54 100755
+--- a/widgets/ukui-menu-starter/widget/metadata.json
++++ b/widgets/ukui-menu-starter/widget/metadata.json
+@@ -14,14 +14,14 @@
+   "Name[kk_KZ]": "بباستاۋ تٸزٸمدٸگٸ قوزعالتۋ اسپابى",
+   "Name[ky_KG]": "باشتوو تىزىمدىگى   قوزعوتۇۇچۇ",
+   "Name[mn_CN]": "ᠡᠬᠢᠯᠡᠯᠲᠡ ᠶᠢᠨ ᠲᠣᠪᠶᠣᠭ ᠤᠨ ᠬᠥᠳᠡᠯᠭᠡᠭᠦᠷ",
+-  "Tooltip": "ukui-menu",
++  "Tooltip": "Start ukui-menu",
+   "Tooltip[zh_CN]": "开始菜单",
+   "Tooltip[bo_CN]": "འགོ་འཛུགས་འདེམས་བྱང་།",
+   "Tooltip[ug_CN]": "باشلاش تىزىملىكىنى قوزغىتىش",
+   "Tooltip[kk_KZ]": "باستاۋ تٸزٸمدٸكدٸ قوزعالتۋ",
+   "Tooltip[ky_KG]": "باشتوو تىزىمدىگىن  قوزعوتۇۇ",
+   "Tooltip[mn_CN]": "ᠡᠬᠢᠯᠡᠯᠲᠡ ᠶᠢᠨ ᠲᠣᠪᠶᠣᠭ",
+-  "Description": "start ukui-menu",
++  "Description": "Start ukui-menu",
+   "Description[zh_CN]": "启动开始菜单",
+   "Description[bo_CN]": "འགོ་འཛུགས་འདེམས་བྱང་འགོ་སློང་།",
+   "Description[ug_CN]": "باشلاش تىزىملىكىنى قوزغىتىش",
+diff --git a/widgets/ukui-panel-search/widget/metadata.json b/widgets/ukui-panel-search/widget/metadata.json
+index 24e1ac0..5fb1694 100755
+--- a/widgets/ukui-panel-search/widget/metadata.json
++++ b/widgets/ukui-panel-search/widget/metadata.json
+@@ -14,14 +14,14 @@
+   "Name[kk_KZ]": "بارلٸق جەردەن ٸزدەۋ",
+   "Name[ky_KG]": "باردىق جەردەن ىزدۅۅ",
+   "Name[mn_MN]": "ᠬᠠᠢᠯᠳᠠ",
+-  "Tooltip": "start ukui-search",
++  "Tooltip": "Start ukui-search",
+   "Tooltip[zh_CN]": "启动搜索",
+   "Tooltip[bo_CN]": "བཤེར་འཚོལ་འགོ་སློང་།",
+   "Tooltip[ug_CN]": "ھەممە يەرنى ئىزدەشنى قوزغىتىش",
+   "Tooltip[kk_KZ]": "بارلٸق جەردى ىزدەۋدى قوزعالتۋ",
+   "Tooltip[ky_KG]": "باردىق جەردى ىزدەشتى  قوزعوتۇۇ",
+   "Tooltip[mn_MN]": "ᠬᠠᠢᠯᠳᠠ",
+-  "Description": "start ukui-search",
++  "Description": "Start ukui-search",
+   "Description[zh_CN]": "启动搜索",
+   "Description[bo_CN]": "བཤེར་འཚོལ་འགོ་སློང་།",
+   "Description[ug_CN]": "ھەممە يەرنى ئىزدەشنى قوزغىتىش",
+diff --git a/widgets/ukui-panel-showDesktop/widget/metadata.json b/widgets/ukui-panel-showDesktop/widget/metadata.json
+index efea168..e72abc4 100755
+--- a/widgets/ukui-panel-showDesktop/widget/metadata.json
++++ b/widgets/ukui-panel-showDesktop/widget/metadata.json
+@@ -14,14 +14,14 @@
+   "Name[kk_KZ]": "ۇستەل بەتىن  كورسەتۋ",
+   "Name[ky_KG]": "شىرە  بەتىن  كۅرسۅتۉۉ",
+   "Name[mn_MN]": "ᠰᠢᠷᠡᠭᠡᠨ ᠭᠠᠳᠠᠷᠭᠤ ᠶᠢ ᠢᠯᠡᠷᠡᠭᠦᠯᠦᠨ᠎ᠡ",
+-  "Tooltip": "show desktop",
++  "Tooltip": "Show desktop",
+   "Tooltip[zh_CN]": "显示桌面",
+   "Tooltip[bo_CN]": "ཅོག་ངོས་འཆར་བ།",
+   "Tooltip[ug_CN]": "ئۈستەل يۈزىنى  كۆرسىتىش",
+   "Tooltip[kk_KZ]": "ۇستەل بەتىن  كورسەتۋ",
+   "Tooltip[ky_KG]": "شىرە  بەتىن  كۅرسۅتۉۉ",
+   "Tooltip[mn_MN]": "ᠰᠢᠷᠡᠭᠡᠨ ᠭᠠᠳᠠᠷᠭᠤ ᠶᠢ ᠢᠯᠡᠷᠡᠭᠦᠯᠦᠨ᠎ᠡ",
+-  "Description": "show desktop",
++  "Description": "Show desktop",
+   "Description[zh_CN]": "显示桌面",
+   "Description[bo_CN]": "ཅོག་ངོས་འཆར་བ།",
+   "Description[ug_CN]": "ئۈستەل يۈزىنى  كۆرسىتىش",
