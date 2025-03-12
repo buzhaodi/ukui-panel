@@ -1,3 +1,11 @@
+ukui-panel (4.10.4.3-ok0.17) nile; urgency=medium
+
+  * Issue: IBQTJM 【次要】【 英文】 【 快速启动栏】 开始菜单和全局搜索的悬浮名称首字母未大写
+  * 其他：
+    - feat(main):增加命令行，可查询当前一些设置项状态
+
+ -- iaom <zhangpengfei@kylinos.cn>  Wed, 12 Mar 2025 14:18:35 +0800
+
 ukui-panel (4.10.4.3-ok0.16) nile; urgency=medium
 
   * Issue: IBITH6【任务栏】【窗口动效】应用启动后立即点击最小化窗口，窗口最小化动效不对(等待5s左右再次点击任务栏图标最小化窗口动效符合预期)
