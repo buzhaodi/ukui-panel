@@ -1,3 +1,10 @@
+ukui-panel (5.0.3.0-ok0.2) huanghe; urgency=medium
+
+  * Issue:无
+  * 其他：更新编译依赖libukui-quick-dev版本
+
+ -- iaom <zhangpengfei@kylinos.cn>  Thu, 13 Mar 2025 14:46:57 +0800
+
 ukui-panel (5.0.3.0-ok0.1) huanghe; urgency=medium
 
   * Issue:无
