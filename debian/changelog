@@ -1,3 +1,22 @@
+ukui-panel (5.0.3.0-ok0.1) huanghe; urgency=medium
+
+  * Issue:无
+  * 其他：
+    - feat(main):增加命令行，可查询当前一些设置项状态
+    - feat(ukcc-plugin):控制面板任务栏页增加虚拟键盘的配
+    - feat(translations):翻译文件新增虚拟键盘配置相关字
+    - feat(panel):经典任务栏panel主体适配dt主题
+    - feat(panel-next):三岛任务栏panel主体适配dt主题
+    - feat(widgets/starter):开始菜单插件适配dt主题
+    - feat(widgets/calendar):日历插件适配dt主题
+    - feat(widgets/taskview,showDesktop):多任务视图、显示桌面插件适配dt主题
+    - feat(widgets/search):搜索插件适配dt主题
+    - feat(taskManager):taskManager插件适配dt主题
+    - fix(widgets):修改start, search, showDesktop的tooltip文本
+    - fix(taskManager):初始化时获取是否存在激活窗口
+
+ -- iaom <zhangpengfei@kylinos.cn>  Thu, 13 Mar 2025 14:38:51 +0800
+
 ukui-panel (5.0.2.1-ok0.1) huanghe; urgency=medium
 
   * Issue:无
