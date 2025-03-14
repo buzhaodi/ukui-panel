@@ -116,7 +116,7 @@ StyleBackground {
 
                     Rectangle {
                         color: "red"
-                        radius: 4
+                        radius: Theme.minRadius
                         anchors.fill: parent
                         visible: parent.containsMouse
                     }
@@ -190,7 +190,7 @@ StyleBackground {
 
                     Rectangle {
                         color: "red"
-                        radius: 4
+                        radius: Theme.minRadius
                         anchors.fill: parent
                         visible: parent.containsMouse
                     }
