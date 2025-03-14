@@ -1,0 +1,99 @@
+From: buxiaoqing <buxiaoqing@kylinos.cn>
+Date: Fri, 14 Mar 2025 11:14:21 +0800
+Subject: =?utf-8?b?Zml4KHRhc2tNYW5hZ2VyKTrpooTop4jlm77lhbPpl63mjInpkq7nmoQ=?=
+ =?utf-8?b?5ZyG6KeS6YCC6YWN5Li76aKY?=
+
+---
+ .../ukui-task-manager/qml/ThumbnailContainer.qml   |  4 +-
+ widgets/ukui-task-manager/qml/ThumbnailWindow.qml  |  2 +-
+ .../translations/libukui-task-manager_vi.ts        | 46 ++++++++++++++++++++++
+ 3 files changed, 49 insertions(+), 3 deletions(-)
+ create mode 100644 widgets/ukui-task-manager/translations/libukui-task-manager_vi.ts
+
+diff --git a/widgets/ukui-task-manager/qml/ThumbnailContainer.qml b/widgets/ukui-task-manager/qml/ThumbnailContainer.qml
+index fea5128..de54d74 100644
+--- a/widgets/ukui-task-manager/qml/ThumbnailContainer.qml
++++ b/widgets/ukui-task-manager/qml/ThumbnailContainer.qml
+@@ -116,7 +116,7 @@ StyleBackground {
+ 
+                     Rectangle {
+                         color: "red"
+-                        radius: 4
++                        radius: Theme.minRadius
+                         anchors.fill: parent
+                         visible: parent.containsMouse
+                     }
+@@ -190,7 +190,7 @@ StyleBackground {
+ 
+                     Rectangle {
+                         color: "red"
+-                        radius: 4
++                        radius: Theme.minRadius
+                         anchors.fill: parent
+                         visible: parent.containsMouse
+                     }
+diff --git a/widgets/ukui-task-manager/qml/ThumbnailWindow.qml b/widgets/ukui-task-manager/qml/ThumbnailWindow.qml
+index c21befc..7af6661 100644
+--- a/widgets/ukui-task-manager/qml/ThumbnailWindow.qml
++++ b/widgets/ukui-task-manager/qml/ThumbnailWindow.qml
+@@ -419,7 +419,7 @@ MouseArea {
+ 
+                             Rectangle {
+                                 color: "red"
+-                                radius: 4
++                                radius: Theme.minRadius
+                                 anchors.fill: parent
+                                 visible: parent.containsMouse
+                             }
+diff --git a/widgets/ukui-task-manager/translations/libukui-task-manager_vi.ts b/widgets/ukui-task-manager/translations/libukui-task-manager_vi.ts
+new file mode 100644
+index 0000000..cc3ff74
+--- /dev/null
++++ b/widgets/ukui-task-manager/translations/libukui-task-manager_vi.ts
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="vi">
++<context>
++    <name>TaskManager::TaskManagerItem</name>
++    <message>
++        <source>Add launcher to panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Remove launcher from panel</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Exit</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++<context>
++    <name>TaskManager::UkuiTaskManager</name>
++    <message>
++        <source>Close</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Restore</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Maximize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Minimize</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Unset keep above</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
