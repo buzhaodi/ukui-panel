@@ -1,0 +1,30 @@
+From: KevinDuan <duankaiwen@kylinos.cn>
+Date: Wed, 19 Mar 2025 10:52:31 +0800
+Subject: Added translation using Weblate (Vietnamese)
+
+---
+ .../translations/org.ukui.panel.search_vi.ts              | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+ create mode 100644 widgets/ukui-panel-search/translations/org.ukui.panel.search_vi.ts
+
+diff --git a/widgets/ukui-panel-search/translations/org.ukui.panel.search_vi.ts b/widgets/ukui-panel-search/translations/org.ukui.panel.search_vi.ts
+new file mode 100644
+index 0000000..0232e24
+--- /dev/null
++++ b/widgets/ukui-panel-search/translations/org.ukui.panel.search_vi.ts
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="vi">
++<context>
++    <name>main</name>
++    <message>
++        <source>Search</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <source>Search settings</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
