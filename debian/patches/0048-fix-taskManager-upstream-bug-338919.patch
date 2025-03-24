@@ -1,0 +1,36 @@
+From: qiqi49 <qiqi@kylinos.cn>
+Date: Mon, 24 Mar 2025 14:20:34 +0800
+Subject: =?utf-8?b?Zml4KHRhc2tNYW5hZ2VyKTrlkIzmraV1cHN0cmVhbeaUueWKqO+8jA==?=
+ =?utf-8?b?6Kej5Yaz54K55Ye75Zu+5qCH6aKE6KeI5Zu+5LiN6ZqQ6JeP6Zeu6aKYKGJ1Zzoz?=
+ =?utf-8?b?Mzg5MTkp?=
+
+---
+ widgets/ukui-task-manager/qml/TaskManagerView.qml | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/widgets/ukui-task-manager/qml/TaskManagerView.qml b/widgets/ukui-task-manager/qml/TaskManagerView.qml
+index 3dc4841..c0956ba 100644
+--- a/widgets/ukui-task-manager/qml/TaskManagerView.qml
++++ b/widgets/ukui-task-manager/qml/TaskManagerView.qml
+@@ -40,6 +40,11 @@ TaskManager {
+         isTaskMenuShow = false;
+     }
+ 
++    function hidethumbnail() {
++        UkuiTaskManager.TaskManager.activateWindowView([]);
++        thumbnailView.hide();
++    }
++
+     Component.onCompleted: {
+         taskManager.viewModel.menuAboutToHide.connect(menuAboutToHide)
+     }
+@@ -80,8 +85,7 @@ TaskManager {
+                 ScriptAction {
+                     script: {
+                         if (thumbnailView.visible && (!taskItemData.mouse.containsMouse || isTaskMenuShow)) {
+-                            UkuiTaskManager.TaskManager.activateWindowView([]);
+-                            thumbnailView.hide();
++                            hidethumbnail();
+                         }
+                     }
+                 }
