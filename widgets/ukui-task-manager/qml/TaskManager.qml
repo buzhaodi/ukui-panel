@@ -38,6 +38,7 @@ DropArea {
     property bool taskManagerActived: false
     property bool isTaskMenuShow: false
     property bool isDragging: false
+    property int resetItemsIndex: -1
 
     // 请求显示预览图
     signal requestThumbnailView(bool show, TaskItemData data, Item mouseArea)
@@ -63,27 +64,39 @@ DropArea {
         function removeTempItems() {
             for (let i = tempItems.count - 1; i >= 0; --i) {
                 const obj = tempItems.get(i);
+                obj.groups = [tempItems.name];
                 tempItems.remove(i);
-                if (obj.inItems) {
-                    taskItemDelegateModel.items.remove(obj.itemsIndex);
-                }
             }
+        }
+
+        /**
+         * 将对应itemsIndex的项，存在persistedItems组中，并从界面移除
+         * @param itemsIndex
+         */
+        function removeVisualItem(itemsIndex) {
+            if (itemsIndex < 0 || itemsIndex >= taskItemView.count) {
+                return;
+            }
+            // 将被拖拽的项添加到持久化组中, 如果在items组中, 那么从可见列表移除
+            items.get(itemsIndex).groups = [persistedItems.name];
         }
 
         /**
          * 将存起来的Item全部归位，并从persistedItems组中移除
          */
         function resetPersistedItems() {
-            let i = persistedItems.count - 1;
-            for (; i >= 0; --i) {
-                const persistedItemObj = persistedItems.get(i);
-                if (!persistedItemObj.inItems) {
-                    // TODO: listview中的数据往前挪可以同步缓存位置，往后挪则位置不会变，需要把临时Item最后出现的位置记下来
-                    let tmpItemsIndex = persistedItemObj.itemsIndex;
-                    persistedItems.addGroups(i, 1, [items.name]);
-                    items.move(persistedItemObj.itemsIndex, tmpItemsIndex, 0);
+            if (persistedItems.count > 0) {
+                let i = persistedItems.count - 1;
+                for (; i >= 0; --i) {
+                    const persistedItemObj = persistedItems.get(i);
+                    if (!persistedItemObj.inItems) {
+                        // TODO: listview中的数据往前挪可以同步缓存位置，往后挪则位置不会变，需要把临时Item最后出现的位置记下来
+                        let tmpItemsIndex = tempItems.get(0).itemsIndex;
+                        persistedItems.addGroups(i, 1, [items.name]);
+                        items.move(persistedItemObj.itemsIndex, tmpItemsIndex, 1);
+                    }
+                    persistedItems.remove(i, 1);
                 }
-                persistedItems.remove(i, 1);
             }
 
             dragedObject = null;
@@ -112,7 +125,7 @@ DropArea {
 
             width: taskItemView.isHorizontal ? taskItemLoader.width : taskItemView.taskItemSize
             height: taskItemView.isHorizontal ? taskItemView.taskItemSize : taskItemLoader.height
-            visible: DelegateModel.inItems || !isDragStatus
+            visible: DelegateModel.inItems
 
             onIsItemActivedChanged: {
                 taskItemView.updateActivedItem(isItemActived);
@@ -164,14 +177,7 @@ DropArea {
                 dragStartIndex = itemsIndex;
                 // 当前拖拽对象
                 delegateModel.dragedObject = delegateModel.items.get(itemsIndex);
-                // 将被拖拽的项添加到持久化组中
-                delegateModel.items.addGroups(itemsIndex, 1, [delegateModel.persistedItems.name]);
-                // 从界面移除当前被拖动的项目
-                let draggedObj = taskItemDelegateModel.persistedItems.get(0);
-                // 如果在items组中，那么从可见列表移除
-                if (draggedObj.inItems) {
-                    taskItemDelegateModel.items.removeGroups(draggedObj.itemsIndex, 1, ["items"]);
-                }
+                taskItemDelegateModel.removeVisualItem(itemsIndex);
 
                 taskItemRoot.isDragStatus = true;
                 const modelIndex = delegateModel.dragedObject.model.index;
@@ -180,7 +186,7 @@ DropArea {
                 };
                 Drag.active = true;
                 // 不同的Action鼠标光标不同
-                Drag.startDrag(Qt.MoveAction);
+                Drag.startDrag(Qt.CopyAction);
             }
 
             MouseArea {
@@ -667,11 +673,24 @@ DropArea {
 
     /**
      * 事件来源判断
-     * 内部: true
-     * 外部: false
+     * 内部事件: 任务栏内部拖拽换位--"InternalEvent"
+     * 外部事件: 从开始菜单或桌面，固定到任务栏--"PinToTaskbar"
+     * 无效事件: "InvalidEvent"
      */
-    function isInternalEvent() {
-        return taskItemDelegateModel.dragedObject !== null;
+
+    property string panelDragEvent: "InvalidEvent"
+    function dragEventSource(event) {
+        if (taskItemDelegateModel.dragedObject !== null) {
+            return "InternalEvent";
+        }
+
+        let source = event.getDataAsString("source");
+        if (source === "ukui-menu") {
+            let url = event.getDataAsString("url");
+            return url.startsWith("app://") ? "PinToTaskbar" : "InvalidEvent";
+        }
+
+        return "InvalidEvent";
     }
 
     // 获取一个Item的中点坐标
@@ -725,11 +744,25 @@ DropArea {
          * 1.内部拖拽事件，拖拽listview的Item进行位置的调整。
          * 2.外部事件，将桌面图标拖拽到任务栏上。
          */
-        const internal = isInternalEvent();
-        if (!internal) {
-            // 暂不支持外部拖拽
+        const eventType = dragEventSource(dragEvent);
+        panelDragEvent = eventType;
+        if (eventType === "InvalidEvent") {
             dragEvent.accepted = false;
             return;
+
+        } else if (eventType === "PinToTaskbar") {
+            let id = dragEvent.getDataAsString("url").slice(6);
+            let itemsIndex = -1;
+
+            // 判断任务栏是否已经有同id图标
+            for (var i = 0; i < taskItemView.count; ++i) {
+                if (taskItemDelegateModel.items.get(i).model.Id === id) {
+                    itemsIndex = taskItemDelegateModel.items.get(i).itemsIndex;
+                    resetItemsIndex = itemsIndex;
+                }
+            }
+
+            taskItemDelegateModel.removeVisualItem(itemsIndex);
         }
 
         // 5.创建临时Item，并将他放到tempItems组中，后续可通过该组删除它
@@ -751,6 +784,21 @@ DropArea {
     // 2.拖拽移出事件
     onExited: {
         taskItemDelegateModel.removeTempItems();
+
+        if (panelDragEvent === "PinToTaskbar") {
+            // 外部拖拽退出后，任务栏已有图标返回原来位置
+            let i = taskItemDelegateModel.persistedItems.count - 1;
+            for (; i >= 0; --i) {
+                const persistedItemObj = taskItemDelegateModel.persistedItems.get(i);
+                if (!persistedItemObj.inItems) {
+                    persistedItemObj.groups = [taskItemDelegateModel.items.name];
+                    if (resetItemsIndex !== -1) {
+                        taskItemDelegateModel.items.move(persistedItemObj.itemsIndex, resetItemsIndex, 1);
+                    }
+                }
+            }
+            resetItemsIndex = -1;
+        }
     }
 
     // 3.拖拽移动事件
@@ -802,28 +850,22 @@ DropArea {
             droppedIndex = (dropTargetItem === null) ? taskItemDelegateModel.items.count : dropTargetItem.DelegateModel.itemsIndex;
         }
 
-        // 2.清空临时对象
-        taskItemDelegateModel.removeTempItems();
+        // 2.将存起来的Item全部归位，并清空临时对象
+        let eventType = dragEventSource(dragEvent);
+        taskItemDelegateModel.resetPersistedItems();
 
         // 3.事件类型
-        if (isInternalEvent()) {
-            let persistedObj = taskItemDelegateModel.dragedObject;
-            // 将存起来的Item放到items组中
-            taskItemDelegateModel.persistedItems.addGroups(0, 1, ["items"])
-            // 挪到正确位置
-            if (persistedObj.itemsIndex !== droppedIndex) {
-                taskItemDelegateModel.items.move(persistedObj.itemsIndex, droppedIndex, 1);
-            }
-            // 清空保存的Item
-            taskItemDelegateModel.resetPersistedItems();
-
+        if (eventType === "InternalEvent") {
             const obj = JSON.parse(dragEvent.text);
             if (obj !== null) {
                 taskItemProxyModel.setOrder(taskItemDelegateModel.model.index(obj.modelIndex, 0), droppedIndex);
             }
-        } else {
+        } else if (eventType === "PinToTaskbar") {
             // 外部事件，执行外部操作
+            let id = dragEvent.getDataAsString("url").slice(6);
+            taskItemProxyModel.addQuickLauncher(id, droppedIndex);
         }
         taskItemListRoot.isDragging = false;
+        panelDragEvent = "InvalidEvent";
     }
 }

@@ -102,12 +102,18 @@ void TaskManagerFilterModel::setOrder(const QModelIndex &index, int order)
 
 void TaskManagerFilterModel::addQuickLauncher(const QString &desktopFile, int order)
 {
-    m_sourceModel->setQuickLauncher(desktopFile, mapToSource(this->index(order, 0)).row());
+    auto orderIndex = mapToSource(this->index(order, 0));
+    if (!orderIndex.isValid() && order > 0 && order < m_sourceModel->rowCount(QModelIndex())) {
+        // 添加到最后一位
+        m_sourceModel->setQuickLauncher(desktopFile, m_sourceModel->rowCount(QModelIndex()));
+    } else {
+        m_sourceModel->setQuickLauncher(desktopFile, orderIndex.row());
+    }
 }
 
 QScreen *TaskManagerFilterModel::screen() const
 {
-    return m_screen;;
+    return m_screen;
 }
 
 void TaskManagerFilterModel::setScreen(QScreen *screen)
