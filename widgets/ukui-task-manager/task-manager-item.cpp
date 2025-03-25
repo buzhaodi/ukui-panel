@@ -482,7 +482,7 @@ void TaskManagerItem::desktopActionActive(const QString &name)
 
 void TaskManagerItem::removeQuickLauncherActionActive()
 {
-    UkuiTaskManager::self().setQuickLauncher(d->m_ID, -1);
+    UkuiTaskManager::self().removeQuickLauncher(d->m_ID);
 }
 
 void TaskManagerItem::addQuickLauncherActionActive(int index)
