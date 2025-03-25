@@ -62,12 +62,13 @@ public:
     int rowCount(const QModelIndex &parent) const override;
 
     /**
-     * 快速启动按钮 增加/删除/交换位置
+     * 快速启动按钮 增加/交换位置
      * @param desktopFile 目标desktop文件
-     * @param order <0 删除快速启动按钮 >=0 增加或交换位置
+     * @param order 增加或交换位置
      */
     void setQuickLauncher(const QString &desktopFile, int order);
     void setOrder(const QModelIndex &index, int order);
+    QModelIndex indexOf(const QString &desktopFile);
     Q_INVOKABLE static void activateWindowView(const QStringList &winIds);
     /**
      * 激活窗口
@@ -124,7 +125,11 @@ public Q_SLOTS:
 
 private:
     explicit UkuiTaskManager(QObject *parent = nullptr);
-
+    /**
+     * 添加快捷按钮到指定位置（新增、交换位置）
+     * @param desktopFile
+     * @param order 图标在m_items对应的位置
+     */
     void addQuickLauncher(const QString &desktopFile, int order);
     int quickLauncherCountBeforeRow(int row) const;
     void onAppUninstalled(const QStringList &desktopFiles);

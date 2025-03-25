@@ -48,6 +48,11 @@ public:
      * @param actions
      */
     Q_INVOKABLE bool openMenu(const bool &showDisabledActions, const TaskManager::Actions &actions, QQuickItem *item);
+    /**
+     * 添加快捷按钮到指定位置（先添加快捷按钮，再换位）
+     * @param desktopFile
+     * @param order
+     */
     Q_INVOKABLE void addQuickLauncher(const QString &desktopFile, int order);
     Q_INVOKABLE void launch(const QModelIndex &index);
 

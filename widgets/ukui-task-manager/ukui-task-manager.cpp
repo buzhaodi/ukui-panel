@@ -77,7 +77,6 @@ public:
     void newItem(const QString &wid, const QString &desktopFile);
     void onNotificationServiceChanged(const QString &service, const QString &oldOwner, const QString &newOwner);
     void connectToNotificationServer();
-    QModelIndex indexOf(const QString &desktopFile);
 
     QVector<TaskManagerItem *> m_items;
 
@@ -270,7 +269,7 @@ void UkuiTaskManager::Private::newItem(const QString &wid, const QString &deskto
 {
     //查看是否存在快速启动按钮
     if (m_quickLaunchersOrder.contains(desktopFile)) {
-        m_items.at(indexOf(desktopFile).row())->addWinID(wid);
+        m_items.at(q->indexOf(desktopFile).row())->addWinID(wid);
         return;
     }
 
@@ -328,15 +327,16 @@ void UkuiTaskManager::Private::connectToNotificationServer()
                                                                             SLOT(unReadMessagesNumberUpdate(const QString &, uint)));
 }
 
-QModelIndex UkuiTaskManager::Private::indexOf(const QString &desktopFile)
+QModelIndex UkuiTaskManager::indexOf(const QString &desktopFile)
 {
-    for(int row = 0; row <= m_items.size(); ++row) {
-        if(m_items.at(row)->ID() == desktopFile) {
-            return q->index(row, 0, {});
+    for(int row = 0; row < d->m_items.size(); ++row) {
+        if(d->m_items.at(row)->ID() == desktopFile) {
+            return index(row, 0, {});
         }
     }
     return {};
 }
+
 UkuiTaskManager::UkuiTaskManager(QObject *parent) : QAbstractListModel(parent), d(new Private(this))
 {
     d->m_translator = new QTranslator(this);
@@ -444,7 +444,7 @@ QVariant UkuiTaskManager::data(const QModelIndex &index, int role) const
             auto actions = item->actions();
             for(auto action : actions) {
                 if(action->type() == Action::Type::AddQuickLauncher) {
-                    action->setParam(quickLauncherCountBeforeRow(index.row()));
+                    action->setParam(index.row());
                     break;
                 }
             }
@@ -481,7 +481,13 @@ bool UkuiTaskManager::addQuickLauncher(const QString &desktopFile)
     if (!QFile::exists(desktopFile) || d->m_quickLaunchersOrder.contains(desktopFile)) {
         return false;
     }
-    addQuickLauncher(desktopFile, d->m_quickLaunchersOrder.size());
+    QModelIndex index = indexOf(desktopFile);
+    if (index.isValid()) {
+        addQuickLauncher(desktopFile, index.row());
+    } else {
+        addQuickLauncher(desktopFile, d->m_items.size());
+    }
+
     return true;
 }
 
@@ -492,79 +498,79 @@ bool UkuiTaskManager::checkQuickLauncher(const QString &desktopFile)
 
 bool UkuiTaskManager::removeQuickLauncher(const QString &desktopFile)
 {
-    if (!QFile::exists(desktopFile) || !d->m_quickLaunchersOrder.contains(desktopFile)) {
+    if (d->m_quickLaunchersOrder.contains(desktopFile)) {
+        int modelIndex = indexOf(desktopFile).row();
+        auto targetItem = d->m_items.at(modelIndex);
+        int oldOrder = d->m_quickLaunchersOrder.indexOf(desktopFile);
+        //取消固定
+        targetItem->setHasLauncher(false);
+        //上传埋点数据
+        addQuickLauncherEvent(desktopFile, "unpin from taskbar");
+        if (targetItem->winIDs().isEmpty()) {
+            beginRemoveRows(QModelIndex(), modelIndex, modelIndex);
+            delete d->m_items.takeAt(modelIndex);
+            endRemoveRows();
+        }
+        d->m_quickLaunchersOrder.removeAt(oldOrder);
+        d->save();
+    } else {
         return false;
     }
-    addQuickLauncher(desktopFile, -1);
     return true;
 }
 
 void UkuiTaskManager::addQuickLauncher(const QString &desktopFile, int order)
 {
-    //改位置或取消固定
-    if(d->m_quickLaunchersOrder.contains(desktopFile)) {
-        int modelIndex = d->indexOf(desktopFile).row();
-        auto targetItem = d->m_items.at(modelIndex);
-        int oldOrder = d->m_quickLaunchersOrder.indexOf(desktopFile);
-        if (oldOrder == order) {
-            return;
-        }
-        //取消固定
-        if (order < 0) {
-            targetItem->setHasLauncher(false);
-            //上传埋点数据
-            addQuickLauncherEvent(desktopFile, "unpin from taskbar");
-
-            if (targetItem->winIDs().isEmpty()) {
-                beginRemoveRows(QModelIndex(), modelIndex, modelIndex);
-                delete d->m_items.takeAt(modelIndex);
-                endRemoveRows();
-            }
-            d->m_quickLaunchersOrder.removeAt(oldOrder);
-        } else {
-            if (order > d->m_quickLaunchersOrder.size() - 1) {
-                order = d->m_quickLaunchersOrder.size() - 1;
-            }
-            d->m_quickLaunchersOrder.insert(order, d->m_quickLaunchersOrder.takeAt(oldOrder));
-        }
-        d->save();
-    } else if (order >= 0) {        //添加新的按钮
-        if (!QFile::exists(desktopFile)) {
-            return;
-        }
-        int i = 0;
-        for (; i < d->m_items.size(); ++i) {
-            if(d->m_items.at(i)->ID() == desktopFile) {
-                d->m_items.at(i)->setHasLauncher(true);
-                break;
-            }
-        }
-        //新增的图标
-        if(i >= d->m_items.size()) {
-            auto item = new TaskManagerItem(desktopFile);
-            item->setHasLauncher(true);
-
-            connect(this, &UkuiTaskManager::unReadMessagesNumberUpdate, item, &TaskManagerItem::updateUnreadMessagesNum);
-            QObject::connect(item, &TaskManagerItem::dataUpdated, this, [&, item](const QVector<int> &roles){
-                QModelIndex changeIndex = index(d->m_items.indexOf(item), 0, QModelIndex());
-                Q_EMIT dataChanged(changeIndex, changeIndex, roles);
-            });
-            item->init();
-            beginInsertRows(QModelIndex(), d->m_items.size(), d->m_items.size());
-            d->m_items.append(item);
-            endInsertRows();
-        }
-        order = qMin(order, d->m_quickLaunchersOrder.size());
-        d->m_quickLaunchersOrder.insert(order, desktopFile);
-        d->save();
-        //上传埋点数据
-        addQuickLauncherEvent(desktopFile, "pin to taskbar");
+    if(order < 0 || !QFile::exists(desktopFile)) {
+        return;
     }
+
+    // 1. 任务栏已存在图标
+    // 1.1 改变HasLauncher属性,并同步配置文件
+    for (int i = 0; i < d->m_items.size(); ++i) {
+        if (d->m_items.at(i)->ID() == desktopFile) {
+            if (!d->m_items.at(i)->hasLauncher()) {
+                d->m_items.at(i)->setHasLauncher(true);
+                auto launcherOrder = qMin(quickLauncherCountBeforeRow(i), d->m_quickLaunchersOrder.size());
+                d->m_quickLaunchersOrder.insert(launcherOrder, desktopFile);
+                d->save();
+            }
+            // 1.2 移动到指定位置
+            setOrder(indexOf(desktopFile), order);
+            addQuickLauncherEvent(desktopFile, "pin to taskbar");
+            return;
+        }
+    }
+
+    // 2. 任务栏不存在图标
+    // 2.1. 新增图标
+    auto item = new TaskManagerItem(desktopFile);
+    item->setHasLauncher(true);
+    connect(this, &UkuiTaskManager::unReadMessagesNumberUpdate, item, &TaskManagerItem::updateUnreadMessagesNum);
+    QObject::connect(item, &TaskManagerItem::dataUpdated, this, [&, item](const QVector<int>&roles) {
+        QModelIndex changeIndex = index(d->m_items.indexOf(item), 0, QModelIndex());
+        Q_EMIT dataChanged(changeIndex, changeIndex, roles);
+    });
+    item->init();
+
+    order = qMin(order, d->m_items.size());
+    beginInsertRows(QModelIndex(), order, order);
+    d->m_items.insert(order, item);
+    endInsertRows();
+
+    // 2.2 记录快捷启动按钮顺序，并同步配置文件
+    auto launcherOrder = quickLauncherCountBeforeRow(order);
+    launcherOrder = qMin(launcherOrder, d->m_quickLaunchersOrder.size());
+    d->m_quickLaunchersOrder.insert(launcherOrder, desktopFile);
+    d->save();
+    // 2.3 上传埋点数据
+    addQuickLauncherEvent(desktopFile, "pin to taskbar");
 }
 
 void UkuiTaskManager::setOrder(const QModelIndex &index, int order)
 {
     int oldOrder = index.row();
+    order = qMin(order, d->m_items.size() -1);
     if(order == oldOrder || !index.isValid() || oldOrder >= d->m_items.size()) {
         return;
     }
@@ -588,7 +594,9 @@ void UkuiTaskManager::setOrder(const QModelIndex &index, int order)
                 launcherOrder = 0;
             }
         }
-        addQuickLauncher(item->ID(), launcherOrder);
+        launcherOrder = qMin(d->m_quickLaunchersOrder.size() - 1, launcherOrder);
+        d->m_quickLaunchersOrder.move(d->m_quickLaunchersOrder.indexOf(item->ID()), launcherOrder);
+        d->save();
     }
 
     if (oldOrder < order) {
@@ -596,7 +604,6 @@ void UkuiTaskManager::setOrder(const QModelIndex &index, int order)
     } else {
         beginMoveRows(index.parent(), oldOrder, oldOrder, index.parent(), order);
     }
-
     d->m_items.insert(order, d->m_items.takeAt(oldOrder));
     endMoveRows();
 }
@@ -757,6 +764,7 @@ void UkuiTaskManager::launch(const QModelIndex &index)
 int UkuiTaskManager::quickLauncherCountBeforeRow(int row) const
 {
     int launcherCount = 0;
+    row = qMin(row, d->m_items.size());
     for(int i = 0; i < row; ++i) {
         if(d->m_items.at(i)->hasLauncher()) {
             launcherCount++;
@@ -770,18 +778,13 @@ void UkuiTaskManager::setQuickLauncher(const QString &desktopFile, int order)
     if(order >= d->m_items.size()) {
         order = d->m_items.size();
     }
-    if(order >= 0) {
-        order = quickLauncherCountBeforeRow(order);
-    }
     addQuickLauncher(desktopFile, order);
 }
 
 void UkuiTaskManager::onAppUninstalled(const QStringList &desktopFiles)
 {
     for(const QString &desktopFile : desktopFiles) {
-        if(d->m_quickLaunchersOrder.contains(desktopFile)) {
-            addQuickLauncher(desktopFile, -1);
-        }
+        removeQuickLauncher(desktopFile);
     }
 }
 
