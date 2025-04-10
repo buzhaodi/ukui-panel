@@ -508,6 +508,8 @@ DropArea {
                 addIndexToGeometryList();
             }
             Behavior on width {
+                // 主要提供三岛小插件切换的动画
+                enabled: root.isIslandMode
                 NumberAnimation {
                     duration: 150
                     easing.type: Easing.OutQuad
