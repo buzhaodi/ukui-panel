@@ -226,7 +226,8 @@ TaskManager {
             }
             function updateThumbnailModel() {
                 // 这里不能直接用=（js中表示引用），需要浅拷贝
-                if (!currentWinIdList) {
+                if (!currentWinIdList || currentWinIdList.length == 0) {
+                    hidethumbnail();
                     return;
                 }
                 var listFromModel = modelList.slice(0);
