@@ -152,17 +152,17 @@ DropArea {
             Drag.onDragFinished: function (dropAction) {
                 taskItemListRoot.isDragging = false;
                 // 拖拽被取消，仅处理内部拖拽
-                if (DelegateModel.inPersistedItems) {
-                    const myPObj = taskItemDelegateModel.persistedItems.get(DelegateModel.persistedItemsIndex);
-                    taskItemDelegateModel.persistedItems.addGroups(myPObj.persistedItemsIndex, 1, [taskItemDelegateModel.items.name]);
-                    // 回到启动拖拽的位置
-                    const idx = (dragStartIndex < 0) ? myPObj.itemsIndex : (dragStartIndex >= taskItemDelegateModel.items.count) ? taskItemDelegateModel.items.count : dragStartIndex
-                    if (myPObj.itemsIndex !== idx) {
-                        taskItemDelegateModel.items.move(myPObj.itemsIndex, idx, 1);
+                if (taskItemDelegateModel.persistedItems.count > 0) {
+                    let i = taskItemDelegateModel.persistedItems.count - 1;
+                    for (; i >= 0; --i) {
+                        const persistedItemObj = taskItemDelegateModel.persistedItems.get(i);
+                        if (!persistedItemObj.inItems) {
+                            // TODO: listview中的数据往前挪可以同步缓存位置，往后挪则位置不会变，需要把临时Item最后出现的位置记下来
+                            persistedItemObj.groups = [taskItemDelegateModel.items.name];
+                        }
                     }
                 }
 
-                taskItemDelegateModel.resetPersistedItems();
                 taskItemRoot.isDragStatus = false;
             }
 
@@ -370,8 +370,7 @@ DropArea {
                         width: childrenRect.width
 
                         itemSize: taskItemView.taskItemSize
-                        isDragged: taskItemRoot.isDragStatus
-                        orientation: taskItemView.orientation
+                        isHorizontal: taskItemView.orientation === ListView.Horizontal
                         spacing: taskItemView.spacing
                         model: taskItemData.CurrentWinIdList
                         itemMargin: 4 * ratio
