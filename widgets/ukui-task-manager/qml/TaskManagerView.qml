@@ -114,7 +114,11 @@ TaskManager {
             }
 
         } else {
-            state = "aboutToHideThumbanil";
+            if (taskItemData.mouse) {
+                state = "aboutToHideThumbanil";
+            } else {
+                hidethumbnail();
+            }
         }
     }
 

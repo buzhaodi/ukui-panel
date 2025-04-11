@@ -28,9 +28,8 @@ import org.ukui.panel.taskManager 1.0 as UkuiTaskManager
 
 Item {
     id: root
-    property bool isDragged: false
     property alias model: visualModel.model
-    property alias orientation: normalView.orientation
+    property bool isHorizontal: orientation === ListView.Horizontal
     property alias spacing: normalView.spacing
     property int itemSize: 48
     property int itemMargin: 4
@@ -44,13 +43,12 @@ Item {
         if (idx === -1) {
             idx = normalView.normalViewItemIdx(x, y, normalView.spacing/2, false);
         }
-
         return idx;
     }
 
     function updateIconGeometry() {
-        for (var i = 0; i < normalView.count; i++) {
-            let item = normalView.itemAtIndex(i);
+        for (var i = 0; i < visualModel.count; i++) {
+            let item = repeater.itemAt(i);
             if (item) {
                 Platform.WindowManager.setMinimizedGeometry(model[i], item);
             }
@@ -60,8 +58,8 @@ Item {
     DelegateModel {
         id: visualModel
         delegate: Item {
-            width: normalView.isHorizontal ? visualDelegate.width : root.itemSize
-            height: normalView.isHorizontal ? root.itemSize : visualDelegate.height
+            width: isHorizontal ? visualDelegate.width : root.itemSize
+            height: isHorizontal ? root.itemSize : visualDelegate.height
             UkuiItems.DtThemeBackground {
                 id: visualDelegate
                 width: viewLayout.width
@@ -74,7 +72,6 @@ Item {
                                                               normalLayout.containsMouse ? Platform.GlobalTheme.kComponentAlphaHover :
                                                                                            Platform.GlobalTheme.kComponentAlphaNormal
                 radius: Platform.GlobalTheme.kRadiusNormal
-                opacity: !root.isDragged
 
 
                 RowLayout {
@@ -90,7 +87,6 @@ Item {
                         Layout.preferredWidth: height
                         Layout.maximumWidth: height
                         Layout.fillHeight: true
-
                         source: taskItemData.WindowIcons[modelData]
                         Behavior on scale {
                             NumberAnimation { duration: 200 }
@@ -103,7 +99,7 @@ Item {
                         Layout.maximumWidth: 192
                         Layout.fillHeight: true
                         Layout.rightMargin: 8
-                        visible: normalView.isHorizontal
+                        visible: isHorizontal
 
                         text: (taskItemData.WindowTitles[modelData] === undefined) ? "" : taskItemData.WindowTitles[modelData]
                         textColor: Platform.GlobalTheme.kFontPrimary
@@ -155,20 +151,31 @@ Item {
         }
     }
 
-    ListView {
+    Grid {
         id: normalView
-        width: contentWidth
-        height: contentHeight
-        orientation: root.orientation
-        model: visualModel
-        property bool isHorizontal: orientation === ListView.Horizontal
-        interactive: false
-
+        width: childrenRect.width
+        height: childrenRect.height
+        rows: isHorizontal ? 1 : visualModel.count
+        columns: isHorizontal ? visualModel.count : 1
+        Repeater {
+            id: repeater
+            model: visualModel
+        }
+        function indexAtPosition(x, y) {
+            for (let i = 0; i < visualModel.count; ++i) {
+                let item = repeater.itemAt(i);
+                let point = item.mapFromItem(root, Qt.point(x, y));
+                if (item.contains(point)) {
+                    return i;
+                }
+            }
+            return -1;
+        }
         function normalViewItemIdx(x, y, offset, forward) {
-            if (normalView.orientation === ListView.Horizontal) {
-                return normalView.indexAt(forward ? x - offset : x + offset, y);
+            if (isHorizontal) {
+                return normalView.indexAtPosition(forward ? x - offset : x + offset, y);
             } else {
-                return normalView.indexAt(x, forward ? y - offset : y + offset);
+                return normalView.indexAtPosition(x, forward ? y - offset : y + offset);
             }
         }
     }
