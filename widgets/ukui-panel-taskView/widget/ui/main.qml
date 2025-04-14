@@ -63,8 +63,8 @@ WidgetItem {
             id: backGround
             anchors.fill: parent
             radius: GlobalTheme.kRadiusNormal
-            backgroundColor: mouseArea.containsPress ? GlobalTheme.kContainAlphaClick
-                                                                    : mouseArea.containsMouse ? GlobalTheme.kContainAlphaHover
+            backgroundColor: mouseArea.containsPress ? GlobalTheme.kComponentAlphaClick
+                                                                    : mouseArea.containsMouse ? GlobalTheme.kComponentAlphaHover
                                                                                          : GlobalTheme.kContainGeneralAlphaNormal
             useStyleTransparency: false
             Icon {

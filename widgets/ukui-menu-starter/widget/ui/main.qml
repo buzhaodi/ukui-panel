@@ -55,8 +55,8 @@ WidgetItem {
             anchors.fill: parent
             radius: GlobalTheme.kRadiusNormal
             useStyleTransparency: false
-            backgroundColor: mouseArea.containsPress ? GlobalTheme.kContainAlphaClick
-                                                        : mouseArea.containsMouse ? GlobalTheme.kContainAlphaHover
+            backgroundColor: mouseArea.containsPress ? GlobalTheme.kComponentAlphaClick
+                                                        : mouseArea.containsMouse ? GlobalTheme.kComponentAlphaHover
                                                                              : GlobalTheme.kContainGeneralAlphaNormal
             Tooltip {
                 id: tooltip
