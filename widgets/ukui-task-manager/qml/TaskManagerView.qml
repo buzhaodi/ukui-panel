@@ -43,6 +43,7 @@ TaskManager {
     function hidethumbnail() {
         UkuiTaskManager.TaskManager.activateWindowView([]);
         thumbnailView.hide();
+        viewContent.clearThumbnailModel();
     }
     Component.onCompleted: {
         taskManager.viewModel.menuAboutToHide.connect(menuAboutToHide)
@@ -69,6 +70,7 @@ TaskManager {
                 ScriptAction {
                     script: {
                         if (!thumbnailView.visible && !isTaskMenuShow) {
+                            viewContent.updateThumbnailView();
                             thumbnailView.updatePosition();
                             thumbnailView.show();
                             updateBlurRegionTimer.restart();
@@ -208,8 +210,10 @@ TaskManager {
                 }
             }
 
+            onCurrentWinIdListChanged: updateThumbnailView()
+
             // 更新预览图model数据 && 更新毛玻璃区域
-            onCurrentWinIdListChanged: {
+            function updateThumbnailView() {
                 updateBlurRegionTimer.stop();
                 updateThumbnailModel();
                 updateBlurRegionTimer.restart();
@@ -224,9 +228,14 @@ TaskManager {
                     thumbnailView.visualParent = null;
                 }
             }
+
             property var modelList: []
             ListModel {
                 id: thumbnailModel
+            }
+            function clearThumbnailModel() {
+                modelList = [];
+                thumbnailModel.clear();
             }
             function updateThumbnailModel() {
                 // 这里不能直接用=（js中表示引用），需要浅拷贝
