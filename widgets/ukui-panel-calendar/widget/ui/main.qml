@@ -158,8 +158,8 @@ WidgetItem {
             clip: true
 
             useStyleTransparency: false
-            backgroundColor: mouseArea.containsPress ? GlobalTheme.kContainAlphaClick
-                                                        : mouseArea.containsMouse ? GlobalTheme.kContainAlphaHover
+            backgroundColor: mouseArea.containsPress ? GlobalTheme.kComponentAlphaClick
+                                                        : mouseArea.containsMouse ? GlobalTheme.kComponentAlphaHover
                                                                              : GlobalTheme.kContainGeneralAlphaNormal
 
             radius: iconBackGround.radius
@@ -235,8 +235,8 @@ WidgetItem {
             Layout.bottomMargin: isHorizontal ? 4 * ratio : 0
 
             useStyleTransparency: false
-            backgroundColor: iconMouseArea.containsPress ? GlobalTheme.kContainAlphaClick
-                                                        : iconMouseArea.containsMouse ? GlobalTheme.kContainAlphaHover
+            backgroundColor: iconMouseArea.containsPress ? GlobalTheme.kComponentAlphaClick
+                                                        : iconMouseArea.containsMouse ? GlobalTheme.kComponentAlphaHover
                                                                              : GlobalTheme.kContainGeneralAlphaNormal
 
             radius: isInTopBar ? 0 : GlobalTheme.kRadiusNormal
