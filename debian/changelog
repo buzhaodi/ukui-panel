@@ -1,3 +1,10 @@
+ukui-panel (4.0.0.6-1) unstable; urgency=medium
+
+  * New upstream release: drop libkf5screen.
+  * d/control: Drop libkf5screen-dev. (Closes: #1079813)
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Mon, 14 Apr 2025 19:22:09 +0800
+
 ukui-panel (4.0.0.5-1) unstable; urgency=medium
 
   * New upstream release:
