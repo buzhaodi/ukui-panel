@@ -1,4 +1,12 @@
-ukui-panel (5.0.4.1-ok0.1) huanghe; urgency=medium
+ukui-panel (4.20.4.2-ok0.1) huanghe; urgency=medium
+
+  * Issue:无
+  * 其他：
+    - fix(widgets/ukui-task-manager/qml): 解决预览图隐藏后，没有清空预览图组件显示内容的问题
+
+ -- iaom <zhangpengfei@kylinos.cn>  Fri, 18 Apr 2025 16:32:47 +0800
+
+ukui-panel (4.20.4.1-ok0.1) huanghe; urgency=medium
 
   * Issue:无
   * 其他：
@@ -9,7 +17,7 @@ ukui-panel (5.0.4.1-ok0.1) huanghe; urgency=medium
 
  -- iaom <zhangpengfei@kylinos.cn>  Mon, 14 Apr 2025 17:32:31 +0800
 
-ukui-panel (5.0.4.0-ok0.1) huanghe; urgency=medium
+ukui-panel (4.20.4.0-ok0.1) huanghe; urgency=medium
 
   * Issue:无
   * 其他：
@@ -17,14 +25,14 @@ ukui-panel (5.0.4.0-ok0.1) huanghe; urgency=medium
 
  -- iaom <zhangpengfei@kylinos.cn>  Wed, 09 Apr 2025 10:41:44 +0800
 
-ukui-panel (5.0.3.0-ok0.2) huanghe; urgency=medium
+ukui-panel (4.20.3.0-ok0.2) huanghe; urgency=medium
 
   * Issue:无
   * 其他：更新编译依赖libukui-quick-dev版本
 
  -- iaom <zhangpengfei@kylinos.cn>  Thu, 13 Mar 2025 14:46:57 +0800
 
-ukui-panel (5.0.3.0-ok0.1) huanghe; urgency=medium
+ukui-panel (4.20.3.0-ok0.1) huanghe; urgency=medium
 
   * Issue:无
   * 其他：
@@ -43,7 +51,7 @@ ukui-panel (5.0.3.0-ok0.1) huanghe; urgency=medium
 
  -- iaom <zhangpengfei@kylinos.cn>  Thu, 13 Mar 2025 14:38:51 +0800
 
-ukui-panel (5.0.2.1-ok0.1) huanghe; urgency=medium
+ukui-panel (4.20.2.1-ok0.1) huanghe; urgency=medium
 
   * Issue:无
   * 其他：
@@ -55,7 +63,7 @@ ukui-panel (5.0.2.1-ok0.1) huanghe; urgency=medium
 
  -- iaom <zhangpengfei@kylinos.cn>  Fri, 28 Feb 2025 10:10:15 +0800
 
-ukui-panel (5.0.2.0-ok0.1) huanghe; urgency=medium
+ukui-panel (4.20.2.0-ok0.1) huanghe; urgency=medium
 
   * Issue:无
   * 其他：
@@ -79,7 +87,7 @@ ukui-panel (5.0.2.0-ok0.1) huanghe; urgency=medium
 
  -- iaom <zhangpengfei@kylinos.cn>  Mon, 17 Feb 2025 16:00:43 +0800
 
-ukui-panel (5.0.1.0-ok0.1) huanghe; urgency=medium
+ukui-panel (4.20.1.0-ok0.1) huanghe; urgency=medium
 
   * Issue:无
   * 其他：
@@ -90,7 +98,7 @@ ukui-panel (5.0.1.0-ok0.1) huanghe; urgency=medium
     - fix(taskManager):添加点击图标，激活窗口并隐藏预览图功能
  -- iaom <zhangpengfei@kylinos.cn>  Wed, 25 Dec 2024 15:22:51 +0800
 
-ukui-panel (5.0.0.4-ok0.1) huanghe; urgency=medium
+ukui-panel (4.20.0.4-ok0.1) huanghe; urgency=medium
 
   * Issue:无
   * 其他：
@@ -98,7 +106,7 @@ ukui-panel (5.0.0.4-ok0.1) huanghe; urgency=medium
 
  -- iaom <zhangpengfei@kylinos.cn>  Mon, 16 Dec 2024 15:58:24 +0800
 
-ukui-panel (5.0.0.3-ok0.1) huanghe; urgency=medium
+ukui-panel (4.20.0.3-ok0.1) huanghe; urgency=medium
 
   * Issue:无
   * 其他：
@@ -110,7 +118,7 @@ ukui-panel (5.0.0.3-ok0.1) huanghe; urgency=medium
 
  -- iaom <zhangpengfei@kylinos.cn>  Fri, 13 Dec 2024 10:06:50 +0800
 
-ukui-panel (5.0.0.2-ok0.1) huanghe; urgency=medium
+ukui-panel (4.20.0.2-ok0.1) huanghe; urgency=medium
 
   * Issue:无
   * 其他：
@@ -122,7 +130,7 @@ ukui-panel (5.0.0.2-ok0.1) huanghe; urgency=medium
 
  -- iaom <zhangpengfei@kylinos.cn>  Tue, 10 Dec 2024 11:24:06 +0800
 
-ukui-panel (5.0.0.1-ok0.1) huanghe; urgency=medium
+ukui-panel (4.20.0.1-ok0.1) huanghe; urgency=medium
 
   * Issue:无
   * 其他：
@@ -137,7 +145,7 @@ ukui-panel (5.0.0.1-ok0.1) huanghe; urgency=medium
 
  -- iaom <zhangpengfei@kylinos.cn>  Thu, 05 Dec 2024 10:50:32 +0800
 
-ukui-panel (5.0.0.0-ok0.1) huanghe; urgency=medium
+ukui-panel (4.20.0.0-ok0.1) huanghe; urgency=medium
 
   * Issue:无
   * 其他：
