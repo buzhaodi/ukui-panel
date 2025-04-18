@@ -1,3 +1,11 @@
+ukui-panel (4.20.4.2-ok0.1) huanghe; urgency=medium
+
+  * Issue:无
+  * 其他：
+    - fix(widgets/ukui-task-manager/qml): 解决预览图隐藏后，没有清空预览图组件显示内容的问题
+
+ -- iaom <zhangpengfei@kylinos.cn>  Fri, 18 Apr 2025 16:32:47 +0800
+
 ukui-panel (4.20.4.1-ok0.1) huanghe; urgency=medium
 
   * Issue:无
