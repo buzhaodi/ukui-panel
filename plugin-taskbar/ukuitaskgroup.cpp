@@ -241,9 +241,9 @@ void UKUITaskGroup::pinToTaskbar(QString desktopFileName)
     std::shared_ptr<UKUITaskButton> pinBtn(new UKUITaskButton(0, desktopFileName));
     connect(pinBtn.get(), &UKUITaskButton::pinToTaskbar, this, [&](){ emit pinToTaskbarSignal(m_desktopFileName);});
     connect(pinBtn.get(), &UKUITaskButton::unPinFromTaskbar, this, [&](){ emit unpinFromTaskbarSignal(m_desktopFileName);});
-    connect(pinBtn.get(), &UKUITaskButton::clicked, this, [&](){
-        if (pinBtn)
-            pinBtn->execAction();
+    auto *button = pinBtn.get();
+    connect(button, &UKUITaskButton::clicked, button, [button] {
+        button->execAction();
     });
 
     //固定按钮始终存储在QMap中的第一位

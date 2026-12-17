@@ -20,9 +20,8 @@
  */
 
 #include <gio/gdesktopappinfo.h>
-#include <QDBusPendingCallWatcher>
-#include <QDBusPendingReply>
-#include <QProcess>
+#include <QFile>
+#include <QtConcurrentRun>
 #include <KWindowSystem>
 #include "ukuitaskbutton.h"
 #include "../panel/common/common.h"
@@ -315,38 +314,33 @@ void UKUITaskButton::quickLaunchAction()
 void UKUITaskButton::execAction(QString additionalAction)
 {
     XdgDesktopFile xdg;
-    if (xdg.load(m_desktopFileName)) {
-        if (additionalAction.isEmpty()) {
-            const QString desktopFile = xdg.fileName();
-            auto message = QDBusMessage::createMethodCall("com.kylin.ProcessManager",
-                        "/com/kylin/ProcessManager/AppLaunche",
-                        "com.kylin.ProcessManager.AppLauncher", "LaunchApp");
-            message << desktopFile;
-            auto *watcher = new QDBusPendingCallWatcher(
-                QDBusConnection::sessionBus().asyncCall(message, 1000), qApp);
-            connect(watcher, &QDBusPendingCallWatcher::finished, watcher,
-                    [desktopFile](QDBusPendingCallWatcher *finished) {
-                QDBusPendingReply<bool> reply = *finished;
-                finished->deleteLater();
-                if (reply.isError()) {
-                    const auto error = reply.error().type();
-                    qWarning() << "Application launch request:" << reply.error().name();
-                    // Delivery may have succeeded before the reply timed out.
-                    if (error != QDBusError::ServiceUnknown && error != QDBusError::UnknownMethod
-                        && error != QDBusError::UnknownObject && error != QDBusError::UnknownInterface)
-                        return;
-                } else if (reply.value()) {
-                    return;
-                }
-                if (!QProcess::startDetached(QStringLiteral("gio"), {QStringLiteral("launch"), desktopFile}))
-                    qWarning() << "Could not launch desktop file:" << desktopFile;
-            });
-        } else {
-            if (!xdg.actionActivate(additionalAction, QStringList{})) {
-                qDebug() << "Can't activate additionalAction:" << additionalAction;
-            }
-        }
+    if (!xdg.load(m_desktopFileName)) {
+        qWarning() << "Invalid application launch entry:" << m_desktopFileName;
+        return;
     }
+
+    if (!additionalAction.isEmpty()) {
+        if (!xdg.actionActivate(additionalAction, QStringList{}))
+            qWarning() << "Could not activate desktop action:" << additionalAction;
+        return;
+    }
+
+    const QString desktopFile = xdg.fileName();
+    QtConcurrent::run([desktopFile] {
+        const QByteArray path = QFile::encodeName(desktopFile);
+        auto *app = g_desktop_app_info_new_from_filename(path.constData());
+        if (!app) {
+            qWarning() << "Could not read desktop launcher:" << desktopFile;
+            return;
+        }
+
+        GError *error = nullptr;
+        if (!g_app_info_launch(G_APP_INFO(app), nullptr, nullptr, &error))
+            qWarning() << "Desktop launcher failed:" << desktopFile
+                       << (error ? error->message : "unknown error");
+        g_clear_error(&error);
+        g_object_unref(app);
+    });
 }
 
 void UKUITaskButton::getAdditionalActions()

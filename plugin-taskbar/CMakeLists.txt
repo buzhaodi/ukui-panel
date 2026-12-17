@@ -32,6 +32,7 @@ find_package(KF5IconThemes)
 find_package(Qt5WaylandClient)
 find_package(PlasmaWaylandProtocols 1.6 REQUIRED)
 find_package(Qt5Xdg REQUIRED)
+find_package(Qt5 REQUIRED COMPONENTS Concurrent)
 
 find_package(ECM ${KF5_MIN_VERSION} REQUIRED NO_MODULE)
 set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH} ${CMAKE_SOURCE_DIR}/cmake)
@@ -54,6 +55,7 @@ endforeach()
 
 set(LIBRARIES
     Qt5Xdg
+    Qt5::Concurrent
     Qt5X11Extras
     Qt${QT_VERSION_MAJOR}::Core
     Qt${QT_VERSION_MAJOR}::DBus
