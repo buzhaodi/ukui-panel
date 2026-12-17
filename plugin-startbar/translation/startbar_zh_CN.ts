@@ -4,6 +4,42 @@
 <context>
     <name>StartMenuButton</name>
     <message>
+        <source>Change Start Menu Icon…</source>
+        <translation>更换开始菜单图标…</translation>
+    </message>
+    <message>
+        <source>Restore Default Start Menu Icon</source>
+        <translation>恢复默认开始菜单图标</translation>
+    </message>
+    <message>
+        <source>Choose Start Menu Icon</source>
+        <translation>选择开始菜单图标</translation>
+    </message>
+    <message>
+        <source>Images (*.png *.jpg *.jpeg *.webp *.svg)</source>
+        <translation>图片 (*.png *.jpg *.jpeg *.webp *.svg)</translation>
+    </message>
+    <message>
+        <source>Start Menu Icon</source>
+        <translation>开始菜单图标</translation>
+    </message>
+    <message>
+        <source>Choose a readable image up to 16 megapixels.</source>
+        <translation>请选择一张可读取且不超过 1600 万像素的图片。</translation>
+    </message>
+    <message>
+        <source>Could not read the selected image.</source>
+        <translation>无法读取所选图片。</translation>
+    </message>
+    <message>
+        <source>Could not save the custom icon.</source>
+        <translation>无法保存自定义图标。</translation>
+    </message>
+    <message>
+        <source>Could not remove the custom icon.</source>
+        <translation>无法移除自定义图标。</translation>
+    </message>
+    <message>
         <source>UKui Menu</source>
         <translation type="vanished">开始菜单</translation>
     </message>

@@ -18,8 +18,24 @@
 
 #include "startmenu_button.h"
 
+#include <QFileDialog>
+#include <QFileSystemWatcher>
+#include <QImageReader>
+#include <QMessageBox>
+#include <QPointer>
+#include <QSaveFile>
+#include <QStandardPaths>
+
 #define ORG_UKUI_STYLE            "org.ukui.style"
 #define STYLE_NAME                "styleName"
+
+namespace {
+QString menuIconPath()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+           + "/ukui-panel-replacement/start-menu-icon.png";
+}
+}
 
 StartMenuButton::StartMenuButton(IUKUIPanelPlugin *plugin, QWidget* parent ):
     QToolButton(parent),
@@ -39,13 +55,77 @@ StartMenuButton::StartMenuButton(IUKUIPanelPlugin *plugin, QWidget* parent ):
             }
         });
     }
-    this->setIcon(QIcon::fromTheme("kylin-startmenu",QIcon("/usr/share/ukui-panel/panel/img/startmenu.svg")));
+    refreshMenuIcon();
+    const QString directory = QFileInfo(menuIconPath()).absolutePath();
+    if (QDir().mkpath(directory)) {
+        auto *watcher = new QFileSystemWatcher({directory}, this);
+        connect(watcher, &QFileSystemWatcher::directoryChanged,
+                this, &StartMenuButton::refreshMenuIcon);
+    }
     QTimer::singleShot(5000, this, [this] {this->setToolTip(tr("UKUI Menu")); });
     this->setIconSize(QSize(m_plugin->panel()->iconSize(),m_plugin->panel()->iconSize()));
 }
 
 StartMenuButton::~StartMenuButton()
 {
+}
+
+void StartMenuButton::refreshMenuIcon()
+{
+    const QPixmap customIcon(menuIconPath());
+    if (customIcon.isNull()) {
+        setIcon(QIcon::fromTheme("kylin-startmenu",
+                                QIcon("/usr/share/ukui-panel/panel/img/startmenu.svg")));
+        return;
+    }
+    setIcon(QIcon(customIcon));
+}
+
+void StartMenuButton::chooseMenuIcon()
+{
+    // The output can disappear while the file dialog is open.
+    const QPointer<StartMenuButton> button(this);
+    const QString path = QFileDialog::getOpenFileName(this, tr("Choose Start Menu Icon"),
+                         QStandardPaths::writableLocation(QStandardPaths::PicturesLocation),
+                         tr("Images (*.png *.jpg *.jpeg *.webp *.svg)"));
+    if (!button || path.isEmpty())
+        return;
+
+    QImageReader reader(path);
+    reader.setAutoTransform(true);
+    const QSize size = reader.size();
+    constexpr int maxImagePixels = 16 * 1024 * 1024;
+    if (!size.isValid() || size.isEmpty() || qint64(size.width()) * size.height() > maxImagePixels) {
+        QMessageBox::warning(this, tr("Start Menu Icon"), tr("Choose a readable image up to 16 megapixels."));
+        return;
+    }
+    if (size.width() > 256 || size.height() > 256)
+        reader.setScaledSize(size.scaled(256, 256, Qt::KeepAspectRatio));
+
+    const QImage icon = reader.read();
+    if (icon.isNull()) {
+        QMessageBox::warning(this, tr("Start Menu Icon"), tr("Could not read the selected image."));
+        return;
+    }
+
+    const QString destination = menuIconPath();
+    QSaveFile file(destination);
+    if (!QDir().mkpath(QFileInfo(destination).absolutePath())
+        || !file.open(QIODevice::WriteOnly) || !icon.save(&file, "PNG") || !file.commit()) {
+        QMessageBox::warning(this, tr("Start Menu Icon"), tr("Could not save the custom icon."));
+        return;
+    }
+    refreshMenuIcon();
+}
+
+void StartMenuButton::resetMenuIcon()
+{
+    QFile file(menuIconPath());
+    if (file.exists() && !file.remove()) {
+        QMessageBox::warning(this, tr("Start Menu Icon"), tr("Could not remove the custom icon."));
+        return;
+    }
+    refreshMenuIcon();
 }
 
 void StartMenuButton::setSystemStyle()
@@ -84,6 +164,11 @@ void StartMenuButton::contextMenuEvent(QContextMenuEvent *event)
 {
     rightPressMenu = new QMenu(this);
     rightPressMenu->setAttribute(Qt::WA_DeleteOnClose);
+    rightPressMenu->addAction(tr("Change Start Menu Icon…"), this, &StartMenuButton::chooseMenuIcon);
+    auto *reset = rightPressMenu->addAction(tr("Restore Default Start Menu Icon"),
+                                          this, &StartMenuButton::resetMenuIcon);
+    reset->setEnabled(QFileInfo::exists(menuIconPath()));
+    rightPressMenu->addSeparator();
 
     QMenu *pUserAction = new QMenu(tr("User Action"), this);              //用户操作
     QMenu *pSleepHibernate = new QMenu(tr("Suspend or Hibernate"), this);   //休眠或睡眠

@@ -50,3 +50,7 @@ cmake --build build --parallel 6
 - 使用 Wayland 的本机 SDK 跟踪屏幕位置变化。面板检测到事件循环延迟超过 1.5 秒时记录日志。
 - `fullscreen-smoke.cpp` 用于在第二屏短时反复切换全屏。以 `QT_QPA_PLATFORM=wayland` 和 `QT_QPA_PLATFORM=xcb` 分别运行。
   `tray-timeout.cpp` 可注册短时托盘测试项并模拟属性不回包。开启 `UKUI_PANEL_DIAGNOSTICS=1` 后，预览每 500 毫秒记录可见性及窗口几何位置。
+
+## 自定义开始菜单图标
+
+右键点击任务栏最左侧的开始按钮，点击「更换开始菜单图标」，可选择 PNG、JPG、WebP 或 SVG 图片。替代版将图片缩放并保存为用户配置目录下的 PNG，两块屏幕自动同步更新。右键点击「恢复默认开始菜单图标」即可恢复 UKUI 的主题图标。

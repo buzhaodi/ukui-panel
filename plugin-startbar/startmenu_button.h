@@ -73,6 +73,9 @@ private slots:
     void SessionSuspend();
     void SessionHibernate();
     void setSystemStyle();
+    void refreshMenuIcon();
+    void chooseMenuIcon();
+    void resetMenuIcon();
 };
 
 #endif // STARTMENUBUTTON_H
