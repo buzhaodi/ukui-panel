@@ -70,21 +70,24 @@ public:
     SniAsync(const QString &service, const QString &path, const QDBusConnection &connection, QObject *parent = 0);
 
     template <typename F>
-    inline void propertyGetAsync(QString const &name, F finished)
+    inline void propertyGetAsync(QString const &name, F finished, bool useDefaultOnError = false)
     {
         static_assert(is_valid_signature<typename call_signature<F>::type>::value, "need callable (lambda, *function, callable obj) (Arg) -> void");
         connect(new QDBusPendingCallWatcher{asyncPropGet(name), this},
                 &QDBusPendingCallWatcher::finished,
-                [this, finished, name] (QDBusPendingCallWatcher * call)
+                [finished, name, useDefaultOnError] (QDBusPendingCallWatcher * call)
                 {
                     QDBusPendingReply<QVariant> reply = *call;
                     call->deleteLater();
+                    using Value = typename std::function<typename call_signature<F>::type>::argument_type;
                     if (reply.isError()) {
-                        qDebug() << "Tray property request:" << name << reply.error().name();
                         if (reply.error().type() != QDBusError::UnknownProperty)
-                            return;
+                            qDebug() << "Tray property request:" << name << reply.error().name();
+                        if (useDefaultOnError || reply.error().type() == QDBusError::UnknownProperty)
+                            finished(Value{});
+                        return;
                     }
-                    finished(qdbus_cast<typename std::function<typename call_signature<F>::type>::argument_type>(reply.value()));
+                    finished(qdbus_cast<Value>(reply.value()));
                 }
         );
     }

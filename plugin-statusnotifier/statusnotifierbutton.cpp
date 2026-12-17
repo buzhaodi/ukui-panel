@@ -106,13 +106,8 @@ StatusNotifierButton::StatusNotifierButton(QString service, QString objectPath, 
         newStatus(status);
     });
 
-    m_interface->propertyGetAsync(QLatin1String("IconThemePath"), [this] (QString value) {
-        m_themePath = value;
-        //do the logic of icons after we've got the theme path
-        refetchIcon(ACTIVE);
-        refetchIcon(PASSIVE);
-        refetchIcon(NEEDSATTENTION);
-    });
+    refetchIcon(ACTIVE);
+    refetchIcon(NEEDSATTENTION);
     this->setProperty("useIconHighlightEffect", 0x10);
     newToolTip();
     systemThemeChanges();
@@ -153,117 +148,116 @@ void StatusNotifierButton::newAttentionIcon()
 
 void StatusNotifierButton::refetchIcon(Status status)
 {
-    m_interface->propertyGetAsync(QLatin1String("IconThemePath"), [this] (QString value) {
-            m_themePath = value;
-    });
-
-    QString nameProperty, pixmapProperty;
-    if (status == ACTIVE) {
-        nameProperty = QLatin1String("IconName");
-        pixmapProperty = QLatin1String("IconPixmap");
-    } else if (status == NEEDSATTENTION) {
-        nameProperty = QLatin1String("AttentionIconName");
-        pixmapProperty = QLatin1String("AttentionIconPixmap");
-    } else {
+    if (status == PASSIVE) {
         resetIcon();
         return;
     }
 
-    auto &currentRequest = status == ACTIVE ? m_iconRequest : m_attentionIconRequest;
-    const quint64 request = ++currentRequest;
-    m_interface->propertyGetAsync(nameProperty, [this, status, pixmapProperty, request](QString iconName) {
-        if (request != (status == ACTIVE ? m_iconRequest : m_attentionIconRequest))
+    const bool attention = status == NEEDSATTENTION;
+    const QString property = attention ? QStringLiteral("AttentionIconName") : QStringLiteral("IconName");
+    const quint64 request = ++(attention ? m_attentionIconRequest : m_iconRequest);
+    m_interface->propertyGetAsync(property, [this, status, request, attention](QString name) {
+        if (request != (attention ? m_attentionIconRequest : m_iconRequest))
             return;
 
-        QIcon nextIcon;
-        if (!iconName.isEmpty()) {
-            if (QIcon::hasThemeIcon(iconName)) {
-                nextIcon = QIcon::fromTheme(iconName);
-            } else if (QFile(iconName).exists()) {
-                nextIcon.addFile(iconName);
-            } else {
-                if(m_themePath.isEmpty()) {
-                    m_themePath = "/usr/share/icons/";
-                }
-                QDir themeDir(m_themePath);
-                if (themeDir.exists()) {
-                    if (themeDir.exists(iconName + ".png")) {
-                        nextIcon.addFile(themeDir.filePath(iconName + ".png"));
-                    }
-
-                    if (themeDir.cd("hicolor") || (themeDir.cd("icons") && themeDir.cd("hicolor"))) {
-                        const QStringList sizes = themeDir.entryList(QDir::AllDirs | QDir::NoDotAndDotDot);
-                        for (const QString &dir : sizes) {
-                            const QStringList dirs = QDir(themeDir.filePath(dir)).entryList(QDir::AllDirs | QDir::NoDotAndDotDot);
-                            for (const QString &innerDir : dirs) {
-                                QString file = themeDir.absolutePath() + "/" + dir + "/" + innerDir + "/" + iconName + ".png";
-                                if (QFile::exists(file)) {
-                                    nextIcon.addFile(file);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            switch (status) {
-                case ACTIVE:
-                    m_icon = nextIcon;
-                    break;
-                case NEEDSATTENTION:
-                    m_attentionIcon = nextIcon;
-                    break;
-            }
+        QIcon icon;
+        if (!name.isEmpty()) {
+            icon = QIcon::fromTheme(name);
+            if (icon.isNull() && QDir::isAbsolutePath(name) && QFile::exists(name))
+                icon.addFile(name);
+        }
+        if (!icon.isNull()) {
+            (attention ? m_attentionIcon : m_icon) = icon;
             resetIcon();
+        } else if (name.isEmpty() || QDir::isAbsolutePath(name)) {
+            fetchIconPixmap(status, request);
         } else {
-            m_interface->propertyGetAsync(pixmapProperty, [this, status, request](IconPixmapList pixmaps) {
-                if (pixmaps.isEmpty() || request != (status == ACTIVE ? m_iconRequest : m_attentionIconRequest))
-                    return;
-
-                const QString style = m_themeSettings ? m_themeSettings->get(STYLE_NAME).toString() : QString();
-                const bool lighten = style == STYLE_NAME_KEY_DARK || style == STYLE_NAME_KEY_DEFAULT;
-                auto *watcher = new QFutureWatcher<QVector<QImage>>(this);
-                connect(watcher, &QFutureWatcher<QVector<QImage>>::finished, this, [this, watcher, status, request] {
-                    const auto images = watcher->result();
-                    watcher->deleteLater();
-                    if (images.isEmpty() || request != (status == ACTIVE ? m_iconRequest : m_attentionIconRequest))
+            m_interface->propertyGetAsync(QStringLiteral("IconThemePath"),
+                [this, status, request, attention, name](QString path) {
+                    if (request != (attention ? m_attentionIconRequest : m_iconRequest))
                         return;
 
                     QIcon icon;
-                    for (const auto &image : images)
-                        icon.addPixmap(QPixmap::fromImage(image));
-                    (status == ACTIVE ? m_icon : m_attentionIcon) = icon;
-                    resetIcon();
-                    m_iconPixmap = this->icon().pixmap(this->icon().actualSize(iconSize()));
-                });
-                watcher->setFuture(QtConcurrent::run([pixmaps, lighten] {
-                    QVector<QImage> images;
-                    qsizetype remainingPixels = 1024 * 1024;
-                    for (const auto &pixmap : pixmaps) {
-                        if (pixmap.width <= 0 || pixmap.height <= 0 ||
-                            pixmap.width > 1024 || pixmap.height > 1024)
-                            continue;
-
-                        const qsizetype pixels = pixmap.width * pixmap.height;
-                        if (pixels > remainingPixels || pixmap.bytes.size() != pixels * 4)
-                            continue;
-
-                        QImage image(pixmap.width, pixmap.height, QImage::Format_ARGB32);
-                        if (image.isNull())
-                            continue;
-
-                        const auto *src = reinterpret_cast<const uchar *>(pixmap.bytes.constData());
-                        for (int y = 0; y < image.height(); ++y) {
-                            auto *row = reinterpret_cast<QRgb *>(image.scanLine(y));
-                            for (int x = 0; x < image.width(); ++x, src += 4)
-                                row[x] = qFromBigEndian<quint32>(src);
+                    QDir dir(path.isEmpty() ? QStringLiteral("/usr/share/icons") : path);
+                    const auto addIcon = [&icon, &name](const QDir &directory) {
+                        for (const auto &extension : {QStringLiteral(".png"), QStringLiteral(".svg")}) {
+                            const QString file = directory.filePath(name + extension);
+                            if (QFile::exists(file))
+                                icon.addFile(file);
                         }
-                        images.append(lighten ? getBlackThemeIcon(image) : image);
-                        remainingPixels -= pixels;
+                    };
+                    addIcon(dir);
+                    if (dir.cd("hicolor") || (dir.cd("icons") && dir.cd("hicolor"))) {
+                        const auto sizes = dir.entryList(QDir::AllDirs | QDir::NoDotAndDotDot);
+                        for (const auto &size : sizes) {
+                            const QDir sizeDir(dir.filePath(size));
+                            const auto groups = sizeDir.entryList(QDir::AllDirs | QDir::NoDotAndDotDot);
+                            for (const auto &group : groups)
+                                addIcon(QDir(sizeDir.filePath(group)));
+                        }
                     }
-                    return images;
-                }));
-            });
+                    if (icon.isNull()) {
+                        fetchIconPixmap(status, request);
+                    } else {
+                        (attention ? m_attentionIcon : m_icon) = icon;
+                        resetIcon();
+                    }
+                }, true);
         }
+    }, true);
+}
+
+void StatusNotifierButton::fetchIconPixmap(Status status, quint64 request)
+{
+    const QString property = status == ACTIVE ? QStringLiteral("IconPixmap")
+                                               : QStringLiteral("AttentionIconPixmap");
+    m_interface->propertyGetAsync(property, [this, status, request](IconPixmapList pixmaps) {
+        if (pixmaps.isEmpty() || request != (status == ACTIVE ? m_iconRequest : m_attentionIconRequest))
+            return;
+
+        const QString style = m_themeSettings ? m_themeSettings->get(STYLE_NAME).toString() : QString();
+        const bool lighten = style == STYLE_NAME_KEY_DARK || style == STYLE_NAME_KEY_DEFAULT;
+        auto *watcher = new QFutureWatcher<QVector<QImage>>(this);
+        connect(watcher, &QFutureWatcher<QVector<QImage>>::finished, this, [this, watcher, status, request] {
+            const auto images = watcher->result();
+            watcher->deleteLater();
+            if (images.isEmpty() || request != (status == ACTIVE ? m_iconRequest : m_attentionIconRequest))
+                return;
+
+            QIcon icon;
+            for (const auto &image : images)
+                icon.addPixmap(QPixmap::fromImage(image));
+            (status == ACTIVE ? m_icon : m_attentionIcon) = icon;
+            resetIcon();
+            m_iconPixmap = this->icon().pixmap(this->icon().actualSize(iconSize()));
+        });
+        watcher->setFuture(QtConcurrent::run([pixmaps, lighten] {
+            QVector<QImage> images;
+            qsizetype remainingPixels = 1024 * 1024;
+            for (const auto &pixmap : pixmaps) {
+                if (pixmap.width <= 0 || pixmap.height <= 0 ||
+                    pixmap.width > 1024 || pixmap.height > 1024)
+                    continue;
+
+                const qsizetype pixels = pixmap.width * pixmap.height;
+                if (pixels > remainingPixels || pixmap.bytes.size() != pixels * 4)
+                    continue;
+
+                QImage image(pixmap.width, pixmap.height, QImage::Format_ARGB32);
+                if (image.isNull())
+                    continue;
+
+                const auto *src = reinterpret_cast<const uchar *>(pixmap.bytes.constData());
+                for (int y = 0; y < image.height(); ++y) {
+                    auto *row = reinterpret_cast<QRgb *>(image.scanLine(y));
+                    for (int x = 0; x < image.width(); ++x, src += 4)
+                        row[x] = qFromBigEndian<quint32>(src);
+                }
+                images.append(lighten ? getBlackThemeIcon(image) : image);
+                remainingPixels -= pixels;
+            }
+            return images;
+        }));
     });
 }
 
@@ -419,6 +413,8 @@ void StatusNotifierButton::resetIcon()
     } else if(m_status == NEEDSATTENTION) {
         if(!m_attentionIcon.isNull()) {
             setIcon(m_attentionIcon);
+        } else if (!m_icon.isNull()) {
+            setIcon(m_icon);
         } else {
             qInfo()<<"Failed to get icon! Id:"<<m_id<<" status:"<<m_status;
             setIcon(m_fallbackIcon);

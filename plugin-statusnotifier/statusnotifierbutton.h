@@ -121,7 +121,6 @@ private:
     MenuImporter *m_menuImporter;
     QMenu *m_menu;
     Status m_status;
-    QString m_themePath;
     QIcon m_icon, m_overlayIcon, m_attentionIcon, m_fallbackIcon;
     QPixmap m_iconPixmap;
     quint64 m_iconRequest = 0;
@@ -170,6 +169,7 @@ protected:
     void paintEvent(QPaintEvent *event);
 
     void refetchIcon(Status status);
+    void fetchIconPixmap(Status status, quint64 request);
     void resetIcon();
 
 private:
