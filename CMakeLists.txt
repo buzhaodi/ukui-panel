@@ -67,7 +67,7 @@ add_definitions(
     -DPLUGIN_DIR=\"${PLUGIN_DIR}\"
 )
 #Add PACKAGE_DATA_DIR
-set(PACKAGE_DATA_DIR "/usr/share/ukui-panel")
+set(PACKAGE_DATA_DIR "${CMAKE_INSTALL_FULL_DATADIR}/ukui-panel")
 add_definitions(
     -DPACKAGE_DATA_DIR=\"${PACKAGE_DATA_DIR}\"
     -DQT_MESSAGELOGCONTEXT

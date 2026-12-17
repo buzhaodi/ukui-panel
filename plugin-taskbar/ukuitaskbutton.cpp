@@ -20,6 +20,9 @@
  */
 
 #include <gio/gdesktopappinfo.h>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
+#include <QProcess>
 #include <KWindowSystem>
 #include "ukuitaskbutton.h"
 #include "../panel/common/common.h"
@@ -314,22 +317,30 @@ void UKUITaskButton::execAction(QString additionalAction)
     XdgDesktopFile xdg;
     if (xdg.load(m_desktopFileName)) {
         if (additionalAction.isEmpty()) {
-            QDBusInterface iface("com.kylin.ProcessManager",
-                                 "/com/kylin/ProcessManager/AppLaunche",
-                                 "com.kylin.ProcessManager.AppLauncher",
-                                 QDBusConnection::sessionBus());
-            QDBusReply<bool> reply;
-            if (iface.isValid()) {
-                reply = iface.call("LaunchApp", m_desktopFileName);
-            }
-            if (!iface.isValid() || !reply.isValid() || !reply) {
-                qDebug() << "AppManager Interface is Not Valid! Use GIO Interface instead.";
-                GDesktopAppInfo *appinfo = g_desktop_app_info_new_from_filename(xdg.fileName().toStdString().data());
-                if (!g_app_info_launch_uris(G_APP_INFO(appinfo), nullptr, nullptr, nullptr)) {
-                    qWarning() << "XdgDesktopFile" << m_desktopFileName << "is not valid!";
+            const QString desktopFile = xdg.fileName();
+            auto message = QDBusMessage::createMethodCall("com.kylin.ProcessManager",
+                        "/com/kylin/ProcessManager/AppLaunche",
+                        "com.kylin.ProcessManager.AppLauncher", "LaunchApp");
+            message << desktopFile;
+            auto *watcher = new QDBusPendingCallWatcher(
+                QDBusConnection::sessionBus().asyncCall(message, 1000), qApp);
+            connect(watcher, &QDBusPendingCallWatcher::finished, watcher,
+                    [desktopFile](QDBusPendingCallWatcher *finished) {
+                QDBusPendingReply<bool> reply = *finished;
+                finished->deleteLater();
+                if (reply.isError()) {
+                    const auto error = reply.error().type();
+                    qWarning() << "Application launch request:" << reply.error().name();
+                    // Delivery may have succeeded before the reply timed out.
+                    if (error != QDBusError::ServiceUnknown && error != QDBusError::UnknownMethod
+                        && error != QDBusError::UnknownObject && error != QDBusError::UnknownInterface)
+                        return;
+                } else if (reply.value()) {
+                    return;
                 }
-                g_object_unref(appinfo);
-            }
+                if (!QProcess::startDetached(QStringLiteral("gio"), {QStringLiteral("launch"), desktopFile}))
+                    qWarning() << "Could not launch desktop file:" << desktopFile;
+            });
         } else {
             if (!xdg.actionActivate(additionalAction, QStringList{})) {
                 qDebug() << "Can't activate additionalAction:" << additionalAction;

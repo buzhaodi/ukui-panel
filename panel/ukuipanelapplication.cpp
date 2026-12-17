@@ -108,6 +108,7 @@ UKUIPanelApplication::UKUIPanelApplication(int& argc, char** argv)
     else
     {
         qDebug()<<"configFile.is not Empty"<<endl;
+        qputenv("UKUI_PANEL_CONFIG_FILE", QFile::encodeName(configFile));
         d->mSettings = new UKUi::Settings(configFile, QSettings::IniFormat, this);
     }
 

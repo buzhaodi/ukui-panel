@@ -53,8 +53,8 @@ public:
     void removeBlackListApp();
     void addWhiteListApp();
     void realign();
-    QString tranWinIdToDesktop(WindowId window);
-    QString tranClassNameToDesktop(WindowId window);
+    void resolveDesktopFile(const WindowId &window, quint64 request, bool fallback);
+    void addResolvedWindow(const WindowId &window, const QString &desktopFileName);
     bool acceptWindow(const WindowId& window);
     void saveSettings();
     void appsUnistallWatcher();
@@ -93,6 +93,8 @@ private:
     IUKUIPanelPlugin *m_plugin;
     QList<std::shared_ptr<UKUITaskGroup>> m_groupList;
     QMap<WindowId, QString> m_windowId2GroupName;
+    QMap<WindowId, quint64> m_pendingWindows;
+    quint64 m_nextWindowRequest = 0;
     bool m_isGrouping;
     bool m_canDragging = false;
     int m_buttonSpan;

@@ -124,6 +124,8 @@ private:
     QString m_themePath;
     QIcon m_icon, m_overlayIcon, m_attentionIcon, m_fallbackIcon;
     QPixmap m_iconPixmap;
+    quint64 m_iconRequest = 0;
+    quint64 m_attentionIconRequest = 0;
 
     bool m_foldState;
     int m_actionArea = UNDEFINED;
@@ -175,7 +177,7 @@ private:
     void updataItemMenu();
     void setHoverBtnProperty();
     void setPressBtnProperty();
-    QImage getBlackThemeIcon(QImage image);
+    static QImage getBlackThemeIcon(QImage image);
 
 };
 

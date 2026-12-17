@@ -72,7 +72,10 @@ ScreenCastingRequest::ScreenCastingRequest(QObject *parent)
 {
 }
 
-ScreenCastingRequest::~ScreenCastingRequest() = default;
+ScreenCastingRequest::~ScreenCastingRequest()
+{
+    delete m_stream;
+}
 
 quint32 ScreenCastingRequest::nodeId() const
 {
@@ -100,7 +103,8 @@ void ScreenCastingRequest::setUuid(const QString &uuid)
         return;
     }
 
-    Q_EMIT closeRunningStreams();
+    delete m_stream;
+    m_stream = nullptr;
     setNodeid(0);
 
     m_uuid = uuid;
@@ -113,23 +117,28 @@ void ScreenCastingRequest::setUuid(const QString &uuid)
 
 void ScreenCastingRequest::create(Screencasting *screencasting)
 {
-    auto stream = screencasting->createWindowStream(m_uuid, Screencasting::CursorMode::Hidden);
-    stream->setObjectName(m_uuid);
+    if (m_uuid.isEmpty() || m_stream)
+        return;
 
+    auto *stream = screencasting->createWindowStream(m_uuid, Screencasting::CursorMode::Hidden);
+    m_stream = stream;
     connect(stream, &ScreencastingStream::created, this, [stream, this](int nodeId) {
-        if (stream->objectName() == m_uuid) {
+        if (stream == m_stream)
             setNodeid(nodeId);
-        }
     });
-    connect(stream, &ScreencastingStream::failed, this, [](const QString &error) {
-        qWarning() << "error creating screencast" << error;
+    connect(stream, &ScreencastingStream::failed, this, [this, stream](const QString &error) {
+        qWarning() << "Error creating screencast:" << error;
+        if (m_stream == stream)
+            m_stream = nullptr;
+        stream->deleteLater();
     });
     connect(stream, &ScreencastingStream::closed, this, [this, stream] {
-        if (stream->nodeId() == m_nodeId) {
+        if (stream == m_stream) {
+            m_stream = nullptr;
             setNodeid(0);
         }
+        stream->deleteLater();
     });
-    connect(this, &ScreenCastingRequest::closeRunningStreams, stream, &QObject::deleteLater);
 }
 
 #include "screen-casting-request.moc"

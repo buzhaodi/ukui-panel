@@ -283,17 +283,17 @@ void UKUITaskGroup::closeAllWindowInGroup()
 void UKUITaskGroup::appsCornerMarkChangedSlot(QString arg, int value)
 {
     //将软件商店角标数据信息写入ini配置文件，便于重启后立即显示
-    QString filename = QDir::homePath() + "/.config/ukui/panel.conf";
-    QSettings *cornerSettings = new QSettings(filename, QSettings::IniFormat);
-    cornerSettings->setIniCodec("utf-8");
+    const QString filename = qEnvironmentVariable("UKUI_PANEL_CONFIG_FILE", QDir::homePath() + "/.config/ukui/panel.conf");
+    QSettings cornerSettings(filename, QSettings::IniFormat);
+    cornerSettings.setIniCodec("utf-8");
     if (arg.contains("kylin-software-center")) {
         qDebug() << "[Panel] write kylin-software-center corner mark data";
-        cornerSettings->beginGroup("CornerMark");
-        cornerSettings->setValue("desktop", arg);
-        cornerSettings->setValue("value", value);
-        cornerSettings->endGroup();
+        cornerSettings.beginGroup("CornerMark");
+        cornerSettings.setValue("desktop", arg);
+        cornerSettings.setValue("value", value);
+        cornerSettings.endGroup();
     }
-    cornerSettings->sync();
+    cornerSettings.sync();
 
     if(m_desktopFileName == arg) {
         if(!m_isHaveCornerMark) {

@@ -73,11 +73,9 @@ void StartMenuButton::mouseReleaseEvent(QMouseEvent* event)
 
     if (Qt::LeftButton == b)
     {
-        QDBusInterface iface("org.ukui.menu",
-                             "/org/ukui/menu",
-                             "org.ukui.menu",
-                             QDBusConnection::sessionBus());
-        iface.call("WinKeyResponse");
+        const auto message = QDBusMessage::createMethodCall("org.ukui.menu", "/org/ukui/menu",
+                                                            "org.ukui.menu", "WinKeyResponse");
+        QDBusConnection::sessionBus().call(message, QDBus::NoBlock);
     }
     QToolButton::mouseReleaseEvent(event);
 }

@@ -61,7 +61,7 @@ CalendarButton::CalendarButton(IUKUIPanelPlugin *plugin, QWidget *parent):
 
     /*按钮边距固定0px，尽可能多显示日期信息。CalendarButton不继承ToolButton的原因就是
     主题框架提供的ToolButton的边距是固定值，无法修改*/
-    this->setStyleSheet("padding: 0px;}");
+    this->setStyleSheet("padding: 0px;");
     const QByteArray id(ORG_UKUI_STYLE);
     if (QGSettings::isSchemaInstalled(id)) {
         m_styleGsettings = new QGSettings(id);

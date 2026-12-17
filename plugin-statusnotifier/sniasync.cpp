@@ -44,5 +44,5 @@ QDBusPendingReply<QDBusVariant> SniAsync::asyncPropGet(QString const & property)
 {
     QDBusMessage msg = QDBusMessage::createMethodCall(mSni.service(), mSni.path(), QLatin1String("org.freedesktop.DBus.Properties"), QLatin1String("Get"));
     msg << mSni.interface() << property;
-    return mSni.connection().asyncCall(msg);
+    return mSni.connection().asyncCall(msg, 1000);
 }

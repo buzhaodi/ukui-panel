@@ -40,7 +40,7 @@ add_subdirectory(window-thumbnail)
 add_subdirectory(ukui-panel-items)
 
 find_package(PkgConfig REQUIRED)
-set(UKUI_TASK_MANAGER_PC_PKGS kysdk-waylandhelper kysdk-sysinfo)
+set(UKUI_TASK_MANAGER_PC_PKGS kysdk-waylandhelper gio-unix-2.0)
 foreach(external_lib IN ITEMS ${UKUI_TASK_MANAGER_PC_PKGS})
     pkg_check_modules(${external_lib} REQUIRED IMPORTED_TARGET ${external_lib})
     if(${${external_lib}_FOUND})

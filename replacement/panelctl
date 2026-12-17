@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+prefix="$HOME/.local/opt/ukui-panel-replacement"
+config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+config="$config_home/ukui-panel-replacement"
+autostart="$config_home/autostart/ukui-panel.desktop"
+shim="$HOME/.local/bin/ukui-panel"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/ukui-panel-replacement"
+
+seed_config() {
+    local dst=$1 source="$config_home/ukui/panel.conf"
+    [[ -e "$dst" ]] && return
+    [[ -s "$source" ]] || source=/usr/share/ukui/panel.conf
+    install -m 600 "$source" "$dst"
+}
+
+launch() {
+    local profile=$1
+    shift
+    [[ -x "$prefix/bin/ukui-panel" ]] || { echo '请先执行 panelctl install。' >&2; return 1; }
+    mkdir -p -m 700 "$config" "$state"
+    export UKUI_PANEL_REPLACEMENT=1
+    export QML2_IMPORT_PATH="$prefix/qml${QML2_IMPORT_PATH:+:$QML2_IMPORT_PATH}"
+    if [[ "$profile" == preview ]]; then
+        export UKUI_PANEL_PREVIEW=1 GSETTINGS_BACKEND=memory
+        seed_config "$config/preview.conf"
+    else
+        seed_config "$config/session.conf"
+    fi
+    exec "$prefix/bin/ukui-panel" --config "$config/$profile.conf" "$@"
+}
+
+is_our_launcher() {
+    [[ -L "$shim" && "$(readlink -- "$shim")" == "$prefix/panelctl" ]]
+}
+
+remove_legacy_override() {
+    if [[ -f "$autostart" ]] && grep -qx 'X-UKUI-Panel-Replacement=true' "$autostart"; then
+        rm -- "$autostart"
+    fi
+}
+
+if [[ "${0##*/}" == ukui-panel ]]; then
+    mkdir -p -m 700 "$state"
+    launch session "$@" >> "$state/session.log" 2>&1
+fi
+
+case "${1:-}" in
+    install)
+        package="$(cd "$(dirname "$0")" && pwd)"
+        [[ "$(uname -m)" == aarch64 && -x "$package/payload/bin/ukui-panel" ]] ||
+            { echo '请从解压后的 ARM64 安装包运行。' >&2; exit 1; }
+        expected="$(cat "$package/build-prefix")"
+        [[ "$expected" == "$prefix" ]] ||
+            { printf '此安装包的目标目录为 %s，请以对应账号安装。\n' "$expected" >&2; exit 1; }
+        mkdir -p "$(dirname "$prefix")"
+        staging="$(mktemp -d "$(dirname "$prefix")/.ukui-panel-install.XXXXXX")"
+        trap 'rm -rf -- "$staging"' EXIT
+        cp -a "$package/payload/." "$staging/"
+        install -m 755 "$package/panelctl" "$staging/panelctl"
+        if [[ -e "$prefix" ]]; then
+            previous="$(mktemp -d "$(dirname "$prefix")/.ukui-panel-previous.XXXXXX")"
+            mv -T "$prefix" "$previous"
+            if ! mv -T "$staging" "$prefix"; then
+                mv -T "$previous" "$prefix"
+                exit 1
+            fi
+            rm -rf -- "$previous"
+        else
+            mv -T "$staging" "$prefix"
+        fi
+        printf '已安装。预览命令为 %q preview。\n' "$prefix/panelctl"
+        ;;
+    preview) launch preview ;;
+    session)
+        mkdir -p -m 700 "$state"
+        launch session >> "$state/session.log" 2>&1
+        ;;
+    enable)
+        [[ -x "$prefix/panelctl" && -x "$prefix/bin/ukui-panel" && -x /usr/bin/ukui-panel ]] ||
+            { echo '缺少替代任务栏或系统任务栏。' >&2; exit 1; }
+        mkdir -p -m 700 "$state" "$config" "$(dirname "$shim")"
+        exec 9>"$state/autostart.lock"
+        flock 9
+        if [[ -e "$autostart" || -L "$autostart" ]] &&
+            ! grep -qx 'X-UKUI-Panel-Replacement=true' "$autostart"; then
+            echo '已有自定义任务栏启动项，请先核对其内容。' >&2
+            exit 1
+        fi
+        seed_config "$config/session.conf"
+        if ! is_our_launcher; then
+            # Without -f, an existing user command at this path is preserved.
+            ln -sT -- "$prefix/panelctl" "$shim"
+        fi
+        remove_legacy_override
+        echo '已为 UKUI 设置替代任务栏。注销并重新登录后生效。'
+        ;;
+    rollback)
+        mkdir -p -m 700 "$state"
+        exec 9>"$state/autostart.lock"
+        flock 9
+        if is_our_launcher; then
+            rm -- "$shim"
+        fi
+        remove_legacy_override
+        echo '下一次登录将使用系统任务栏。'
+        ;;
+    *) echo "用法：$0 {install|preview|enable|rollback}" >&2; exit 2 ;;
+esac

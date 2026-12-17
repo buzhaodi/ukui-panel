@@ -1,3 +1,5 @@
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 /*
  *
  *  * Copyright (C) 2023, KylinSoft Co., Ltd.
@@ -83,6 +85,11 @@ UKUITaskBar::UKUITaskBar(IUKUIPanelPlugin *plugin, QWidget *parent) :
     securityControlWatcher();
     initExistWindows();
 
+    connect(kdk::WindowManager::self(), &WindowManager::fullscreenChanged, this,
+            [](const WindowId &window) {
+        qInfo() << "Panel fullscreen changed:" << window
+                << kdk::WindowManager::getwindowInfo(window).isFullscreen();
+    });
     connect(kdk::WindowManager::self(), &WindowManager::windowAdded, this, &UKUITaskBar::onWindowAdded);
     connect(kdk::WindowManager::self(), &WindowManager::windowRemoved, this, &UKUITaskBar::onWindowRemove);
     connect(kdk::WindowManager::self(), &WindowManager::currentDesktopChanged, this, &UKUITaskBar::onCurrentDesktopChanged);
@@ -135,12 +142,12 @@ void UKUITaskBar::initQuickLaunchApps()
 {
     //gsetting的方式读取写入 apps
     QList<QMap<QString, QVariant> > apps = m_plugin->settings()->readArray("apps");
-    QString filename = QDir::homePath() + "/.config/ukui/panel.conf";
+    const QString filename = qEnvironmentVariable("UKUI_PANEL_CONFIG_FILE", QDir::homePath() + "/.config/ukui/panel.conf");
     QSettings user_qsettings(filename, QSettings::IniFormat);
     QStringList groupname = user_qsettings.childGroups();
     //为了兼容3.0版本和3.1版本，3.0版本的固定应用信息在quicklaunch里，3.1版本在taskbar里
     //备份还原时需要quicklaunch字段，故不能删除
-    if (apps.isEmpty() && groupname.contains("quicklaunch")) {
+    if (!m_plugin->settings()->contains("apps/size") && groupname.contains("quicklaunch")) {
         apps = copyQuicklaunchConfig();
     }
     addButtonForQuicklanch(apps);
@@ -156,7 +163,7 @@ void UKUITaskBar::initExistWindows()
 
 QList<QMap<QString, QVariant>> UKUITaskBar::copyQuicklaunchConfig()
 {
-    QString filename = QDir::homePath() + "/.config/ukui/panel.conf";
+    const QString filename = qEnvironmentVariable("UKUI_PANEL_CONFIG_FILE", QDir::homePath() + "/.config/ukui/panel.conf");
     //若taskbar中没有apps，则把quicklaunch中的内容复制到taskbar
     qDebug()<<"Taskbar is empty, read apps from quicklaunch";
     QSettings user_qsettings(filename,QSettings::IniFormat);
@@ -199,16 +206,9 @@ void UKUITaskBar::addButtonForQuicklanch(QList<QMap<QString, QVariant> > apps)
 
 bool UKUITaskBar::hasPinnedToTaskbar(QString desktopFileName)
 {
-    QString configDir = QStandardPaths::writableLocation(QStandardPaths::ConfigLocation);
-    QString panelConfPath = QDir(configDir).filePath("ukui/panel.conf");
-    QSettings settings(panelConfPath, QSettings::IniFormat);
-
-    for (int i = 0; i < settings.beginReadArray("/taskbar/apps"); ++i) {
-        settings.setArrayIndex(i);
-        qDebug() << "settings.childKeys()" << settings.childKeys();
-        if (settings.childKeys().contains(desktopFileName)) {
+    for (const auto &group : qAsConst(m_groupList)) {
+        if (group->isPinned() && group->getDesktopFileName() == desktopFileName)
             return true;
-        }
     }
     return false;
 }
@@ -270,7 +270,7 @@ void UKUITaskBar::getInitCornerMarkValue(std::shared_ptr<UKUITaskGroup> &group, 
 {
     QString desktop;
     int value;
-    QString panelconf = QDir::homePath() + "/.config/ukui/panel.conf";
+    const QString panelconf = qEnvironmentVariable("UKUI_PANEL_CONFIG_FILE", QDir::homePath() + "/.config/ukui/panel.conf");
     QSettings cornerSettings(panelconf, QSettings::IniFormat);
 
     cornerSettings.beginGroup("CornerMark");
@@ -453,44 +453,39 @@ void UKUITaskBar::realign()
     }
 }
 
-QString UKUITaskBar::tranWinIdToDesktop(WindowId window)
+void UKUITaskBar::resolveDesktopFile(const WindowId &window, quint64 request, bool fallback)
 {
-    QString desktopName;
-    QDBusInterface *ukuiSearchInterface = new QDBusInterface("com.ukui.search.appdb.service",
-                                          "/org/ukui/search/appDataBase/dbManager",
-                                          "org.ukui.search.appDBManager");
-    if (ukuiSearchInterface->isValid()) {
-        QDBusReply<QString> reply = ukuiSearchInterface->call("tranWinIdToDesktopFilePath", QVariant::fromValue(QDBusVariant(window)));
-            if (reply.isValid()) {
-                desktopName = reply.value();
-            } else {
-                qDebug() << ukuiSearchInterface->lastError();
-            }
-    }
-    if (desktopName.isEmpty()) {
-        desktopName = tranClassNameToDesktop(window);
-    }
-    return desktopName;
-}
+    auto message = fallback
+        ? QDBusMessage::createMethodCall(UKUI_PANEL_DAEMON, UKUI_PANEL_DAEMON_PATH,
+                                         UKUI_PANEL_DAEMON_INTERFACE, UKUI_PANEL_DAEMON_METHOD)
+        : QDBusMessage::createMethodCall("com.ukui.search.appdb.service",
+                                         "/org/ukui/search/appDataBase/dbManager",
+                                         "org.ukui.search.appDBManager",
+                                         "tranWinIdToDesktopFilePath");
+    if (fallback)
+        message << window.toInt();
+    else
+        message << QVariant::fromValue(QDBusVariant(window));
 
-QString UKUITaskBar::tranClassNameToDesktop(WindowId window)
-{
-    QDBusInterface iface(UKUI_PANEL_DAEMON,
-                         UKUI_PANEL_DAEMON_PATH,
-                         UKUI_PANEL_DAEMON_INTERFACE,
-                         QDBusConnection::sessionBus());
-    if (!iface.isValid()) {
-        qDebug() << "Invalid Interface:" << iface.lastError();
-        return "";
-    }
-    QDBusReply<QString> reply = iface.call(UKUI_PANEL_DAEMON_METHOD, window.toInt());
-    if (!reply.isValid()) {
-        qDebug() << "Invalid QDBusReply:" << reply.error();
-        return "";
-    }
-    QString processExeName = reply.value();
-    qDebug() << __func__ << processExeName;
-    return processExeName;
+    auto *watcher = new QDBusPendingCallWatcher(
+        QDBusConnection::sessionBus().asyncCall(message, 750), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this,
+            [this, window, request, fallback](QDBusPendingCallWatcher *finished) {
+        QDBusPendingReply<QString> reply = *finished;
+        finished->deleteLater();
+        if (m_pendingWindows.value(window) != request)
+            return;
+        if (reply.isError())
+            qDebug() << "Taskbar desktop lookup:" << reply.error().name();
+        const QString desktop = reply.isError() ? QString() : reply.value();
+        if (desktop.isEmpty() && !fallback) {
+            resolveDesktopFile(window, request, true);
+            return;
+        }
+        m_pendingWindows.remove(window);
+        if (acceptWindow(window))
+            addResolvedWindow(window, desktop);
+    });
 }
 
 void UKUITaskBar::wheelEvent(QWheelEvent *event)
@@ -667,57 +662,67 @@ bool UKUITaskBar::acceptWindow(const WindowId& window)
 
 void UKUITaskBar::onWindowAdded(const WindowId& window)
 {
-    if (acceptWindow(window)) {
-        const QString groupName = kdk::WindowManager::getWindowGroup(window);
-        const QString desktopFileName = tranWinIdToDesktop(window);
-        qDebug() << "Add window id is :" << window << groupName;
-        m_windowId2GroupName.insert(window, groupName);
+    if (!acceptWindow(window) || m_pendingWindows.contains(window)
+        || m_windowId2GroupName.contains(window))
+        return;
 
-        if (groupName == "") {
-            qWarning() << "Can't get this APP's group name";
+    const quint64 request = ++m_nextWindowRequest;
+    m_pendingWindows.insert(window, request);
+    resolveDesktopFile(window, request, false);
+}
+
+void UKUITaskBar::addResolvedWindow(const WindowId &window, const QString &desktopFileName)
+{
+    const QString groupName = kdk::WindowManager::getWindowGroup(window);
+    qDebug() << "Add window id is :" << window << groupName;
+    if (groupName == "") {
+        qWarning() << "Can't get this APP's group name";
+        return;
+    }
+    m_windowId2GroupName.insert(window, groupName);
+    for (int i = 0; i < m_groupList.size(); i++) {
+        if (!m_groupList.at(i)->getGroupName().isEmpty() && m_groupList.at(i)->getGroupName() != groupName) {
+            continue;
+        }
+        if (m_groupList.at(i)->getGroupName() == groupName && groupName != "kylin-kmre-window") {
+            qDebug() << "this app has been opened";
+            m_groupList.at(i)->addWindow(window);
+            if(m_groupList.at(i)->isHaveCornerMark()) {
+                m_groupList.at(i)->appsCornerMarkChangedSlot(m_groupList.at(i)->getDesktopFileName(), m_groupList.at(i)->getKbadge()->value());
+            }
+            this->realign();
+            return;
+        } else if (m_groupList.at(i)->getDesktopFileName() == desktopFileName
+                   && desktopFileName != "" && m_groupList.at(i)->isPinned()) {
+            m_groupList.at(i)->addWindow(window);
+            if(m_groupList.at(i)->isHaveCornerMark()) {
+                m_groupList.at(i)->appsCornerMarkChangedSlot(m_groupList.at(i)->getDesktopFileName(), m_groupList.at(i)->getKbadge()->value());
+            }
+            qDebug() << "this app has been pinned";
+            this->realign();
             return;
         }
-        for (int i = 0; i < m_groupList.size(); i++) {
-            if (!m_groupList.at(i)->getGroupName().isEmpty() && m_groupList.at(i)->getGroupName() != groupName) {
-                continue;
-            }
-            if (m_groupList.at(i)->getGroupName() == groupName && groupName != "kylin-kmre-window") {
-                qDebug() << "this app has been opened";
-                m_groupList.at(i)->addWindow(window);
-                if(m_groupList.at(i)->isHaveCornerMark()) {
-                    m_groupList.at(i)->appsCornerMarkChangedSlot(m_groupList.at(i)->getDesktopFileName(), m_groupList.at(i)->getKbadge()->value());
-                }
-                this->realign();
-                return;
-            } else if (m_groupList.at(i)->getDesktopFileName() == desktopFileName
-                       && desktopFileName != "" && m_groupList.at(i)->isPinned()) {
-                m_groupList.at(i)->addWindow(window);
-                if(m_groupList.at(i)->isHaveCornerMark()) {
-                    m_groupList.at(i)->appsCornerMarkChangedSlot(m_groupList.at(i)->getDesktopFileName(), m_groupList.at(i)->getKbadge()->value());
-                }
-                qDebug() << "this app has been pinned";
-                this->realign();
-                return;
-            }
-        }
-        std::shared_ptr<UKUITaskGroup> group(new UKUITaskGroup(groupName, "", this));
-        group->setDesktopFileName(desktopFileName);
-        connect(group.get(), &UKUITaskGroup::pinToTaskbarSignal, this, &UKUITaskBar::pinToTaskbar);
-        connect(group.get(), &UKUITaskGroup::unpinFromTaskbarSignal, this, &UKUITaskBar::unpinFromTaskbar, Qt::QueuedConnection);
-        connect(group.get(), &UKUITaskGroup::enterGroup, this, &UKUITaskBar::enterGroupSlot);
-        connect(group.get(), &UKUITaskGroup::leaveGroup, this, &UKUITaskBar::leaveGroupSlot);
-
-        group->realign();
-        group->addWindow(window);
-        m_layout->addWidget(group.get());
-        m_groupList.append(group);
-        group->setVisible(true);
-        this->realign();
     }
+    std::shared_ptr<UKUITaskGroup> group(new UKUITaskGroup(groupName, "", this));
+    group->setDesktopFileName(desktopFileName);
+    connect(group.get(), &UKUITaskGroup::pinToTaskbarSignal, this, &UKUITaskBar::pinToTaskbar);
+    connect(group.get(), &UKUITaskGroup::unpinFromTaskbarSignal, this, &UKUITaskBar::unpinFromTaskbar, Qt::QueuedConnection);
+    connect(group.get(), &UKUITaskGroup::enterGroup, this, &UKUITaskBar::enterGroupSlot);
+    connect(group.get(), &UKUITaskGroup::leaveGroup, this, &UKUITaskBar::leaveGroupSlot);
+
+    group->realign();
+    group->addWindow(window);
+    m_layout->addWidget(group.get());
+    m_groupList.append(group);
+    group->setVisible(true);
+    this->realign();
 }
 
 void UKUITaskBar::onWindowRemove(const WindowId& window)
 {
+    m_pendingWindows.remove(window);
+    if (!m_windowId2GroupName.contains(window))
+        return;
     qDebug() << "Remove window id is :" << window << m_windowId2GroupName.value(window);
     const QString groupName = m_windowId2GroupName.value(window);
 
@@ -734,9 +739,10 @@ void UKUITaskBar::onWindowRemove(const WindowId& window)
             }
         }
 
-        if (m_groupList.at(i)->getButtonsInfo().size() == 0) {
+        if (m_groupList.at(i)->getButtonsInfo().isEmpty()) {
             m_layout->removeWidget(m_groupList.at(i).get());
             m_groupList.removeAt(i);
+            --i;
         }
     }
     m_windowId2GroupName.remove(window);

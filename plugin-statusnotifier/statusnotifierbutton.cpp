@@ -31,6 +31,8 @@
 #include <QDir>
 #include <QFile>
 #include <QApplication>
+#include <QFutureWatcher>
+#include <QtConcurrentRun>
 #include <QDrag>
 #include "../panel/iukuipanelplugin.h"
 #include "sniasync.h"
@@ -167,7 +169,12 @@ void StatusNotifierButton::refetchIcon(Status status)
         return;
     }
 
-    m_interface->propertyGetAsync(nameProperty, [this, status, pixmapProperty] (QString iconName) {
+    auto &currentRequest = status == ACTIVE ? m_iconRequest : m_attentionIconRequest;
+    const quint64 request = ++currentRequest;
+    m_interface->propertyGetAsync(nameProperty, [this, status, pixmapProperty, request](QString iconName) {
+        if (request != (status == ACTIVE ? m_iconRequest : m_attentionIconRequest))
+            return;
+
         QIcon nextIcon;
         if (!iconName.isEmpty()) {
             if (QIcon::hasThemeIcon(iconName)) {
@@ -208,40 +215,53 @@ void StatusNotifierButton::refetchIcon(Status status)
             }
             resetIcon();
         } else {
-            m_interface->propertyGetAsync(pixmapProperty, [this, status, pixmapProperty] (IconPixmapList iconPixmaps) {
-
-                if (iconPixmaps.empty())
+            m_interface->propertyGetAsync(pixmapProperty, [this, status, request](IconPixmapList pixmaps) {
+                if (pixmaps.isEmpty() || request != (status == ACTIVE ? m_iconRequest : m_attentionIconRequest))
                     return;
 
-                QIcon nextIcon;
-                for (IconPixmap iconPixmap: iconPixmaps) {
-                    if (!iconPixmap.bytes.isNull()) {
-                        QImage image((uchar*) iconPixmap.bytes.data(), iconPixmap.width,
-                                     iconPixmap.height, QImage::Format_ARGB32);
-                        const uchar *end = image.constBits() + image.byteCount();
-                        uchar *dest = reinterpret_cast<uchar*>(iconPixmap.bytes.data());
-                        for (const uchar *src = image.constBits(); src < end; src += 4, dest += 4)
-                            qToUnaligned(qToBigEndian<quint32>(qFromUnaligned<quint32>(src)), dest);
+                const QString style = m_themeSettings ? m_themeSettings->get(STYLE_NAME).toString() : QString();
+                const bool lighten = style == STYLE_NAME_KEY_DARK || style == STYLE_NAME_KEY_DEFAULT;
+                auto *watcher = new QFutureWatcher<QVector<QImage>>(this);
+                connect(watcher, &QFutureWatcher<QVector<QImage>>::finished, this, [this, watcher, status, request] {
+                    const auto images = watcher->result();
+                    watcher->deleteLater();
+                    if (images.isEmpty() || request != (status == ACTIVE ? m_iconRequest : m_attentionIconRequest))
+                        return;
 
-                        QString style;
-                        if(m_themeSettings) style = m_themeSettings->get(STYLE_NAME).toString();
-                        if(style == STYLE_NAME_KEY_DARK || style == STYLE_NAME_KEY_DEFAULT) {
-                            image = getBlackThemeIcon(image);
+                    QIcon icon;
+                    for (const auto &image : images)
+                        icon.addPixmap(QPixmap::fromImage(image));
+                    (status == ACTIVE ? m_icon : m_attentionIcon) = icon;
+                    resetIcon();
+                    m_iconPixmap = this->icon().pixmap(this->icon().actualSize(iconSize()));
+                });
+                watcher->setFuture(QtConcurrent::run([pixmaps, lighten] {
+                    QVector<QImage> images;
+                    qsizetype remainingPixels = 1024 * 1024;
+                    for (const auto &pixmap : pixmaps) {
+                        if (pixmap.width <= 0 || pixmap.height <= 0 ||
+                            pixmap.width > 1024 || pixmap.height > 1024)
+                            continue;
+
+                        const qsizetype pixels = pixmap.width * pixmap.height;
+                        if (pixels > remainingPixels || pixmap.bytes.size() != pixels * 4)
+                            continue;
+
+                        QImage image(pixmap.width, pixmap.height, QImage::Format_ARGB32);
+                        if (image.isNull())
+                            continue;
+
+                        const auto *src = reinterpret_cast<const uchar *>(pixmap.bytes.constData());
+                        for (int y = 0; y < image.height(); ++y) {
+                            auto *row = reinterpret_cast<QRgb *>(image.scanLine(y));
+                            for (int x = 0; x < image.width(); ++x, src += 4)
+                                row[x] = qFromBigEndian<quint32>(src);
                         }
-                        nextIcon.addPixmap(QPixmap::fromImage(image));
+                        images.append(lighten ? getBlackThemeIcon(image) : image);
+                        remainingPixels -= pixels;
                     }
-                }
-                switch (status) {
-                    case ACTIVE:
-                        m_icon = nextIcon;
-                        break;
-                    case NEEDSATTENTION:
-                        m_attentionIcon = nextIcon;
-                        break;
-                }
-                resetIcon();
-                QSize size = this->iconSize();
-                m_iconPixmap = this->icon().pixmap(this->icon().actualSize(size));
+                    return images;
+                }));
             });
         }
     });

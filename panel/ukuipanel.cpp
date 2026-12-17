@@ -1,3 +1,5 @@
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 /* BEGIN_COMMON_COPYRIGHT_HEADER
  * (c)LGPL2+
  *
@@ -167,15 +169,18 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
     qDebug()<<"Panel :: UKuiPanel setAttribute finished";
 
     //初始化参数调整
-    PanelCommission::panelConfigFileValueInit(true);
-    PanelCommission::panelConfigFileReset(true);
+    const bool preview = qEnvironmentVariableIsSet("UKUI_PANEL_PREVIEW");
+    if (!qEnvironmentVariableIsSet("UKUI_PANEL_REPLACEMENT")) {
+        PanelCommission::panelConfigFileValueInit(true);
+        PanelCommission::panelConfigFileReset(true);
+    }
     qDebug()<<"Panel :: PanelCommission config finished";
     //初始化DBus接口
     UKuiPanelInformation* dbus = new UKuiPanelInformation;
     new PanelAdaptor(dbus);
     QDBusConnection con = QDBusConnection::sessionBus();
-    if(!con.registerService("org.ukui.panel") ||
-            !con.registerObject("/panel/position",dbus)) {
+    if (!preview && (!con.registerService("org.ukui.panel") ||
+                     !con.registerObject("/panel/position", dbus))) {
         qDebug() << "fail" << con.lastError().message();
     }
     //初始化判断是否为wayland环境，如果是wayland,则任务栏隐藏无动画，且鼠标再次移开任务栏的隐藏操作需要特殊处理
@@ -207,7 +212,7 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
     m_hideTimer.setInterval(PANEL_HIDE_DELAY);
     connect(&m_hideTimer, SIGNAL(timeout()), this, SLOT(hidePanelWork()));
 
-    QTimer::singleShot(60 * 1000,[this] { connectToServer();});
+    QTimer::singleShot(60 * 1000, this, [this] { connectToServer(); });
     m_showDelayTimer.setSingleShot(true);
     m_showDelayTimer.setInterval(PANEL_SHOW_DELAY);
     connect(&m_showDelayTimer, &QTimer::timeout, [this] { showPanel(m_animationTime > 0); });
@@ -216,6 +221,7 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
          * 或许存在无法监听到分辨率改变的情况（qt5.6），若出现则可换成
          * connect(QApplication::primaryScreen(),&QScreen::geometryChanged, this,&UKUIPanel::ensureVisible);
          */
+    connect(qApp, &QGuiApplication::primaryScreenChanged, this, &UKUIPanel::ensureVisible);
     connect(QApplication::desktop(), &QDesktopWidget::resized, this, &UKUIPanel::ensureVisible);
     connect(QApplication::desktop(), &QDesktopWidget::screenCountChanged, this, &UKUIPanel::ensureVisible);
 
@@ -231,7 +237,8 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
                                           this, SLOT(primaryChangedSlot(int, int, int, int, int)));
 
     UKUIPanelApplication *a = reinterpret_cast<UKUIPanelApplication*>(qApp);
-    m_primaryScreenGeometry = QGuiApplication::screens().at(0)->geometry();
+    if (auto *screen = QGuiApplication::primaryScreen())
+        m_primaryScreenGeometry = screen->geometry();
     KScreen::GetConfigOperation *op = new KScreen::GetConfigOperation();
     connect(op, &KScreen::GetConfigOperation::finished, this, [this](KScreen::ConfigOperation *op) {
         configWatch(op);
@@ -298,6 +305,8 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
     qDebug()<<"Panel :: setGeometry finished";
 
     readSettings();
+    if (preview)
+        setPosition(m_screenNum, PositionTop, false);
 
     ensureVisible();
 	
@@ -305,28 +314,29 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
     loadPlugins();
     qDebug()<<"Panel :: loadPlugins finished";
 
-    m_interface = new QDBusInterface("com.kylin.statusmanager.interface","/",
-                                    "com.kylin.statusmanager.interface",
-                                    QDBusConnection::sessionBus(),this);
+    setPanelHide(false);
+    auto bus = QDBusConnection::sessionBus();
+    auto tabletMode = QDBusMessage::createMethodCall("com.kylin.statusmanager.interface", "/",
+                            "com.kylin.statusmanager.interface", "get_current_tabletmode");
+    auto *watcher = new QDBusPendingCallWatcher(bus.asyncCall(tabletMode, 750), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this,
+            [this](QDBusPendingCallWatcher *finished) {
+        QDBusPendingReply<bool> reply = *finished;
+        finished->deleteLater();
+        if (reply.isError())
+            qDebug() << "Panel tablet mode query:" << reply.error().name();
+        else
+            setPanelHide(reply.value());
+    });
+    bus.connect("com.kylin.statusmanager.interface", "/", "com.kylin.statusmanager.interface",
+                "mode_change_signal", this, SLOT(setPanelHide(bool)));
 
-    if (m_interface->isValid()) {
-        QDBusReply<bool> status = m_interface->call("get_current_tabletmode");
-        setPanelHide(status);
-    } else {
-        qWarning()<<"Cann't connect kylin-status-manager";
-        setPanelHide(false);
+    if (!preview) {
+        auto startup = QDBusMessage::createMethodCall(UKUI_SERVICE, UKUI_PATH, UKUI_INTERFACE,
+                                                      "startupfinished");
+        startup << QStringLiteral("ukui-panel") << QStringLiteral("finish");
+        bus.call(startup, QDBus::NoBlock);
     }
-    QDBusConnection::sessionBus().connect("com.kylin.statusmanager.interface","/",
-                             "com.kylin.statusmanager.interface","mode_change_signal",
-                             this,SLOT(setPanelHide(bool)));
-
-    qDebug()<<"Panel :: show UKuiPanel finished";	
-    //给session发信号，告知任务栏已经启动完成，可以启动下一个组件
-    QDBusInterface interface(UKUI_SERVICE,
-                             UKUI_PATH,
-                             UKUI_INTERFACE,
-                             QDBusConnection::sessionBus());
-    interface.call("startupfinished","ukui-panel","finish");
     // show it the first time, despite setting
     if (m_hidable) {
         showPanel(false);
@@ -341,35 +351,17 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidg
 void UKUIPanel::configWatch(KScreen::ConfigOperation *op)
 {
     m_config = op->config();
+    if (m_config.isNull())
+        return;
 
     KScreen::ConfigMonitor::instance()->addConfig(m_config);
 
-    connect(m_config.data(), &KScreen::Config::primaryOutputChanged,
-        this, [=](const KScreen::OutputPtr &output){
-        if (!output.isNull()) {
-            qDebug() << "primaryOutputChanged:" << output->name() << output->geometry();
-            m_primaryScreenGeometry = output->geometry();
-            QRect rect = caculPanelGeometry(output->geometry());
-            qDebug()<<"primaryOutputChanged  panel rect is"<<rect;
-            kdk::WindowManager::setGeometry(this->windowHandle(), rect);
-            realign();
-        }
-    });
-    connect(m_config.data(), &KScreen::Config::outputAdded,
-            this, [=](const KScreen::OutputPtr &output){
-        if (!output.isNull()) {
-            KScreen::OutputPtr primary = m_config->primaryOutput();
-            m_primaryScreenGeometry = primary->geometry();
-            qDebug()<<"output added primary geometry is"<<primary->geometry();
-            QRect rect = caculPanelGeometry(primary->geometry());
-            qDebug()<<"output added  panel rect is"<<rect;
-            kdk::WindowManager::setGeometry(this->windowHandle(), rect);
-        }
-    });
-    connect(m_config.data(), &KScreen::Config::outputRemoved,
-            this, [=](){
-       qDebug() << "output removed";
-    });
+    const auto updateOutput = [this] {
+        ensureVisible();
+    };
+    connect(m_config.data(), &KScreen::Config::primaryOutputChanged, this, updateOutput);
+    connect(m_config.data(), &KScreen::Config::outputAdded, this, updateOutput);
+    connect(m_config.data(), &KScreen::Config::outputRemoved, this, updateOutput);
 }
 
 void UKUIPanel::setPanelHide(bool model)
@@ -404,6 +396,7 @@ void UKUIPanel::readSettings()
               m_settings->value(CFG_KEY_PERCENT, true).toBool(),
               false);
     m_screenNum = m_settings->value(CFG_KEY_SCREENNUM, QApplication::desktop()->primaryScreen()).toInt();
+    m_outputName = qEnvironmentVariable("UKUI_PANEL_OUTPUT", m_settings->value("output").toString());
 //    setPosition(mScreenNum,
 //                strToPosition(mSettings->value(CFG_KEY_POSITION).toString(), PositionBottom),
 //                false);
@@ -449,29 +442,37 @@ void UKUIPanel::saveSettings(bool later)
 /*确保任务栏在调整分辨率和增加·屏幕之后能保持显示正常*/
 void UKUIPanel::ensureVisible()
 {
-    m_actualScreenNum = m_screenNum;
+    const auto screens = QGuiApplication::screens();
+    QScreen *target = QGuiApplication::primaryScreen();
+    if (!m_outputName.isEmpty()) {
+        for (auto *screen : screens) {
+            if (screen->name() == m_outputName) {
+                target = screen;
+                break;
+            }
+        }
+    }
+    if (!target)
+        return;
 
-    // the screen size might be changed
+    m_actualScreenNum = screens.indexOf(target);
+    if (m_primaryScreenGeometry != target->geometry() ||
+        (windowHandle() && windowHandle()->screen() != target)) {
+        qInfo() << "Panel output:" << target->name() << target->geometry();
+    }
+    m_primaryScreenGeometry = target->geometry();
+    if (windowHandle() && windowHandle()->screen() != target) {
+        windowHandle()->setScreen(target);
+        if (isVisible())
+            KWindowSystem::setType(effectiveWinId(), NET::Dock);
+    }
     realign();
 }
+
 void UKUIPanel::primaryChangedSlot(int x, int y, int w, int h, int r)
 {
-    qDebug() << " primaryChanged from USD " << x << y << w << h << r;
-    if (QGuiApplication::screens().size() < 1) {
-        qWarning() << "No Valid Screen !!!";
-        return;
-    }
-
-    if (QGuiApplication::screens().at(0)->geometry().width() != w
-            || QGuiApplication::screens().at(0)->geometry().height() != h)
-    {
-        qWarning() << "The Screen size obtained from USD and QGuiApplication dose not match,Follow QGuiApplication !!";
-        qWarning() << "---------From USD             " << x << y << w << h << r;
-        qWarning() << "---------From QGuiApplication " << QGuiApplication::screens().at(0)->geometry();
-    }
-
-    m_primaryScreenGeometry = QGuiApplication::screens().at(0)->geometry();
-    realign();
+    qDebug() << "Panel primary output notification:" << x << y << w << h << r;
+    ensureVisible();
 }
 
 UKUIPanel::~UKUIPanel()
@@ -487,6 +488,7 @@ UKUIPanel::~UKUIPanel()
 void UKUIPanel::show()
 {
     QWidget::show();
+    ensureVisible();
     KWindowSystem::setOnDesktop(effectiveWinId(), NET::OnAllDesktops);
 }
 
@@ -671,6 +673,9 @@ void UKUIPanel::setPanelGeometry(bool animate)
         }
     }
 
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_PREVIEW"))
+        return;
+
     QDBusMessage message =QDBusMessage::createSignal("/panel/position", "org.ukui.panel", "UKuiPanelPosition");
     QList<QVariant> args;
     args.append(m_primaryScreenGeometry.x());
@@ -750,6 +755,9 @@ void UKUIPanel::realign()
 // Update the _NET_WM_PARTIAL_STRUT and _NET_WM_STRUT properties for the window
 void UKUIPanel::updateWmStrut()
 {
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_PREVIEW"))
+        return;
+
     WId wid = effectiveWinId();
     if(wid == 0 || !isVisible())
         return;
@@ -885,29 +893,9 @@ void UKUIPanel::setPosition(int screen, IUKUIPanel::Position position, bool save
         saveSettings(true);
     }
 
-    // Qt 5 adds a new class QScreen and add API for setting the screen of a QWindow.
-    // so we had better use it. However, without this, our program should still work
-    // as long as XRandR is used. Since XRandR combined all screens into a large virtual desktop
-    // every screen and their virtual siblings are actually on the same virtual desktop.
-    // So things still work if we don't set the screen correctly, but this is not the case
-    // for other backends, such as the upcoming wayland support. Hence it's better to set it.
-    if(windowHandle()) {
-        // QScreen* newScreen = qApp->screens().at(screen);
-        // QScreen* oldScreen = windowHandle()->screen();
-        // const bool shouldRecreate = windowHandle()->handle() && !(oldScreen && oldScreen->virtualSiblings().contains(newScreen));
-        // Q_ASSERT(shouldRecreate == false);
-
-        // NOTE: When you move a window to another screen, Qt 5 might recreate the window as needed
-        // But luckily, this never happen in XRandR, so Qt bug #40681 is not triggered here.
-        // (The only exception is when the old screen is destroyed, Qt always re-create the window and
-        // this corner case triggers #40681.)
-        // When using other kind of multihead settings, such as Xinerama, this might be different and
-        // unless Qt developers can fix their bug, we have no way to workaround that.
-        windowHandle()->setScreen(qApp->screens().at(screen));
-    }
-
-    realign();
-    m_gsettings->set(PANEL_POSITION_KEY,position);
+    ensureVisible();
+    if (m_gsettings && !qEnvironmentVariableIsSet("UKUI_PANEL_REPLACEMENT"))
+        m_gsettings->set(PANEL_POSITION_KEY, position);
     QRect rect = caculPanelGeometry(m_primaryScreenGeometry);
     kdk::WindowManager::setGeometry(this->windowHandle(), rect);
 }
@@ -1257,7 +1245,7 @@ void UKUIPanel::connectToServer(){
 //    QDBusConnection::sessionBus().connect(cloudInterface, SIGNAL(shortcutChanged()), this, SLOT(shortcutChangedSlot()));
     QDBusConnection::sessionBus().connect(QString(), QString("/org/kylinssoclient/path"), QString("org.freedesktop.kylinssoclient.interface"), "keyChanged", this, SLOT(keyChangedSlot(QString)));
     // 将以后所有DBus调用的超时设置为 milliseconds
-    m_cloudInterface->setTimeout(2147483647); // -1 为默认的25s超时
+    m_cloudInterface->setTimeout(1000);
 }
 
 void UKUIPanel::keyChangedSlot(const QString &key) {
@@ -1283,17 +1271,20 @@ void UKUIPanel::keyChangedSlot(const QString &key) {
 IUKUIPanel::Position UKUIPanel::areaDivid(QPoint globalpos) {
     int x = globalpos.rx();
     int y = globalpos.ry();
-    int x_0 = QApplication::screens().at(0)->geometry().x();
-    int y_0 = QApplication::screens().at(0)->geometry().y();
-    float W = QApplication::screens().at(0)->size().width();
-    float H = QApplication::screens().at(0)->size().height();
-    float slope = H / W;
+    if (m_primaryScreenGeometry.isEmpty())
+        return m_position;
+
+    const int x_0 = m_primaryScreenGeometry.x();
+    const int y_0 = m_primaryScreenGeometry.y();
+    const float W = m_primaryScreenGeometry.width();
+    const float H = m_primaryScreenGeometry.height();
+    const float slope = H / W;
     if ((x - x_0 < 100 || x -x_0 > W - 100) && (y - y_0 > H - 100 || y - y_0 < 100)) return m_position;
     if ((y - y_0) > (int)((x - x_0) * slope) && (y - y_0) > (int)(H - (x - x_0) * slope)) return PositionBottom;
     if ((y - y_0) > (int)((x - x_0) * slope) && (y - y_0) < (int)(H - (x - x_0) * slope)) return PositionLeft;
     if ((y - y_0) < (int)((x - x_0) * slope) && (y - y_0) < (int)(H - (x - x_0) * slope)) return PositionTop;
     if ((y - y_0) < (int)((x - x_0) * slope) && (y - y_0) > (int)(H - (x - x_0) * slope)) return PositionRight;
-
+    return m_position;
 }
 
 

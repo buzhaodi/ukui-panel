@@ -32,6 +32,7 @@ set(SOURCES
     lunarcalendarwidget/picturetowhite.cpp
     lunarcalendarwidget/customstylePushbutton.cpp
     lunarcalendarwidget/calendarcolor.cpp
+    lunarcalendarwidget/main.qrc
 )
 
 set(UIS

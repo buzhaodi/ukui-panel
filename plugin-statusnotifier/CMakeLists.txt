@@ -43,7 +43,10 @@ set_source_files_properties(${DBUS_SOURCES} PROPERTIES SKIP_AUTOGEN ON)
 
 list(APPEND SOURCES "${DBUS_SOURCES}")
 
+find_package(Qt5 REQUIRED COMPONENTS Concurrent)
+
 set(LIBRARIES
+    Qt5::Concurrent
     dbusmenu-qt5
 )
 

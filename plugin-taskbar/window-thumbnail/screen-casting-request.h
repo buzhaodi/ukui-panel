@@ -9,6 +9,7 @@
 
 #include "screen-casting.h"
 #include <QObject>
+#include <QPointer>
 
 class ScreencastingStream;
 
@@ -30,13 +31,12 @@ public:
 Q_SIGNALS:
     void nodeIdChanged(quint32 nodeId);
     void uuidChanged(const QString &uuid);
-    void closeRunningStreams();
     void cursorModeChanged(Screencasting::CursorMode cursorMode);
 
 private:
     void setNodeid(uint nodeId);
 
-    ScreencastingStream *m_stream = nullptr;
+    QPointer<ScreencastingStream> m_stream;
     QString m_uuid;
     KWayland::Client::Output *m_output = nullptr;
     quint32 m_nodeId = 0;

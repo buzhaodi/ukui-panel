@@ -91,6 +91,7 @@ class UKUI_PANEL_API UKUIPanel : public QFrame, public IUKUIPanel
 public:
     void configWatch(KScreen::ConfigOperation *op);
     QRect m_primaryScreenGeometry;
+    QString m_outputName;
     /**
      * @brief Stores how the panel should be aligned. Obviously, this applies
      * only if the panel does not occupy 100 % of the available space. If the

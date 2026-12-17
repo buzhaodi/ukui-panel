@@ -25,6 +25,11 @@
 
 #include "ukuipanelapplication.h"
 #include <QTranslator>
+#include <QElapsedTimer>
+#include <QTimer>
+#include <QLockFile>
+#include <QScreen>
+#include <QWindow>
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <fcntl.h>
@@ -39,7 +44,8 @@
 
 int main(int argc, char *argv[])
 {
-    initUkuiLog4qt("ukui-panel");
+    if (!qEnvironmentVariableIsSet("UKUI_PANEL_REPLACEMENT"))
+        initUkuiLog4qt("ukui-panel");
     qDebug()<<"Main :: ukui-panel start"<<QDateTime::currentDateTime();
     QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
     QApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
@@ -47,19 +53,43 @@ int main(int argc, char *argv[])
 #if (QT_VERSION >= QT_VERSION_CHECK(5, 14, 0))
     QApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
 #endif
-    UKUIPanelApplication app(argc, argv);
-    qDebug()<<"Main :: UKUIPanelApplication finished"<<QDateTime::currentDateTime();
+    const bool preview = qEnvironmentVariableIsSet("UKUI_PANEL_PREVIEW");
+    QString lockDirectory = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+    if (lockDirectory.isEmpty())
+        lockDirectory = QDir::homePath() + "/.config";
+    QLockFile lock(lockDirectory + "/ukui-panel-replacement-" +
+                   QString::fromLocal8Bit(qgetenv("WAYLAND_DISPLAY")).replace('/', '_') + ".lock");
+    if (!preview && !lock.tryLock(0)) {
+        qCritical() << "Could not acquire the replacement panel session lock";
+        return 1;
+    }
 
-    QGuiApplication::setFallbackSessionManagementEnabled(true);
+    UKUIPanelApplication app(argc, argv);
+    QGuiApplication::setFallbackSessionManagementEnabled(!preview);
     QGuiApplication::setQuitOnLastWindowClosed(false);
 
-    /*单例+vnc模式*/
-    QStringList homePath = QStandardPaths::standardLocations(QStandardPaths::HomeLocation);
-    int fd = open(QString(homePath.at(0) + "/.config/ukui-panel%1.lock").arg(getenv("DISPLAY")).toUtf8().data(), O_WRONLY | O_CREAT | O_TRUNC, S_IRUSR | S_IWUSR);
-    if (fd < 0) { exit(1); }
-    if (lockf(fd, F_TLOCK, 0)) {
-        syslog(LOG_ERR, "Can't lock single file, ukui-panel is already running!");
-        exit(0);
-    }
+    QElapsedTimer elapsed;
+    elapsed.start();
+    QTimer heartbeat;
+    heartbeat.setInterval(500);
+    QObject::connect(&heartbeat, &QTimer::timeout, &app, [&elapsed, preview] {
+        const auto interval = elapsed.restart();
+        if (interval > 1500)
+            qWarning() << "Panel event loop delay in milliseconds:" << interval;
+        if (!preview || !qEnvironmentVariableIsSet("UKUI_PANEL_DIAGNOSTICS"))
+            return;
+        for (auto *window : QGuiApplication::topLevelWindows()) {
+            if (window->title() == QStringLiteral("UKUI Panel"))
+                qInfo() << "Panel heartbeat:" << window->isVisible() << window->isExposed()
+                        << window->geometry();
+        }
+    });
+    heartbeat.start();
+    QObject::connect(&app, &QGuiApplication::screenAdded, &app, [](QScreen *screen) {
+        qInfo() << "Panel screen added:" << screen->name();
+    });
+    QObject::connect(&app, &QGuiApplication::screenRemoved, &app, [](QScreen *screen) {
+        qInfo() << "Panel screen removed:" << screen->name();
+    });
     return app.exec();
 }
