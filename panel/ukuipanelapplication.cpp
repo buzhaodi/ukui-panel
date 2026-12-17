@@ -35,6 +35,7 @@
 #include <QtDebug>
 #include <QUuid>
 #include <QScreen>
+#include <QGSettings>
 #include <QWindow>
 #include <KWindowEffects>
 #include <QCommandLineParser>
@@ -133,19 +134,23 @@ UKUIPanelApplication::UKUIPanelApplication(int& argc, char** argv)
         QIcon::setThemeName(iconTheme);
 
     if (panels.isEmpty())
-    {
         panels << "panel1";
-    }
 
-#if (QT_VERSION < QT_VERSION_CHECK(5,7,0))
-    for(int it=0;it<panels.size();it++){
-        const QString &i=panels[it];
-#endif
-#if (QT_VERSION >= QT_VERSION_CHECK(5,7,0))
-    for(const QString& i : qAsConst(panels)){
-#endif
-
-        addPanel(i);
+    // Leave explicitly configured panels intact. The common single-panel
+    // configuration follows the system setting and mirrors across outputs.
+    for (const auto &name : qAsConst(panels))
+        addPanel(name);
+    if (panels.size() == 1 && QGSettings::isSchemaInstalled("org.ukui.panel.settings")) {
+        m_primaryPanelGroup = panels.first();
+        m_panelSettings = new QGSettings("org.ukui.panel.settings", QByteArray(), this);
+        connect(m_panelSettings, &QGSettings::changed, this, [this](const QString &key) {
+            if (key == "showpanelonallscreen")
+                syncSecondaryPanels();
+        });
+        connect(this, &QGuiApplication::screenAdded, this, &UKUIPanelApplication::syncSecondaryPanels, Qt::QueuedConnection);
+        connect(this, &QGuiApplication::screenRemoved, this, &UKUIPanelApplication::syncSecondaryPanels, Qt::QueuedConnection);
+        connect(this, &QGuiApplication::primaryScreenChanged, this, &UKUIPanelApplication::syncSecondaryPanels, Qt::QueuedConnection);
+        syncSecondaryPanels();
     }
 }
 
@@ -157,14 +162,16 @@ UKUIPanelApplication::~UKUIPanelApplication()
 void UKUIPanelApplication::cleanup()
 {
     qDeleteAll(m_panels);
+    m_panels.clear();
+    m_secondaryPanels.clear();
 }
 
 
-UKUIPanel* UKUIPanelApplication::addPanel(const QString& name)
+UKUIPanel* UKUIPanelApplication::addPanel(const QString &name, const QString &secondaryOutput)
 {
     Q_D(UKUIPanelApplication);
 
-    UKUIPanel *panel = new UKUIPanel(name, d->mSettings);
+    UKUIPanel *panel = new UKUIPanel(name, d->mSettings, secondaryOutput);
     KWindowEffects::enableBlurBehind(panel->winId(),true);
     m_panels << panel;
 
@@ -173,6 +180,33 @@ UKUIPanel* UKUIPanelApplication::addPanel(const QString& name)
     connect(panel, &UKUIPanel::pluginRemoved, this, &UKUIPanelApplication::pluginRemoved);
 
     return panel;
+}
+
+void UKUIPanelApplication::syncSecondaryPanels()
+{
+    if (m_panels.isEmpty() || !m_panelSettings)
+        return;
+
+    QStringList requested;
+    if (m_panelSettings->get("showpanelonallscreen").toBool()) {
+        const auto primary = m_panels.first()->targetScreen();
+        for (auto *screen : screens()) {
+            if (screen != primary)
+                requested << screen->name();
+        }
+    }
+
+    for (const auto &output : m_secondaryPanels.keys()) {
+        if (!requested.contains(output)) {
+            auto *panel = m_secondaryPanels.take(output);
+            m_panels.removeOne(panel);
+            delete panel;
+        }
+    }
+    for (const auto &output : qAsConst(requested)) {
+        if (!m_secondaryPanels.contains(output))
+            m_secondaryPanels.insert(output, addPanel(m_primaryPanelGroup, output));
+    }
 }
 
 bool UKUIPanelApplication::isPluginSingletonAndRunnig(QString const & pluginId) const

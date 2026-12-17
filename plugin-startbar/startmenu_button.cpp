@@ -32,7 +32,7 @@ StartMenuButton::StartMenuButton(IUKUIPanelPlugin *plugin, QWidget* parent ):
     setSystemStyle();
     const QByteArray id(ORG_UKUI_STYLE);
     if (QGSettings::isSchemaInstalled(id)) {
-        m_gsettings = new QGSettings(id);
+        m_gsettings = new QGSettings(id, QByteArray(), this);
         connect(m_gsettings, &QGSettings::changed, this, [=] (const QString &key) {
             if (key==STYLE_NAME) {
                 setSystemStyle();
@@ -40,7 +40,7 @@ StartMenuButton::StartMenuButton(IUKUIPanelPlugin *plugin, QWidget* parent ):
         });
     }
     this->setIcon(QIcon::fromTheme("kylin-startmenu",QIcon("/usr/share/ukui-panel/panel/img/startmenu.svg")));
-    QTimer::singleShot(5000,[this] {this->setToolTip(tr("UKUI Menu")); });
+    QTimer::singleShot(5000, this, [this] {this->setToolTip(tr("UKUI Menu")); });
     this->setIconSize(QSize(m_plugin->panel()->iconSize(),m_plugin->panel()->iconSize()));
 }
 

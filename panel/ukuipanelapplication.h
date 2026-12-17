@@ -34,6 +34,7 @@
 
 class QScreen;
 
+class QGSettings;
 class UKUIPanel;
 class UKUIPanelApplicationPrivate;
 
@@ -103,6 +104,10 @@ private:
      * \brief Holds all the instances of UKUIPanel.
      */
     QList<UKUIPanel*> m_panels;
+    QMap<QString, UKUIPanel*> m_secondaryPanels;
+    QGSettings *m_panelSettings = nullptr;
+    QString m_primaryPanelGroup;
+    void syncSecondaryPanels();
     /*!
      * \brief The global icon theme used by all apps (except for panels perhaps).
      */
@@ -114,7 +119,7 @@ private:
      * \param name Name of the UKUIPanel as it is used in the config file.
      * \return The newly created UKUIPanel.
      */
-    UKUIPanel* addPanel(const QString &name);
+    UKUIPanel* addPanel(const QString &name, const QString &secondaryOutput = {});
     /*!
      * \brief Exit with 15 rather than 0 when killed by SIGTERM signal,
      * so session manager can restart the panel.

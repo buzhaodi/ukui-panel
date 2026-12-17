@@ -92,6 +92,7 @@ public:
     void configWatch(KScreen::ConfigOperation *op);
     QRect m_primaryScreenGeometry;
     QString m_outputName;
+    QString m_secondaryOutput;
     /**
      * @brief Stores how the panel should be aligned. Obviously, this applies
      * only if the panel does not occupy 100 % of the available space. If the
@@ -120,7 +121,8 @@ public:
      * @param settings The settings instance of this ukui panel application.
      * @param parent Parent QWidget, can be omitted.
      */
-    UKUIPanel(const QString &configGroup, UKUi::Settings *settings, QWidget *parent = 0);
+    UKUIPanel(const QString &configGroup, UKUi::Settings *settings, const QString &secondaryOutput = {});
+    QScreen *targetScreen() const;
     virtual ~UKUIPanel();
 
     /**
@@ -582,7 +584,7 @@ private:
      *
      * \sa mVisibleMargin, mHidden, mHideTimer, showPanel(), hidePanel(), hidePanelWork()
      */
-    bool m_hidable;
+    bool m_hidable = false;
     /**
      * @brief Stores if the hidable panel should have a visible margin.
      *
@@ -674,7 +676,6 @@ public:
     QGSettings *m_gsettings;
     QStringList m_gsettingsKeys;
     QGSettings *m_transparencyGsettings;
-    QTimer *m_time;
 
     QDBusInterface *m_interface = nullptr;
 

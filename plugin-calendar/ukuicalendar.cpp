@@ -213,10 +213,11 @@ IndicatorCalendar::IndicatorCalendar(const IUKUIPanelPluginStartupInfo &startupI
     mContent->setWordWrap(true);
 
     ListenGsettings *m_ListenGsettings = new ListenGsettings();
-    QObject::connect(m_ListenGsettings,&ListenGsettings::iconsizechanged,[this]{updateTimeText();});
-    QObject::connect(m_ListenGsettings,&ListenGsettings::panelpositionchanged,[this]{updateTimeText();});
+    m_ListenGsettings->setParent(this);
+    QObject::connect(m_ListenGsettings,&ListenGsettings::iconsizechanged, this, [this]{updateTimeText();});
+    QObject::connect(m_ListenGsettings,&ListenGsettings::panelpositionchanged, this, [this]{updateTimeText();});
     updateTimeText();
-    QTimer::singleShot(10000,[this] { updateTimeText();});
+    QTimer::singleShot(10000, this, [this] { updateTimeText();});
 
     //读取配置文件中CalendarVersion 的值
     QString filename ="/usr/share/ukui/ukui-panel/panel-commission.ini";
@@ -622,7 +623,7 @@ CalendarActiveLabel::CalendarActiveLabel(IUKUIPanelPlugin *plugin, QWidget *pare
         changeWidowpos();
     });
 
-    QTimer::singleShot(1000,[this] {setToolTip(tr("Time and Date")); });
+    QTimer::singleShot(1000, this, [this] {setToolTip(tr("Time and Date")); });
 }
 
 void CalendarActiveLabel::mousePressEvent(QMouseEvent *event)

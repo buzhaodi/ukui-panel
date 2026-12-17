@@ -109,8 +109,8 @@ CalendarButton::CalendarButton(IUKUIPanelPlugin *plugin, QWidget *parent):
                                          );
 
     m_listenGsettings = new ListenGsettings();
-    QObject::connect(m_listenGsettings,&ListenGsettings::iconsizechanged,[this]{updateBtnText(QString());});
-    QObject::connect(m_listenGsettings,&ListenGsettings::panelpositionchanged,[this]{updateBtnText(QString());});
+    QObject::connect(m_listenGsettings,&ListenGsettings::iconsizechanged, this, [this]{updateBtnText(QString());});
+    QObject::connect(m_listenGsettings,&ListenGsettings::panelpositionchanged, this, [this]{updateBtnText(QString());});
 
     //更新日历按钮内容
     updateBtnText(QString());
