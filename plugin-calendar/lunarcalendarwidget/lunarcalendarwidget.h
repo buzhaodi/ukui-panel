@@ -175,7 +175,6 @@ private:
     bool oneRun = true;
 //    IUKUIPanelPlugin *mPlugin;
 //    QString dateShowMode;
-    QMap<QString,QString> worktimeinside;
     QMap<QString,QMap<QString,QString>> worktime;
     void analysisWorktimeJs();       //解析js文件
     void downLabelHandle(const QDate &date);

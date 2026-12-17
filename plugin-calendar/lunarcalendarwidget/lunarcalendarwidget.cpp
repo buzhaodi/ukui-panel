@@ -694,34 +694,34 @@ void LunarCalendarWidget::initStyle()
 
 void LunarCalendarWidget::analysisWorktimeJs()
 {
-    /*解析json文件*/
-    QFile file("/usr/share/ukui-panel/plugin-calendar/html/jiejiari.json");
-    file.open(QIODevice::ReadOnly | QIODevice::Text);
-    QString value = file.readAll();
-    file.close();
+    // Retain vendor data for years the replacement does not bundle.
+    const QString systemData = QStringLiteral("/usr/share/ukui-panel/plugin-calendar/html/jiejiari.json");
+    const QString panelData = QStringLiteral(PACKAGE_DATA_DIR "/plugin-calendar/html/jiejiari.json");
+    for (const auto &path : {systemData, panelData}) {
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly))
+            continue;
 
-    QJsonParseError parseJsonErr;
-    QJsonDocument document = QJsonDocument::fromJson(value.toUtf8(),&parseJsonErr);
-    if(!(parseJsonErr.error == QJsonParseError::NoError))
-    {
-        qDebug()<<tr("解析json文件错误！");
-        return;
-    }
-    QJsonObject jsonObject = document.object();
-    QStringList args = jsonObject.keys();
-
-    for (int i=0;i<args.count();i++) {
-        if(jsonObject.contains(args.at(i)))
-        {
-            QJsonValue jsonValueList = jsonObject.value(args.at(i));
-            QJsonObject item = jsonValueList.toObject();
-            QStringList arg2 = item.keys();
-            for (int j=0;j<arg2.count();j++) {
-                worktimeinside.insert(arg2.at(j),item[arg2.at(j)].toString());
-            }
+        const auto document = QJsonDocument::fromJson(file.readAll());
+        if (!document.isObject()) {
+            qWarning() << "Invalid calendar holiday data:" << path;
+            continue;
         }
-        worktime.insert(args.at(i),worktimeinside);
-        worktimeinside.clear();
+        const auto years = document.object();
+        for (auto year = years.constBegin(); year != years.constEnd(); ++year) {
+            if (!year.value().isObject())
+                continue;
+
+            const auto days = year.value().toObject();
+            QMap<QString, QString> marks;
+            for (auto day = days.constBegin(); day != days.constEnd(); ++day) {
+                const QString status = day.value().toString();
+                if (status == "1" || status == "2")
+                    marks.insert(day.key(), status);
+            }
+            if (!marks.isEmpty())
+                worktime.insert(year.key(), marks);
+        }
     }
 }
 

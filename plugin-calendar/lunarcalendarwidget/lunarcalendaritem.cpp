@@ -253,64 +253,22 @@ void LunarCalendarItem::drawDay(QPainter *painter)
     font.setBold(true);
     painter->setFont(font);
 
-    QLocale locale = (QLocale::system().name() == "zh_CN" ? (QLocale::Chinese) : (QLocale::English));
-    //代码复用率待优化
-    if (showLunar) {
-        QRect dayRect;
-        if(locale == QLocale::Chinese){
-             dayRect = QRect(0, 0, width, height / 1.7);
-        }
-        else {
-             dayRect = QRect(0, 0, width, height);
-        }
-        painter->drawText(dayRect, Qt::AlignHCenter | Qt::AlignVCenter, QString::number(date.day()));
-        if (handleJsMap(date.toString("yyyy"),date.toString("MMdd")) == "2") {
-            painter->setPen(Qt::NoPen);
-            if(locale == QLocale::Chinese){
-                painter->setBrush(CalendarColor::CalendarColor::getThemeColor(CalendarColor::HOLIDAY));
-            }
-            QRect dayRect1 = QRect(0, 0, width/3.5,height/3.5);
-            painter->drawRoundedRect(dayRect1,4,4);
-            font.setPixelSize(other_font_size);
-            painter->setFont(font);
-            painter->setPen(Qt::white);
-            if(locale == QLocale::Chinese){
-                painter->drawText(dayRect1, Qt::AlignHCenter | Qt::AlignVCenter,"休");
-            }
-        } else if (handleJsMap(date.toString("yyyy"),date.toString("MMdd")) == "1") {
-            painter->setPen(Qt::NoPen);
-            if(locale == QLocale::Chinese){
-                painter->setBrush(CalendarColor::CalendarColor::getThemeColor(CalendarColor::WORK));
-            }
-            QRect dayRect1 = QRect(0, 0, width/3.5,height/3.5);
-            painter->drawRoundedRect(dayRect1,4,4);
-            font.setPixelSize(other_font_size);
-            painter->setFont(font);
-            painter->setPen(Qt::white);
-            if(locale == QLocale::Chinese){
-                painter->drawText(dayRect1, Qt::AlignHCenter | Qt::AlignVCenter,"班");
-            }
-        }
-    }
-    else {
-        //非农历
-        QRect dayRect = QRect(0, 0, width, height);
-        painter->drawText(dayRect, Qt::AlignCenter, QString::number(date.day()));
-        if (handleJsMap(date.toString("yyyy"),date.toString("MMdd")) == "2") {
-            painter->setPen(Qt::NoPen);
-            QRect dayRect1 = QRect(0, 0, width/3.5,height/3.5);
-            painter->drawRoundedRect(dayRect1,6,6);
-            font.setPixelSize(other_font_size);
-            painter->setFont(font);
-            painter->setPen(Qt::white);
-        } else if (handleJsMap(date.toString("yyyy"),date.toString("MMdd")) == "1") {
-            painter->setPen(Qt::NoPen);
-            QRect dayRect1 = QRect(0, 0, width/3.5,height/3.5);
-            painter->drawRoundedRect(dayRect1,6,6);
-            font.setPixelSize(other_font_size);
-            painter->setFont(font);
-            painter->setPen(Qt::white);
-        }
+    const bool chinese = QLocale::system().language() == QLocale::Chinese;
+    const QRect dayRect(0, 0, width, showLunar && chinese ? int(height / 1.7) : height);
+    painter->drawText(dayRect, Qt::AlignCenter, QString::number(date.day()));
+
+    const QString status = handleJsMap(date.toString("yyyy"), date.toString("MMdd"));
+    if (chinese && (status == "1" || status == "2")) {
+        const bool holiday = status == "2";
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(CalendarColor::CalendarColor::getThemeColor(
+            holiday ? CalendarColor::HOLIDAY : CalendarColor::WORK));
+        const QRect badgeRect(0, 0, width / 3.5, height / 3.5);
+        painter->drawRoundedRect(badgeRect, 4, 4);
+        font.setPixelSize(other_font_size);
+        painter->setFont(font);
+        painter->setPen(Qt::white);
+        painter->drawText(badgeRect, Qt::AlignCenter, holiday ? QStringLiteral("休") : QStringLiteral("班"));
     }
 
     painter->restore();
