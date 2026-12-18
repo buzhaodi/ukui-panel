@@ -354,7 +354,8 @@ void UKUIPanel::configWatch(KScreen::ConfigOperation *op)
 
 void UKUIPanel::setPanelHide(bool model)
 {
-    if (model) {
+    m_tabletHidden = model;
+    if (m_tabletHidden || m_fullscreenHidden) {
         hide();
     } else {
         //切换平板模式任务栏hide后再切回来，任务栏的surface发生了改变。wayland下需要重新设置dock属性
@@ -363,6 +364,30 @@ void UKUIPanel::setPanelHide(bool model)
         KWindowSystem::setType(effectiveWinId(), NET::Dock);
         realign();
     }   
+}
+
+void UKUIPanel::setFullscreenHidden(bool hidden)
+{
+    if (m_fullscreenHidden == hidden)
+        return;
+
+    m_fullscreenHidden = hidden;
+    qInfo() << "Panel fullscreen hidden:" << (targetScreen() ? targetScreen()->name() : QString())
+            << hidden;
+    if (hidden) {
+        m_hideTimer.stop();
+        m_showDelayTimer.stop();
+        if (m_animation)
+            m_animation->stop();
+        if (isVisible() && !m_isWaylandEnv)
+            KWindowSystem::setExtendedStrut(effectiveWinId(), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        QWidget::hide();
+    } else if (!m_tabletHidden) {
+        setPanelHide(false);
+        if (windowHandle())
+            kdk::WindowManager::setGeometry(windowHandle(), caculPanelGeometry(m_primaryScreenGeometry));
+        hidePanel();
+    }
 }
 
 void UKUIPanel::readSettings()
@@ -478,6 +503,8 @@ UKUIPanel::~UKUIPanel()
 
 void UKUIPanel::show()
 {
+    if (m_tabletHidden || m_fullscreenHidden)
+        return;
     QWidget::show();
     ensureVisible();
     KWindowSystem::setOnDesktop(effectiveWinId(), NET::OnAllDesktops);

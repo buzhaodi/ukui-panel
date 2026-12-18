@@ -123,6 +123,7 @@ public:
      */
     UKUIPanel(const QString &configGroup, UKUi::Settings *settings, const QString &secondaryOutput = {});
     QScreen *targetScreen() const;
+    void setFullscreenHidden(bool hidden);
     virtual ~UKUIPanel();
 
     /**
@@ -585,6 +586,8 @@ private:
      * \sa mVisibleMargin, mHidden, mHideTimer, showPanel(), hidePanel(), hidePanelWork()
      */
     bool m_hidable = false;
+    bool m_fullscreenHidden = false;
+    bool m_tabletHidden = false;
     /**
      * @brief Stores if the hidable panel should have a visible margin.
      *

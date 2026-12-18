@@ -31,6 +31,9 @@
 //#include <UKUi/Application>
 #include "iukuipanelplugin.h"
 #include <QApplication>
+#include <QTimer>
+
+namespace KWayland { namespace Client { class PlasmaWindowManagement; } }
 
 class QScreen;
 
@@ -108,6 +111,10 @@ private:
     QGSettings *m_panelSettings = nullptr;
     QString m_primaryPanelGroup;
     void syncSecondaryPanels();
+    void setupFullscreenTracking();
+    void updateFullscreenPanels();
+    QTimer m_fullscreenUpdate;
+    KWayland::Client::PlasmaWindowManagement *m_windowManagement = nullptr;
     /*!
      * \brief The global icon theme used by all apps (except for panels perhaps).
      */

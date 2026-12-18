@@ -38,6 +38,13 @@
 #include <QGSettings>
 #include <QWindow>
 #include <KWindowEffects>
+#include <KWindowSystem>
+#include <KWindowInfo>
+#include <KWayland/Client/connection_thread.h>
+#include <KWayland/Client/registry.h>
+#include <KWayland/Client/plasmawindowmanagement.h>
+#include <QDesktopWidget>
+#include "windowmanager/windowmanager.h"
 #include <QCommandLineParser>
 #include <QFile>
 
@@ -152,6 +159,7 @@ UKUIPanelApplication::UKUIPanelApplication(int& argc, char** argv)
         connect(this, &QGuiApplication::primaryScreenChanged, this, &UKUIPanelApplication::syncSecondaryPanels, Qt::QueuedConnection);
         syncSecondaryPanels();
     }
+    setupFullscreenTracking();
 }
 
 UKUIPanelApplication::~UKUIPanelApplication()
@@ -179,6 +187,8 @@ UKUIPanel* UKUIPanelApplication::addPanel(const QString &name, const QString &se
     connect(panel, &UKUIPanel::pluginAdded, this, &UKUIPanelApplication::pluginAdded);
     connect(panel, &UKUIPanel::pluginRemoved, this, &UKUIPanelApplication::pluginRemoved);
 
+    if (m_fullscreenUpdate.isSingleShot())
+        m_fullscreenUpdate.start();
     return panel;
 }
 
@@ -207,6 +217,85 @@ void UKUIPanelApplication::syncSecondaryPanels()
         if (!m_secondaryPanels.contains(output))
             m_secondaryPanels.insert(output, addPanel(m_primaryPanelGroup, output));
     }
+}
+
+void UKUIPanelApplication::setupFullscreenTracking()
+{
+    m_fullscreenUpdate.setSingleShot(true);
+    m_fullscreenUpdate.setInterval(0);
+    connect(&m_fullscreenUpdate, &QTimer::timeout, this, &UKUIPanelApplication::updateFullscreenPanels);
+    const auto scheduleUpdate = [this] { m_fullscreenUpdate.start(); };
+    connect(this, &QGuiApplication::primaryScreenChanged, this, scheduleUpdate);
+    connect(this, &QGuiApplication::screenAdded, this, scheduleUpdate);
+    connect(this, &QGuiApplication::screenRemoved, this, scheduleUpdate);
+    connect(desktop(), &QDesktopWidget::resized, this, scheduleUpdate);
+
+    if (platformName().startsWith(QLatin1String("wayland"), Qt::CaseInsensitive)) {
+        using namespace KWayland::Client;
+        auto *connection = ConnectionThread::fromApplication(this);
+        if (!connection)
+            return;
+        auto *registry = new Registry(this);
+        connect(registry, &Registry::plasmaWindowManagementAnnounced, this,
+                [this, registry, scheduleUpdate](quint32 name, quint32 version) {
+            m_windowManagement = registry->createPlasmaWindowManagement(name, version, this);
+            connect(m_windowManagement, &PlasmaWindowManagement::activeWindowChanged, this, scheduleUpdate);
+            connect(m_windowManagement, &PlasmaWindowManagement::showingDesktopChanged, this, scheduleUpdate);
+            connect(m_windowManagement, &PlasmaWindowManagement::windowCreated, this,
+                    [this, scheduleUpdate](PlasmaWindow *window) {
+                connect(window, &PlasmaWindow::activeChanged, this, scheduleUpdate);
+                connect(window, &PlasmaWindow::fullscreenChanged, this, scheduleUpdate);
+                connect(window, &PlasmaWindow::geometryChanged, this, scheduleUpdate);
+                connect(window, &PlasmaWindow::minimizedChanged, this, scheduleUpdate);
+                connect(window, &PlasmaWindow::unmapped, this, scheduleUpdate);
+                scheduleUpdate();
+            });
+            scheduleUpdate();
+        });
+        registry->create(connection->display());
+        registry->setup();
+    } else if (platformName() == QLatin1String("xcb")) {
+        auto *wm = kdk::WindowManager::self();
+        connect(wm, &kdk::WindowManager::activeWindowChanged, this, scheduleUpdate);
+        connect(wm, &kdk::WindowManager::windowChanged, this, scheduleUpdate);
+        connect(wm, &kdk::WindowManager::windowRemoved, this, scheduleUpdate);
+        connect(wm, &kdk::WindowManager::currentDesktopChanged, this, scheduleUpdate);
+        connect(wm, &kdk::WindowManager::isShowingDesktopChanged, this, scheduleUpdate);
+    }
+    scheduleUpdate();
+}
+
+void UKUIPanelApplication::updateFullscreenPanels()
+{
+    QRect fullscreenGeometry;
+    if (m_windowManagement && !m_windowManagement->isShowingDesktop()) {
+        auto *window = m_windowManagement->activeWindow();
+        if (window && window->isActive() && window->isFullscreen() && !window->isMinimized())
+            fullscreenGeometry = window->geometry();
+    } else if (platformName() == QLatin1String("xcb") && !KWindowSystem::showingDesktop()) {
+        const WId active = KWindowSystem::activeWindow();
+        if (active) {
+            KWindowInfo info(active, NET::WMState | NET::WMGeometry | NET::WMDesktop);
+            if (info.valid() && info.hasState(NET::FullScreen) && !info.isMinimized()
+                    && info.isOnCurrentDesktop())
+                fullscreenGeometry = info.geometry();
+        }
+    }
+
+    // Wayland reports the compositor's global logical window geometry.
+    // Pick one output by greatest overlap, even if a fullscreen window straddles outputs.
+    QScreen *fullscreenScreen = nullptr;
+    qint64 largestArea = 0;
+    for (auto *screen : screens()) {
+        const QRect overlap = fullscreenGeometry.intersected(screen->geometry());
+        const qint64 area = qint64(overlap.width()) * overlap.height();
+        if (!overlap.isEmpty() && area > largestArea) {
+            fullscreenScreen = screen;
+            largestArea = area;
+        }
+    }
+    for (auto *panel : qAsConst(m_panels))
+        panel->setFullscreenHidden(fullscreenScreen && panel->targetScreen() == fullscreenScreen);
 }
 
 bool UKUIPanelApplication::isPluginSingletonAndRunnig(QString const & pluginId) const

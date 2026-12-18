@@ -100,6 +100,7 @@ include_directories(${Gsetting_INCLUDE_DIRS})
 find_package(PkgConfig REQUIRED)
 find_package(KF5WindowSystem)
 find_package(KF5Screen)
+find_package(KF5Wayland REQUIRED)
 pkg_check_modules(KYSDKWAYLANDHELPER_PKG kysdk-waylandhelper)
 
 #ADD_DEFINITIONS(-DQT_NO_KEYWORDS)
@@ -114,6 +115,7 @@ target_link_libraries(${PROJECT_NAME}
     ${Gsetting_LIBRARIES}
     Qt${QT_VERSION_MAJOR}::Quick
     KF5::Screen
+    KF5::WaylandClient
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${KYSDKWAYLANDHELPER_PKG_INCLUDE_DIRS})
