@@ -354,6 +354,7 @@ void IndicatorCalendar::updateTimeText()
     int font_size = fgsettings->get(SYSTEM_FONT_SIZE).toInt();
     if(font_size>14) font_size=14;
     if(font_size<12) font_size=12;
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION")) font_size = 16;
     style.sprintf( //正常状态样式
                    "QLabel{"
                    "border-width:  0px;"                     //边框宽度像素
@@ -557,7 +558,7 @@ void IndicatorCalendar::setTimeShowStyle()
     if (size > 0) {
         if(panel()->isHorizontal())
         {
-           mContent->setFixedSize(qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW") ? 200 : CALENDAR_WIDTH, size);
+           mContent->setFixedSize(qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") ? 240 : (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW") ? 200 : CALENDAR_WIDTH), size);
         }
         else
         {

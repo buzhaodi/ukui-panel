@@ -38,6 +38,8 @@
 #include "sniasync.h"
 #include "../panel/customstyle.h"
 #include <QDebug>
+#include <QStylePainter>
+#include <QStyleOptionToolButton>
 #include <KWindowEffects>
 //#include <XdgIcon>
 
@@ -532,7 +534,9 @@ bool StatusNotifierButton::event(QEvent *e)
 void StatusNotifierButton::resizeEvent(QResizeEvent *event)
 {
     IUKUIPanel *panel = m_plugin->panel();
-    this->setIconSize(QSize(panel->panelSize()*ICON_ZOOM,panel->panelSize()*ICON_ZOOM));
+    const int iconEdge = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION")
+        ? 26 : panel->panelSize() * ICON_ZOOM;
+    this->setIconSize(QSize(iconEdge, iconEdge));
     QToolButton::resizeEvent(event);
 }
 
@@ -549,6 +553,49 @@ void StatusNotifierButton::leaveEvent(QEvent *event)
 void StatusNotifierButton::paintEvent(QPaintEvent *event)
 {
     this->setFixedSize(m_plugin->panel()->panelSize()*0.7, m_plugin->panel()->panelSize()*0.7);
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION")) {
+        QStyleOptionToolButton option;
+        initStyleOption(&option);
+        option.icon = QIcon();
+        QStylePainter painter(this);
+        painter.drawComplexControl(QStyle::CC_ToolButton, option);
+        painter.setRenderHint(QPainter::SmoothPixmapTransform);
+        const int edge = qMin(26, qMin(width(), height()) - 4);
+        const QPixmap pixmap = icon().pixmap(QSize(edge, edge));
+        if (!pixmap.isNull()) {
+            QImage glyph = pixmap.toImage().convertToFormat(QImage::Format_ARGB32);
+            if (palette().color(QPalette::Window).lightness() < 128) {
+                // Only recolor icons dominated by a dark neutral glyph. App
+                // logos and colored warning badges keep their own colors.
+                int visiblePixels = 0;
+                int darkPixels = 0;
+                const auto darkNeutral = [](const QColor &color) {
+                    return color.value() < 100 && color.saturation() < 65;
+                };
+                for (int y = 0; y < glyph.height(); ++y) {
+                    for (int x = 0; x < glyph.width(); ++x) {
+                        const QColor pixel = glyph.pixelColor(x, y);
+                        if (pixel.alpha() > 30) {
+                            ++visiblePixels;
+                            if (darkNeutral(pixel))
+                                ++darkPixels;
+                        }
+                    }
+                }
+                if (darkPixels * 2 > visiblePixels) {
+                    for (int y = 0; y < glyph.height(); ++y) {
+                        for (int x = 0; x < glyph.width(); ++x) {
+                            QColor pixel = glyph.pixelColor(x, y);
+                            if (pixel.alpha() > 0 && darkNeutral(pixel))
+                                glyph.setPixelColor(x, y, QColor(238, 240, 244, pixel.alpha()));
+                        }
+                    }
+                }
+            }
+            painter.drawImage(QRect((width() - edge) / 2, (height() - edge) / 2, edge, edge), glyph);
+        }
+        return;
+    }
     QToolButton::paintEvent(event);
 }
 

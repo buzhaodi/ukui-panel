@@ -91,6 +91,7 @@ class UKUI_PANEL_API UKUIPanel : public QFrame, public IUKUIPanel
 public:
     void configWatch(KScreen::ConfigOperation *op);
     QRect m_primaryScreenGeometry;
+    QRect m_lastDockGeometry;
     QString m_outputName;
     QString m_secondaryOutput;
     /**

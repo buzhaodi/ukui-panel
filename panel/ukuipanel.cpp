@@ -301,11 +301,12 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, const
     if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")) {
         const bool dock = m_configGroup == QStringLiteral("dock");
         setPosition(m_screenNum, dock ? PositionBottom : PositionTop, false);
-        setPanelSize(dock ? 72 : 32, false);
-        setIconSize(dock ? 44 : 22, false);
-        m_hidable = false;
+        const bool formal = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION");
+        setPanelSize(dock ? 72 : (formal ? 44 : 32), false);
+        setIconSize(dock ? 44 : (formal ? 30 : 22), false);
+        m_hidable = dock && formal;
         m_lockPanel = true;
-        m_reserveSpace = false;
+        m_reserveSpace = formal && !dock;
     } else if (preview) {
         setPosition(m_screenNum, PositionTop, false);
     }
@@ -642,6 +643,13 @@ QRect UKUIPanel::caculPanelGeometry(QRect primaryscreen) const
         }
         const int width = qMin(primaryscreen.width() - 24, contentWidth + 24);
         const int oldPanelHeight = qEnvironmentVariableIntValue("UKUI_PANEL_DOCK_OFFSET");
+        if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION")) {
+            // The transparent bottom margin keeps the edge trigger under the
+            // pointer as the Dock expands, preventing an immediate leave event.
+            const int height = m_hidden ? PANEL_HIDE_SIZE : thickness + 12;
+            return QRect(primaryscreen.center().x() - width / 2,
+                         primaryscreen.bottom() - height + 1, width, height);
+        }
         return QRect(primaryscreen.center().x() - width / 2, primaryscreen.bottom() - oldPanelHeight - thickness - 12,
                      width, thickness);
     }
@@ -664,7 +672,13 @@ void UKUIPanel::setPanelGeometry(bool animate)
 
     UKUIPanelWidget->setVisible(!m_hidden);
     const QRect rect = caculPanelGeometry(m_primaryScreenGeometry);
-    if (rect != geometry()) {
+    const bool formalDock = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") &&
+                            m_configGroup == QStringLiteral("dock");
+    const bool geometryChanged = formalDock ? (rect != m_lastDockGeometry || size() != rect.size())
+                                            : rect != geometry();
+    if (geometryChanged) {
+        if (formalDock)
+            m_lastDockGeometry = rect;
         setFixedSize(rect.size());
         if (animate && !m_hidable && !m_isWaylandEnv) {
             setPanelAnimation(geometry(), rect);
@@ -674,8 +688,12 @@ void UKUIPanel::setPanelGeometry(bool animate)
         }
         if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW") && m_configGroup == QStringLiteral("dock")) {
             QPainterPath outline;
-            outline.addRoundedRect(QRectF(QPointF(0, 0), QSizeF(rect.size())), 20, 20);
-            KWindowEffects::enableBlurBehind(winId(), true, QRegion(outline.toFillPolygon().toPolygon()));
+            const bool formal = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION");
+            QRectF glassRect(QPointF(0, 0), QSizeF(rect.size()));
+            if (formal && !m_hidden)
+                glassRect.adjust(0, 0, 0, -12);
+            outline.addRoundedRect(glassRect, 20, 20);
+            KWindowEffects::enableBlurBehind(winId(), !m_hidden, QRegion(outline.toFillPolygon().toPolygon()));
         }
     }
 
@@ -733,7 +751,7 @@ void UKUIPanel::setMargins()
             setWindowOpacity(0.0);
     } else {
         if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW") && m_configGroup == QStringLiteral("dock"))
-            m_layout->setContentsMargins(12, 0, 12, 0);
+            m_layout->setContentsMargins(12, 0, 12, qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") ? 12 : 0);
         else
             m_layout->setContentsMargins(0, 0, 0, 0);
         if (!m_visibleMargin)
@@ -766,7 +784,9 @@ void UKUIPanel::realign()
 // Update the _NET_WM_PARTIAL_STRUT and _NET_WM_STRUT properties for the window
 void UKUIPanel::updateWmStrut()
 {
-    if (qEnvironmentVariableIsSet("UKUI_PANEL_PREVIEW"))
+    const bool formalStatus = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") &&
+                              m_configGroup == QStringLiteral("status");
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_PREVIEW") && !formalStatus)
         return;
 
     WId wid = effectiveWinId();
@@ -951,6 +971,7 @@ bool UKUIPanel::event(QEvent *event)
         // qDebug() << "WinIdChange" << hex << effectiveWinId();
         if(effectiveWinId() == 0)
             break;
+        m_lastDockGeometry = QRect();
 
         // Sometimes Qt needs to re-create the underlying window of the widget and
         // the winId() may be changed at runtime. So we need to reset all X11 properties
@@ -1034,6 +1055,9 @@ void UKUIPanel::paintEvent(QPaintEvent *)
     QPainter p(this);
     if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")) {
         const bool dock = m_configGroup == QStringLiteral("dock");
+        const bool formal = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION");
+        if (dock && formal && m_hidden)
+            return;
         p.setRenderHint(QPainter::Antialiasing);
         const bool dark = palette().color(QPalette::Window).lightness() < 128;
         QColor glass = dark ? QColor(35, 37, 44, dock ? 165 : 188)
@@ -1041,7 +1065,7 @@ void UKUIPanel::paintEvent(QPaintEvent *)
         p.setBrush(glass);
         p.setPen(QPen(dark ? QColor(255, 255, 255, 100) : QColor(255, 255, 255, 190), 1.2));
         if (dock)
-            p.drawRoundedRect(QRectF(rect()).adjusted(0.8, 0.8, -0.8, -0.8), 20, 20);
+            p.drawRoundedRect(QRectF(rect()).adjusted(0.8, 0.8, -0.8, formal ? -12.8 : -0.8), 20, 20);
         else
             p.drawRect(QRectF(rect()).adjusted(-1, -1, 1, -0.5));
         return;
@@ -1192,7 +1216,11 @@ void UKUIPanel::hidePanel()
 
 void UKUIPanel::hidePanelWork()
 {
-    if (!m_hidable || m_hidden || geometry().contains(QCursor::pos())
+    const QRect currentGeometry = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION")
+        ? globalGeometry() : geometry();
+    const bool pointerInside = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION")
+        ? underMouse() : currentGeometry.contains(QCursor::pos());
+    if (!m_hidable || m_hidden || pointerInside
         || m_standaloneWindows->isAnyWindowShown())
         return;
 

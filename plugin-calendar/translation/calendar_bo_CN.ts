@@ -12,12 +12,12 @@
 <context>
     <name>CalendarActiveLabel</name>
     <message>
-        <location filename="../ukuicalendar.cpp" line="626"/>
+        <location filename="../ukuicalendar.cpp" line="630"/>
         <source>Time and Date</source>
         <translation>ཟླ་ཚེས་དང་དུས་ཚོད།</translation>
     </message>
     <message>
-        <location filename="../ukuicalendar.cpp" line="677"/>
+        <location filename="../ukuicalendar.cpp" line="681"/>
         <source>Time and Date Setting</source>
         <translation>དུས་ཚོད་དང་ཚེས་གྲངས་སྒྲིག་འགོད།</translation>
     </message>
@@ -37,82 +37,82 @@
 <context>
     <name>ContextMenu</name>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="21"/>
+        <location filename="../../panel/contextmenu.cpp" line="27"/>
         <source>Set Panel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="28"/>
+        <location filename="../../panel/contextmenu.cpp" line="34"/>
         <source>Show Taskview</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="35"/>
+        <location filename="../../panel/contextmenu.cpp" line="41"/>
         <source>Show Desktop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="42"/>
+        <location filename="../../panel/contextmenu.cpp" line="48"/>
         <source>Show System Monitor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="51"/>
+        <location filename="../../panel/contextmenu.cpp" line="57"/>
         <source>Lock This Panel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="60"/>
+        <location filename="../../panel/contextmenu.cpp" line="66"/>
         <source>About Kylin</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="84"/>
+        <location filename="../../panel/contextmenu.cpp" line="90"/>
         <source>Small</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="86"/>
+        <location filename="../../panel/contextmenu.cpp" line="92"/>
         <source>Medium</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="88"/>
+        <location filename="../../panel/contextmenu.cpp" line="94"/>
         <source>Large</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="93"/>
+        <location filename="../../panel/contextmenu.cpp" line="99"/>
         <source>Adjustment Size</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="128"/>
+        <location filename="../../panel/contextmenu.cpp" line="134"/>
         <source>Up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="130"/>
+        <location filename="../../panel/contextmenu.cpp" line="136"/>
         <source>Bottom</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="132"/>
+        <location filename="../../panel/contextmenu.cpp" line="138"/>
         <source>Left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="134"/>
+        <location filename="../../panel/contextmenu.cpp" line="140"/>
         <source>Right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="137"/>
+        <location filename="../../panel/contextmenu.cpp" line="143"/>
         <source>Adjustment Position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="162"/>
+        <location filename="../../panel/contextmenu.cpp" line="168"/>
         <source>Hide Panel</source>
         <translation type="unfinished"></translation>
     </message>

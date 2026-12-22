@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-prefix="$HOME/.local/opt/ukui-panel-dock-preview"
+formal=false
+profile=ukui-panel-dock-preview
+if [[ "${0##*/}" == dockctl ]]; then
+    formal=true
+    profile=ukui-panel-dock
+fi
+prefix="$HOME/.local/opt/$profile"
 config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
-config="$config_home/ukui-panel-dock-preview"
+config="$config_home/$profile"
 original="$config_home/ukui-panel-replacement"
-state="${XDG_STATE_HOME:-$HOME/.local/state}/ukui-panel-dock-preview"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/$profile"
+autostart="$config_home/autostart/ukui-panel-dock.desktop"
 mkdir -p -m 700 "$config" "$state"
 original_prefix="$HOME/.local/opt/ukui-panel-replacement"
 original_launcher="$HOME/.local/bin/ukui-panel"
@@ -27,7 +34,8 @@ restore_original() {
         # original launcher, with its regular session configuration.
         nohup setsid env -u UKUI_PANEL_PREVIEW -u UKUI_PANEL_DUAL_PREVIEW \
             -u UKUI_PANEL_FULL_PREVIEW -u UKUI_PANEL_PREVIEW_ICON -u UKUI_PANEL_OUTPUT \
-            -u UKUI_PANEL_DOCK_OFFSET -u GSETTINGS_BACKEND -u QML2_IMPORT_PATH \
+            -u UKUI_PANEL_DOCK_OFFSET -u UKUI_PANEL_DOCK_SESSION -u UKUI_DOCK_CONTROL \
+            -u GSETTINGS_BACKEND -u QML2_IMPORT_PATH \
             "$original_launcher" </dev/null >>"$state/restore.log" 2>&1 9>&- &
         for attempt in {1..60}; do
             pid="$(panel_owner)"
@@ -44,6 +52,37 @@ restore_original() {
 }
 
 case "${1:-start}" in
+    enable)
+        $formal || exit 2
+        mkdir -p "$(dirname "$autostart")"
+        if [[ -e "$autostart" ]] && ! grep -qx 'X-UKUI-Dock=true' "$autostart"; then
+            echo "同名自启动配置已存在，未覆盖。" >&2
+            exit 1
+        fi
+        cat > "$autostart" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=UKUI 双任务栏
+Exec=$prefix/dockctl start
+OnlyShowIn=UKUI;
+NoDisplay=true
+X-UKUI-Dock=true
+DESKTOP
+        if [[ -s "$state/preview.pid" ]]; then
+            read -r pid < "$state/preview.pid"
+            if [[ "$(readlink "/proc/$pid/exe" 2>/dev/null || true)" == "$prefix/bin/ukui-panel" ]]; then
+                exit 0
+            fi
+        fi
+        exec "$prefix/dockctl" start
+        ;;
+    disable)
+        $formal || exit 2
+        if [[ -f "$autostart" ]] && grep -qx 'X-UKUI-Dock=true' "$autostart"; then
+            rm -f "$autostart"
+        fi
+        exec "$prefix/dockctl" stop
+        ;;
     stop)
         if [[ -s "$state/preview.pid" ]]; then
             read -r pid < "$state/preview.pid"
@@ -63,7 +102,7 @@ case "${1:-start}" in
         exit 0
         ;;
     start) ;;
-    *) echo "用法：$0 {start|stop}" >&2; exit 2 ;;
+    *) echo "用法：$0 {start|stop|enable|disable}" >&2; exit 2 ;;
 esac
 
 [[ -x "$prefix/bin/ukui-panel" ]]
@@ -111,6 +150,14 @@ fi
 # Recover from an interrupted previous preview before capturing new settings.
 restore_original
 pid="$(panel_owner)"
+if $formal; then
+    # Autostart may run before the regular taskbar has registered its service.
+    for attempt in {1..150}; do
+        [[ -n "$pid" ]] && break
+        sleep 0.2
+        pid="$(panel_owner)"
+    done
+fi
 [[ -n "$pid" && "$(readlink "/proc/$pid/exe" 2>/dev/null || true)" == "$original_prefix/bin/ukui-panel" ]] ||
     { echo "找不到当前替代任务栏，取消全屏预览。" >&2; exit 1; }
 old_position="$(GSETTINGS_BACKEND=dconf gsettings get org.ukui.panel.settings panelposition)"
@@ -143,7 +190,12 @@ done
 [[ -z "$(panel_owner)" ]] || { echo "原任务栏没有退出，取消预览。" >&2; exit 1; }
 # The real UKUI menu uses the desktop panel settings to choose its anchor.
 GSETTINGS_BACKEND=dconf gsettings set org.ukui.panel.settings panelposition 1
-GSETTINGS_BACKEND=dconf gsettings set org.ukui.panel.settings panelsize 32
+if $formal; then
+    GSETTINGS_BACKEND=dconf gsettings set org.ukui.panel.settings panelsize 44
+    export UKUI_PANEL_DOCK_SESSION=1 UKUI_DOCK_CONTROL="$prefix/dockctl"
+else
+    GSETTINGS_BACKEND=dconf gsettings set org.ukui.panel.settings panelsize 32
+fi
 
 export UKUI_PANEL_DUAL_PREVIEW=1 UKUI_PANEL_REPLACEMENT=1 UKUI_PANEL_PREVIEW=1 UKUI_PANEL_FULL_PREVIEW=1
 export GSETTINGS_BACKEND=memory QT_QPA_PLATFORM=wayland UKUI_PANEL_DIAGNOSTICS=1

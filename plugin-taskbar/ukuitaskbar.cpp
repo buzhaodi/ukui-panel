@@ -364,12 +364,13 @@ QSize UKUITaskBar::calcContextWidgetSize() {
                  allOpenedButtonCount = 0,
                  allPinnedButtonCount = 0,
                  allGroupCount = 0;
+    const bool formalDock = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION");
     for (auto i : m_groupList) {
         ++allGroupCount;
-        if (i->isVisible()) {
+        if (formalDock ? !i->isHidden() : i->isVisible()) {
             ++visibleGroupCount;
             for (auto j : i->getButtonsInfo()) {
-                if (j->isVisible()) {
+                if (formalDock ? !j->isHidden() : j->isVisible()) {
                     if (j->windowId().toUInt() == 0) {
                         ++visiblePinnedButtonCount;
                         ++allPinnedButtonCount;

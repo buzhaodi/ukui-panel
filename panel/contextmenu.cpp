@@ -6,6 +6,12 @@
 
 ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
 {
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION")) {
+        addAction(QStringLiteral("切换到原任务栏"), this, [] {
+            QProcess::startDetached(qEnvironmentVariable("UKUI_DOCK_CONTROL"), {QStringLiteral("disable")});
+        });
+        return;
+    }
     if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")) {
         addAction(QStringLiteral("退出双任务栏预览"), QCoreApplication::instance(), &QCoreApplication::quit);
         return;

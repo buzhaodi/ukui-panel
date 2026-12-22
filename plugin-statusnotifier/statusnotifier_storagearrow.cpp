@@ -154,9 +154,9 @@ void StatusNotifierStorageArrow::systemThemeChanges()
 void StatusNotifierStorageArrow::resizeEvent(QResizeEvent *event)
 {
     if (m_plugin->panel()->isHorizontal()) {
-        this->setIconSize(QSize(this->width()*0.5,this->width()*0.5));
+        this->setIconSize(QSize(this->width()*(qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") ? 0.75 : 0.5),this->width()*(qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") ? 0.75 : 0.5)));
     } else {
-        this->setIconSize(QSize(this->height()*0.5,this->height()*0.5));
+        this->setIconSize(QSize(this->height()*(qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") ? 0.75 : 0.5),this->height()*(qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") ? 0.75 : 0.5)));
     }
     QToolButton::resizeEvent(event);
 }
