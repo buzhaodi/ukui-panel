@@ -22,6 +22,8 @@
 #include "ukuitaskgroup.h"
 #include "../panel/common/common.h"
 #include <QDBusVariant>
+#include <QFileInfo>
+#include <QSet>
 #include <QToolTip>
 #include <XdgDesktopFile>
 
@@ -143,6 +145,8 @@ void UKUITaskGroup::addWindow(WindowId window)
     btn->setDesktopFileName(m_desktopFileName);
     qDebug() << btn->desktopFileName();
     btn->onButtonsStatusChanged(m_isPinned);
+    if (m_dockBouncing)
+        btn->setDockBouncing(true);
     m_buttonsMap.insert(window, btn);
     if (btn->isOnCurrentDesktop()) {
         m_currentDesktopWindowIdList.append(window);
@@ -265,6 +269,8 @@ void UKUITaskGroup::pinToTaskbar(QString desktopFileName)
     pinBtn->setToolButtonStyle(Qt::ToolButtonIconOnly);
     pinBtn->setVisible(m_currentDesktopWindowIdList.size() == 0);
     pinBtn->quickLaunchAction();
+    if (m_dockBouncing)
+        pinBtn->setDockBouncing(true);
     m_isPinned = true;
     changeButtonsStatus();
     onCurrentDesktopChanged();
@@ -587,4 +593,88 @@ void UKUITaskGroup::mousePressEvent(QMouseEvent *event)
 {
     event->setAccepted(false);
 }
+
+void UKUITaskGroup::setDockBouncing(bool bouncing)
+{
+    if (m_dockBouncing == bouncing)
+        return;
+    m_dockBouncing = bouncing;
+    for (auto i = m_buttonsMap.cbegin(); i != m_buttonsMap.cend(); ++i) {
+        if (i.value())
+            i.value()->setDockBouncing(bouncing);
+    }
+}
+
+bool UKUITaskGroup::matchesTrayApp(quint32 pid, const QStringList &hints) const
+{
+    if (pid > 0) {
+        for (auto i = m_buttonsMap.cbegin(); i != m_buttonsMap.cend(); ++i) {
+            if (i.key() != 0 && kdk::WindowManager::getPid(i.key()) == pid)
+                return true;
+        }
+    }
+
+    auto collectTokens = [](const QString &raw, QSet<QString> &out) {
+        QString s = raw.trimmed().toLower();
+        if (s.size() < 2)
+            return;
+        out.insert(s);
+
+        static const QStringList suffixes = {
+            QStringLiteral(".desktop"),
+            QStringLiteral(".exe"),
+            QStringLiteral("-tray"),
+            QStringLiteral("_tray"),
+            QStringLiteral("-icon"),
+            QStringLiteral("_icon")
+        };
+        for (const QString &suffix : suffixes) {
+            if (s.endsWith(suffix) && s.size() > suffix.size() + 1) {
+                const QString stripped = s.left(s.size() - suffix.size());
+                if (stripped.size() >= 2)
+                    out.insert(stripped);
+            }
+        }
+        if (s.contains(QLatin1Char('.'))) {
+            const QString last = s.section(QLatin1Char('.'), -1);
+            if (last.size() >= 2)
+                out.insert(last);
+        }
+    };
+
+    QSet<QString> hintTokens;
+    for (const QString &hint : hints)
+        collectTokens(hint, hintTokens);
+    if (hintTokens.isEmpty())
+        return false;
+
+    QSet<QString> groupTokens;
+    collectTokens(m_groupName, groupTokens);
+    if (!m_desktopFileName.isEmpty()) {
+        collectTokens(QFileInfo(m_desktopFileName).completeBaseName(), groupTokens);
+        XdgDesktopFile xdg;
+        if (xdg.load(m_desktopFileName)) {
+            collectTokens(xdg.name(), groupTokens);
+            collectTokens(xdg.value(QStringLiteral("Name")).toString(), groupTokens);
+            collectTokens(xdg.value(QStringLiteral("StartupWMClass")).toString(), groupTokens);
+            const QString iconVal = xdg.value(QStringLiteral("Icon")).toString().trimmed();
+            if (!iconVal.isEmpty())
+                collectTokens(QFileInfo(iconVal).completeBaseName(), groupTokens);
+            const QString execRaw = xdg.value(QStringLiteral("Exec")).toString().trimmed();
+            if (!execRaw.isEmpty()) {
+                const QString firstToken = execRaw.startsWith(QLatin1Char('"'))
+                    ? execRaw.section(QLatin1Char('"'), 1, 1)
+                    : execRaw.section(QLatin1Char(' '), 0, 0);
+                collectTokens(QFileInfo(firstToken).fileName(), groupTokens);
+            }
+        }
+    }
+
+    for (const QString &token : qAsConst(hintTokens)) {
+        if (groupTokens.contains(token))
+            return true;
+    }
+    return false;
+}
+
 

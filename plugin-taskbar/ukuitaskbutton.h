@@ -37,6 +37,7 @@
 #include <XdgDesktopFile>
 #include <QtDBus>
 #include <QPropertyAnimation>
+#include <QVariantAnimation>
 
 #include <windowmanager/windowmanager.h>
 #include "../panel/customstyle.h"
@@ -82,6 +83,8 @@ public:
 
     bool hasUrgencyHint() const { return m_urgencyHint; }
     void setUrgencyHint(bool set);
+    void setDockBouncing(bool bouncing);
+    bool isDockBouncing() const { return m_dockBouncing; }
 
     bool m_isDemandingAttention = false;
     QPropertyAnimation *m_hightlightAnimation = NULL;
@@ -133,6 +136,9 @@ private:
     int m_buttonsCount = 0;
     bool m_isPinned = false;
     bool m_urgencyHint = false;
+    bool m_dockBouncing = false;
+    qreal m_bounceOffset = 0.0;
+    QVariantAnimation *m_bounceAnimation = nullptr;
     enum TaskButtonEvent {ENTEREVENT, LEAVEEVENT, OTHEREVENT};
     TaskButtonEvent  m_taskBtnEvent = OTHEREVENT;
     QTimer *m_timer;

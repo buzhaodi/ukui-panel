@@ -82,6 +82,10 @@ public Q_SLOTS:
     void enterGroupSlot(QList<WindowId> winIdList, QString groupName, int x, int y);
     void leaveGroupSlot(QString groupName);
     void onCurrentDesktopChanged();
+    void setDockBounceEnabled(bool enabled);
+    void setTrayAttention(const QString &key, quint32 pid, const QStringList &hints, bool active);
+    void onDemandsAttentionChanged(const WindowId &window);
+    void onActiveWindowChanged(const WindowId &window);
 
 private:
     std::unique_ptr<QWidget> m_contextWidget;
@@ -105,6 +109,15 @@ private:
 
     //init CornerMark
     void getInitCornerMarkValue(std::shared_ptr<UKUITaskGroup> &group, const QString &desktopFileName);
+
+    struct TrayAttentionEntry {
+        quint32 pid = 0;
+        QStringList hints;
+    };
+    bool m_dockBounceEnabled = true;
+    QMap<QString, TrayAttentionEntry> m_trayAttention;
+    QList<WindowId> m_demandingWindows;
+    void refreshDockBounceState();
 
 };
 

@@ -35,6 +35,7 @@ UKUITaskBar::UKUITaskBar(IUKUIPanelPlugin *plugin, QWidget *parent) :
     QScrollArea(parent),
     m_plugin(plugin)
 {
+    setObjectName(QStringLiteral("UKUITaskBar"));
     setAcceptDrops(true);
 
     m_contextWidget.reset(new QWidget(this));
@@ -95,6 +96,14 @@ UKUITaskBar::UKUITaskBar(IUKUIPanelPlugin *plugin, QWidget *parent) :
     connect(kdk::WindowManager::self(), &WindowManager::windowAdded, this, &UKUITaskBar::onWindowAdded);
     connect(kdk::WindowManager::self(), &WindowManager::windowRemoved, this, &UKUITaskBar::onWindowRemove);
     connect(kdk::WindowManager::self(), &WindowManager::currentDesktopChanged, this, &UKUITaskBar::onCurrentDesktopChanged);
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")) {
+        const QVariant prop = qApp ? qApp->property("dockBounceOnMessage") : QVariant();
+        m_dockBounceEnabled = prop.isValid() ? prop.toBool() : true;
+        connect(kdk::WindowManager::self(), &WindowManager::demandsAttentionChanged,
+                this, &UKUITaskBar::onDemandsAttentionChanged);
+        connect(kdk::WindowManager::self(), &WindowManager::activeChanged,
+                this, &UKUITaskBar::onActiveWindowChanged);
+    }
 
     QDBusConnection::sessionBus().connect(QString(), QString("/taskbar/quicklaunch"), "org.ukui.panel.taskbar", "AddToTaskbar", this, SLOT(pinToTaskbar(QString)));
     QDBusConnection::sessionBus().connect(QString(), QString("/taskbar/quicklaunch"), "org.ukui.panel.taskbar", "RemoveFromTaskbar", this, SLOT(unpinFromTaskbar(QString)));
@@ -775,6 +784,7 @@ void UKUITaskBar::addResolvedWindow(const WindowId &window, const QString &deskt
                 m_groupList.at(i)->appsCornerMarkChangedSlot(m_groupList.at(i)->getDesktopFileName(), m_groupList.at(i)->getKbadge()->value());
             }
             this->realign();
+            refreshDockBounceState();
             return;
         } else if (!desktopFileName.isEmpty() && m_groupList.at(i)->isPinned()
                    && (m_groupList.at(i)->getDesktopFileName() == desktopFileName ||
@@ -787,6 +797,7 @@ void UKUITaskBar::addResolvedWindow(const WindowId &window, const QString &deskt
             }
             qDebug() << "this app has been pinned";
             this->realign();
+            refreshDockBounceState();
             return;
         }
     }
@@ -803,10 +814,12 @@ void UKUITaskBar::addResolvedWindow(const WindowId &window, const QString &deskt
     m_groupList.append(group);
     group->setVisible(true);
     this->realign();
+    refreshDockBounceState();
 }
 
 void UKUITaskBar::onWindowRemove(const WindowId& window)
 {
+    m_demandingWindows.removeAll(window);
     if (qEnvironmentVariableIsSet("UKUI_PANEL_REPLACEMENT"))
         ThumbnailModel::instance()->onWindowRemoved(window);
     m_pendingWindows.remove(window);
@@ -894,4 +907,94 @@ void UKUITaskBar::directoryUpdated(const QString &path)
         unpinFromTaskbar(path + file);
     }
 }
+
+void UKUITaskBar::setDockBounceEnabled(bool enabled)
+{
+    if (m_dockBounceEnabled == enabled)
+        return;
+    m_dockBounceEnabled = enabled;
+    refreshDockBounceState();
+}
+
+void UKUITaskBar::setTrayAttention(const QString &key, quint32 pid, const QStringList &hints, bool active)
+{
+    if (!qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW"))
+        return;
+    if (active) {
+        TrayAttentionEntry entry;
+        entry.pid = pid;
+        entry.hints = hints;
+        m_trayAttention.insert(key, entry);
+    } else {
+        m_trayAttention.remove(key);
+    }
+    refreshDockBounceState();
+}
+
+void UKUITaskBar::onDemandsAttentionChanged(const WindowId &window)
+{
+    if (!qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW"))
+        return;
+    if (kdk::WindowManager::getwindowInfo(window).isActive())
+        return;
+    if (!m_demandingWindows.contains(window))
+        m_demandingWindows.append(window);
+    refreshDockBounceState();
+}
+
+void UKUITaskBar::onActiveWindowChanged(const WindowId &window)
+{
+    if (!qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW"))
+        return;
+    if (!kdk::WindowManager::getwindowInfo(window).isActive())
+        return;
+
+    bool changed = m_demandingWindows.removeAll(window) > 0;
+    for (const auto &group : qAsConst(m_groupList)) {
+        if (group->getButtonsInfo().contains(window)) {
+            for (auto it = m_trayAttention.begin(); it != m_trayAttention.end(); ) {
+                if (group->matchesTrayApp(it.value().pid, it.value().hints)) {
+                    it = m_trayAttention.erase(it);
+                    changed = true;
+                } else {
+                    ++it;
+                }
+            }
+            break;
+        }
+    }
+    if (changed)
+        refreshDockBounceState();
+}
+
+void UKUITaskBar::refreshDockBounceState()
+{
+    if (!qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW"))
+        return;
+
+    for (const auto &group : qAsConst(m_groupList)) {
+        if (!m_dockBounceEnabled) {
+            group->setDockBouncing(false);
+            continue;
+        }
+        bool shouldBounce = false;
+        const auto buttons = group->getButtonsInfo();
+        for (const WindowId &wid : qAsConst(m_demandingWindows)) {
+            if (buttons.contains(wid)) {
+                shouldBounce = true;
+                break;
+            }
+        }
+        if (!shouldBounce) {
+            for (auto it = m_trayAttention.cbegin(); it != m_trayAttention.cend(); ++it) {
+                if (group->matchesTrayApp(it.value().pid, it.value().hints)) {
+                    shouldBounce = true;
+                    break;
+                }
+            }
+        }
+        group->setDockBouncing(shouldBounce);
+    }
+}
+
 

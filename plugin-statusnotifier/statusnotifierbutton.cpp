@@ -30,7 +30,10 @@
 
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QApplication>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 #include <QFutureWatcher>
 #include <QtConcurrentRun>
 #include <QDrag>
@@ -52,8 +55,43 @@ StatusNotifierButton::StatusNotifierButton(QString service, QString objectPath, 
     m_menuImporter(nullptr),
     m_status(PASSIVE),
     m_fallbackIcon(QIcon::fromTheme("application-x-executable")),
-    m_plugin(plugin)
+    m_plugin(plugin),
+    m_serviceKey(service + objectPath)
 {
+    m_createdTimer.start();
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")) {
+        // Parse PID immediately if service follows org.kde.StatusNotifierItem-<pid>-<n>
+        const QString prefix = QStringLiteral("org.kde.StatusNotifierItem-");
+        if (service.startsWith(prefix)) {
+            bool ok = false;
+            const quint32 parsed = service.mid(prefix.size()).section(QLatin1Char('-'), 0, 0).toUInt(&ok);
+            if (ok && parsed > 0)
+                m_servicePid = parsed;
+        }
+        auto pidCall = QDBusMessage::createMethodCall(
+            QStringLiteral("org.freedesktop.DBus"),
+            QStringLiteral("/org/freedesktop/DBus"),
+            QStringLiteral("org.freedesktop.DBus"),
+            QStringLiteral("GetConnectionUnixProcessID"));
+        pidCall << service;
+        auto *pidWatcher = new QDBusPendingCallWatcher(
+            QDBusConnection::sessionBus().asyncCall(pidCall, 1000), this);
+        connect(pidWatcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *w) {
+            QDBusPendingReply<quint32> reply = *w;
+            w->deleteLater();
+            if (!reply.isError() && reply.value() > 0)
+                m_servicePid = reply.value();
+        });
+
+        m_flashDecayTimer = new QTimer(this);
+        m_flashDecayTimer->setSingleShot(true);
+        connect(m_flashDecayTimer, &QTimer::timeout, this, [this] {
+            m_isFlashing = false;
+            m_iconUpdateTicks.clear();
+            updateDockAttention();
+        });
+    }
+
     this->setAcceptDrops(true);
     this->setFixedSize(m_plugin->panel()->panelSize()*0.7, m_plugin->panel()->panelSize()*0.7);
     m_interface = new SniAsync(service, objectPath, QDBusConnection::sessionBus(), this);
@@ -107,6 +145,11 @@ StatusNotifierButton::StatusNotifierButton(QString service, QString objectPath, 
     m_interface->propertyGetAsync(QLatin1String("Status"), [this] (QString status) {
         newStatus(status);
     });
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")) {
+        m_interface->propertyGetAsync(QLatin1String("Category"), [this] (QString category) {
+            m_category = category;
+        }, true);
+    }
 
     refetchIcon(ACTIVE);
     refetchIcon(NEEDSATTENTION);
@@ -123,6 +166,10 @@ StatusNotifierButton::StatusNotifierButton(QString service, QString objectPath, 
 
 StatusNotifierButton::~StatusNotifierButton()
 {
+    if (m_dockAttentionActive) {
+        m_dockAttentionActive = false;
+        notifyDockAttention(false);
+    }
     if (m_interface) {
         delete m_interface;
         m_interface = nullptr;
@@ -136,16 +183,19 @@ StatusNotifierButton::~StatusNotifierButton()
 void StatusNotifierButton::newIcon()
 {
     refetchIcon(ACTIVE);
+    recordIconFlashActivity();
 }
 
 void StatusNotifierButton::newOverlayIcon()
 {
     refetchIcon(ACTIVE);
+    recordIconFlashActivity();
 }
 
 void StatusNotifierButton::newAttentionIcon()
 {
     refetchIcon(NEEDSATTENTION);
+    recordIconFlashActivity();
 }
 
 void StatusNotifierButton::refetchIcon(Status status)
@@ -164,6 +214,8 @@ void StatusNotifierButton::refetchIcon(Status status)
 
         QIcon icon;
         if (!name.isEmpty()) {
+            if (!attention)
+                m_lastIconName = name;
             icon = QIcon::fromTheme(name);
             if (icon.isNull() && QDir::isAbsolutePath(name) && QFile::exists(name))
                 icon.addFile(name);
@@ -301,7 +353,14 @@ void StatusNotifierButton::newStatus(QString status)
         return;
 
     m_status = newStatus;
+    if (m_status == PASSIVE && m_isFlashing) {
+        m_isFlashing = false;
+        m_iconUpdateTicks.clear();
+        if (m_flashDecayTimer)
+            m_flashDecayTimer->stop();
+    }
     resetIcon();
+    updateDockAttention();
     emit layoutUpdate();
 }
 
@@ -378,8 +437,16 @@ void StatusNotifierButton::mouseReleaseEvent(QMouseEvent *event)
 {
     setHoverBtnProperty();
 
-    if (event->button() == Qt::LeftButton)
+    if (event->button() == Qt::LeftButton) {
+        if (m_isFlashing) {
+            m_isFlashing = false;
+            m_iconUpdateTicks.clear();
+            if (m_flashDecayTimer)
+                m_flashDecayTimer->stop();
+            updateDockAttention();
+        }
         m_interface->Activate(QCursor::pos().x(), QCursor::pos().y());
+    }
     else if (event->button() == Qt::MidButton)
         m_interface->SecondaryActivate(QCursor::pos().x(), QCursor::pos().y());
     else if (Qt::RightButton == event->button()) {
@@ -698,4 +765,87 @@ QImage StatusNotifierButton::getBlackThemeIcon(QImage image)
         }
     }
     return image;
+}
+
+void StatusNotifierButton::recordIconFlashActivity()
+{
+    if (!qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW"))
+        return;
+    if (m_createdTimer.elapsed() < 3000)
+        return;
+    if (m_category == QLatin1String("SystemServices") || m_category == QLatin1String("Hardware"))
+        return;
+
+    const qint64 now = m_createdTimer.elapsed();
+    if (!m_iconUpdateTicks.isEmpty() && (now - m_iconUpdateTicks.last() < 80))
+        return;
+
+    m_iconUpdateTicks.append(now);
+    while (!m_iconUpdateTicks.isEmpty() && (now - m_iconUpdateTicks.first() > 2600))
+        m_iconUpdateTicks.removeFirst();
+
+    if (m_isFlashing) {
+        if (m_flashDecayTimer)
+            m_flashDecayTimer->start(1800);
+        return;
+    }
+
+    if (m_iconUpdateTicks.size() >= 3) {
+        m_isFlashing = true;
+        if (m_flashDecayTimer)
+            m_flashDecayTimer->start(1800);
+        updateDockAttention();
+    }
+}
+
+void StatusNotifierButton::updateDockAttention()
+{
+    if (!qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW"))
+        return;
+
+    const bool shouldAttend = (m_status == NEEDSATTENTION) || m_isFlashing;
+    if (shouldAttend == m_dockAttentionActive)
+        return;
+
+    m_dockAttentionActive = shouldAttend;
+    notifyDockAttention(shouldAttend);
+}
+
+void StatusNotifierButton::notifyDockAttention(bool active)
+{
+    if (!qApp)
+        return;
+
+    QStringList hints;
+    auto addHint = [&hints](const QString &value) {
+        const QString trimmed = value.trimmed();
+        if (!trimmed.isEmpty() && !hints.contains(trimmed, Qt::CaseInsensitive))
+            hints.append(trimmed);
+    };
+
+    addHint(m_id);
+    addHint(m_toolTipTitle);
+    addHint(m_lastIconName);
+
+    if (m_servicePid > 0) {
+        QFile commFile(QStringLiteral("/proc/%1/comm").arg(m_servicePid));
+        if (commFile.open(QIODevice::ReadOnly))
+            addHint(QString::fromUtf8(commFile.readAll()).trimmed());
+
+        const QString exeTarget = QFile::symLinkTarget(QStringLiteral("/proc/%1/exe").arg(m_servicePid));
+        if (!exeTarget.isEmpty())
+            addHint(QFileInfo(exeTarget).fileName());
+    }
+
+    const auto topLevels = QApplication::topLevelWidgets();
+    for (QWidget *w : topLevels) {
+        const auto taskbars = w->findChildren<QObject *>(QStringLiteral("UKUITaskBar"));
+        for (QObject *tb : taskbars) {
+            QMetaObject::invokeMethod(tb, "setTrayAttention", Qt::QueuedConnection,
+                                      Q_ARG(QString, m_serviceKey),
+                                      Q_ARG(quint32, m_servicePid),
+                                      Q_ARG(QStringList, hints),
+                                      Q_ARG(bool, active));
+        }
+    }
 }

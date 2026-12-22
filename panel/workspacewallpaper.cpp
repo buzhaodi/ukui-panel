@@ -337,6 +337,12 @@ void WorkspaceWallpaperManager::onExternalWallpaperSync()
     if (m_currentIndex > 0)
         m_byIndex.insert(m_currentIndex, actual);
     saveConfig();
+    const QString termColorScript = QDir::homePath() + QStringLiteral("/.local/bin/mate-terminal-wallpaper-color");
+    if (QFileInfo(termColorScript).isExecutable()) {
+        QProcess::startDetached(
+            QStringLiteral("/usr/bin/env"),
+            QStringList{QStringLiteral("GSETTINGS_BACKEND=dconf"), termColorScript, actual});
+    }
     qInfo() << "[WorkspaceWallpaper] Bound external wallpaper for" << m_currentIndex << m_currentId << "->" << actual;
 }
 
@@ -446,6 +452,13 @@ void WorkspaceWallpaperManager::applySystemWallpaper(const QString &path)
             QString::fromLatin1(kWallpaperKey),
             path
         });
+
+    const QString termColorScript = QDir::homePath() + QStringLiteral("/.local/bin/mate-terminal-wallpaper-color");
+    if (QFileInfo(termColorScript).isExecutable()) {
+        QProcess::startDetached(
+            QStringLiteral("/usr/bin/env"),
+            QStringList{QStringLiteral("GSETTINGS_BACKEND=dconf"), termColorScript, path});
+    }
 }
 
 void WorkspaceWallpaperManager::pickWallpaperForWorkspace(const QString &id, int index, const QString &label)

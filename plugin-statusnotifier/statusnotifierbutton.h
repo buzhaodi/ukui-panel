@@ -40,6 +40,9 @@
 #include <QEvent>
 #include <QMenu>
 #include <QString>
+#include <QElapsedTimer>
+#include <QTimer>
+#include <QVector>
 #include <QGSettings>
 #include <dbusmenu-qt5/dbusmenuimporter.h>
 #include "statusnotifierbuttonabstract.h"
@@ -143,6 +146,16 @@ private:
     const qreal m_lightHoverBtnAlphaF = 0.05;  //浅色主题下按钮悬停和按下透明度
     const qreal m_lightPressBtnAlphaF = 0.1;
 
+    QString m_serviceKey;
+    quint32 m_servicePid = 0;
+    QString m_category;
+    QString m_lastIconName;
+    QElapsedTimer m_createdTimer;
+    QVector<qint64> m_iconUpdateTicks;
+    QTimer *m_flashDecayTimer = nullptr;
+    bool m_isFlashing = false;
+    bool m_dockAttentionActive = false;
+
 signals:
     void switchButtons(StatusNotifierButtonAbstract *from, StatusNotifierButtonAbstract *to);
     void sendTitle(QString arg);
@@ -179,6 +192,9 @@ private:
     void setHoverBtnProperty();
     void setPressBtnProperty();
     static QImage getBlackThemeIcon(QImage image);
+    void recordIconFlashActivity();
+    void updateDockAttention();
+    void notifyDockAttention(bool active);
 
 };
 

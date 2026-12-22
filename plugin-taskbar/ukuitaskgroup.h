@@ -69,6 +69,9 @@ public:
     void setHaveCornerMark(bool isHave);
     KBadge *getKbadge();
     void newKbage();
+    void setDockBouncing(bool bouncing);
+    bool isDockBouncing() const { return m_dockBouncing; }
+    bool matchesTrayApp(quint32 pid, const QStringList &hints) const;
 
 public Q_SLOTS:
     void pinToTaskbar(QString desktopFileName);
@@ -112,6 +115,7 @@ private:
     //Corner mark
     KBadge *m_badge = nullptr;
     bool m_isHaveCornerMark = false;
+    bool m_dockBouncing = false;
 
 };
 

@@ -25,6 +25,7 @@
 #include <KWindowSystem>
 #include "ukuitaskbutton.h"
 #include <QPropertyAnimation>
+#include <QtMath>
 #include "../panel/common/common.h"
 #include "../panel/customstyle.h"
 
@@ -424,7 +425,9 @@ void UKUITaskButton::paintEvent(QPaintEvent *event)
         painter.setRenderHint(QPainter::Antialiasing);
         painter.setRenderHint(QPainter::SmoothPixmapTransform);
         const QSize size = iconSize().boundedTo(QSize(width() - 4, height() - 12));
-        const QRect iconRect(QPoint((width() - size.width()) / 2, (height() - size.height()) / 2 - 4), size);
+        const int baseY = (height() - size.height()) / 2 - 4;
+        const int y = qMax(0, baseY - qRound(m_bounceOffset));
+        const QRect iconRect(QPoint((width() - size.width()) / 2, y), size);
         icon().paint(&painter, iconRect);
         if (m_buttonsCount > 0) {
             painter.setPen(Qt::NoPen);
@@ -701,4 +704,42 @@ void UKUITaskButton::setUrgencyHint(bool set) {
     style()->unpolish(this);
     style()->polish(this);
     update();
+}
+
+void UKUITaskButton::setDockBouncing(bool bouncing)
+{
+    if (!qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW"))
+        return;
+    if (m_dockBouncing == bouncing)
+        return;
+
+    m_dockBouncing = bouncing;
+    if (bouncing) {
+        if (!m_bounceAnimation) {
+            m_bounceAnimation = new QVariantAnimation(this);
+            m_bounceAnimation->setStartValue(0.0);
+            m_bounceAnimation->setEndValue(1.0);
+            m_bounceAnimation->setDuration(1400);
+            m_bounceAnimation->setLoopCount(-1);
+            connect(m_bounceAnimation, &QVariantAnimation::valueChanged, this, [this](const QVariant &value) {
+                const qreal t = value.toReal();
+                qreal offset = 0.0;
+                if (t < 0.32) {
+                    offset = 10.0 * qSin(M_PI * (t / 0.32));
+                } else if (t < 0.54) {
+                    offset = 5.5 * qSin(M_PI * ((t - 0.32) / 0.22));
+                } else if (t < 0.62) {
+                    offset = -1.5 * qSin(M_PI * ((t - 0.54) / 0.08));
+                }
+                m_bounceOffset = offset;
+                update();
+            });
+        }
+        m_bounceAnimation->start();
+    } else {
+        if (m_bounceAnimation)
+            m_bounceAnimation->stop();
+        m_bounceOffset = 0.0;
+        update();
+    }
 }

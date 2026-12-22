@@ -315,6 +315,10 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, const
         setIconSize(dock ? 44 : (formal ? 30 : 22), false);
         m_hidable = dock && formal &&
             m_settings->value(m_configGroup + QStringLiteral("/auto-hide"), true).toBool();
+        if (dock) {
+            m_dockBounceOnMessage = m_settings->value(m_configGroup + QStringLiteral("/bounce-on-message"), true).toBool();
+            qApp->setProperty("dockBounceOnMessage", m_dockBounceOnMessage);
+        }
         m_lockPanel = true;
         m_reserveSpace = formal && (!dock || !m_hidable);
     } else if (preview) {
@@ -1260,7 +1264,7 @@ void UKUIPanel::showPopupMenu()
     m_menu = new ContextMenu(this);
     m_menu->setAttribute(Qt::WA_DeleteOnClose);
 
-    if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION")) {
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")) {
         UKUIPanel *dock = nullptr;
         for (auto *widget : QApplication::topLevelWidgets()) {
             auto *panel = qobject_cast<UKUIPanel *>(widget);
@@ -1271,18 +1275,36 @@ void UKUIPanel::showPopupMenu()
         }
         if (dock) {
             QAction *before = m_menu->actions().isEmpty() ? nullptr : m_menu->actions().first();
-            auto *modes = new QActionGroup(m_menu);
-            modes->setExclusive(true);
-            auto *fixed = new QAction(QStringLiteral("固定 Dock"), modes);
-            fixed->setCheckable(true);
-            fixed->setChecked(!dock->m_hidable);
-            connect(fixed, &QAction::triggered, dock, [dock] { dock->setHidable(false, true); });
-            m_menu->insertAction(before, fixed);
-            auto *automatic = new QAction(QStringLiteral("自动隐藏 Dock"), modes);
-            automatic->setCheckable(true);
-            automatic->setChecked(dock->m_hidable);
-            connect(automatic, &QAction::triggered, dock, [dock] { dock->setHidable(true, true); });
-            m_menu->insertAction(before, automatic);
+            if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION")) {
+                auto *modes = new QActionGroup(m_menu);
+                modes->setExclusive(true);
+                auto *fixed = new QAction(QStringLiteral("固定 Dock"), modes);
+                fixed->setCheckable(true);
+                fixed->setChecked(!dock->m_hidable);
+                connect(fixed, &QAction::triggered, dock, [dock] { dock->setHidable(false, true); });
+                m_menu->insertAction(before, fixed);
+                auto *automatic = new QAction(QStringLiteral("自动隐藏 Dock"), modes);
+                automatic->setCheckable(true);
+                automatic->setChecked(dock->m_hidable);
+                connect(automatic, &QAction::triggered, dock, [dock] { dock->setHidable(true, true); });
+                m_menu->insertAction(before, automatic);
+            }
+            auto *bounceAct = new QAction(QStringLiteral("新消息图标跳动"), m_menu);
+            bounceAct->setCheckable(true);
+            bounceAct->setChecked(dock->m_dockBounceOnMessage);
+            connect(bounceAct, &QAction::toggled, dock, [dock](bool on) {
+                dock->m_dockBounceOnMessage = on;
+                dock->m_settings->setValue(dock->m_configGroup + QStringLiteral("/bounce-on-message"), on);
+                dock->m_settings->sync();
+                qApp->setProperty("dockBounceOnMessage", on);
+                for (auto *widget : QApplication::topLevelWidgets()) {
+                    const auto taskbars = widget->findChildren<QObject *>(QStringLiteral("UKUITaskBar"));
+                    for (QObject *tb : taskbars) {
+                        QMetaObject::invokeMethod(tb, "setDockBounceEnabled", Qt::QueuedConnection, Q_ARG(bool, on));
+                    }
+                }
+            });
+            m_menu->insertAction(before, bounceAct);
             m_menu->insertSeparator(before);
         }
     }

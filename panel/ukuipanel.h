@@ -694,6 +694,7 @@ private:
     StatusBarWidgets *m_statusWidgets = nullptr;
     bool m_statusCenterClock = true;
     bool m_statusShowLunar = true;
+    bool m_dockBounceOnMessage = true;
 
 private Q_SLOTS:
     void keyChangedSlot(const QString &key);
