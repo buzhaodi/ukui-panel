@@ -199,8 +199,7 @@ UKUIPanel* UKUIPanelApplication::addPanel(const QString &name, const QString &se
     Q_D(UKUIPanelApplication);
 
     UKUIPanel *panel = new UKUIPanel(name, d->mSettings, secondaryOutput);
-    if (!(qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW") && name == QStringLiteral("dock")))
-        KWindowEffects::enableBlurBehind(panel->winId(),true);
+    panel->updateBlurEffect();
     m_panels << panel;
 
     // reemit signals

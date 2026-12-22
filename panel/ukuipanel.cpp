@@ -709,16 +709,7 @@ void UKUIPanel::setPanelGeometry(bool animate)
             setMargins();
             kdk::WindowManager::setGeometry(this->windowHandle(), rect);
         }
-        if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW") && m_configGroup == QStringLiteral("dock")) {
-            QPainterPath outline;
-            const bool formal = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION");
-            QRectF glassRect(QPointF(0, 0), QSizeF(rect.size()));
-            if (formal)
-                glassRect.setHeight(panelSize());
-            outline.addRoundedRect(glassRect, 20, 20);
-            KWindowEffects::enableBlurBehind(winId(), dockContentVisible,
-                QRegion(outline.toFillPolygon().toPolygon()).intersected(QRegion(0, 0, rect.width(), rect.height())));
-        }
+        updateBlurEffect();
     }
 
     const bool previewStatusService = qEnvironmentVariableIsSet("UKUI_PANEL_FULL_PREVIEW") &&
@@ -1029,8 +1020,14 @@ bool UKUIPanel::event(QEvent *event)
 
         updateWmStrut(); // reserve screen space for the panel
         KWindowSystem::setOnAllDesktops(effectiveWinId(), true);
+        updateBlurEffect();
         break;
     }
+    case QEvent::PaletteChange:
+    case QEvent::ApplicationPaletteChange:
+        updateBlurEffect();
+        update();
+        break;
     case QEvent::DragEnter:
         dynamic_cast<QDropEvent *>(event)->setDropAction(Qt::IgnoreAction);
         event->accept();
@@ -1060,6 +1057,43 @@ void UKUIPanel::showEvent(QShowEvent *event)
 {
     QFrame::showEvent(event);
     realign();
+    updateBlurEffect();
+}
+
+void UKUIPanel::updateBlurEffect()
+{
+    const WId wid = effectiveWinId();
+    if (wid == 0)
+        return;
+
+    const bool dualPreview = qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW");
+    const bool dock = dualPreview && m_configGroup == QStringLiteral("dock");
+    const bool formalDock = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") && dock;
+    const bool dark = palette().color(QPalette::Window).lightness() < 128;
+
+    const qreal contrast = dark ? 1.12 : 1.08;
+    const qreal intensity = dark ? 0.85 : 1.15;
+    const qreal saturation = dark ? 1.30 : 1.25;
+
+    if (dock) {
+        const bool dockContentVisible = !m_hidden || (formalDock && height() > PANEL_HIDE_SIZE);
+        QRegion blurRegion;
+        if (dockContentVisible && width() > 0 && height() > 0) {
+            QPainterPath outline;
+            QRectF glassRect(0, 0, width(), formalDock ? panelSize() : height());
+            outline.addRoundedRect(glassRect, 20, 20);
+            blurRegion = QRegion(outline.toFillPolygon().toPolygon())
+                             .intersected(QRegion(0, 0, width(), height()));
+        }
+        KWindowEffects::enableBlurBehind(wid, dockContentVisible, blurRegion);
+        KWindowEffects::enableBackgroundContrast(wid, dockContentVisible,
+                                                 contrast, intensity, saturation, blurRegion);
+        return;
+    }
+
+    const bool enabled = isVisible() && (!m_hidden || m_visibleMargin);
+    KWindowEffects::enableBlurBehind(wid, enabled);
+    KWindowEffects::enableBackgroundContrast(wid, enabled, contrast, intensity, saturation);
 }
 
 void UKUIPanel::styleAdjust()
@@ -1088,7 +1122,7 @@ void UKUIPanel::styleAdjust()
         }
      });
     } else {
-        m_transparency=0.75;
+        m_transparency = 0.75 * 255;
     }
 }
 
@@ -1097,36 +1131,93 @@ void UKUIPanel::paintEvent(QPaintEvent *)
     QStyleOption opt;
     opt.init(this);
     QPainter p(this);
+    p.setCompositionMode(QPainter::CompositionMode_Source);
+    p.fillRect(rect(), Qt::transparent);
+    p.setCompositionMode(QPainter::CompositionMode_SourceOver);
+    p.setRenderHint(QPainter::Antialiasing);
+
+    const bool dark = palette().color(QPalette::Window).lightness() < 128;
+
     if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")) {
         const bool dock = m_configGroup == QStringLiteral("dock");
         const bool formal = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION");
         if (dock && formal && m_hidden && height() <= PANEL_HIDE_SIZE)
             return;
-        p.setRenderHint(QPainter::Antialiasing);
-        const bool dark = palette().color(QPalette::Window).lightness() < 128;
-        QColor glass = dark ? QColor(35, 37, 44, dock ? 165 : 188)
-                            : QColor(240, 243, 249, dock ? 158 : 200);
-        p.setBrush(glass);
-        p.setPen(QPen(dark ? QColor(255, 255, 255, 100) : QColor(255, 255, 255, 190), 1.2));
+
         if (dock) {
-            const QRectF glassRect = formal ? QRectF(0, 0, width(), panelSize()) : QRectF(rect());
-            p.drawRoundedRect(glassRect.adjusted(0.8, 0.8, -0.8, -0.8), 20, 20);
+            const QRectF glassRect = (formal ? QRectF(0, 0, width(), panelSize()) : QRectF(rect()))
+                                         .adjusted(0.75, 0.75, -0.75, -0.75);
+            QLinearGradient glassGrad(glassRect.topLeft(), glassRect.bottomLeft());
+            if (dark) {
+                glassGrad.setColorAt(0.0, QColor(56, 60, 70, 128));
+                glassGrad.setColorAt(1.0, QColor(28, 31, 38, 108));
+            } else {
+                glassGrad.setColorAt(0.0, QColor(255, 255, 255, 118));
+                glassGrad.setColorAt(1.0, QColor(235, 240, 248, 88));
+            }
+            p.setBrush(glassGrad);
+            p.setPen(QPen(dark ? QColor(255, 255, 255, 72) : QColor(255, 255, 255, 195), 1.1));
+            p.drawRoundedRect(glassRect, 20, 20);
+
+            // Subtle inner specular sheen along the upper rim for frosted glass depth
+            const QRectF innerRect = glassRect.adjusted(1.0, 1.0, -1.0, -1.0);
+            QLinearGradient rimGrad(innerRect.topLeft(), innerRect.bottomLeft());
+            rimGrad.setColorAt(0.0, QColor(255, 255, 255, dark ? 42 : 120));
+            rimGrad.setColorAt(0.45, QColor(255, 255, 255, 0));
+            p.setBrush(Qt::NoBrush);
+            p.setPen(QPen(QBrush(rimGrad), 1.0));
+            p.drawRoundedRect(innerRect, 19, 19);
+        } else {
+            const QRectF barRect(rect());
+            QLinearGradient glassGrad(barRect.topLeft(), barRect.bottomLeft());
+            if (dark) {
+                glassGrad.setColorAt(0.0, QColor(42, 46, 54, 136));
+                glassGrad.setColorAt(1.0, QColor(28, 31, 38, 112));
+            } else {
+                glassGrad.setColorAt(0.0, QColor(252, 253, 255, 124));
+                glassGrad.setColorAt(1.0, QColor(238, 242, 248, 96));
+            }
+            p.setPen(Qt::NoPen);
+            p.setBrush(glassGrad);
+            p.drawRect(barRect);
+
+            // Crisp frosted glass bottom hairline
+            p.setPen(QPen(dark ? QColor(255, 255, 255, 48) : QColor(255, 255, 255, 165), 1.0));
+            p.drawLine(QPointF(0, barRect.bottom() - 0.5), QPointF(barRect.right(), barRect.bottom() - 0.5));
         }
-        else
-            p.drawRect(QRectF(rect()).adjusted(-1, -1, 1, -0.5));
         return;
     }
-    QColor col= palette().color(QPalette::BrightText);
-    col.setAlphaF(0.15);
-    p.setPen(col);
-    QColor color= palette().color(QPalette::Window);
-    color.setAlpha(m_transparency);
-    QBrush brush = QBrush(color);
-    p.setBrush(brush);
 
-    p.setRenderHint(QPainter::Antialiasing);
-    p.drawRoundedRect(opt.rect,0,0);
-    style()->drawPrimitive(QStyle::PE_Widget, &opt, &p, this);
+    const int baseAlpha = qBound(75, int(m_transparency * 0.72), 145);
+    const QRectF panelRect(opt.rect);
+    QLinearGradient glassGrad(panelRect.topLeft(), panelRect.bottomLeft());
+    if (dark) {
+        glassGrad.setColorAt(0.0, QColor(46, 50, 58, qMin(255, baseAlpha + 16)));
+        glassGrad.setColorAt(1.0, QColor(28, 31, 38, baseAlpha));
+    } else {
+        glassGrad.setColorAt(0.0, QColor(252, 253, 255, qMin(255, baseAlpha + 18)));
+        glassGrad.setColorAt(1.0, QColor(236, 241, 248, qMax(60, baseAlpha - 14)));
+    }
+    p.setPen(Qt::NoPen);
+    p.setBrush(glassGrad);
+    p.drawRect(panelRect);
+
+    // Subtle frosted glass edge highlight along the inner boundary facing the desktop
+    p.setPen(QPen(dark ? QColor(255, 255, 255, 52) : QColor(255, 255, 255, 175), 1.0));
+    switch (m_position) {
+    case IUKUIPanel::PositionBottom:
+        p.drawLine(QPointF(0, 0.5), QPointF(panelRect.right(), 0.5));
+        break;
+    case IUKUIPanel::PositionTop:
+        p.drawLine(QPointF(0, panelRect.bottom() - 0.5), QPointF(panelRect.right(), panelRect.bottom() - 0.5));
+        break;
+    case IUKUIPanel::PositionLeft:
+        p.drawLine(QPointF(panelRect.right() - 0.5, 0), QPointF(panelRect.right() - 0.5, panelRect.bottom()));
+        break;
+    case IUKUIPanel::PositionRight:
+        p.drawLine(QPointF(0.5, 0), QPointF(0.5, panelRect.bottom()));
+        break;
+    }
 }
 
 void UKUIPanel::showPopupMenu()
