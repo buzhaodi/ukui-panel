@@ -26,6 +26,7 @@
 
 
 #include "ukuipanellayout.h"
+#include <QApplication>
 #include <QSize>
 #include <QWidget>
 #include <QEvent>
@@ -729,6 +730,9 @@ void UKUIPanelLayout::setGeometryHoriz(const QRect &geometry)
 
     // Right aligned plugins.
     int right=geometry.right();
+    const bool centerStatusClock = qApp->property("statusCenterClock").toBool()
+        && parentWidget() && parentWidget()->parentWidget()
+        && parentWidget()->parentWidget()->objectName() == QLatin1String("UKUIPanel status");
     for (int r=m_rightGrid->rowCount()-1; r>=0; --r)
     {
         int rw = 0;
@@ -764,6 +768,13 @@ void UKUIPanelLayout::setGeometryHoriz(const QRect &geometry)
                     else
                         rect.moveTop(baseLines[c]);
                     rect.moveRight(right);
+                }
+
+                Plugin *plug = qobject_cast<Plugin *>(info.item->widget());
+                if (centerStatusClock && plug && plug->name() == QLatin1String("calendar")) {
+                    rect.moveLeft(geometry.left() + (geometry.width() - rect.width()) / 2);
+                    setItemGeometry(info.item, rect, m_animate);
+                    continue;
                 }
 
                 rw = qMax(rw, rect.width());

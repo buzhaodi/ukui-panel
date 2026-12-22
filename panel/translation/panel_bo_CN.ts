@@ -4,82 +4,82 @@
 <context>
     <name>ContextMenu</name>
     <message>
-        <location filename="../contextmenu.cpp" line="27"/>
+        <location filename="../contextmenu.cpp" line="36"/>
         <source>Set Panel</source>
         <translation>གཏན་འཁེལ་བྱས་པའི་པང་ལེབ</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="34"/>
+        <location filename="../contextmenu.cpp" line="43"/>
         <source>Show Taskview</source>
         <translation>ལས་འགན་མཐོང་སྣེ་འཆར་བའི་གནོན་མཐེབ།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="41"/>
+        <location filename="../contextmenu.cpp" line="50"/>
         <source>Show Desktop</source>
         <translation>ཅོག་ངོས་འཆར་བ།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="48"/>
+        <location filename="../contextmenu.cpp" line="57"/>
         <source>Show System Monitor</source>
         <translation>བརྒྱུད་ཁོངས་ལྟ་ཞིབ་ཆས།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="57"/>
+        <location filename="../contextmenu.cpp" line="66"/>
         <source>Lock This Panel</source>
         <translation>འགན་བྱང་ལ་ཟྭ་རྒྱག་པ།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="66"/>
+        <location filename="../contextmenu.cpp" line="75"/>
         <source>About Kylin</source>
         <translation>དགུ་ཚིགས་ཆིག་ལིན་གྱི་སྐོར།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="90"/>
+        <location filename="../contextmenu.cpp" line="99"/>
         <source>Small</source>
         <translation>ཡིག་གཟུགས་ཆུང་བ།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="92"/>
+        <location filename="../contextmenu.cpp" line="101"/>
         <source>Medium</source>
         <translation>འབྲིང་རིམ།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="94"/>
+        <location filename="../contextmenu.cpp" line="103"/>
         <source>Large</source>
         <translation>ཆེ།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="99"/>
+        <location filename="../contextmenu.cpp" line="108"/>
         <source>Adjustment Size</source>
         <translation>ཆེ་ཆུང་སྙོམས་སྒྲིག</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="134"/>
+        <location filename="../contextmenu.cpp" line="143"/>
         <source>Up</source>
         <translation>སྟེང་།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="136"/>
+        <location filename="../contextmenu.cpp" line="145"/>
         <source>Bottom</source>
         <translation>ཞབས་ཁུལ།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="138"/>
+        <location filename="../contextmenu.cpp" line="147"/>
         <source>Left</source>
         <translation>གཡོན།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="140"/>
+        <location filename="../contextmenu.cpp" line="149"/>
         <source>Right</source>
         <translation>གཡས།</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="143"/>
+        <location filename="../contextmenu.cpp" line="152"/>
         <source>Adjustment Position</source>
         <translation>གནས་ཡུལ་ལེགས་སྒྲིག</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="168"/>
+        <location filename="../contextmenu.cpp" line="177"/>
         <source>Hide Panel</source>
         <translation>ངོས་པང་སྦེད་པ།</translation>
     </message>
@@ -154,22 +154,22 @@
 <context>
     <name>main</name>
     <message>
-        <location filename="../ukuipanelapplication.cpp" line="87"/>
+        <location filename="../ukuipanelapplication.cpp" line="95"/>
         <source>Use alternate configuration file.</source>
         <translation>སྡེབ་སྒྲིག་ཡིག་ཆ་བཀོལ་སྤྱོད།</translation>
     </message>
     <message>
-        <location filename="../ukuipanelapplication.cpp" line="88"/>
+        <location filename="../ukuipanelapplication.cpp" line="96"/>
         <source>Configuration file</source>
         <translation>སྡེབ་སྒྲིག་ཡིག་ཆ་བཀོལ་སྤྱོད།</translation>
     </message>
     <message>
-        <location filename="../ukuipanelapplication.cpp" line="93"/>
+        <location filename="../ukuipanelapplication.cpp" line="101"/>
         <source>ukui-panel set mode </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ukuipanelapplication.cpp" line="94"/>
+        <location filename="../ukuipanelapplication.cpp" line="102"/>
         <source>panel set option</source>
         <translation type="unfinished"></translation>
     </message>

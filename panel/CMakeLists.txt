@@ -33,6 +33,8 @@ set(PUB_HEADERS
     common_fun/dbus-adaptor.h
     common_fun/panel_commission.h
     customstyle.h
+    statusbarwidgets.h
+    waylandclipboard.h
 )
 
 set(SOURCES
@@ -54,6 +56,9 @@ set(SOURCES
     common_fun/dbus-adaptor.cpp
     common_fun/panel_commission.cpp
     customstyle.cpp
+    statusbarwidgets.cpp
+    waylandclipboard.cpp
+    wlr-data-control-unstable-v1-protocol.c
 )
 
 set(PLUGIN_DESKTOPS_DIR "${CMAKE_INSTALL_FULL_DATAROOTDIR}/ukui/${PROJECT_NAME}")
@@ -116,6 +121,7 @@ target_link_libraries(${PROJECT_NAME}
     Qt${QT_VERSION_MAJOR}::Quick
     KF5::Screen
     KF5::WaylandClient
+    wayland-client
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${KYSDKWAYLANDHELPER_PKG_INCLUDE_DIRS})

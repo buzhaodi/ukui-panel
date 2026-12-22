@@ -32,6 +32,7 @@
 #include "iukuipanelplugin.h"
 #include "ukuipanelapplication.h"
 #include "ukuipanellayout.h"
+#include "statusbarwidgets.h"
 #include "plugin.h"
 #include "panelpluginsmodel.h"
 #include "windownotifier.h"
@@ -45,6 +46,8 @@
 #include <QDesktopWidget>
 #include <QMenu>
 #include <QActionGroup>
+#include <QPushButton>
+#include <functional>
 #include <KWayland/Client/surface.h>
 #include <KWayland/Client/plasmashell.h>
 #include <QMessageBox>
@@ -322,6 +325,9 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, const
     qDebug()<<"Panel :: loadPlugins start";
     loadPlugins();
     qDebug()<<"Panel :: loadPlugins finished";
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW") && m_configGroup == QStringLiteral("status")) {
+        initStatusBarWidgets();
+    }
     if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW") && m_configGroup == QStringLiteral("dock")) {
         auto *resizeTimer = new QTimer(this);
         connect(resizeTimer, &QTimer::timeout, this, [this] {
@@ -790,6 +796,7 @@ void UKUIPanel::realign()
         return;
 
     setPanelGeometry();
+    updateStatusBarWidgetsGeometry();
 
     // Reserve our space on the screen ..........
     // It's possible that our geometry is not changed, but screen resolution is changed,
@@ -1252,6 +1259,61 @@ void UKUIPanel::showPopupMenu()
         }
     }
 
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")) {
+        UKUIPanel *statusPanel = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            auto *panel = qobject_cast<UKUIPanel *>(widget);
+            if (panel && panel->m_configGroup == QStringLiteral("status")) {
+                statusPanel = panel;
+                break;
+            }
+        }
+        if (statusPanel && statusPanel->m_statusWidgets) {
+            QAction *before = m_menu->actions().isEmpty() ? nullptr : m_menu->actions().first();
+            auto *subMenu = new QMenu(QStringLiteral("顶栏小组件"), m_menu);
+            auto addToggle = [subMenu, statusPanel](const QString &label, const QString &key, bool checked,
+                                                    std::function<void(bool)> setter) {
+                auto *act = subMenu->addAction(label);
+                act->setCheckable(true);
+                act->setChecked(checked);
+                connect(act, &QAction::toggled, statusPanel, [statusPanel, key, setter](bool on) {
+                    setter(on);
+                    statusPanel->m_settings->setValue(QStringLiteral("status/") + key, on);
+                    statusPanel->m_settings->sync();
+                });
+            };
+            auto *sw = statusPanel->m_statusWidgets;
+            addToggle(QStringLiteral("当前聚焦应用 / 窗口标题"), QStringLiteral("show-active-window"),
+                      sw->showActiveWindow(), [sw](bool on) { sw->setShowActiveWindow(on); });
+            addToggle(QStringLiteral("系统实时监控"), QStringLiteral("show-sys-monitor"),
+                      sw->showSysMonitor(), [sw](bool on) { sw->setShowSysMonitor(on); });
+            addToggle(QStringLiteral("一键截图按钮"), QStringLiteral("show-screenshot"),
+                      sw->showScreenshot(), [sw](bool on) { sw->setShowScreenshot(on); });
+            addToggle(QStringLiteral("专注倒计时 / 番茄钟"), QStringLiteral("show-pomodoro"),
+                      sw->showPomodoro(), [sw](bool on) { sw->setShowPomodoro(on); });
+            addToggle(QStringLiteral("最近一条剪贴板预览"), QStringLiteral("show-clipboard"),
+                      sw->showClipboard(), [sw](bool on) { sw->setShowClipboard(on); });
+            subMenu->addSeparator();
+            addToggle(QStringLiteral("时间居中显示"), QStringLiteral("center-clock"),
+                      statusPanel->m_statusCenterClock, [statusPanel](bool on) {
+                          statusPanel->m_statusCenterClock = on;
+                          qApp->setProperty("statusCenterClock", on);
+                          statusPanel->m_layout->invalidate();
+                          statusPanel->realign();
+                      });
+            addToggle(QStringLiteral("显示农历日期"), QStringLiteral("show-lunar"),
+                      statusPanel->m_statusShowLunar, [statusPanel](bool on) {
+                          statusPanel->m_statusShowLunar = on;
+                          qApp->setProperty("statusShowLunar", on);
+                          statusPanel->refreshCalendarPlugin();
+                          statusPanel->m_layout->invalidate();
+                          statusPanel->realign();
+                      });
+            m_menu->insertMenu(before, subMenu);
+            m_menu->insertSeparator(before);
+        }
+    }
+
     m_menu->setGeometry(calculatePopupWindowPos(QCursor::pos(), m_menu->sizeHint()));
     willShowWindow(m_menu);
     m_menu->show();
@@ -1511,6 +1573,82 @@ bool UKUIPanel::isPluginSingletonAndRunnig(QString const & pluginId) const
         return false;
     else
         return plugin->iPlugin()->flags().testFlag(IUKUIPanelPlugin::SingleInstance);
+}
+
+void UKUIPanel::initStatusBarWidgets()
+{
+    if (m_statusWidgets)
+        return;
+
+    m_statusCenterClock = m_settings->value(QStringLiteral("status/center-clock"), true).toBool();
+    m_statusShowLunar = m_settings->value(QStringLiteral("status/show-lunar"), true).toBool();
+    qApp->setProperty("statusCenterClock", m_statusCenterClock);
+    qApp->setProperty("statusShowLunar", m_statusShowLunar);
+
+    m_statusWidgets = new StatusBarWidgets(UKUIPanelWidget);
+    m_statusWidgets->setShowActiveWindow(m_settings->value(QStringLiteral("status/show-active-window"), true).toBool());
+    m_statusWidgets->setShowSysMonitor(m_settings->value(QStringLiteral("status/show-sys-monitor"), true).toBool());
+    m_statusWidgets->setShowScreenshot(m_settings->value(QStringLiteral("status/show-screenshot"), true).toBool());
+    m_statusWidgets->setShowPomodoro(m_settings->value(QStringLiteral("status/show-pomodoro"), true).toBool());
+    m_statusWidgets->setShowClipboard(m_settings->value(QStringLiteral("status/show-clipboard"), true).toBool());
+    connect(m_statusWidgets, &StatusBarWidgets::layoutUpdated, this, &UKUIPanel::updateStatusBarWidgetsGeometry);
+
+    QTimer::singleShot(0, this, [this] {
+        refreshCalendarPlugin();
+        m_layout->invalidate();
+        updateStatusBarWidgetsGeometry();
+    });
+}
+
+void UKUIPanel::refreshCalendarPlugin()
+{
+    if (!m_plugins)
+        return;
+    if (auto *cal = m_plugins->pluginByName(QStringLiteral("calendar"))) {
+        cal->realign();
+        if (auto *w = cal->widget()) {
+            const auto buttons = w->findChildren<QPushButton *>();
+            for (auto *btn : buttons) {
+                QMetaObject::invokeMethod(btn, "updateBtnText", Qt::DirectConnection, Q_ARG(QString, QString()));
+            }
+        }
+    }
+}
+
+void UKUIPanel::updateStatusBarWidgetsGeometry()
+{
+    if (!m_statusWidgets || !UKUIPanelWidget)
+        return;
+    if (!m_statusWidgets->hasAnyVisible()) {
+        m_statusWidgets->hide();
+        return;
+    }
+
+    int leftEdge = 56;
+    int rightLimit = UKUIPanelWidget->width() - 16;
+
+    if (m_plugins) {
+        if (auto *start = m_plugins->pluginByName(QStringLiteral("startbar"))) {
+            if (start->width() > 0)
+                leftEdge = start->geometry().right() + 10;
+        }
+        if (auto *cal = m_plugins->pluginByName(QStringLiteral("calendar"))) {
+            if (cal->width() > 0 && cal->geometry().left() > leftEdge)
+                rightLimit = qMin(rightLimit, cal->geometry().left() - 12);
+        }
+        if (auto *tray = m_plugins->pluginByName(QStringLiteral("statusnotifier"))) {
+            if (tray->width() > 0 && tray->geometry().left() > leftEdge)
+                rightLimit = qMin(rightLimit, tray->geometry().left() - 12);
+        }
+    }
+
+    const int availW = qMax(0, rightLimit - leftEdge);
+    const int prefW = m_statusWidgets->sizeHint().width();
+    const int finalW = qMin(prefW, availW);
+    const int h = UKUIPanelWidget->height();
+    m_statusWidgets->setGeometry(leftEdge, 0, finalW, h);
+    m_statusWidgets->show();
+    m_statusWidgets->raise();
 }
 
 void UKUIPanel::connectToServer(){

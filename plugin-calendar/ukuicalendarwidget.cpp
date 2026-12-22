@@ -84,7 +84,13 @@ UKUICalendarWidget::~UKUICalendarWidget()
 void UKUICalendarWidget::realign()
 {
     if (m_plugin->panel()->isHorizontal()) {
-        this->setFixedSize(qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW") ? 200 : CALENDAR_BUTTON_WIDTH, m_plugin->panel()->panelSize()-5);
+        int width = CALENDAR_BUTTON_WIDTH;
+        if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")) {
+            const QVariant showLunarProp = qApp ? qApp->property("statusShowLunar") : QVariant();
+            const bool showLunar = !showLunarProp.isValid() || showLunarProp.toBool();
+            width = showLunar ? 290 : 210;
+        }
+        this->setFixedSize(width, m_plugin->panel()->panelSize()-5);
     } else {
         this->setFixedSize(m_plugin->panel()->panelSize()-5,CALENDAR_BUTTON_WIDTH);
     }
@@ -110,12 +116,18 @@ void UKUICalendarWidget::changeWidowpos(bool restore)
                      m_frmLunarWidget->width(),
                      m_frmLunarWidget->height());
         break;
-    case IUKUIPanel::PositionTop:
-        rect.setRect(totalWidth-m_frmLunarWidget->width()-WIDGET_GAP,
+    case IUKUIPanel::PositionTop: {
+        int popupX = totalWidth - m_frmLunarWidget->width() - WIDGET_GAP;
+        if (qApp && qApp->property("statusCenterClock").toBool()) {
+            const QRect screenGeom = qApp->primaryScreen()->geometry();
+            popupX = screenGeom.x() + (screenGeom.width() - m_frmLunarWidget->width()) / 2;
+        }
+        rect.setRect(popupX,
                      qApp->primaryScreen()->geometry().y()+m_plugin->panel()->panelSize()+WIDGET_GAP,
                      m_frmLunarWidget->width(),
                      m_frmLunarWidget->height());
         break;
+    }
     case IUKUIPanel::PositionLeft:
         rect.setRect(qApp->primaryScreen()->geometry().x()+m_plugin->panel()->panelSize()+WIDGET_GAP,
                      totalHeight-m_frmLunarWidget->height()-WIDGET_GAP,

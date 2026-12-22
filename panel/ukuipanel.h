@@ -54,6 +54,7 @@ class Settings;
 class PluginInfo;
 }
 class UKUIPanelLayout;
+class StatusBarWidgets;
 
 class PanelPluginsModel;
 class WindowNotifier;
@@ -684,6 +685,13 @@ private:
     int m_moveLock = -1;
 
     void connectToServer();
+    void initStatusBarWidgets();
+    void updateStatusBarWidgetsGeometry();
+    void refreshCalendarPlugin();
+
+    StatusBarWidgets *m_statusWidgets = nullptr;
+    bool m_statusCenterClock = true;
+    bool m_statusShowLunar = true;
 
 private Q_SLOTS:
     void keyChangedSlot(const QString &key);

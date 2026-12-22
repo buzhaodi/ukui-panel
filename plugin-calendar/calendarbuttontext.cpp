@@ -18,6 +18,9 @@
 
 #include "calendarbuttontext.h"
 #include "../panel/common/common.h"
+#include "lunarcalendarwidget/lunarcalendarinfo.h"
+#include <QApplication>
+#include <QDate>
 #include <QtDBus/QtDBus>
 
 #define  UKUI_CONTROL_CENTER_SERVER     "org.freedesktop.Accounts"
@@ -103,8 +106,19 @@ QString CalendarButtonText::getBtnText()
 
     QString btnTextStr;
     if(m_plugin->panel()->isHorizontal()) {
-        if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW"))
-            return dateStr + "  " + weekStr + "  " + timeStr;
+        if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")) {
+            QString text = timeStr + "  " + dateStr + "  " + weekStr;
+            const QVariant showLunarProp = qApp ? qApp->property("statusShowLunar") : QVariant();
+            const bool showLunar = !showLunarProp.isValid() || showLunarProp.toBool();
+            if (showLunar) {
+                const QDate today = QDate::currentDate();
+                const QString lunar = LunarCalendarInfo::Instance()->getLunarInfo(
+                    today.year(), today.month(), today.day(), false, true, true);
+                if (!lunar.isEmpty())
+                    text += QStringLiteral(" · ") + lunar;
+            }
+            return text;
+        }
         btnTextStr = timeStr + " " + weekStr + "\n" + dateStr;
     } else {
         if (timeStr.contains(" ")) {
