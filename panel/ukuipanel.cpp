@@ -384,9 +384,13 @@ void UKUIPanel::configWatch(KScreen::ConfigOperation *op)
     const auto updateOutput = [this] {
         ensureVisible();
     };
-    connect(m_config.data(), &KScreen::Config::primaryOutputChanged, this, updateOutput);
+    connect(m_config.data(), &KScreen::Config::primaryOutputChanged, this, [this] {
+        m_primaryOutputRect = QRect();
+        ensureVisible();
+    });
     connect(m_config.data(), &KScreen::Config::outputAdded, this, updateOutput);
     connect(m_config.data(), &KScreen::Config::outputRemoved, this, updateOutput);
+    ensureVisible();
 }
 
 void UKUIPanel::setPanelHide(bool model)
@@ -502,7 +506,25 @@ QScreen *UKUIPanel::targetScreen() const
                 return screen;
         }
     }
-    return m_secondaryOutput.isEmpty() ? QGuiApplication::primaryScreen() : nullptr;
+    if (!m_secondaryOutput.isEmpty())
+        return nullptr;
+    if (m_config) {
+        if (const auto primary = m_config->primaryOutput()) {
+            if (primary->isConnected() && primary->isEnabled()) {
+                for (auto *screen : QGuiApplication::screens()) {
+                    if (screen->name() == primary->name())
+                        return screen;
+                }
+            }
+        }
+    }
+    if (!m_primaryOutputRect.isEmpty()) {
+        for (auto *screen : QGuiApplication::screens()) {
+            if (screen->geometry() == m_primaryOutputRect)
+                return screen;
+        }
+    }
+    return QGuiApplication::primaryScreen();
 }
 
 void UKUIPanel::ensureVisible()
@@ -519,6 +541,7 @@ void UKUIPanel::ensureVisible()
     }
     m_primaryScreenGeometry = target->geometry();
     if (windowHandle() && windowHandle()->screen() != target) {
+        m_lastPanelGeometry = QRect();
         windowHandle()->setScreen(target);
         if (isVisible())
             KWindowSystem::setType(effectiveWinId(), NET::Dock);
@@ -529,6 +552,8 @@ void UKUIPanel::ensureVisible()
 void UKUIPanel::primaryChangedSlot(int x, int y, int w, int h, int r)
 {
     qDebug() << "Panel primary output notification:" << x << y << w << h << r;
+    if (w > 0 && h > 0)
+        m_primaryOutputRect = QRect(x, y, w, h);
     ensureVisible();
 }
 
@@ -703,9 +728,11 @@ void UKUIPanel::setPanelGeometry(bool animate)
         // the screen edge, so the Dock slides without squeezing its contents.
         UKUIPanelWidget->setGeometry(0, 0, rect.width(), panelSize() + 12);
     }
-    const bool geometryChanged = formalDock ? (rect != m_lastDockGeometry || size() != rect.size())
-                                            : rect != geometry();
+    const bool geometryChanged = (formalDock || m_isWaylandEnv)
+                                     ? (rect != m_lastPanelGeometry || size() != rect.size())
+                                     : rect != geometry();
     if (geometryChanged) {
+        m_lastPanelGeometry = rect;
         if (formalDock)
             m_lastDockGeometry = rect;
         setFixedSize(rect.size());

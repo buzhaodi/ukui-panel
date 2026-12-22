@@ -97,6 +97,8 @@ class UKUI_PANEL_API UKUIPanel : public QFrame, public IUKUIPanel
 public:
     void configWatch(KScreen::ConfigOperation *op);
     QRect m_primaryScreenGeometry;
+    QRect m_primaryOutputRect;
+    QRect m_lastPanelGeometry;
     QRect m_lastDockGeometry;
     QVariantAnimation *m_dockSlideAnimation = nullptr;
     int m_dockSlideHeight = -1;
