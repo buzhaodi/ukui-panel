@@ -1,5 +1,6 @@
 #include "contextmenu.h"
 #include <QFileInfo>
+#include <QDir>
 #include <QProcess>
 #include <QCoreApplication>
 #include <KWindowSystem>
@@ -16,6 +17,14 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
         addAction(QStringLiteral("退出双任务栏预览"), QCoreApplication::instance(), &QCoreApplication::quit);
         return;
     }
+    const QString dockLauncher = QDir::homePath() + QStringLiteral("/.local/opt/ukui-panel-dock/dockctl");
+    if (QFileInfo(dockLauncher).isExecutable()) {
+        addAction(QStringLiteral("切换到双任务栏（Dock）"), this, [dockLauncher] {
+            QProcess::startDetached(dockLauncher, QStringList{QStringLiteral("enable")});
+        });
+        addSeparator();
+    }
+
     const QByteArray id(PANEL_SETTINGS);
     if (QGSettings::isSchemaInstalled(PANEL_SETTINGS)) {
         m_gsettings = new QGSettings(id);
