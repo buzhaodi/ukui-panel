@@ -24,6 +24,7 @@
 #include <QtConcurrentRun>
 #include <KWindowSystem>
 #include "ukuitaskbutton.h"
+#include <QPropertyAnimation>
 #include "../panel/common/common.h"
 #include "../panel/customstyle.h"
 
@@ -385,6 +386,20 @@ void UKUITaskButton::onButtonsStatusChanged(bool isPinned)
 
 void UKUITaskButton::paintEvent(QPaintEvent *event)
 {
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")) {
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setRenderHint(QPainter::SmoothPixmapTransform);
+        const QSize size = iconSize().boundedTo(QSize(width() - 4, height() - 12));
+        const QRect iconRect(QPoint((width() - size.width()) / 2, (height() - size.height()) / 2 - 4), size);
+        icon().paint(&painter, iconRect);
+        if (m_buttonsCount > 0) {
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(palette().color(QPalette::WindowText));
+            painter.drawEllipse(QPointF(width() / 2.0, height() - 6.0), 2.6, 2.6);
+        }
+        return;
+    }
     QToolButton::paintEvent(event);
 
     QStyleOption option;
@@ -442,8 +457,26 @@ void UKUITaskButton::mousePressEvent(QMouseEvent *event)
     event->setAccepted(false);
 }
 
+void UKUITaskButton::animateDockIcon(int size)
+{
+    if (!qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW"))
+        return;
+    auto *animation = findChild<QPropertyAnimation *>(QStringLiteral("dockIconAnimation"));
+    if (!animation) {
+        animation = new QPropertyAnimation(this, "iconSize", this);
+        animation->setObjectName(QStringLiteral("dockIconAnimation"));
+        animation->setDuration(150);
+        animation->setEasingCurve(QEasingCurve::OutCubic);
+    }
+    animation->stop();
+    animation->setStartValue(iconSize());
+    animation->setEndValue(QSize(size, size));
+    animation->start();
+}
+
 void UKUITaskButton::enterEvent(QEvent *e)
 {
+    animateDockIcon(55);
     if (m_isGrouping) {
         e->setAccepted(false);
         return;
@@ -459,6 +492,7 @@ void UKUITaskButton::enterEvent(QEvent *e)
 
 void UKUITaskButton::leaveEvent(QEvent *e)
 {
+    animateDockIcon(m_iconSize);
     if (m_isGrouping) {
         e->setAccepted(false);
         return;

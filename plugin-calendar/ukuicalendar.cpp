@@ -371,6 +371,10 @@ void IndicatorCalendar::updateTimeText()
                    "QLabel:pressed{"
                    "background-color:rgba(190,216,239,12%%);"
                    "}", font_size);
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")) {
+        str.replace('\n', ' ');
+        mContent->setWordWrap(false);
+    }
     mContent->setStyleSheet(style);
     mContent->setText(str);
 }
@@ -553,7 +557,7 @@ void IndicatorCalendar::setTimeShowStyle()
     if (size > 0) {
         if(panel()->isHorizontal())
         {
-           mContent->setFixedSize(CALENDAR_WIDTH, size);
+           mContent->setFixedSize(qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW") ? 200 : CALENDAR_WIDTH, size);
         }
         else
         {

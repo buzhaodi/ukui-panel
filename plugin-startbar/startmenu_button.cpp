@@ -32,6 +32,9 @@
 namespace {
 QString menuIconPath()
 {
+    const QString previewIcon = qEnvironmentVariable("UKUI_PANEL_PREVIEW_ICON");
+    if (!previewIcon.isEmpty())
+        return previewIcon;
     return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
            + "/ukui-panel-replacement/start-menu-icon.png";
 }

@@ -145,6 +145,17 @@ UKUIPanelApplication::UKUIPanelApplication(int& argc, char** argv)
 
     // Leave explicitly configured panels intact. The common single-panel
     // configuration follows the system setting and mirrors across outputs.
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW") &&
+        qgetenv("GSETTINGS_BACKEND") == "memory" &&
+        QGSettings::isSchemaInstalled("org.ukui.panel.settings")) {
+        QGSettings previewSettings("org.ukui.panel.settings");
+        previewSettings.set("panelsize", 72);
+        previewSettings.set("iconsize", 44);
+        previewSettings.set("taskbarbtnspan", 1);
+        previewSettings.set("groupingenable", true);
+        previewSettings.set("showtaskview", false);
+        previewSettings.set("lockpanel", true);
+    }
     for (const auto &name : qAsConst(panels))
         addPanel(name);
     if (panels.size() == 1 && QGSettings::isSchemaInstalled("org.ukui.panel.settings")) {
@@ -180,7 +191,8 @@ UKUIPanel* UKUIPanelApplication::addPanel(const QString &name, const QString &se
     Q_D(UKUIPanelApplication);
 
     UKUIPanel *panel = new UKUIPanel(name, d->mSettings, secondaryOutput);
-    KWindowEffects::enableBlurBehind(panel->winId(),true);
+    if (!(qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW") && name == QStringLiteral("dock")))
+        KWindowEffects::enableBlurBehind(panel->winId(),true);
     m_panels << panel;
 
     // reemit signals

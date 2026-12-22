@@ -84,7 +84,7 @@ UKUICalendarWidget::~UKUICalendarWidget()
 void UKUICalendarWidget::realign()
 {
     if (m_plugin->panel()->isHorizontal()) {
-        this->setFixedSize(CALENDAR_BUTTON_WIDTH,m_plugin->panel()->panelSize()-5);
+        this->setFixedSize(qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW") ? 200 : CALENDAR_BUTTON_WIDTH, m_plugin->panel()->panelSize()-5);
     } else {
         this->setFixedSize(m_plugin->panel()->panelSize()-5,CALENDAR_BUTTON_WIDTH);
     }

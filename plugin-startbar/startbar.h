@@ -88,7 +88,7 @@ protected:
 private:
     IUKUIPanelPlugin *m_plugin;
     StartMenuButton *m_startMenuButton;
-    TaskViewButton *m_taskViewButton;
+    TaskViewButton *m_taskViewButton = nullptr;
     Divider *m_divider;
     QBoxLayout *m_layout;
     QGSettings *m_gsettings;

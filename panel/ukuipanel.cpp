@@ -49,6 +49,9 @@
 #include <XdgIcon>
 #include <XdgDirs>
 #include <QPainter>
+#include <QPainterPath>
+#include <QScrollArea>
+#include <KWindowEffects>
 #include <QMetaEnum>
 #include <QtDBus>
 
@@ -177,7 +180,9 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, const
     }
     qDebug()<<"Panel :: PanelCommission config finished";
     //初始化DBus接口
-    if (!preview && m_secondaryOutput.isEmpty()) {
+    const bool previewStatusService = qEnvironmentVariableIsSet("UKUI_PANEL_FULL_PREVIEW") &&
+                                      m_configGroup == QStringLiteral("status");
+    if ((!preview || previewStatusService) && m_secondaryOutput.isEmpty()) {
         auto *dbus = new UKuiPanelInformation(this);
         new PanelAdaptor(dbus);
         auto bus = QDBusConnection::sessionBus();
@@ -293,14 +298,31 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, const
     qDebug()<<"Panel :: setGeometry finished";
 
     readSettings();
-    if (preview)
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")) {
+        const bool dock = m_configGroup == QStringLiteral("dock");
+        setPosition(m_screenNum, dock ? PositionBottom : PositionTop, false);
+        setPanelSize(dock ? 72 : 32, false);
+        setIconSize(dock ? 44 : 22, false);
+        m_hidable = false;
+        m_lockPanel = true;
+        m_reserveSpace = false;
+    } else if (preview) {
         setPosition(m_screenNum, PositionTop, false);
+    }
 
     ensureVisible();
 	
     qDebug()<<"Panel :: loadPlugins start";
     loadPlugins();
     qDebug()<<"Panel :: loadPlugins finished";
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW") && m_configGroup == QStringLiteral("dock")) {
+        auto *resizeTimer = new QTimer(this);
+        connect(resizeTimer, &QTimer::timeout, this, [this] {
+            if (isVisible())
+                setPanelGeometry();
+        });
+        resizeTimer->start(250);
+    }
 
     setPanelHide(false);
     auto bus = QDBusConnection::sessionBus();
@@ -605,10 +627,24 @@ void UKUIPanel::priScreenChanged(int x, int y, int width, int height)
     realign();
 }
 
-QRect UKUIPanel::caculPanelGeometry(QRect primaryscreen)
+QRect UKUIPanel::caculPanelGeometry(QRect primaryscreen) const
 {
     const int thickness = m_hidden ? PANEL_HIDE_SIZE : qMax(PANEL_MINIMUM_SIZE, m_panelSize);
     QRect rect = primaryscreen;
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW") && m_configGroup == QStringLiteral("dock")) {
+        int contentWidth = 72;
+        if (m_plugins) {
+            if (auto *plugin = m_plugins->pluginByName(QStringLiteral("taskbar"))) {
+                auto *area = qobject_cast<QScrollArea *>(plugin->widget());
+                if (area && area->widget())
+                    contentWidth = qMax(contentWidth, area->widget()->width());
+            }
+        }
+        const int width = qMin(primaryscreen.width() - 24, contentWidth + 24);
+        const int oldPanelHeight = qEnvironmentVariableIntValue("UKUI_PANEL_DOCK_OFFSET");
+        return QRect(primaryscreen.center().x() - width / 2, primaryscreen.bottom() - oldPanelHeight - thickness - 12,
+                     width, thickness);
+    }
     if (isHorizontal()) {
         rect.setHeight(thickness);
         if (m_position == PositionBottom)
@@ -636,9 +672,16 @@ void UKUIPanel::setPanelGeometry(bool animate)
             setMargins();
             kdk::WindowManager::setGeometry(this->windowHandle(), rect);
         }
+        if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW") && m_configGroup == QStringLiteral("dock")) {
+            QPainterPath outline;
+            outline.addRoundedRect(QRectF(QPointF(0, 0), QSizeF(rect.size())), 20, 20);
+            KWindowEffects::enableBlurBehind(winId(), true, QRegion(outline.toFillPolygon().toPolygon()));
+        }
     }
 
-    if (qEnvironmentVariableIsSet("UKUI_PANEL_PREVIEW") || !m_secondaryOutput.isEmpty())
+    const bool previewStatusService = qEnvironmentVariableIsSet("UKUI_PANEL_FULL_PREVIEW") &&
+                                      m_configGroup == QStringLiteral("status");
+    if ((qEnvironmentVariableIsSet("UKUI_PANEL_PREVIEW") && !previewStatusService) || !m_secondaryOutput.isEmpty())
         return;
 
     QDBusMessage message =QDBusMessage::createSignal("/panel/position", "org.ukui.panel", "UKuiPanelPosition");
@@ -648,7 +691,7 @@ void UKUIPanel::setPanelGeometry(bool animate)
     args.append(m_primaryScreenGeometry.width());
     args.append(m_primaryScreenGeometry.height());
     args.append(panelSize());
-    args.append(m_gsettings->get(PANEL_POSITION_KEY).toInt());
+    args.append(previewStatusService ? int(m_position) : m_gsettings->get(PANEL_POSITION_KEY).toInt());
     message.setArguments(args);
     QDBusConnection::sessionBus().send(message);
 }
@@ -689,7 +732,10 @@ void UKUIPanel::setMargins()
         if (!m_visibleMargin)
             setWindowOpacity(0.0);
     } else {
-        m_layout->setContentsMargins(0, 0, 0, 0);
+        if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW") && m_configGroup == QStringLiteral("dock"))
+            m_layout->setContentsMargins(12, 0, 12, 0);
+        else
+            m_layout->setContentsMargins(0, 0, 0, 0);
         if (!m_visibleMargin)
             setWindowOpacity(1.0);
     }
@@ -882,7 +928,9 @@ void UKUIPanel::setAlignment(Alignment value, bool save)
 
 QRect UKUIPanel::globalGeometry() const
 {
-    // panel is the the top-most widget/window, no calculation needed
+    // The Wayland plugin cannot report global position of a top-level surface.
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW"))
+        return caculPanelGeometry(m_primaryScreenGeometry);
     return geometry();
 }
 
@@ -984,6 +1032,20 @@ void UKUIPanel::paintEvent(QPaintEvent *)
     QStyleOption opt;
     opt.init(this);
     QPainter p(this);
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")) {
+        const bool dock = m_configGroup == QStringLiteral("dock");
+        p.setRenderHint(QPainter::Antialiasing);
+        const bool dark = palette().color(QPalette::Window).lightness() < 128;
+        QColor glass = dark ? QColor(35, 37, 44, dock ? 165 : 188)
+                            : QColor(240, 243, 249, dock ? 158 : 200);
+        p.setBrush(glass);
+        p.setPen(QPen(dark ? QColor(255, 255, 255, 100) : QColor(255, 255, 255, 190), 1.2));
+        if (dock)
+            p.drawRoundedRect(QRectF(rect()).adjusted(0.8, 0.8, -0.8, -0.8), 20, 20);
+        else
+            p.drawRect(QRectF(rect()).adjusted(-1, -1, 1, -0.5));
+        return;
+    }
     QColor col= palette().color(QPalette::BrightText);
     col.setAlphaF(0.15);
     p.setPen(col);

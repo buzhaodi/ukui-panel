@@ -216,7 +216,10 @@ void PanelPluginsModel::movePlugin(Plugin * plugin, QString const & nameAfter)
 
 void PanelPluginsModel::loadPlugins(QStringList const & desktopDirs)
 {
-    QSettings backup_qsettings(CONFIG_FILE_BACKUP,QSettings::IniFormat);
+    const QString config = qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")
+        ? qEnvironmentVariable("UKUI_PANEL_CONFIG_FILE", QStringLiteral(CONFIG_FILE_BACKUP))
+        : QStringLiteral(CONFIG_FILE_BACKUP);
+    QSettings backup_qsettings(config, QSettings::IniFormat);
 
     QStringList plugin_names = backup_qsettings.value(m_namesKey).toStringList();
 

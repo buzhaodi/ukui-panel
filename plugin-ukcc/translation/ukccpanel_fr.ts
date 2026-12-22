@@ -27,64 +27,64 @@
         <translation>Jamais</translation>
     </message>
     <message>
-        <location filename="../generalsettings.cpp" line="112"/>
+        <location filename="../generalsettings.cpp" line="114"/>
         <source>Taskbar Position</source>
         <translation>Position de la barre des tâches</translation>
     </message>
     <message>
-        <location filename="../generalsettings.cpp" line="118"/>
         <location filename="../generalsettings.cpp" line="120"/>
+        <location filename="../generalsettings.cpp" line="122"/>
         <source>Up</source>
         <translation>En haut</translation>
     </message>
     <message>
-        <location filename="../generalsettings.cpp" line="118"/>
-        <location filename="../generalsettings.cpp" line="121"/>
+        <location filename="../generalsettings.cpp" line="120"/>
+        <location filename="../generalsettings.cpp" line="123"/>
         <source>Left</source>
         <translation>Gauche</translation>
     </message>
     <message>
-        <location filename="../generalsettings.cpp" line="118"/>
-        <location filename="../generalsettings.cpp" line="122"/>
+        <location filename="../generalsettings.cpp" line="120"/>
+        <location filename="../generalsettings.cpp" line="124"/>
         <source>Right</source>
         <translation>Droite</translation>
     </message>
     <message>
-        <location filename="../generalsettings.cpp" line="118"/>
-        <location filename="../generalsettings.cpp" line="119"/>
+        <location filename="../generalsettings.cpp" line="120"/>
+        <location filename="../generalsettings.cpp" line="121"/>
         <source>Bottom</source>
         <translation>Fond</translation>
     </message>
     <message>
-        <location filename="../generalsettings.cpp" line="152"/>
+        <location filename="../generalsettings.cpp" line="154"/>
         <source>Panel Size</source>
         <translation>Taille du panneau</translation>
     </message>
     <message>
-        <location filename="../generalsettings.cpp" line="158"/>
-        <location filename="../generalsettings.cpp" line="159"/>
+        <location filename="../generalsettings.cpp" line="160"/>
+        <location filename="../generalsettings.cpp" line="161"/>
         <source>Small</source>
         <translation>Petit</translation>
     </message>
     <message>
-        <location filename="../generalsettings.cpp" line="158"/>
         <location filename="../generalsettings.cpp" line="160"/>
+        <location filename="../generalsettings.cpp" line="162"/>
         <source>Medium</source>
         <translation>Douleur moyenne</translation>
     </message>
     <message>
-        <location filename="../generalsettings.cpp" line="158"/>
-        <location filename="../generalsettings.cpp" line="161"/>
+        <location filename="../generalsettings.cpp" line="160"/>
+        <location filename="../generalsettings.cpp" line="163"/>
         <source>Large</source>
         <translation>Grand</translation>
     </message>
     <message>
-        <location filename="../generalsettings.cpp" line="219"/>
+        <location filename="../generalsettings.cpp" line="221"/>
         <source>Lock Panel</source>
         <translation>Panneau de verrouillage</translation>
     </message>
     <message>
-        <location filename="../generalsettings.cpp" line="275"/>
+        <location filename="../generalsettings.cpp" line="277"/>
         <source>Hide Panel</source>
         <translation>Masquer le groupe de fonctions</translation>
     </message>
@@ -93,26 +93,28 @@
     <name>UkccPlugin</name>
     <message>
         <location filename="../ukccplugin.cpp" line="11"/>
+        <location filename="../ukccplugin.cpp" line="70"/>
         <location filename="../ukccplugin.cpp" line="101"/>
         <source>Panel</source>
         <translation>Panneau</translation>
+        <extra-contents_path>/ukccpanel/Panel</extra-contents_path>
     </message>
     <message>
-        <location filename="../ukccplugin.cpp" line="70"/>
         <source>UkccPlugin</source>
-        <translation>UkccPlugin (Plug-in de l’Ukcc)</translation>
+        <translation type="vanished">UkccPlugin (Plug-in de l’Ukcc)</translation>
         <extra-contents_path>/UkccPlugin/UkccPlugin</extra-contents_path>
     </message>
     <message>
-        <location filename="../ukccplugin.cpp" line="72"/>
         <source>ukccplugin panel</source>
-        <translation>Panneau ukccplugin</translation>
+        <translation type="vanished">Panneau ukccplugin</translation>
         <extra-contents_path>/UkccPlugin/ukccplugin test</extra-contents_path>
     </message>
     <message>
+        <location filename="../ukccplugin.cpp" line="72"/>
         <location filename="../ukccplugin.cpp" line="115"/>
         <source>Always show  icon in panel</source>
         <translation>Toujours afficher l’icône dans le panneau</translation>
+        <extra-contents_path>/ukccpanel/Always show  icon in panel</extra-contents_path>
     </message>
     <message>
         <source>始终显示在任务栏上的图标</source>

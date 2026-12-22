@@ -90,8 +90,7 @@ void UKUIStartBarWidget::translator()
 
 UKUIStartBarWidget::~UKUIStartBarWidget()
 {
-    m_startMenuButton->deleteLater();
-    m_taskViewButton->deleteLater();
+    // The widget owns its buttons through QObject parenting.
 }
 
 /*plugin-startmenu refresh function*/
@@ -129,6 +128,7 @@ void UKUIStartBarWidget::showTaskviewButton()
             if (m_taskViewButton != nullptr) {
                 m_layout->removeWidget(m_taskViewButton);
                 m_taskViewButton->deleteLater();
+                m_taskViewButton = nullptr;
             }
         }
     }

@@ -12,12 +12,12 @@
 <context>
     <name>CalendarActiveLabel</name>
     <message>
-        <location filename="../ukuicalendar.cpp" line="625"/>
+        <location filename="../ukuicalendar.cpp" line="626"/>
         <source>Time and Date</source>
         <translation>时间与日期</translation>
     </message>
     <message>
-        <location filename="../ukuicalendar.cpp" line="676"/>
+        <location filename="../ukuicalendar.cpp" line="677"/>
         <source>Time and Date Setting</source>
         <translation>时间日期设置</translation>
     </message>
@@ -33,7 +33,7 @@
         <translation type="vanished">时间与日期</translation>
     </message>
     <message>
-        <location filename="../calendarbutton.cpp" line="139"/>
+        <location filename="../calendarbutton.cpp" line="140"/>
         <source>Time and Date Setting</source>
         <translation>时间日期设置</translation>
     </message>
@@ -41,77 +41,82 @@
 <context>
     <name>ContextMenu</name>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="14"/>
-        <source>Show Taskview</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../../panel/contextmenu.cpp" line="21"/>
-        <source>Show Desktop</source>
+        <source>Set Panel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../panel/contextmenu.cpp" line="28"/>
+        <source>Show Taskview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../panel/contextmenu.cpp" line="35"/>
+        <source>Show Desktop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../panel/contextmenu.cpp" line="42"/>
         <source>Show System Monitor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="37"/>
+        <location filename="../../panel/contextmenu.cpp" line="51"/>
         <source>Lock This Panel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="46"/>
+        <location filename="../../panel/contextmenu.cpp" line="60"/>
         <source>About Kylin</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="70"/>
+        <location filename="../../panel/contextmenu.cpp" line="84"/>
         <source>Small</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="72"/>
+        <location filename="../../panel/contextmenu.cpp" line="86"/>
         <source>Medium</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="74"/>
+        <location filename="../../panel/contextmenu.cpp" line="88"/>
         <source>Large</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="79"/>
+        <location filename="../../panel/contextmenu.cpp" line="93"/>
         <source>Adjustment Size</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="114"/>
+        <location filename="../../panel/contextmenu.cpp" line="128"/>
         <source>Up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="116"/>
+        <location filename="../../panel/contextmenu.cpp" line="130"/>
         <source>Bottom</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="118"/>
+        <location filename="../../panel/contextmenu.cpp" line="132"/>
         <source>Left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="120"/>
+        <location filename="../../panel/contextmenu.cpp" line="134"/>
         <source>Right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="123"/>
+        <location filename="../../panel/contextmenu.cpp" line="137"/>
         <source>Adjustment Position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="148"/>
+        <location filename="../../panel/contextmenu.cpp" line="162"/>
         <source>Hide Panel</source>
         <translation type="unfinished"></translation>
     </message>
@@ -199,22 +204,22 @@
 <context>
     <name>LunarCalendarItem</name>
     <message>
-        <location filename="../lunarcalendarwidget/lunarcalendaritem.cpp" line="674"/>
+        <location filename="../lunarcalendarwidget/lunarcalendaritem.cpp" line="632"/>
         <source>消防宣传日</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../lunarcalendarwidget/lunarcalendaritem.cpp" line="677"/>
+        <location filename="../lunarcalendarwidget/lunarcalendaritem.cpp" line="635"/>
         <source>志愿者服务日</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../lunarcalendarwidget/lunarcalendaritem.cpp" line="680"/>
+        <location filename="../lunarcalendarwidget/lunarcalendaritem.cpp" line="638"/>
         <source>全国爱眼日</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../lunarcalendarwidget/lunarcalendaritem.cpp" line="683"/>
+        <location filename="../lunarcalendarwidget/lunarcalendaritem.cpp" line="641"/>
         <source>抗战纪念日</source>
         <translation></translation>
     </message>
@@ -345,7 +350,6 @@
         <translation>星期六</translation>
     </message>
     <message>
-        <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="707"/>
         <location filename="../lunarcalendarwidget/lunarcalendarwidget.cpp" line="982"/>
         <source>解析json文件错误！</source>
         <translation></translation>
@@ -408,62 +412,110 @@
 <context>
     <name>StartMenuButton</name>
     <message>
-        <location filename="../../plugin-startbar/startmenu_button.cpp" line="44"/>
+        <location filename="../../plugin-startbar/startmenu_button.cpp" line="68"/>
         <source>UKUI Menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../plugin-startbar/startmenu_button.cpp" line="91"/>
-        <source>User Action</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../plugin-startbar/startmenu_button.cpp" line="92"/>
-        <source>Suspend or Hibernate</source>
+        <source>Choose Start Menu Icon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../plugin-startbar/startmenu_button.cpp" line="93"/>
-        <source>Power Supply</source>
+        <source>Images (*.png *.jpg *.jpeg *.webp *.svg)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../plugin-startbar/startmenu_button.cpp" line="102"/>
-        <source>Lock Screen</source>
+        <location filename="../../plugin-startbar/startmenu_button.cpp" line="110"/>
+        <location filename="../../plugin-startbar/startmenu_button.cpp" line="118"/>
+        <location filename="../../plugin-startbar/startmenu_button.cpp" line="128"/>
+        <source>Start Menu Icon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../plugin-startbar/startmenu_button.cpp" line="107"/>
-        <source>Switch User</source>
+        <location filename="../../plugin-startbar/startmenu_button.cpp" line="102"/>
+        <source>Choose a readable image up to 16 megapixels.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../plugin-startbar/startmenu_button.cpp" line="112"/>
-        <source>Log Out</source>
+        <location filename="../../plugin-startbar/startmenu_button.cpp" line="110"/>
+        <source>Could not read the selected image.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../plugin-startbar/startmenu_button.cpp" line="118"/>
+        <source>Could not save the custom icon.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../plugin-startbar/startmenu_button.cpp" line="128"/>
+        <source>Could not remove the custom icon.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../plugin-startbar/startmenu_button.cpp" line="170"/>
+        <source>Change Start Menu Icon…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../plugin-startbar/startmenu_button.cpp" line="171"/>
+        <source>Restore Default Start Menu Icon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../plugin-startbar/startmenu_button.cpp" line="176"/>
+        <source>User Action</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../plugin-startbar/startmenu_button.cpp" line="177"/>
+        <source>Suspend or Hibernate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../plugin-startbar/startmenu_button.cpp" line="178"/>
+        <source>Power Supply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../plugin-startbar/startmenu_button.cpp" line="187"/>
+        <source>Lock Screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../plugin-startbar/startmenu_button.cpp" line="192"/>
+        <source>Switch User</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../plugin-startbar/startmenu_button.cpp" line="197"/>
+        <source>Log Out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../plugin-startbar/startmenu_button.cpp" line="203"/>
         <source>Hibernate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../plugin-startbar/startmenu_button.cpp" line="125"/>
+        <location filename="../../plugin-startbar/startmenu_button.cpp" line="210"/>
         <source>Suspend</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../plugin-startbar/startmenu_button.cpp" line="130"/>
+        <location filename="../../plugin-startbar/startmenu_button.cpp" line="215"/>
         <source>Restart</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../plugin-startbar/startmenu_button.cpp" line="136"/>
+        <location filename="../../plugin-startbar/startmenu_button.cpp" line="221"/>
         <source>TimeShutdown</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../plugin-startbar/startmenu_button.cpp" line="140"/>
+        <location filename="../../plugin-startbar/startmenu_button.cpp" line="225"/>
         <source>Shut Down</source>
         <translation type="unfinished"></translation>
     </message>
@@ -479,32 +531,32 @@
 <context>
     <name>ThumbnailView</name>
     <message>
-        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="362"/>
+        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="388"/>
         <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="370"/>
+        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="396"/>
         <source>Restore</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="378"/>
+        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="404"/>
         <source>Maximize</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="387"/>
+        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="413"/>
         <source>Minimize</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="394"/>
+        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="420"/>
         <source>Keep above</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="404"/>
+        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="430"/>
         <source>Unset keep above</source>
         <translation type="unfinished"></translation>
     </message>
@@ -512,17 +564,17 @@
 <context>
     <name>UKUITaskButton</name>
     <message>
-        <location filename="../../plugin-taskbar/ukuitaskbutton.cpp" line="486"/>
+        <location filename="../../plugin-taskbar/ukuitaskbutton.cpp" line="537"/>
         <source>Unpin from taskbar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../plugin-taskbar/ukuitaskbutton.cpp" line="489"/>
+        <location filename="../../plugin-taskbar/ukuitaskbutton.cpp" line="540"/>
         <source>Pin to taskbar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../plugin-taskbar/ukuitaskbutton.cpp" line="542"/>
+        <location filename="../../plugin-taskbar/ukuitaskbutton.cpp" line="593"/>
         <source>close</source>
         <translation type="unfinished"></translation>
     </message>
@@ -549,7 +601,6 @@
     <name>UkuiWebviewDialog</name>
     <message>
         <location filename="../ukuiwebviewdialog.ui" line="13"/>
-        <location filename="../../build/plugin-calendar/calendar_autogen/include/ui_ukuiwebviewdialog.h" line="35"/>
         <source>Dialog</source>
         <translation></translation>
     </message>
@@ -558,86 +609,72 @@
     <name>frmLunarCalendarWidget</name>
     <message>
         <location filename="../lunarcalendarwidget/frmlunarcalendarwidget.ui" line="14"/>
-        <location filename="../../build/plugin-calendar/calendar_autogen/include/ui_frmlunarcalendarwidget.h" line="126"/>
         <location filename="../lunarcalendarwidget/ui_frmlunarcalendarwidget.h" line="84"/>
         <source>Form</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../lunarcalendarwidget/frmlunarcalendarwidget.ui" line="45"/>
-        <location filename="../../build/plugin-calendar/calendar_autogen/include/ui_frmlunarcalendarwidget.h" line="127"/>
         <source>整体样式</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../lunarcalendarwidget/frmlunarcalendarwidget.ui" line="59"/>
-        <location filename="../../build/plugin-calendar/calendar_autogen/include/ui_frmlunarcalendarwidget.h" line="128"/>
         <source>红色风格</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../lunarcalendarwidget/frmlunarcalendarwidget.ui" line="67"/>
-        <location filename="../../build/plugin-calendar/calendar_autogen/include/ui_frmlunarcalendarwidget.h" line="130"/>
         <source>选中样式</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../lunarcalendarwidget/frmlunarcalendarwidget.ui" line="81"/>
-        <location filename="../../build/plugin-calendar/calendar_autogen/include/ui_frmlunarcalendarwidget.h" line="131"/>
         <source>矩形背景</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../lunarcalendarwidget/frmlunarcalendarwidget.ui" line="86"/>
-        <location filename="../../build/plugin-calendar/calendar_autogen/include/ui_frmlunarcalendarwidget.h" line="132"/>
         <source>圆形背景</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../lunarcalendarwidget/frmlunarcalendarwidget.ui" line="91"/>
-        <location filename="../../build/plugin-calendar/calendar_autogen/include/ui_frmlunarcalendarwidget.h" line="133"/>
         <source>角标背景</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../lunarcalendarwidget/frmlunarcalendarwidget.ui" line="96"/>
-        <location filename="../../build/plugin-calendar/calendar_autogen/include/ui_frmlunarcalendarwidget.h" line="134"/>
         <source>图片背景</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../lunarcalendarwidget/frmlunarcalendarwidget.ui" line="104"/>
-        <location filename="../../build/plugin-calendar/calendar_autogen/include/ui_frmlunarcalendarwidget.h" line="136"/>
         <source>星期格式</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../lunarcalendarwidget/frmlunarcalendarwidget.ui" line="118"/>
-        <location filename="../../build/plugin-calendar/calendar_autogen/include/ui_frmlunarcalendarwidget.h" line="137"/>
         <source>短名称</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../lunarcalendarwidget/frmlunarcalendarwidget.ui" line="123"/>
-        <location filename="../../build/plugin-calendar/calendar_autogen/include/ui_frmlunarcalendarwidget.h" line="138"/>
         <source>普通名称</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../lunarcalendarwidget/frmlunarcalendarwidget.ui" line="128"/>
-        <location filename="../../build/plugin-calendar/calendar_autogen/include/ui_frmlunarcalendarwidget.h" line="139"/>
         <source>长名称</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../lunarcalendarwidget/frmlunarcalendarwidget.ui" line="133"/>
-        <location filename="../../build/plugin-calendar/calendar_autogen/include/ui_frmlunarcalendarwidget.h" line="140"/>
         <source>英文名称</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../lunarcalendarwidget/frmlunarcalendarwidget.ui" line="141"/>
-        <location filename="../../build/plugin-calendar/calendar_autogen/include/ui_frmlunarcalendarwidget.h" line="142"/>
         <source>显示农历</source>
         <translation></translation>
     </message>
@@ -645,22 +682,22 @@
 <context>
     <name>main</name>
     <message>
-        <location filename="../../panel/ukuipanelapplication.cpp" line="79"/>
+        <location filename="../../panel/ukuipanelapplication.cpp" line="87"/>
         <source>Use alternate configuration file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/ukuipanelapplication.cpp" line="80"/>
+        <location filename="../../panel/ukuipanelapplication.cpp" line="88"/>
         <source>Configuration file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/ukuipanelapplication.cpp" line="85"/>
+        <location filename="../../panel/ukuipanelapplication.cpp" line="93"/>
         <source>ukui-panel set mode </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/ukuipanelapplication.cpp" line="86"/>
+        <location filename="../../panel/ukuipanelapplication.cpp" line="94"/>
         <source>panel set option</source>
         <translation type="unfinished"></translation>
     </message>

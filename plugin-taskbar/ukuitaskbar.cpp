@@ -27,6 +27,8 @@
 #include <QBrush>
 #include <QDrag>
 #include <QIcon>
+#include <QStandardPaths>
+#include <QFileInfo>
 #include <KWindowSystem>
 
 UKUITaskBar::UKUITaskBar(IUKUIPanelPlugin *plugin, QWidget *parent) :
@@ -477,10 +479,29 @@ void UKUITaskBar::resolveDesktopFile(const WindowId &window, quint64 request, bo
             return;
         if (reply.isError())
             qDebug() << "Taskbar desktop lookup:" << reply.error().name();
-        const QString desktop = reply.isError() ? QString() : reply.value();
+        QString desktop = reply.isError() ? QString() : reply.value();
         if (desktop.isEmpty() && !fallback) {
             resolveDesktopFile(window, request, true);
             return;
+        }
+        if (desktop.isEmpty() && qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")) {
+            const QString group = kdk::WindowManager::getWindowGroup(window).trimmed().toLower();
+            QString entry = group;
+            entry.replace(' ', '-');
+            if (!entry.isEmpty() && QFileInfo(entry).fileName() == entry) {
+                desktop = QStandardPaths::locate(QStandardPaths::GenericDataLocation,
+                                                 QStringLiteral("applications/") + entry + QStringLiteral(".desktop"));
+            }
+            if (desktop.isEmpty() && !group.isEmpty()) {
+                for (const auto &taskGroup : qAsConst(m_groupList)) {
+                    XdgDesktopFile pinnedEntry;
+                    if (taskGroup->isPinned() && pinnedEntry.load(taskGroup->getDesktopFileName())
+                        && pinnedEntry.name().compare(group, Qt::CaseInsensitive) == 0) {
+                        desktop = taskGroup->getDesktopFileName();
+                        break;
+                    }
+                }
+            }
         }
         m_pendingWindows.remove(window);
         if (acceptWindow(window))

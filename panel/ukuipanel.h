@@ -482,7 +482,7 @@ private:
      * \param animate flag if showing/hiding the panel should be animated.
      */
     void setPanelGeometry(bool animate = false);
-    QRect caculPanelGeometry(QRect primaryscreen);
+    QRect caculPanelGeometry(QRect primaryscreen) const;
     void setPanelAnimation(QRect startrect, QRect endrect);
     /**
      * @brief Sets the contents margins of the panel according to its position

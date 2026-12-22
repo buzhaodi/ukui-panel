@@ -4,82 +4,82 @@
 <context>
     <name>ContextMenu</name>
     <message>
-        <location filename="../contextmenu.cpp" line="16"/>
+        <location filename="../contextmenu.cpp" line="21"/>
         <source>Set Panel</source>
         <translation>设置任务栏</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="23"/>
+        <location filename="../contextmenu.cpp" line="28"/>
         <source>Show Taskview</source>
         <translation>显示“任务视图”按钮</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="30"/>
+        <location filename="../contextmenu.cpp" line="35"/>
         <source>Show Desktop</source>
         <translation>显示桌面</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="37"/>
+        <location filename="../contextmenu.cpp" line="42"/>
         <source>Show System Monitor</source>
         <translation>系统监视器</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="46"/>
+        <location filename="../contextmenu.cpp" line="51"/>
         <source>Lock This Panel</source>
         <translation>锁定任务栏</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="55"/>
+        <location filename="../contextmenu.cpp" line="60"/>
         <source>About Kylin</source>
         <translation>关于麒麟</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="79"/>
+        <location filename="../contextmenu.cpp" line="84"/>
         <source>Small</source>
         <translation>小尺寸</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="81"/>
+        <location filename="../contextmenu.cpp" line="86"/>
         <source>Medium</source>
         <translation>中尺寸</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="83"/>
+        <location filename="../contextmenu.cpp" line="88"/>
         <source>Large</source>
         <translation>大尺寸</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="88"/>
+        <location filename="../contextmenu.cpp" line="93"/>
         <source>Adjustment Size</source>
         <translation>调整大小</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="123"/>
+        <location filename="../contextmenu.cpp" line="128"/>
         <source>Up</source>
         <translation>上</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="125"/>
+        <location filename="../contextmenu.cpp" line="130"/>
         <source>Bottom</source>
         <translation>下</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="127"/>
+        <location filename="../contextmenu.cpp" line="132"/>
         <source>Left</source>
         <translation>左</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="129"/>
+        <location filename="../contextmenu.cpp" line="134"/>
         <source>Right</source>
         <translation>右</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="132"/>
+        <location filename="../contextmenu.cpp" line="137"/>
         <source>Adjustment Position</source>
         <translation>调整位置</translation>
     </message>
     <message>
-        <location filename="../contextmenu.cpp" line="157"/>
+        <location filename="../contextmenu.cpp" line="162"/>
         <source>Hide Panel</source>
         <translation>隐藏任务栏</translation>
     </message>
@@ -154,22 +154,22 @@
 <context>
     <name>main</name>
     <message>
-        <location filename="../ukuipanelapplication.cpp" line="79"/>
+        <location filename="../ukuipanelapplication.cpp" line="87"/>
         <source>Use alternate configuration file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ukuipanelapplication.cpp" line="80"/>
+        <location filename="../ukuipanelapplication.cpp" line="88"/>
         <source>Configuration file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ukuipanelapplication.cpp" line="85"/>
+        <location filename="../ukuipanelapplication.cpp" line="93"/>
         <source>ukui-panel set mode </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ukuipanelapplication.cpp" line="86"/>
+        <location filename="../ukuipanelapplication.cpp" line="94"/>
         <source>panel set option</source>
         <translation type="unfinished"></translation>
     </message>

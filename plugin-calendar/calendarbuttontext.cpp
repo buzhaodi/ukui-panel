@@ -103,6 +103,8 @@ QString CalendarButtonText::getBtnText()
 
     QString btnTextStr;
     if(m_plugin->panel()->isHorizontal()) {
+        if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW"))
+            return dateStr + "  " + weekStr + "  " + timeStr;
         btnTextStr = timeStr + " " + weekStr + "\n" + dateStr;
     } else {
         if (timeStr.contains(" ")) {

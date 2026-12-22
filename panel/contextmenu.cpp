@@ -1,10 +1,15 @@
 #include "contextmenu.h"
 #include <QFileInfo>
 #include <QProcess>
+#include <QCoreApplication>
 #include <KWindowSystem>
 
 ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
 {
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")) {
+        addAction(QStringLiteral("退出双任务栏预览"), QCoreApplication::instance(), &QCoreApplication::quit);
+        return;
+    }
     const QByteArray id(PANEL_SETTINGS);
     if (QGSettings::isSchemaInstalled(PANEL_SETTINGS)) {
         m_gsettings = new QGSettings(id);

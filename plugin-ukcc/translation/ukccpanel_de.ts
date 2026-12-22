@@ -27,64 +27,64 @@
         <translation>Nie</translation>
     </message>
     <message>
-        <location filename="../generalsettings.cpp" line="112"/>
+        <location filename="../generalsettings.cpp" line="114"/>
         <source>Taskbar Position</source>
         <translation>Position der Taskleiste</translation>
     </message>
     <message>
-        <location filename="../generalsettings.cpp" line="118"/>
         <location filename="../generalsettings.cpp" line="120"/>
+        <location filename="../generalsettings.cpp" line="122"/>
         <source>Up</source>
         <translation>Oben</translation>
     </message>
     <message>
-        <location filename="../generalsettings.cpp" line="118"/>
-        <location filename="../generalsettings.cpp" line="121"/>
+        <location filename="../generalsettings.cpp" line="120"/>
+        <location filename="../generalsettings.cpp" line="123"/>
         <source>Left</source>
         <translation>Links</translation>
     </message>
     <message>
-        <location filename="../generalsettings.cpp" line="118"/>
-        <location filename="../generalsettings.cpp" line="122"/>
+        <location filename="../generalsettings.cpp" line="120"/>
+        <location filename="../generalsettings.cpp" line="124"/>
         <source>Right</source>
         <translation>Rechts</translation>
     </message>
     <message>
-        <location filename="../generalsettings.cpp" line="118"/>
-        <location filename="../generalsettings.cpp" line="119"/>
+        <location filename="../generalsettings.cpp" line="120"/>
+        <location filename="../generalsettings.cpp" line="121"/>
         <source>Bottom</source>
         <translation>Unteres</translation>
     </message>
     <message>
-        <location filename="../generalsettings.cpp" line="152"/>
+        <location filename="../generalsettings.cpp" line="154"/>
         <source>Panel Size</source>
         <translation>Panel-Größe</translation>
     </message>
     <message>
-        <location filename="../generalsettings.cpp" line="158"/>
-        <location filename="../generalsettings.cpp" line="159"/>
+        <location filename="../generalsettings.cpp" line="160"/>
+        <location filename="../generalsettings.cpp" line="161"/>
         <source>Small</source>
         <translation>Klein</translation>
     </message>
     <message>
-        <location filename="../generalsettings.cpp" line="158"/>
         <location filename="../generalsettings.cpp" line="160"/>
+        <location filename="../generalsettings.cpp" line="162"/>
         <source>Medium</source>
         <translation>Mittel</translation>
     </message>
     <message>
-        <location filename="../generalsettings.cpp" line="158"/>
-        <location filename="../generalsettings.cpp" line="161"/>
+        <location filename="../generalsettings.cpp" line="160"/>
+        <location filename="../generalsettings.cpp" line="163"/>
         <source>Large</source>
         <translation>Groß</translation>
     </message>
     <message>
-        <location filename="../generalsettings.cpp" line="219"/>
+        <location filename="../generalsettings.cpp" line="221"/>
         <source>Lock Panel</source>
         <translation>Bedienfeld sperren</translation>
     </message>
     <message>
-        <location filename="../generalsettings.cpp" line="275"/>
+        <location filename="../generalsettings.cpp" line="277"/>
         <source>Hide Panel</source>
         <translation>Bedienfeld &quot;Ausblenden&quot;</translation>
     </message>
@@ -93,26 +93,28 @@
     <name>UkccPlugin</name>
     <message>
         <location filename="../ukccplugin.cpp" line="11"/>
+        <location filename="../ukccplugin.cpp" line="70"/>
         <location filename="../ukccplugin.cpp" line="101"/>
         <source>Panel</source>
         <translation>Gremium</translation>
+        <extra-contents_path>/ukccpanel/Panel</extra-contents_path>
     </message>
     <message>
-        <location filename="../ukccplugin.cpp" line="70"/>
         <source>UkccPlugin</source>
-        <translation>UkccPlugin</translation>
+        <translation type="vanished">UkccPlugin</translation>
         <extra-contents_path>/UkccPlugin/UkccPlugin</extra-contents_path>
     </message>
     <message>
-        <location filename="../ukccplugin.cpp" line="72"/>
         <source>ukccplugin panel</source>
-        <translation>ukccplugin-Bedienfeld</translation>
+        <translation type="vanished">ukccplugin-Bedienfeld</translation>
         <extra-contents_path>/UkccPlugin/ukccplugin test</extra-contents_path>
     </message>
     <message>
+        <location filename="../ukccplugin.cpp" line="72"/>
         <location filename="../ukccplugin.cpp" line="115"/>
         <source>Always show  icon in panel</source>
         <translation>Symbol immer im Bedienfeld anzeigen</translation>
+        <extra-contents_path>/ukccpanel/Always show  icon in panel</extra-contents_path>
     </message>
     <message>
         <source>始终显示在任务栏上的图标</source>

@@ -105,6 +105,7 @@ public Q_SLOTS:
 
 protected:
     void paintEvent(QPaintEvent *e) override;
+    void animateDockIcon(int size);
     void enterEvent(QEvent *e) override;
     void leaveEvent(QEvent *e) override;
     void contextMenuEvent(QContextMenuEvent *e) override;

@@ -1,0 +1,158 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+prefix="$HOME/.local/opt/ukui-panel-dock-preview"
+config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+config="$config_home/ukui-panel-dock-preview"
+original="$config_home/ukui-panel-replacement"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/ukui-panel-dock-preview"
+mkdir -p -m 700 "$config" "$state"
+original_prefix="$HOME/.local/opt/ukui-panel-replacement"
+original_launcher="$HOME/.local/bin/ukui-panel"
+restore_state="$state/restore-settings"
+
+panel_owner() {
+    busctl --user --no-legend list | awk '$1=="org.ukui.panel" && $2 ~ /^[0-9]+$/ {pid=$2} END {print pid}'
+}
+
+restore_original() {
+    [[ -f "$restore_state" ]] || return 0
+    local old_position old_size pid
+    read -r old_position old_size < "$restore_state"
+    GSETTINGS_BACKEND=dconf gsettings set org.ukui.panel.settings panelposition "$old_position"
+    GSETTINGS_BACKEND=dconf gsettings set org.ukui.panel.settings panelsize "$old_size"
+    pid="$(panel_owner)"
+    if [[ -z "$pid" ]]; then
+        # The session's stopModule removes this instance. Reuse the unchanged
+        # original launcher, with its regular session configuration.
+        nohup setsid env -u UKUI_PANEL_PREVIEW -u UKUI_PANEL_DUAL_PREVIEW \
+            -u UKUI_PANEL_FULL_PREVIEW -u UKUI_PANEL_PREVIEW_ICON -u UKUI_PANEL_OUTPUT \
+            -u UKUI_PANEL_DOCK_OFFSET -u GSETTINGS_BACKEND -u QML2_IMPORT_PATH \
+            "$original_launcher" </dev/null >>"$state/restore.log" 2>&1 9>&- &
+        for attempt in {1..60}; do
+            pid="$(panel_owner)"
+            [[ -n "$pid" ]] && break
+            sleep 0.1
+        done
+    fi
+    if [[ -n "$pid" && "$(readlink "/proc/$pid/exe" 2>/dev/null || true)" == "$original_prefix/bin/ukui-panel" ]]; then
+        rm -f "$restore_state"
+    else
+        echo "原任务栏未恢复，请再次运行 dock-preview stop。" >&2
+        return 1
+    fi
+}
+
+case "${1:-start}" in
+    stop)
+        if [[ -s "$state/preview.pid" ]]; then
+            read -r pid < "$state/preview.pid"
+            if [[ "$pid" =~ ^[0-9]+$ && "$(readlink "/proc/$pid/exe" || true)" == "$prefix/bin/ukui-panel" ]]; then
+                kill -TERM "$pid"
+                for attempt in {1..50}; do
+                    [[ "$(readlink "/proc/$pid/exe" 2>/dev/null || true)" == "$prefix/bin/ukui-panel" ]] || break
+                    sleep 0.1
+                done
+            fi
+            rm -f "$state/preview.pid"
+        fi
+        # If the supervisor is running, it performs restoration on exit.
+        exec 9>"$state/preview.lock"
+        flock -w 10 9
+        restore_original
+        exit 0
+        ;;
+    start) ;;
+    *) echo "用法：$0 {start|stop}" >&2; exit 2 ;;
+esac
+
+[[ -x "$prefix/bin/ukui-panel" ]]
+exec 9>"$state/preview.lock"
+flock -n 9 || { echo "双任务栏预览已经在运行。" >&2; exit 1; }
+if [[ ! -e "$config/preview.conf" ]]; then
+    python3 - "$original/session.conf" "$config/preview.conf" <<'PY'
+import configparser
+import sys
+from pathlib import Path
+
+source, destination = map(Path, sys.argv[1:])
+settings = configparser.RawConfigParser(strict=False)
+settings.optionxform = str
+settings.read(source, encoding="utf-8")
+if not settings.has_section("General"):
+    settings.add_section("General")
+settings["General"]["panels"] = "status, dock"
+settings["General"]["panelsName"] = "status, dock"
+for role, plugins, position in [
+    ("status", "startbar, statusnotifier, calendar", "Top"),
+    ("dock", "taskbar", "Bottom"),
+]:
+    settings[role] = {
+        "alignment": "-1", "lineCount": "1", "plugins": plugins,
+        "position": position, "reserve-space": "false", "lockPanel": "true",
+        "width": "100", "width-percent": "true", "hidable": "false",
+    }
+for name, alignment in [("startbar", "Left"), ("statusnotifier", "Right"),
+                        ("calendar", "Right"), ("taskbar", "Left")]:
+    if not settings.has_section(name):
+        settings.add_section(name)
+    settings[name]["alignment"] = alignment
+    settings[name]["type"] = name
+with destination.open("w", encoding="utf-8") as file:
+    settings.write(file, space_around_delimiters=False)
+PY
+fi
+if [[ ! -e "$config/icon-initialized" ]]; then
+    if [[ -f "$original/start-menu-icon.png" ]]; then
+        cp "$original/start-menu-icon.png" "$config/start-menu-icon.png"
+    fi
+    touch "$config/icon-initialized"
+fi
+# Recover from an interrupted previous preview before capturing new settings.
+restore_original
+pid="$(panel_owner)"
+[[ -n "$pid" && "$(readlink "/proc/$pid/exe" 2>/dev/null || true)" == "$original_prefix/bin/ukui-panel" ]] ||
+    { echo "找不到当前替代任务栏，取消全屏预览。" >&2; exit 1; }
+old_position="$(GSETTINGS_BACKEND=dconf gsettings get org.ukui.panel.settings panelposition)"
+old_size="$(GSETTINGS_BACKEND=dconf gsettings get org.ukui.panel.settings panelsize)"
+printf '%s %s\n' "$old_position" "$old_size" > "$restore_state"
+child=""
+cleanup() {
+    trap - EXIT TERM INT HUP
+    if [[ -n "$child" ]] && kill -0 "$child" 2>/dev/null; then
+        kill -TERM "$child" 2>/dev/null || true
+        wait "$child" 2>/dev/null || true
+    fi
+    rm -f "$state/preview.pid"
+    restore_original
+}
+trap cleanup EXIT
+trap 'exit 0' TERM INT HUP
+
+# Ask UKUI SessionManager to stop its module without auto-restarting it.
+gdbus call --session --dest org.gnome.SessionManager --object-path /org/gnome/SessionManager \
+    --method org.gnome.SessionManager.stopModule ukui-panel.desktop >/dev/null
+sleep 0.3
+if [[ "$(panel_owner)" == "$pid" ]]; then
+    kill -TERM "$pid"
+fi
+for attempt in {1..60}; do
+    [[ -z "$(panel_owner)" ]] && break
+    sleep 0.1
+done
+[[ -z "$(panel_owner)" ]] || { echo "原任务栏没有退出，取消预览。" >&2; exit 1; }
+# The real UKUI menu uses the desktop panel settings to choose its anchor.
+GSETTINGS_BACKEND=dconf gsettings set org.ukui.panel.settings panelposition 1
+GSETTINGS_BACKEND=dconf gsettings set org.ukui.panel.settings panelsize 32
+
+export UKUI_PANEL_DUAL_PREVIEW=1 UKUI_PANEL_REPLACEMENT=1 UKUI_PANEL_PREVIEW=1 UKUI_PANEL_FULL_PREVIEW=1
+export GSETTINGS_BACKEND=memory QT_QPA_PLATFORM=wayland UKUI_PANEL_DIAGNOSTICS=1
+export UKUI_PANEL_PREVIEW_ICON="$config/start-menu-icon.png"
+export UKUI_PANEL_OUTPUT="${UKUI_PANEL_OUTPUT:-eDP-1}"
+export UKUI_PANEL_DOCK_OFFSET=0
+export QML2_IMPORT_PATH="$prefix/qml${QML2_IMPORT_PATH:+:$QML2_IMPORT_PATH}"
+
+"$prefix/bin/ukui-panel" --config "$config/preview.conf" >>"$state/preview.log" 2>&1 9>&- &
+child=$!
+echo "$child" > "$state/preview.pid"
+wait "$child" || true
