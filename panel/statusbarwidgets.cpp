@@ -57,13 +57,14 @@ StatusBarWidgets::StatusBarWidgets(QWidget *parent)
     // 3. 一键截图
     m_screenshotBtn = makePill(QStringLiteral("StatusScreenshot"));
     m_screenshotBtn->setText(QStringLiteral("截图"));
-    QIcon shotIcon = QIcon::fromTheme(QStringLiteral("kylin-screenshot"),
-                                      QIcon::fromTheme(QStringLiteral("applets-screenshooter")));
+    QIcon shotIcon = QIcon::fromTheme(QStringLiteral("org.flameshot.Flameshot"),
+                                      QIcon::fromTheme(QStringLiteral("kylin-screenshot"),
+                                                       QIcon::fromTheme(QStringLiteral("applets-screenshooter"))));
     if (!shotIcon.isNull()) {
         m_screenshotBtn->setIcon(shotIcon);
         m_screenshotBtn->setIconSize(QSize(14, 14));
     }
-    m_screenshotBtn->setToolTip(QStringLiteral("一键区域截图"));
+    m_screenshotBtn->setToolTip(QStringLiteral("火焰截图（一键区域截图）"));
     connect(m_screenshotBtn, &QPushButton::clicked, this, &StatusBarWidgets::onScreenshotClicked);
     m_layout->addWidget(m_screenshotBtn);
 
@@ -384,7 +385,19 @@ void StatusBarWidgets::updateSystemMonitor()
 
 void StatusBarWidgets::onScreenshotClicked()
 {
-    QProcess::startDetached(QStringLiteral("/usr/bin/kylin-screenshot"), {QStringLiteral("gui")});
+    if (QFile::exists(QStringLiteral("/usr/share/flameshot/flameshot"))) {
+        QStringList args = {
+            QStringLiteral("-u"), QStringLiteral("WAYLAND_DISPLAY"),
+            QStringLiteral("QT_QPA_PLATFORM=xcb"),
+            QStringLiteral("XDG_SESSION_TYPE=x11"),
+        };
+        if (qEnvironmentVariableIsEmpty("DISPLAY"))
+            args << QStringLiteral("DISPLAY=:0");
+        args << QStringLiteral("/usr/share/flameshot/flameshot") << QStringLiteral("gui");
+        QProcess::startDetached(QStringLiteral("/usr/bin/env"), args);
+    } else {
+        QProcess::startDetached(QStringLiteral("/usr/bin/kylin-screenshot"), {QStringLiteral("gui")});
+    }
 }
 
 void StatusBarWidgets::updatePomodoroLabel()
