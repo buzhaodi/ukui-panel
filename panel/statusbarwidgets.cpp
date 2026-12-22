@@ -47,7 +47,7 @@ StatusBarWidgets::StatusBarWidgets(QWidget *parent)
 
     // 2. 系统实时监控（固定宽度，避免网速/百分比位数变化导致跳动）
     m_sysMonBtn = makePill(QStringLiteral("StatusSysMon"));
-    m_sysMonBtn->setFixedWidth(240);
+    m_sysMonBtn->setFixedWidth(280);
     m_sysMonBtn->setToolTip(QStringLiteral("点击打开系统监视器"));
     connect(m_sysMonBtn, &QPushButton::clicked, this, [] {
         QProcess::startDetached(QStringLiteral("/usr/bin/ukui-system-monitor"), {});
@@ -286,15 +286,60 @@ void StatusBarWidgets::updateActiveWindow()
 
 QString StatusBarWidgets::formatSpeed(double bytesPerSec)
 {
-    if (bytesPerSec < 0)
-        bytesPerSec = 0;
+    if (bytesPerSec < 0.0)
+        bytesPerSec = 0.0;
+    if (bytesPerSec < 1024.0)
+        return QString::number(qRound(bytesPerSec)) + QStringLiteral("B");
     const double kb = bytesPerSec / 1024.0;
+    if (kb < 10.0)
+        return QString::number(kb, 'f', 1) + QStringLiteral("KB");
     if (kb < 1024.0)
-        return QString::number(qRound(kb)) + QStringLiteral("K");
+        return QString::number(qRound(kb)) + QStringLiteral("KB");
     const double mb = kb / 1024.0;
     if (mb < 100.0)
-        return QString::number(mb, 'f', 1) + QStringLiteral("M");
-    return QString::number(qRound(mb)) + QStringLiteral("M");
+        return QString::number(mb, 'f', 1) + QStringLiteral("MB");
+    if (mb < 1024.0)
+        return QString::number(qRound(mb)) + QStringLiteral("MB");
+    const double gb = mb / 1024.0;
+    return QString::number(gb, 'f', 1) + QStringLiteral("GB");
+}
+
+static bool isActiveNetworkInterface(const QString &iface)
+{
+    if (iface.isEmpty() || iface == QStringLiteral("lo"))
+        return false;
+    static const QStringList kIgnoredPrefixes = {
+        QStringLiteral("docker"),
+        QStringLiteral("veth"),
+        QStringLiteral("br-"),
+        QStringLiteral("virbr"),
+        QStringLiteral("dummy"),
+        QStringLiteral("sit"),
+        QStringLiteral("ip_vti"),
+        QStringLiteral("ip6"),
+    };
+    for (const QString &prefix : kIgnoredPrefixes) {
+        if (iface.startsWith(prefix))
+            return false;
+    }
+
+    QFile stateFile(QStringLiteral("/sys/class/net/%1/operstate").arg(iface));
+    if (!stateFile.open(QIODevice::ReadOnly | QIODevice::Text))
+        return false;
+    const QByteArray state = stateFile.readAll().trimmed();
+    if (state == "up")
+        return true;
+    if (state == "unknown") {
+        // Virtual tunnel interfaces (e.g. tun/wg/ppp) often report "unknown" while active.
+        QFile flagsFile(QStringLiteral("/sys/class/net/%1/flags").arg(iface));
+        if (flagsFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+            bool ok = false;
+            const unsigned int flags = QString::fromLatin1(flagsFile.readAll().trimmed()).toUInt(&ok, 0);
+            // IFF_UP (0x1) | IFF_RUNNING (0x40)
+            return ok && ((flags & 0x41u) == 0x41u);
+        }
+    }
+    return false;
 }
 
 void StatusBarWidgets::updateSystemMonitor()
@@ -306,7 +351,9 @@ void StatusBarWidgets::updateSystemMonitor()
     int cpuPct = 0;
     QFile statFile(QStringLiteral("/proc/stat"));
     if (statFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        const QString line = QString::fromLatin1(statFile.readLine()).trimmed();
+        const QByteArray content = statFile.readAll();
+        const int nl = content.indexOf('\n');
+        const QString line = QString::fromLatin1(nl >= 0 ? content.left(nl) : content).trimmed();
         const QStringList parts = line.split(QRegularExpression(QStringLiteral("\\s+")), QString::SkipEmptyParts);
         if (parts.size() >= 5 && parts[0] == QStringLiteral("cpu")) {
             quint64 total = 0;
@@ -323,14 +370,14 @@ void StatusBarWidgets::updateSystemMonitor()
         }
     }
 
-    // Memory usage from /proc/meminfo
+    // Memory usage from /proc/meminfo (readAll avoids QFile::atEnd() returning true on 0-size /proc files)
     int memPct = 0;
     QFile memFile(QStringLiteral("/proc/meminfo"));
     if (memFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
         quint64 memTotal = 0;
         quint64 memAvail = 0;
-        while (!memFile.atEnd()) {
-            const QByteArray raw = memFile.readLine();
+        const QList<QByteArray> lines = memFile.readAll().split('\n');
+        for (const QByteArray &raw : lines) {
             if (raw.startsWith("MemTotal:")) {
                 memTotal = QString::fromLatin1(raw).split(QRegularExpression(QStringLiteral("\\s+")), QString::SkipEmptyParts).value(1).toULongLong();
             } else if (raw.startsWith("MemAvailable:")) {
@@ -343,20 +390,19 @@ void StatusBarWidgets::updateSystemMonitor()
             memPct = qBound(0, int((memTotal - memAvail) * 100 / memTotal), 100);
     }
 
-    // Network speed from /proc/net/dev
+    // Network speed from /proc/net/dev (only active non-virtual interfaces)
     quint64 rxBytes = 0;
     quint64 txBytes = 0;
     QFile netFile(QStringLiteral("/proc/net/dev"));
     if (netFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        netFile.readLine();
-        netFile.readLine();
-        while (!netFile.atEnd()) {
-            const QString line = QString::fromLatin1(netFile.readLine()).trimmed();
+        const QList<QByteArray> lines = netFile.readAll().split('\n');
+        for (int i = 2; i < lines.size(); ++i) {
+            const QString line = QString::fromLatin1(lines[i]).trimmed();
             const int colon = line.indexOf(QLatin1Char(':'));
             if (colon <= 0)
                 continue;
             const QString iface = line.left(colon).trimmed();
-            if (iface == QStringLiteral("lo"))
+            if (!isActiveNetworkInterface(iface))
                 continue;
             const QStringList nums = line.mid(colon + 1).split(QRegularExpression(QStringLiteral("\\s+")), QString::SkipEmptyParts);
             if (nums.size() >= 9) {
