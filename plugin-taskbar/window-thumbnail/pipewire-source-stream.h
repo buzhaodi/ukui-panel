@@ -90,6 +90,8 @@ private:
     spa_video_info_raw videoFormat = {};
     QString m_error;
     bool m_allowDmaBuf = false;
+    bool m_frameLogged = false;
+    bool m_dropLogged = false;
 };
 
 #endif // PIPEWIRESOURCESTREAM_H

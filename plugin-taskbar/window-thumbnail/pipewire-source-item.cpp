@@ -16,6 +16,8 @@
 #include <QSGImageNode>
 #include <QSocketNotifier>
 #include <QThread>
+#include <QCache>
+#include <QDebug>
 #include <qpa/qplatformnativeinterface.h>
 
 #include <EGL/egl.h>
@@ -93,18 +95,43 @@ void PipeWireSourceItem::releaseResources()
     }
 }
 
+namespace {
+QCache<QString, QImage> &previewCache()
+{
+    static QCache<QString, QImage> cache(24);
+    return cache;
+}
+}
+
+void PipeWireSourceItem::setWindowUuid(const QString &uuid)
+{
+    if (m_windowUuid == uuid)
+        return;
+    m_windowUuid = uuid;
+    m_hasFrame = false;
+    m_liveFrame = false;
+    m_blackLogged = false;
+    m_createNextTexture = [] { return nullptr; };
+    if (auto *cached = previewCache().object(uuid))
+        presentFrame(*cached, false);
+    else
+        update();
+    emit windowUuidChanged();
+    emit frameStateChanged();
+}
+
 void PipeWireSourceItem::setNodeId(uint nodeId)
 {
     if (nodeId == m_nodeId)
         return;
 
     m_nodeId = nodeId;
+    m_liveFrame = false;
+    m_blackLogged = false;
+    emit frameStateChanged();
 
     if (m_nodeId == 0) {
         m_stream.reset(nullptr);
-        m_createNextTexture = [] {
-            return nullptr;
-        };
     } else {
         m_stream.reset(new PipeWireSourceStream(this));
         if (!m_stream->createStream(m_nodeId) || !m_stream->error().isEmpty()) {
@@ -274,18 +301,51 @@ void PipeWireSourceItem::updateTextureDmaBuf(const QVector<DmaBufPlane> &planes,
     }
 }
 
-void PipeWireSourceItem::updateTextureImage(const QImage &image)
+void PipeWireSourceItem::presentFrame(const QImage &image, bool live)
 {
-    if (!window()) {
-        qWarning() << "pass";
-        return;
-    }
-
+    const bool changed = !m_hasFrame || m_liveFrame != live;
+    m_hasFrame = true;
+    m_liveFrame = live;
     m_createNextTexture = [this, image] {
         return window()->createTextureFromImage(image, QQuickWindow::TextureIsOpaque);
     };
-    if (window()->isVisible())
-        update();
+    if (changed)
+        emit frameStateChanged();
+    update();
+}
+
+void PipeWireSourceItem::updateTextureImage(const QImage &image)
+{
+    if (image.isNull())
+        return;
+    const QSize limit(480, 320);
+    const QImage frame = image.width() > limit.width() || image.height() > limit.height()
+        ? image.scaled(limit, Qt::KeepAspectRatio, Qt::SmoothTransformation) : image;
+    // A minimized or occluded window can send an all-black frame. Retain
+    // the last usable thumbnail instead of replacing it with a black tile.
+    bool hasVisibleContent = false;
+    for (int y = 0; y < frame.height() && !hasVisibleContent; y += 4) {
+        for (int x = 0; x < frame.width(); x += 4) {
+            if (frame.pixelColor(x, y).value() > 8) {
+                hasVisibleContent = true;
+                break;
+            }
+        }
+    }
+    if (!hasVisibleContent) {
+        if (!m_blackLogged) {
+            m_blackLogged = true;
+            qInfo() << "Dock preview received black frame, retaining cached image";
+        }
+        if (m_liveFrame) {
+            m_liveFrame = false;
+            emit frameStateChanged();
+        }
+        return;
+    }
+    if (!m_windowUuid.isEmpty())
+        previewCache().insert(m_windowUuid, new QImage(frame));
+    presentFrame(frame, true);
 }
 
 void PipeWireSourceItem::componentComplete()

@@ -102,6 +102,7 @@ public:
      * @return
      */
     Q_INVOKABLE QIcon getWindowIcon(const QVariant &winId);
+    Q_INVOKABLE bool isWindowMinimized(const QVariant &winId);
     /**
      * @brief 窗口uuid
      * @param winId

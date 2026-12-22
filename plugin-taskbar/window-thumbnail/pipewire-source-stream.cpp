@@ -11,6 +11,7 @@
 #include "pipewire-core.h"
 
 #include <fcntl.h>
+#include <cstring>
 #include <libdrm/drm_fourcc.h>
 #include <spa/utils/result.h>
 #include <sys/ioctl.h>
@@ -319,21 +320,44 @@ void PipeWireSourceStream::handleFrame(struct pw_buffer *buffer)
     if (width <= 0 || height <= 0 || width > 16384 || height > 16384 ||
         stride < qint64(width) * bytesPerPixel)
         return;
-    const quint64 frameBytes = quint64(stride) * quint64(height);
+    const quint64 rowBytes = quint64(width) * bytesPerPixel;
     const quint64 offset = data.chunk->offset;
-    if (offset > data.maxsize || frameBytes > quint64(data.maxsize) - offset ||
-        frameBytes > data.chunk->size || frameBytes > 256 * 1024 * 1024)
+    if (offset > data.maxsize)
         return;
+
+    // KWin may advertise the full window geometry while the chunk contains
+    // only the client area (e.g. without the window decoration). Derive the
+    // number of complete rows from the actual payload rather than rejecting it.
+    const quint64 available = qMin(quint64(data.chunk->size), quint64(data.maxsize) - offset);
+    if (available < rowBytes || available > 256 * 1024 * 1024) {
+        if (!m_dropLogged) {
+            m_dropLogged = true;
+            qInfo() << "Dock preview frame bounds:" << width << height << stride
+                    << "size" << data.chunk->size << "buffer" << data.maxsize;
+        }
+        return;
+    }
+    const int validHeight = int(qMin(quint64(height), 1 + (available - rowBytes) / quint64(stride)));
 
     // Use an owned CPU image before returning the PipeWire buffer. This
     // avoids retaining shared memory or EGL resources after stream teardown.
     auto copyFrame = [&](const uchar *source) {
-        QImage image(source, width, height, stride, format);
-        QImage owned = image.copy();
+        QImage owned(width, validHeight, format);
+        if (owned.isNull())
+            return;
+        for (int y = 0; y < validHeight; ++y)
+            std::memcpy(owned.scanLine(y), source + quint64(y) * stride, size_t(rowBytes));
         if (videoFormat.format == SPA_VIDEO_FORMAT_BGR)
             owned = owned.rgbSwapped();
-        if (!owned.isNull())
-            Q_EMIT imageTextureReceived(owned);
+        // Window captures can have undefined/zero alpha on hardware rendered
+        // windows. A thumbnail represents their opaque RGB contents.
+        owned = owned.convertToFormat(QImage::Format_RGB32);
+        if (!m_frameLogged) {
+            m_frameLogged = true;
+            qInfo() << "Dock preview frame received:" << width << validHeight
+                    << "advertised height" << height << "format" << videoFormat.format;
+        }
+        Q_EMIT imageTextureReceived(owned);
     };
 
     if (data.type == SPA_DATA_MemPtr && data.data) {

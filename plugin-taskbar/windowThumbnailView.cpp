@@ -52,6 +52,7 @@ ThumbnailView::ThumbnailView(QWindow *parent)
 
     setResizeMode(QQuickView::SizeViewToRootObject);
     setColor(Qt::transparent);
+    setTitle(QStringLiteral("UKUI Panel"));
     if (qEnvironmentVariableIsSet("UKUI_PANEL_REPLACEMENT"))
         setFlags(Qt::FramelessWindowHint | Qt::Tool | Qt::WindowStaysOnTopHint | Qt::WindowDoesNotAcceptFocus);
     else

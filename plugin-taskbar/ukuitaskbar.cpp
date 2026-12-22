@@ -655,8 +655,16 @@ bool UKUITaskBar::acceptWindow(const WindowId& window)
     QString platform = QGuiApplication::platformName();
     if (platform.startsWith(QLatin1String("wayland"), Qt::CaseInsensitive)) {
         QString windowTitle = WindowManager::getWindowTitle(window);
-        if (windowTitle == "UKUI Panel") {
+        if (windowTitle == "UKUI Panel" ||
+            WindowManager::getWindowGroup(window).compare(QStringLiteral("ukui-panel"), Qt::CaseInsensitive) == 0) {
             return false;
+        }
+        if (qEnvironmentVariableIsSet("UKUI_PANEL_REPLACEMENT")) {
+            QVariantMap info;
+            QMetaObject::invokeMethod(qApp, "waylandWindowInfo", Qt::DirectConnection,
+                                      Q_RETURN_ARG(QVariantMap, info), Q_ARG(quint32, window.toUInt()));
+            if (info.value(QStringLiteral("pid")).toLongLong() == QCoreApplication::applicationPid())
+                return false;
         }
         bool isSkipTaskbar = kdk::WindowManager::skipTaskBar(window);
         if (isSkipTaskbar) {

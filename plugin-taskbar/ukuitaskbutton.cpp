@@ -194,10 +194,11 @@ void UKUITaskButton::updateIcon()
             XdgDesktopFile xdg;
             if (xdg.load(m_desktopFileName)) {
                 m_icon = xdg.icon();
-            } else {
-                m_icon = QIcon::fromTheme("application-x-desktop");
             }
         }
+        if (m_icon.isNull())
+            m_icon = QIcon::fromTheme(QStringLiteral("application-x-executable"),
+                                      QIcon::fromTheme(QStringLiteral("application-x-desktop")));
         setIcon(m_icon);
         setIconSize(QSize(m_iconSize, m_iconSize));
     } else if (m_isPinned) {

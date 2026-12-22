@@ -7,6 +7,7 @@ Item {
 
     property var winId
     property string windowUuid: ""
+    property bool windowMinimized: false
     property string desktopEntry: ""
     property alias thumbnailMprisModel: mprisModel
 

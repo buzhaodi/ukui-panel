@@ -27,6 +27,9 @@
 #include <QVariantMap>
 #include <KWindowInfo>
 #include <QX11Info>
+#include <QStandardPaths>
+#include <QFileInfo>
+#include <XdgDesktopFile>
 
 #include "windowThumbnailModel.h"
 
@@ -160,7 +163,25 @@ QString ThumbnailModel::getWindowTitle(const QVariant &winId)
 
 QIcon ThumbnailModel::getWindowIcon(const QVariant &winId)
 {
-    return kdk::WindowManager::getWindowIcon(winId);
+    QIcon icon = kdk::WindowManager::getWindowIcon(winId);
+    if (icon.isNull()) {
+        QString group = kdk::WindowManager::getWindowGroup(winId).trimmed().toLower();
+        group.replace(' ', '-');
+        if (!group.isEmpty() && QFileInfo(group).fileName() == group) {
+            const QString desktop = QStandardPaths::locate(QStandardPaths::GenericDataLocation,
+                                    QStringLiteral("applications/") + group + QStringLiteral(".desktop"));
+            XdgDesktopFile entry;
+            if (!desktop.isEmpty() && entry.load(desktop))
+                icon = entry.icon();
+        }
+    }
+    return icon.isNull() ? QIcon::fromTheme(QStringLiteral("application-x-executable"),
+                                            QIcon::fromTheme(QStringLiteral("application-x-desktop"))) : icon;
+}
+
+bool ThumbnailModel::isWindowMinimized(const QVariant &winId)
+{
+    return kdk::WindowManager::getwindowInfo(winId).isMinimized();
 }
 
 QString ThumbnailModel::getWindowUuid(const QVariant &winId)

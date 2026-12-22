@@ -291,7 +291,9 @@ QVariantMap UKUIPanelApplication::waylandWindowInfo(quint32 windowId) const
         for (auto *window : m_windowManagement->windows()) {
             if (window->isValid() && window->internalId() == windowId)
                 return {{QStringLiteral("uuid"), QString::fromUtf8(window->uuid())},
-                        {QStringLiteral("geometry"), window->geometry()}};
+                        {QStringLiteral("geometry"), window->geometry()},
+                        {QStringLiteral("pid"), window->pid()},
+                        {QStringLiteral("minimized"), window->isMinimized()}};
         }
     }
     return {};

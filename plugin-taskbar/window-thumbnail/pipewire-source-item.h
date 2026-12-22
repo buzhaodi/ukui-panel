@@ -10,6 +10,7 @@
 #define PIPEWIRESOURCEITEM_H
 
 #include <QQuickItem>
+#include <QImage>
 #include <functional>
 
 #include <pipewire/pipewire.h>
@@ -27,6 +28,9 @@ class PipeWireSourceItem : public QQuickItem
 {
 Q_OBJECT
     Q_PROPERTY(uint nodeId READ nodeId WRITE setNodeId NOTIFY nodeIdChanged)
+    Q_PROPERTY(QString windowUuid READ windowUuid WRITE setWindowUuid NOTIFY windowUuidChanged)
+    Q_PROPERTY(bool hasFrame READ hasFrame NOTIFY frameStateChanged)
+    Q_PROPERTY(bool liveFrame READ liveFrame NOTIFY frameStateChanged)
 
 public:
     PipeWireSourceItem(QQuickItem *parent = nullptr);
@@ -41,18 +45,29 @@ public:
         return m_nodeId;
     }
 
+    QString windowUuid() const { return m_windowUuid; }
+    void setWindowUuid(const QString &uuid);
+    bool hasFrame() const { return m_hasFrame; }
+    bool liveFrame() const { return m_liveFrame; }
     void componentComplete() override;
     void releaseResources() override;
 
 Q_SIGNALS:
     void nodeIdChanged(uint nodeId);
+    void windowUuidChanged();
+    void frameStateChanged();
 
 private:
     void itemChange(ItemChange change, const ItemChangeData &data) override;
     void updateTextureDmaBuf(const QVector<DmaBufPlane> &plane, uint32_t format);
     void updateTextureImage(const QImage &image);
+    void presentFrame(const QImage &image, bool live);
 
     uint m_nodeId = 0;
+    QString m_windowUuid;
+    bool m_hasFrame = false;
+    bool m_liveFrame = false;
+    bool m_blackLogged = false;
     std::function<QSGTexture *()> m_createNextTexture;
     QScopedPointer<PipeWireSourceStream> m_stream;
     QScopedPointer<QOpenGLTexture> m_texture;
