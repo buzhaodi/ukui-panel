@@ -33,6 +33,7 @@
 #include "ukuipanelapplication.h"
 #include "ukuipanellayout.h"
 #include "statusbarwidgets.h"
+#include "workspacewallpaper.h"
 #include "plugin.h"
 #include "panelpluginsmodel.h"
 #include "windownotifier.h"
@@ -1339,6 +1340,14 @@ void UKUIPanel::showPopupMenu()
             m_menu->insertMenu(before, subMenu);
             m_menu->insertSeparator(before);
         }
+    }
+
+    if (auto *wsWall = WorkspaceWallpaperManager::instance()) {
+        QAction *before = m_menu->actions().isEmpty() ? nullptr : m_menu->actions().first();
+        auto *wsWallMenu = new QMenu(QStringLiteral("工作区壁纸"), m_menu);
+        wsWall->populateMenu(wsWallMenu);
+        m_menu->insertMenu(before, wsWallMenu);
+        m_menu->insertSeparator(before);
     }
 
     m_menu->setGeometry(calculatePopupWindowPos(QCursor::pos(), m_menu->sizeHint()));

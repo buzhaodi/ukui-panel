@@ -30,6 +30,7 @@
 #include "ukuipanelapplication.h"
 #include "ukuipanelapplication_p.h"
 #include "ukuipanel.h"
+#include "workspacewallpaper.h"
 //#include <UKUi/Settings>
 #include "common/ukuisettings.h"
 #include <QtDebug>
@@ -179,6 +180,7 @@ UKUIPanelApplication::UKUIPanelApplication(int& argc, char** argv)
         syncSecondaryPanels();
     }
     setupFullscreenTracking();
+    new WorkspaceWallpaperManager(this);
 }
 
 UKUIPanelApplication::~UKUIPanelApplication()

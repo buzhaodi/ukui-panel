@@ -154,22 +154,22 @@
 <context>
     <name>main</name>
     <message>
-        <location filename="../ukuipanelapplication.cpp" line="95"/>
+        <location filename="../ukuipanelapplication.cpp" line="96"/>
         <source>Use alternate configuration file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ukuipanelapplication.cpp" line="96"/>
+        <location filename="../ukuipanelapplication.cpp" line="97"/>
         <source>Configuration file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ukuipanelapplication.cpp" line="101"/>
+        <location filename="../ukuipanelapplication.cpp" line="102"/>
         <source>ukui-panel set mode </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ukuipanelapplication.cpp" line="102"/>
+        <location filename="../ukuipanelapplication.cpp" line="103"/>
         <source>panel set option</source>
         <translation type="unfinished"></translation>
     </message>

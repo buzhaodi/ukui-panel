@@ -35,6 +35,7 @@ set(PUB_HEADERS
     customstyle.h
     statusbarwidgets.h
     waylandclipboard.h
+    workspacewallpaper.h
 )
 
 set(SOURCES
@@ -58,6 +59,7 @@ set(SOURCES
     customstyle.cpp
     statusbarwidgets.cpp
     waylandclipboard.cpp
+    workspacewallpaper.cpp
     wlr-data-control-unstable-v1-protocol.c
 )
 
