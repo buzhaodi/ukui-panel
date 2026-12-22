@@ -107,8 +107,7 @@ void PipeWireSourceItem::setNodeId(uint nodeId)
         };
     } else {
         m_stream.reset(new PipeWireSourceStream(this));
-        m_stream->createStream(m_nodeId);
-        if (!m_stream->error().isEmpty()) {
+        if (!m_stream->createStream(m_nodeId) || !m_stream->error().isEmpty()) {
             m_stream.reset(nullptr);
             m_nodeId = 0;
             return;
@@ -145,7 +144,12 @@ QSGNode *PipeWireSourceItem::updatePaintNode(QSGNode *node, QQuickItem::UpdatePa
         textureNode = window()->createImageNode();
         textureNode->setOwnsTexture(true);
     }
+    auto *previousTexture = textureNode->texture();
+    textureNode->setOwnsTexture(false);
     textureNode->setTexture(texture);
+    if (previousTexture != texture)
+        delete previousTexture;
+    textureNode->setOwnsTexture(true);
 
     const auto br = boundingRect().toRect();
     QRect rect({0, 0}, texture->textureSize().scaled(br.size(), Qt::KeepAspectRatio));
@@ -157,7 +161,7 @@ QSGNode *PipeWireSourceItem::updatePaintNode(QSGNode *node, QQuickItem::UpdatePa
 
 QString PipeWireSourceItem::error() const
 {
-    return m_stream->error();
+    return m_stream ? m_stream->error() : QString();
 }
 
 static EGLImage createImage(EGLDisplay display, const QVector<DmaBufPlane> &planes, uint32_t format, const QSize &size)

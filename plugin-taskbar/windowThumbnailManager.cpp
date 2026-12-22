@@ -77,14 +77,14 @@ void WindowThumbnailManager::show(QList<WindowId> winIdList, QString groupName, 
         m_view->setViewModel(winIdList);
     }
     m_view->setViewPosition(m_panelPosition, m_panelSize, m_x, m_y);
-    if (!dockAnchor.isValid())
+    if (!qEnvironmentVariableIsSet("UKUI_PANEL_REPLACEMENT") && !dockAnchor.isValid())
         m_view->requestActivate();
     m_view->setViewVisible(true);
 }
 
 void WindowThumbnailManager::hide(QString groupName)
 {
-    if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION")) {
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_REPLACEMENT")) {
         if (!m_view->isVisible() && !m_view->viewVisible())
             return;
         if ((!groupName.isEmpty() && groupName != m_groupName) ||

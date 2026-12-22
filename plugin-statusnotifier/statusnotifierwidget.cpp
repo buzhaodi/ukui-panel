@@ -91,6 +91,8 @@ StatusNotifierWidget::~StatusNotifierWidget()
 
 void StatusNotifierWidget::itemAdded(QString serviceAndPath)
 {
+    if (mServices.contains(serviceAndPath))
+        return;
     int slash = serviceAndPath.indexOf('/');
     QString serv = serviceAndPath.left(slash);
     QString path = serviceAndPath.mid(slash);
@@ -98,7 +100,7 @@ void StatusNotifierWidget::itemAdded(QString serviceAndPath)
     mServices.insert(serviceAndPath, button);
     connect(button, SIGNAL(switchButtons(StatusNotifierButton*,StatusNotifierButton*)), this, SLOT(switchButtons(StatusNotifierButton*,StatusNotifierButton*)));
     connect(button,&StatusNotifierButton::layoutReady,this,[=](){
-        if(button->m_iconStatus && !button->mId.isEmpty()) {  //Icon和ID都准备好后再加入布局
+        if(button->m_iconStatus && !button->mId.isEmpty() && !mStatusNotifierButtons.contains(button)) {  //Icon和ID都准备好后再加入布局
             mStatusNotifierButtons.append(button);
             resetLayout();
         }
@@ -109,8 +111,9 @@ void StatusNotifierWidget::itemRemoved(const QString &serviceAndPath)
 {
     StatusNotifierButton *button = mServices.value(serviceAndPath, NULL);
     if (button) {
-        disconnect(button,&StatusNotifierButton::layoutReady,0,0);
-        mStatusNotifierButtons.removeOne(button);
+        disconnect(button,nullptr,this,nullptr);
+        mStatusNotifierButtons.removeAll(button);
+        button->hide();
         mLayout->removeWidget(button);
         if(m_ShowButtons.keys().contains(button->mId)){
             m_ShowButtons.remove(button->mId);
@@ -148,6 +151,9 @@ void StatusNotifierWidget::realign()
 }
 
 void StatusNotifierWidget::resetLayout(){
+    m_AllButtons.clear();
+    m_ShowButtons.clear();
+    m_HideButtons.clear();
     QStringList show=readSettings().at(0);
     show.removeAll("");
     QStringList hide=readSettings().at(1);
@@ -184,6 +190,7 @@ void StatusNotifierWidget::resetLayout(){
     for(int i=0;i<show.size();i++){
         if(!m_AllButtons.value(show.at(i))==NULL){
             if(m_AllButtons.keys().contains(show.at(i))){
+                m_AllButtons.value(show.at(i))->setVisible(true);
                 mLayout->addWidget(m_AllButtons.value(show.at(i)));
                 m_ShowButtons.insert(show.at(i),m_AllButtons.value(show.at(i)));
             }

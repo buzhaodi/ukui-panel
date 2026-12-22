@@ -17,6 +17,8 @@ mkdir -p -m 700 "$config" "$state"
 original_prefix="$HOME/.local/opt/ukui-panel-replacement"
 original_launcher="$HOME/.local/bin/ukui-panel"
 restore_state="$state/restore-settings"
+normal_state="${XDG_STATE_HOME:-$HOME/.local/state}/ukui-panel-replacement"
+switch_marker="$normal_state/switching-to-dock"
 
 panel_owner() {
     busctl --user --no-legend list | awk '$1=="org.ukui.panel" && $2 ~ /^[0-9]+$/ {pid=$2} END {print pid}'
@@ -29,14 +31,19 @@ restore_original() {
     GSETTINGS_BACKEND=dconf gsettings set org.ukui.panel.settings panelposition "$old_position"
     GSETTINGS_BACKEND=dconf gsettings set org.ukui.panel.settings panelsize "$old_size"
     pid="$(panel_owner)"
+    rm -f "$switch_marker"
     if [[ -z "$pid" ]]; then
+        if $formal && [[ -f "$prefix/sync-panel-profile.py" ]]; then
+            python3 "$prefix/sync-panel-profile.py" "$config/preview.conf" "$original/session.conf" ||
+                echo "应用图标配置同步失败，仍继续恢复普通任务栏。" >&2
+        fi
         # The session's stopModule removes this instance. Reuse the unchanged
         # original launcher, with its regular session configuration.
         nohup setsid env -u UKUI_PANEL_PREVIEW -u UKUI_PANEL_DUAL_PREVIEW \
             -u UKUI_PANEL_FULL_PREVIEW -u UKUI_PANEL_PREVIEW_ICON -u UKUI_PANEL_OUTPUT \
             -u UKUI_PANEL_DOCK_OFFSET -u UKUI_PANEL_DOCK_SESSION -u UKUI_DOCK_CONTROL \
             -u GSETTINGS_BACKEND -u QML2_IMPORT_PATH \
-            "$original_launcher" </dev/null >>"$state/restore.log" 2>&1 9>&- &
+            "$original_prefix/panelctl" supervise </dev/null >>"$state/restore.log" 2>&1 9>&- &
         for attempt in {1..60}; do
             pid="$(panel_owner)"
             [[ -n "$pid" ]] && break
@@ -176,6 +183,9 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 0' TERM INT HUP
 
+# Prevent the ordinary taskbar's crash recovery from fighting an intentional switch.
+mkdir -p "$normal_state"
+touch "$switch_marker"
 # Ask UKUI SessionManager to stop its module without auto-restarting it.
 gdbus call --session --dest org.gnome.SessionManager --object-path /org/gnome/SessionManager \
     --method org.gnome.SessionManager.stopModule ukui-panel.desktop >/dev/null
@@ -188,6 +198,10 @@ for attempt in {1..60}; do
     sleep 0.1
 done
 [[ -z "$(panel_owner)" ]] || { echo "原任务栏没有退出，取消预览。" >&2; exit 1; }
+if $formal && [[ -f "$prefix/sync-panel-profile.py" ]]; then
+    python3 "$prefix/sync-panel-profile.py" "$original/session.conf" "$config/preview.conf" ||
+        echo "应用图标配置同步失败，仍使用现有 Dock 配置。" >&2
+fi
 # The real UKUI menu uses the desktop panel settings to choose its anchor.
 GSETTINGS_BACKEND=dconf gsettings set org.ukui.panel.settings panelposition 1
 if $formal; then

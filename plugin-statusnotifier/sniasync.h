@@ -74,7 +74,7 @@ public:
     {
         static_assert(is_valid_signature<typename call_signature<F>::type>::value, "need callable (lambda, *function, callable obj) (Arg) -> void");
         connect(new QDBusPendingCallWatcher{asyncPropGet(name), this},
-                &QDBusPendingCallWatcher::finished,
+                &QDBusPendingCallWatcher::finished, this,
                 [finished, name, useDefaultOnError] (QDBusPendingCallWatcher * call)
                 {
                     QDBusPendingReply<QVariant> reply = *call;

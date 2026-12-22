@@ -52,7 +52,7 @@ ThumbnailView::ThumbnailView(QWindow *parent)
 
     setResizeMode(QQuickView::SizeViewToRootObject);
     setColor(Qt::transparent);
-    if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION"))
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_REPLACEMENT"))
         setFlags(Qt::FramelessWindowHint | Qt::Tool | Qt::WindowStaysOnTopHint | Qt::WindowDoesNotAcceptFocus);
     else
         setFlags(Qt::FramelessWindowHint | Qt::Popup);
@@ -117,7 +117,7 @@ bool ThumbnailView::viewVisible() const
 void ThumbnailView::setViewVisible(const bool &viewVisible)
 {
     m_viewShow = viewVisible;
-    const bool formal = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION");
+    const bool formal = qEnvironmentVariableIsSet("UKUI_PANEL_REPLACEMENT");
     if (formal && !viewVisible && m_menuVisible)
         return;
     if (!m_menuVisible && !m_viewShow && (formal || !geometry().contains(QCursor::pos()))) {
@@ -285,7 +285,7 @@ void ThumbnailView::setViewModel(const QList<QVariant> &model)
     m_viewModel.clear();
     if (model.isEmpty()) {
         Q_EMIT viewModelChanged(m_viewModel);
-        if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") && isVisible())
+        if (qEnvironmentVariableIsSet("UKUI_PANEL_REPLACEMENT") && isVisible())
             setViewVisible(false);
         return;
     }
@@ -479,7 +479,7 @@ void ThumbnailView::openMenu(const QVariant &winId)
     connect(menu, &QMenu::aboutToHide, this, [=]() {
         menu->close();
         setMenuVisible(false);
-        setViewVisible(qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") ? pointerInside()
+        setViewVisible(qEnvironmentVariableIsSet("UKUI_PANEL_REPLACEMENT") ? pointerInside()
                                                                           : geometry().contains(QCursor::pos()));
     });
 }

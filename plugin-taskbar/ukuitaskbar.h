@@ -96,9 +96,9 @@ private:
     QMap<WindowId, QString> m_windowId2GroupName;
     QMap<WindowId, quint64> m_pendingWindows;
     quint64 m_nextWindowRequest = 0;
-    bool m_isGrouping;
+    bool m_isGrouping = true;
     bool m_canDragging = false;
-    int m_buttonSpan;
+    int m_buttonSpan = 3;
     WindowThumbnailManager *m_windowThumbnailManager = nullptr;
     std::unique_ptr<QFileSystemWatcher> m_fsWatcher;
     QMap<QString, QStringList> m_currentContentsMap; //当前每个监控的内容目录列表

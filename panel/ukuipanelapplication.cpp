@@ -48,6 +48,8 @@
 #include <QCommandLineParser>
 #include <QFile>
 
+namespace { volatile sig_atomic_t terminationRequested = 0; }
+
 #define CONFIG_FILE_BACKUP     "/usr/share/ukui/panel.conf"
 #define CONFIG_FILE_LOCAL      ".config/ukui/panel.conf"
 
@@ -66,6 +68,12 @@ UKUIPanelApplication::UKUIPanelApplication(int& argc, char** argv)
     translator();
     // bind to SIGTERM siganl to exit with code 15
     signal(SIGTERM, sigtermHandler);
+    auto *terminationTimer = new QTimer(this);
+    connect(terminationTimer, &QTimer::timeout, this, [] {
+        if (terminationRequested)
+            QCoreApplication::quit();
+    });
+    terminationTimer->start(80);
 
     Q_D(UKUIPanelApplication);
 
@@ -333,8 +341,8 @@ bool UKUIPanelApplication::isPluginSingletonAndRunnig(QString const & pluginId) 
 
 void UKUIPanelApplication::sigtermHandler(int signo)
 {
-    qDebug() << "Caught SIGTERM signal, exit with SIGTERM";
-    exit(signo);
+    Q_UNUSED(signo);
+    terminationRequested = 1;
 }
 
 void UKUIPanelApplication::translator()

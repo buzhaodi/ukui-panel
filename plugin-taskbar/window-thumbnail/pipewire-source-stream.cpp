@@ -226,6 +226,7 @@ PipeWireSourceStream::~PipeWireSourceStream()
     m_stopped = true;
     if (pwStream) {
         pw_stream_destroy(pwStream);
+        pwStream = nullptr;
     }
 }
 
@@ -254,6 +255,10 @@ bool PipeWireSourceStream::createStream(uint nodeid)
     connect(pwCore.data(), &PipeWireCore::pipewireFailed, this, &PipeWireSourceStream::coreFailed);
 
     pwStream = pw_stream_new(pwCore->pwCore, "plasma-screencast", nullptr);
+    if (!pwStream) {
+        m_error = QStringLiteral("Could not create the preview stream");
+        return false;
+    }
     pwNodeId = nodeid;
     pw_stream_add_listener(pwStream, &streamListener, &pwStreamEvents, this);
 
@@ -277,8 +282,10 @@ bool PipeWireSourceStream::createStream(uint nodeid)
 
     pw_stream_flags s = (pw_stream_flags)(PW_STREAM_FLAG_DONT_RECONNECT | PW_STREAM_FLAG_AUTOCONNECT);
     if (pw_stream_connect(pwStream, PW_DIRECTION_INPUT, pwNodeId, s, params.data(), params.size()) != 0) {
-        qWarning() << "Could not connect to stream";
+        m_error = QStringLiteral("Could not connect to stream");
+        qWarning() << m_error;
         pw_stream_destroy(pwStream);
+        pwStream = nullptr;
         return false;
     }
     return true;
@@ -286,52 +293,58 @@ bool PipeWireSourceStream::createStream(uint nodeid)
 
 void PipeWireSourceStream::handleFrame(struct pw_buffer *buffer)
 {
-    spa_buffer *spaBuffer = buffer->buffer;
-
-    if (spaBuffer->datas->chunk->size == 0) {
+    if (!buffer || !buffer->buffer || !buffer->buffer->n_datas)
+        return;
+    const spa_data &data = buffer->buffer->datas[0];
+    if (!data.chunk || !data.chunk->size)
+        return;
+    const int width = videoFormat.size.width;
+    const int height = videoFormat.size.height;
+    const int stride = data.chunk->stride;
+    QImage::Format format;
+    int bytesPerPixel = 4;
+    switch (videoFormat.format) {
+    case SPA_VIDEO_FORMAT_RGBA: format = QImage::Format_RGBA8888; break;
+    case SPA_VIDEO_FORMAT_RGBx: format = QImage::Format_RGBX8888; break;
+    case SPA_VIDEO_FORMAT_BGRA: format = QImage::Format_ARGB32; break;
+    case SPA_VIDEO_FORMAT_BGRx: format = QImage::Format_RGB32; break;
+    case SPA_VIDEO_FORMAT_RGB:
+    case SPA_VIDEO_FORMAT_BGR:
+        format = QImage::Format_RGB888;
+        bytesPerPixel = 3;
+        break;
+    default:
         return;
     }
+    if (width <= 0 || height <= 0 || width > 16384 || height > 16384 ||
+        stride < qint64(width) * bytesPerPixel)
+        return;
+    const quint64 frameBytes = quint64(stride) * quint64(height);
+    const quint64 offset = data.chunk->offset;
+    if (offset > data.maxsize || frameBytes > quint64(data.maxsize) - offset ||
+        frameBytes > data.chunk->size || frameBytes > 256 * 1024 * 1024)
+        return;
 
-    if (spaBuffer->datas->type == SPA_DATA_MemFd) {
-        uint8_t *map =
-                static_cast<uint8_t *>(mmap(nullptr, spaBuffer->datas->maxsize + spaBuffer->datas->mapoffset, PROT_READ, MAP_PRIVATE, spaBuffer->datas->fd, 0));
+    // Use an owned CPU image before returning the PipeWire buffer. This
+    // avoids retaining shared memory or EGL resources after stream teardown.
+    auto copyFrame = [&](const uchar *source) {
+        QImage image(source, width, height, stride, format);
+        QImage owned = image.copy();
+        if (videoFormat.format == SPA_VIDEO_FORMAT_BGR)
+            owned = owned.rgbSwapped();
+        if (!owned.isNull())
+            Q_EMIT imageTextureReceived(owned);
+    };
 
-        if (map == MAP_FAILED) {
-            qWarning() << "Failed to mmap the memory: " << strerror(errno);
+    if (data.type == SPA_DATA_MemPtr && data.data) {
+        copyFrame(static_cast<const uchar *>(data.data) + offset);
+    } else if (data.type == SPA_DATA_MemFd && data.fd >= 0) {
+        const size_t mappedSize = size_t(data.mapoffset) + size_t(data.maxsize);
+        auto *map = static_cast<const uchar *>(mmap(nullptr, mappedSize, PROT_READ, MAP_PRIVATE, data.fd, 0));
+        if (map == MAP_FAILED)
             return;
-        }
-        const QImage::Format format = spaBuffer->datas->chunk->stride / videoFormat.size.width == 3 ? QImage::Format_RGB888 : QImage::Format_ARGB32;
-
-        QImage img(map, videoFormat.size.width, videoFormat.size.height, spaBuffer->datas->chunk->stride, format);
-        Q_EMIT imageTextureReceived(img.copy());
-
-        munmap(map, spaBuffer->datas->maxsize + spaBuffer->datas->mapoffset);
-    } else if (spaBuffer->datas->type == SPA_DATA_DmaBuf) {
-        QVector<DmaBufPlane> planes;
-        planes.reserve(spaBuffer->n_datas);
-        for (uint i = 0; i < spaBuffer->n_datas; ++i) {
-            const auto &data = spaBuffer->datas[i];
-
-            DmaBufPlane plane;
-            plane.fd = data.fd;
-            plane.stride = data.chunk->stride;
-            plane.offset = data.chunk->offset;
-            plane.modifier = DRM_FORMAT_MOD_INVALID;
-            planes += plane;
-        }
-        Q_EMIT dmabufTextureReceived(planes, DRM_FORMAT_ARGB8888);
-    } else if (spaBuffer->datas->type == SPA_DATA_MemPtr) {
-        QImage img(static_cast<uint8_t *>(spaBuffer->datas->data),
-                   videoFormat.size.width,
-                   videoFormat.size.height,
-                   spaBuffer->datas->chunk->stride,
-                   QImage::Format_ARGB32);
-        Q_EMIT imageTextureReceived(img);
-    } else {
-        qWarning() << "unsupported buffer type" << spaBuffer->datas->type;
-        QImage errorImage(200, 200, QImage::Format_ARGB32_Premultiplied);
-        errorImage.fill(Qt::red);
-        Q_EMIT imageTextureReceived(errorImage);
+        copyFrame(map + data.mapoffset + offset);
+        munmap(const_cast<uchar *>(map), mappedSize);
     }
 }
 
@@ -343,6 +356,8 @@ void PipeWireSourceStream::coreFailed(const QString &errorMessage)
 
 void PipeWireSourceStream::process()
 {
+    if (!pwStream || m_stopped)
+        return;
     pw_buffer *buf = pw_stream_dequeue_buffer(pwStream);
     if (!buf) {
         return;
@@ -363,6 +378,6 @@ void PipeWireSourceStream::stop()
 
 void PipeWireSourceStream::setActive(bool active)
 {
-    Q_ASSERT(pwStream);
-    pw_stream_set_active(pwStream, active);
+    if (pwStream && !m_stopped)
+        pw_stream_set_active(pwStream, active);
 }

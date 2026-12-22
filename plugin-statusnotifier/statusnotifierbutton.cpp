@@ -265,21 +265,24 @@ void StatusNotifierButton::fetchIconPixmap(Status status, quint64 request)
 
 void StatusNotifierButton::newToolTip()
 {
+    if (m_tooltipRequestPending || !m_interface)
+        return;
+    m_tooltipRequestPending = true;
     m_interface->propertyGetAsync(QLatin1String("ToolTip"), [this] (ToolTip tooltip) {
-        QString toolTipTitle = tooltip.title;
-        if (!toolTipTitle.isEmpty()) {
-            m_toolTipTitle = toolTipTitle;
-            setToolTip(toolTipTitle);
+        if (!tooltip.title.isEmpty()) {
+            m_toolTipTitle = tooltip.title;
+            setToolTip(tooltip.title);
+            m_tooltipRequestPending = false;
         } else {
             m_interface->propertyGetAsync(QLatin1String("Title"), [this] (QString title) {
-                // we should get here only in case the ToolTip.title was empty
+                m_tooltipRequestPending = false;
                 if (!title.isEmpty()) {
                     m_toolTipTitle = title;
                     setToolTip(title);
                 }
-            });
+            }, true);
         }
-    });
+    }, true);
 }
 
 void StatusNotifierButton::newStatus(QString status)

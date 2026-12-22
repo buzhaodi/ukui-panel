@@ -92,7 +92,7 @@ private:
     bool m_isShowList = false;
     bool m_isHorizontal = true;
     int m_windowRadius = 12;
-    int m_totalLenth;
+    int m_totalLenth = 0;
     int m_panelSize = 24;
     QPoint m_viewPoint;
     QRect m_dockAnchor;

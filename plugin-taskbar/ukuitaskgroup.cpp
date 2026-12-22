@@ -39,7 +39,6 @@ UKUITaskGroup::UKUITaskGroup(const QString &groupName, const QString & desktopFi
     this->setObjectName("UKUITaskGroup-" + desktopFileName);
     m_layout.reset(new UKUi::GridLayout(this));
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    realign();
 
     QDBusConnection::sessionBus().connect(QString("org.ukui.panel.daemon"), QString("/panel/cornermark"),
                                           "org.ukui.panel.daemon", "appsCornerMarkChanged",
@@ -80,6 +79,7 @@ UKUITaskGroup::UKUITaskGroup(const QString &groupName, const QString & desktopFi
         });
     }
 
+    realign();
     m_timer->setTimerType(Qt::PreciseTimer);
     connect(m_timer, &QTimer::timeout, this, &UKUITaskGroup::timeToEmit);
 }
@@ -205,7 +205,7 @@ void UKUITaskGroup::refreshButtonsVisible()
     }
 
     if (m_isGrouping) {
-        if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION")) {
+        if (qEnvironmentVariableIsSet("UKUI_PANEL_REPLACEMENT")) {
             const WindowId representative = m_currentDesktopWindowIdList.isEmpty()
                 ? WindowId(0) : m_currentDesktopWindowIdList.first();
             for (auto i = m_buttonsMap.cbegin(); i != m_buttonsMap.cend(); ++i)

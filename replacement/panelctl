@@ -73,6 +73,29 @@ case "${1:-}" in
         printf '已安装。预览命令为 %q preview。\n' "$prefix/panelctl"
         ;;
     preview) launch preview ;;
+    supervise)
+        mkdir -p -m 700 "$state"
+        if [[ "${XDG_SESSION_TYPE:-}" == wayland ]]; then
+            export QT_QPA_PLATFORM=wayland
+        fi
+        child=""
+        trap '[[ -z "$child" ]] || kill -TERM "$child" 2>/dev/null || true; exit 0' TERM INT HUP
+        for attempt in {1..3}; do
+            (launch session) >>"$state/session.log" 2>&1 &
+            child=$!
+            result=0
+            wait "$child" || result=$?
+            child=""
+            # Exiting deliberately (including Dock switch) ends the supervisor.
+            if [[ -e "$state/switching-to-dock" || "$result" == 0 || "$result" == 15 || "$result" == 143 ]]; then
+                exit 0
+            fi
+            echo "普通任务栏异常退出，正在恢复 ($attempt/3，退出码 $result)" >>"$state/session.log"
+            sleep 1
+        done
+        echo "普通任务栏连续异常退出，已停止自动重试。" >>"$state/session.log"
+        exit 1
+        ;;
     session)
         mkdir -p -m 700 "$state"
         launch session >> "$state/session.log" 2>&1

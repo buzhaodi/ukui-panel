@@ -504,7 +504,7 @@ void UKUITaskBar::resolveDesktopFile(const WindowId &window, quint64 request, bo
             resolveDesktopFile(window, request, true);
             return;
         }
-        if (desktop.isEmpty() && qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")) {
+        if (desktop.isEmpty() && qEnvironmentVariableIsSet("UKUI_PANEL_REPLACEMENT")) {
             const QString group = kdk::WindowManager::getWindowGroup(window).trimmed().toLower();
             QString entry = group;
             entry.replace(' ', '-');
@@ -721,7 +721,7 @@ void UKUITaskBar::addResolvedWindow(const WindowId &window, const QString &deskt
         return;
     }
     m_windowId2GroupName.insert(window, groupName);
-    if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION"))
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_REPLACEMENT"))
         ThumbnailModel::instance()->onWIndowAdded(window, groupName);
     for (int i = 0; i < m_groupList.size(); i++) {
         if (!m_groupList.at(i)->getGroupName().isEmpty() && m_groupList.at(i)->getGroupName() != groupName) {
@@ -737,7 +737,7 @@ void UKUITaskBar::addResolvedWindow(const WindowId &window, const QString &deskt
             return;
         } else if (!desktopFileName.isEmpty() && m_groupList.at(i)->isPinned()
                    && (m_groupList.at(i)->getDesktopFileName() == desktopFileName ||
-                       (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") &&
+                       (qEnvironmentVariableIsSet("UKUI_PANEL_REPLACEMENT") &&
                         QFileInfo(m_groupList.at(i)->getDesktopFileName()).fileName() ==
                         QFileInfo(desktopFileName).fileName()))) {
             m_groupList.at(i)->addWindow(window);
@@ -766,7 +766,7 @@ void UKUITaskBar::addResolvedWindow(const WindowId &window, const QString &deskt
 
 void UKUITaskBar::onWindowRemove(const WindowId& window)
 {
-    if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION"))
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_REPLACEMENT"))
         ThumbnailModel::instance()->onWindowRemoved(window);
     m_pendingWindows.remove(window);
     if (!m_windowId2GroupName.contains(window))

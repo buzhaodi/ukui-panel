@@ -123,10 +123,11 @@ private:
     Status m_status;
     QIcon m_icon, m_overlayIcon, m_attentionIcon, m_fallbackIcon;
     QPixmap m_iconPixmap;
+    bool m_tooltipRequestPending = false;
     quint64 m_iconRequest = 0;
     quint64 m_attentionIconRequest = 0;
 
-    bool m_foldState;
+    bool m_foldState = false;
     int m_actionArea = UNDEFINED;
 
     QPoint m_dragStart;

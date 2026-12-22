@@ -100,13 +100,13 @@ private:
     std::unique_ptr<QGSettings> m_gsettings;
     QStringList m_gsettingKeys;
     std::unique_ptr<UKUi::GridLayout> m_layout;
-    int m_panelPosition;
-    int m_panelSize;
+    int m_panelPosition = 0;
+    int m_panelSize = 46;
     int m_buttonsSpan = 3;
     bool m_isGrouping = true;
     bool m_isPinned = false;
     enum TaskGroupEvent {ENTEREVENT, LEAVEEVENT, OTHEREVENT};
-    TaskGroupEvent  m_taskGroupEvent;
+    TaskGroupEvent  m_taskGroupEvent = OTHEREVENT;
     QTimer *m_timer;
 
     //Corner mark

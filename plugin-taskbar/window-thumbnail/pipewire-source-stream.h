@@ -87,9 +87,9 @@ private:
 
     bool m_stopped = false;
 
-    spa_video_info_raw videoFormat;
+    spa_video_info_raw videoFormat = {};
     QString m_error;
-    bool m_allowDmaBuf = true;
+    bool m_allowDmaBuf = false;
 };
 
 #endif // PIPEWIRESOURCESTREAM_H

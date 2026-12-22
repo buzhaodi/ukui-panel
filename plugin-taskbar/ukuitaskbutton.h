@@ -134,7 +134,7 @@ private:
     bool m_isPinned = false;
     bool m_urgencyHint = false;
     enum TaskButtonEvent {ENTEREVENT, LEAVEEVENT, OTHEREVENT};
-    TaskButtonEvent  m_taskBtnEvent;
+    TaskButtonEvent  m_taskBtnEvent = OTHEREVENT;
     QTimer *m_timer;
 
 

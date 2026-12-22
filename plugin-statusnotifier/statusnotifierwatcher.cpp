@@ -47,7 +47,9 @@ StatusNotifierWatcher::StatusNotifierWatcher(QObject *parent) : QObject(parent)
 
 StatusNotifierWatcher::~StatusNotifierWatcher()
 {
-    QDBusConnection::sessionBus().unregisterService("org.kde.StatusNotifierWatcher");
+    if (!m_serviceName.isEmpty())
+        QDBusConnection::sessionBus().unregisterService(m_serviceName);
+    delete m_statusNotifierWatcher;
 }
 
 void StatusNotifierWatcher::init(){
