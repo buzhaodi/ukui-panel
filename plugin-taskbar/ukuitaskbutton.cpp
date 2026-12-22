@@ -326,14 +326,8 @@ void UKUITaskButton::execAction(QString additionalAction)
         return;
     }
 
-    if (!additionalAction.isEmpty()) {
-        if (!xdg.actionActivate(additionalAction, QStringList{}))
-            qWarning() << "Could not activate desktop action:" << additionalAction;
-        return;
-    }
-
     const QString desktopFile = xdg.fileName();
-    QtConcurrent::run([desktopFile] {
+    QtConcurrent::run([desktopFile, additionalAction] {
         const QByteArray path = QFile::encodeName(desktopFile);
         auto *app = g_desktop_app_info_new_from_filename(path.constData());
         if (!app) {
@@ -341,11 +335,44 @@ void UKUITaskButton::execAction(QString additionalAction)
             return;
         }
 
-        GError *error = nullptr;
-        if (!g_app_info_launch(G_APP_INFO(app), nullptr, nullptr, &error))
-            qWarning() << "Desktop launcher failed:" << desktopFile
-                       << (error ? error->message : "unknown error");
-        g_clear_error(&error);
+        GAppLaunchContext *launchContext = g_app_launch_context_new();
+        if (qEnvironmentVariableIsSet("UKUI_PANEL_PREVIEW")) {
+            static const char *const kDockEnvVars[] = {
+                "GSETTINGS_BACKEND",
+                "UKUI_PANEL_DUAL_PREVIEW",
+                "UKUI_PANEL_REPLACEMENT",
+                "UKUI_PANEL_PREVIEW",
+                "UKUI_PANEL_FULL_PREVIEW",
+                "UKUI_PANEL_DIAGNOSTICS",
+                "UKUI_PANEL_PREVIEW_ICON",
+                "UKUI_PANEL_OUTPUT",
+                "UKUI_PANEL_DOCK_OFFSET",
+                "UKUI_PANEL_DOCK_SESSION",
+                "UKUI_DOCK_CONTROL",
+                "QML2_IMPORT_PATH",
+            };
+            for (const char *var : kDockEnvVars) {
+                g_app_launch_context_unsetenv(launchContext, var);
+            }
+            if (!qEnvironmentVariableIsEmpty("DISPLAY")) {
+                g_app_launch_context_setenv(launchContext, "QT_QPA_PLATFORM", "xcb");
+            } else {
+                g_app_launch_context_unsetenv(launchContext, "QT_QPA_PLATFORM");
+            }
+        }
+
+        if (!additionalAction.isEmpty()) {
+            const QByteArray actionName = additionalAction.toUtf8();
+            g_desktop_app_info_launch_action(app, actionName.constData(), launchContext);
+        } else {
+            GError *error = nullptr;
+            if (!g_app_info_launch(G_APP_INFO(app), nullptr, launchContext, &error))
+                qWarning() << "Desktop launcher failed:" << desktopFile
+                           << (error ? error->message : "unknown error");
+            g_clear_error(&error);
+        }
+
+        g_object_unref(launchContext);
         g_object_unref(app);
     });
 }
