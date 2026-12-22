@@ -85,6 +85,8 @@ public:
     void setUrgencyHint(bool set);
     void setDockBouncing(bool bouncing);
     bool isDockBouncing() const { return m_dockBouncing; }
+    void playDockClickAnimation(bool launching);
+    void stopDockLaunchBounce();
 
     bool m_isDemandingAttention = false;
     QPropertyAnimation *m_hightlightAnimation = NULL;
@@ -139,6 +141,12 @@ private:
     bool m_dockBouncing = false;
     qreal m_bounceOffset = 0.0;
     QVariantAnimation *m_bounceAnimation = nullptr;
+    bool m_dockPressed = false;
+    bool m_dockLaunchBouncing = false;
+    qreal m_clickOffset = 0.0;
+    qreal m_clickScale = 1.0;
+    QVariantAnimation *m_clickAnimation = nullptr;
+    QTimer *m_launchBounceTimeout = nullptr;
     enum TaskButtonEvent {ENTEREVENT, LEAVEEVENT, OTHEREVENT};
     TaskButtonEvent  m_taskBtnEvent = OTHEREVENT;
     QTimer *m_timer;

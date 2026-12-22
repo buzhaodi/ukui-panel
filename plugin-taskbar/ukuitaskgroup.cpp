@@ -126,6 +126,8 @@ void UKUITaskGroup::addWindow(WindowId window)
     if (m_buttonsMap.contains(window)) {
         return;
     }
+    if (m_buttonsMap.contains(0) && m_buttonsMap.value(0))
+        m_buttonsMap.value(0)->stopDockLaunchBounce();
     std::shared_ptr<UKUITaskButton> btn(new UKUITaskButton(window, ""));
     connect(btn.get(), &UKUITaskButton::pinToTaskbar, this, [&](){ emit pinToTaskbarSignal(m_desktopFileName);});
     connect(btn.get(), &UKUITaskButton::unPinFromTaskbar, this, [&](){ emit unpinFromTaskbarSignal(m_desktopFileName);});

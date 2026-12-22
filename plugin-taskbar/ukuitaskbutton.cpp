@@ -410,6 +410,8 @@ void UKUITaskButton::getAdditionalActions()
 void UKUITaskButton::onButtonsCountChanged(int buttonsCount)
 {
     m_buttonsCount = buttonsCount;
+    if (buttonsCount > 0 && m_dockLaunchBouncing)
+        stopDockLaunchBounce();
     repaint();
 }
 
@@ -424,9 +426,13 @@ void UKUITaskButton::paintEvent(QPaintEvent *event)
         QPainter painter(this);
         painter.setRenderHint(QPainter::Antialiasing);
         painter.setRenderHint(QPainter::SmoothPixmapTransform);
-        const QSize size = iconSize().boundedTo(QSize(width() - 4, height() - 12));
+        const QSize baseSize = iconSize().boundedTo(QSize(width() - 4, height() - 12));
+        const QSize size(
+            qBound(16, qRound(baseSize.width() * m_clickScale), width() - 2),
+            qBound(16, qRound(baseSize.height() * m_clickScale), height() - 10));
         const int baseY = (height() - size.height()) / 2 - 4;
-        const int y = qMax(0, baseY - qRound(m_bounceOffset));
+        const int y = qBound(0, baseY - qRound(m_bounceOffset + m_clickOffset),
+                             qMax(0, height() - size.height() - 9));
         const QRect iconRect(QPoint((width() - size.width()) / 2, y), size);
         icon().paint(&painter, iconRect);
         if (m_buttonsCount > 0) {
@@ -470,6 +476,8 @@ void UKUITaskButton::paintEvent(QPaintEvent *event)
 void UKUITaskButton::mouseReleaseEvent(QMouseEvent* event)
 {
     if (event->button() == Qt::LeftButton) {
+        m_dockPressed = false;
+        playDockClickAnimation(m_buttonsCount == 0);
         if (m_buttonsCount == 0) {
             this->execAction();
         } else {
@@ -490,6 +498,14 @@ void UKUITaskButton::mouseReleaseEvent(QMouseEvent* event)
 
 void UKUITaskButton::mousePressEvent(QMouseEvent *event)
 {
+    if (event->button() == Qt::LeftButton && qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")) {
+        m_dockPressed = true;
+        if (m_clickAnimation)
+            m_clickAnimation->stop();
+        m_clickScale = 0.88;
+        m_clickOffset = -2.5;
+        update();
+    }
     event->setAccepted(false);
 }
 
@@ -528,6 +544,12 @@ void UKUITaskButton::enterEvent(QEvent *e)
 
 void UKUITaskButton::leaveEvent(QEvent *e)
 {
+    if (m_dockPressed) {
+        m_dockPressed = false;
+        m_clickScale = 1.0;
+        m_clickOffset = 0.0;
+        update();
+    }
     animateDockIcon(m_iconSize);
     if (m_isGrouping) {
         e->setAccepted(false);
@@ -719,17 +741,26 @@ void UKUITaskButton::setDockBouncing(bool bouncing)
             m_bounceAnimation = new QVariantAnimation(this);
             m_bounceAnimation->setStartValue(0.0);
             m_bounceAnimation->setEndValue(1.0);
-            m_bounceAnimation->setDuration(1400);
+            m_bounceAnimation->setDuration(1700);
             m_bounceAnimation->setLoopCount(-1);
             connect(m_bounceAnimation, &QVariantAnimation::valueChanged, this, [this](const QVariant &value) {
                 const qreal t = value.toReal();
                 qreal offset = 0.0;
-                if (t < 0.32) {
-                    offset = 10.0 * qSin(M_PI * (t / 0.32));
-                } else if (t < 0.54) {
-                    offset = 5.5 * qSin(M_PI * ((t - 0.32) / 0.22));
-                } else if (t < 0.62) {
-                    offset = -1.5 * qSin(M_PI * ((t - 0.54) / 0.08));
+                if (t < 0.20) {
+                    const qreal u = t / 0.20;
+                    offset = 10.0 * (1.0 - (1.0 - u) * (1.0 - u));
+                } else if (t < 0.40) {
+                    const qreal u = (t - 0.20) / 0.20;
+                    offset = 10.0 * (1.0 - u * u);
+                } else if (t < 0.52) {
+                    const qreal u = (t - 0.40) / 0.12;
+                    offset = 5.0 * (1.0 - (1.0 - u) * (1.0 - u));
+                } else if (t < 0.64) {
+                    const qreal u = (t - 0.52) / 0.12;
+                    offset = 5.0 * (1.0 - u * u);
+                } else if (t < 0.70) {
+                    const qreal u = (t - 0.64) / 0.06;
+                    offset = -1.2 * qSin(M_PI * u);
                 }
                 m_bounceOffset = offset;
                 update();
@@ -740,6 +771,108 @@ void UKUITaskButton::setDockBouncing(bool bouncing)
         if (m_bounceAnimation)
             m_bounceAnimation->stop();
         m_bounceOffset = 0.0;
+        update();
+    }
+}
+
+void UKUITaskButton::playDockClickAnimation(bool launching)
+{
+    if (!qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW"))
+        return;
+
+    if (!m_clickAnimation)
+        m_clickAnimation = new QVariantAnimation(this);
+
+    m_clickAnimation->stop();
+    m_clickAnimation->disconnect(this);
+    m_dockLaunchBouncing = launching;
+
+    if (m_launchBounceTimeout)
+        m_launchBounceTimeout->stop();
+
+    if (launching) {
+        if (!m_launchBounceTimeout) {
+            m_launchBounceTimeout = new QTimer(this);
+            m_launchBounceTimeout->setSingleShot(true);
+            connect(m_launchBounceTimeout, &QTimer::timeout, this, &UKUITaskButton::stopDockLaunchBounce);
+        }
+        m_launchBounceTimeout->start(15000);
+    }
+
+    connect(m_clickAnimation, &QVariantAnimation::finished, this, [this] {
+        m_dockLaunchBouncing = false;
+        if (!m_dockPressed) {
+            m_clickOffset = 0.0;
+            m_clickScale = 1.0;
+            update();
+        }
+    });
+
+    m_clickAnimation->setStartValue(0.0);
+    m_clickAnimation->setEndValue(1.0);
+    m_clickAnimation->setDuration(launching ? 1150 : 520);
+    m_clickAnimation->setLoopCount(launching ? -1 : 1);
+    connect(m_clickAnimation, &QVariantAnimation::valueChanged, this, [this, launching](const QVariant &value) {
+        const qreal t = value.toReal();
+        if (launching) {
+            // Smooth, measured macOS-style launch bounce (ease-out rise, gravity fall, calm pause)
+            if (t < 0.30) {
+                const qreal u = t / 0.30;
+                const qreal ease = 1.0 - (1.0 - u) * (1.0 - u);
+                m_clickScale = 1.0 + 0.03 * ease;
+                m_clickOffset = 11.0 * ease;
+            } else if (t < 0.60) {
+                const qreal u = (t - 0.30) / 0.30;
+                const qreal ease = 1.0 - u * u;
+                m_clickScale = 1.0 + 0.03 * ease;
+                m_clickOffset = 11.0 * ease;
+            } else if (t < 0.72) {
+                const qreal u = (t - 0.60) / 0.12;
+                m_clickScale = 1.0 - 0.03 * qSin(M_PI * u);
+                m_clickOffset = -1.5 * qSin(M_PI * u);
+            } else {
+                m_clickScale = 1.0;
+                m_clickOffset = 0.0;
+            }
+        } else {
+            // Smooth single tactile hop for running apps
+            if (t < 0.16) {
+                const qreal u = t / 0.16;
+                m_clickScale = 0.88 + 0.12 * u;
+                m_clickOffset = -2.5 * (1.0 - u);
+            } else if (t < 0.50) {
+                const qreal u = (t - 0.16) / 0.34;
+                const qreal ease = 1.0 - (1.0 - u) * (1.0 - u);
+                m_clickScale = 1.0 + 0.03 * ease;
+                m_clickOffset = 9.0 * ease;
+            } else if (t < 0.84) {
+                const qreal u = (t - 0.50) / 0.34;
+                const qreal ease = 1.0 - u * u;
+                m_clickScale = 1.0 + 0.03 * ease;
+                m_clickOffset = 9.0 * ease;
+            } else {
+                const qreal u = (t - 0.84) / 0.16;
+                m_clickScale = 1.0;
+                m_clickOffset = -1.2 * qSin(M_PI * u);
+            }
+        }
+        update();
+    });
+    m_clickAnimation->start();
+}
+
+void UKUITaskButton::stopDockLaunchBounce()
+{
+    if (!m_dockLaunchBouncing)
+        return;
+    m_dockLaunchBouncing = false;
+    if (m_launchBounceTimeout)
+        m_launchBounceTimeout->stop();
+    if (m_clickAnimation)
+        m_clickAnimation->stop();
+    if (!m_dockPressed) {
+        m_clickOffset = 0.0;
+        m_clickScale = 1.0;
         update();
     }
 }
