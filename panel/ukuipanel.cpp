@@ -44,6 +44,9 @@
 #include <QString>
 #include <QDesktopWidget>
 #include <QMenu>
+#include <QActionGroup>
+#include <KWayland/Client/surface.h>
+#include <KWayland/Client/plasmashell.h>
 #include <QMessageBox>
 #include <QDropEvent>
 #include <XdgIcon>
@@ -304,9 +307,10 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, const
         const bool formal = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION");
         setPanelSize(dock ? 72 : (formal ? 44 : 32), false);
         setIconSize(dock ? 44 : (formal ? 30 : 22), false);
-        m_hidable = dock && formal;
+        m_hidable = dock && formal &&
+            m_settings->value(m_configGroup + QStringLiteral("/auto-hide"), true).toBool();
         m_lockPanel = true;
-        m_reserveSpace = formal && !dock;
+        m_reserveSpace = formal && (!dock || !m_hidable);
     } else if (preview) {
         setPosition(m_screenNum, PositionTop, false);
     }
@@ -321,6 +325,8 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, const
         connect(resizeTimer, &QTimer::timeout, this, [this] {
             if (isVisible())
                 setPanelGeometry();
+            if (isVisible() && !m_dockShellSurface)
+                updateWmStrut();
         });
         resizeTimer->start(250);
     }
@@ -616,6 +622,8 @@ void UKUIPanel::movePlugins(QStringList list)
 
 int UKUIPanel::getReserveDimension()
 {
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") && m_configGroup == QStringLiteral("dock"))
+        return m_reserveSpace ? panelSize() + 12 : 0;
     return m_hidable ? PANEL_HIDE_SIZE : qMax(PANEL_MINIMUM_SIZE, m_panelSize);
 }
 
@@ -784,14 +792,31 @@ void UKUIPanel::realign()
 // Update the _NET_WM_PARTIAL_STRUT and _NET_WM_STRUT properties for the window
 void UKUIPanel::updateWmStrut()
 {
-    const bool formalStatus = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") &&
-                              m_configGroup == QStringLiteral("status");
-    if (qEnvironmentVariableIsSet("UKUI_PANEL_PREVIEW") && !formalStatus)
+    const bool formal = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION");
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_PREVIEW") && !formal)
         return;
 
     WId wid = effectiveWinId();
     if(wid == 0 || !isVisible())
         return;
+
+    if (formal && m_isWaylandEnv) {
+        using namespace KWayland::Client;
+        // The SDK already creates the shell surface when positioning the
+        // panel. Reuse it to ask KWin to reserve space or allow overlap.
+        auto *surface = Surface::fromWindow(windowHandle());
+        auto *shell = surface ? PlasmaShellSurface::get(surface) : nullptr;
+        if (shell && shell->isValid()
+            && (m_dockShellSurface != shell || m_lastDockReserveSpace != m_reserveSpace)) {
+            shell->setRole(PlasmaShellSurface::Role::Panel);
+            shell->setPanelBehavior(m_reserveSpace ? PlasmaShellSurface::PanelBehavior::AlwaysVisible
+                                                  : PlasmaShellSurface::PanelBehavior::WindowsGoBelow);
+            m_dockShellSurface = shell;
+            m_lastDockReserveSpace = m_reserveSpace;
+            qInfo() << "Panel work area:" << m_configGroup << (m_reserveSpace ? "reserved" : "overlay");
+        }
+        return;
+    }
 
     if (m_reserveSpace) {
         const QRect wholeScreen = QApplication::desktop()->geometry();
@@ -972,6 +997,7 @@ bool UKUIPanel::event(QEvent *event)
         if(effectiveWinId() == 0)
             break;
         m_lastDockGeometry = QRect();
+        m_dockShellSurface.clear();
 
         // Sometimes Qt needs to re-create the underlying window of the widget and
         // the winId() may be changed at runtime. So we need to reset all X11 properties
@@ -1087,6 +1113,33 @@ void UKUIPanel::showPopupMenu()
 {
     m_menu = new ContextMenu(this);
     m_menu->setAttribute(Qt::WA_DeleteOnClose);
+
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION")) {
+        UKUIPanel *dock = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            auto *panel = qobject_cast<UKUIPanel *>(widget);
+            if (panel && panel->m_configGroup == QStringLiteral("dock")) {
+                dock = panel;
+                break;
+            }
+        }
+        if (dock) {
+            QAction *before = m_menu->actions().isEmpty() ? nullptr : m_menu->actions().first();
+            auto *modes = new QActionGroup(m_menu);
+            modes->setExclusive(true);
+            auto *fixed = new QAction(QStringLiteral("固定 Dock"), modes);
+            fixed->setCheckable(true);
+            fixed->setChecked(!dock->m_hidable);
+            connect(fixed, &QAction::triggered, dock, [dock] { dock->setHidable(false, true); });
+            m_menu->insertAction(before, fixed);
+            auto *automatic = new QAction(QStringLiteral("自动隐藏 Dock"), modes);
+            automatic->setCheckable(true);
+            automatic->setChecked(dock->m_hidable);
+            connect(automatic, &QAction::triggered, dock, [dock] { dock->setHidable(true, true); });
+            m_menu->insertAction(before, automatic);
+            m_menu->insertSeparator(before);
+        }
+    }
 
     m_menu->setGeometry(calculatePopupWindowPos(QCursor::pos(), m_menu->sizeHint()));
     willShowWindow(m_menu);
@@ -1242,8 +1295,17 @@ void UKUIPanel::setHidable(bool hidable, bool save)
     m_showDelayTimer.stop();
     m_hidden = false;
 
-    if (save)
+    const bool formalDock = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") &&
+                            m_configGroup == QStringLiteral("dock");
+    if (formalDock) {
+        m_reserveSpace = !hidable;
+        if (save) {
+            m_settings->setValue(m_configGroup + QStringLiteral("/auto-hide"), hidable);
+            m_settings->sync();
+        }
+    } else if (save) {
         saveSettings(true);
+    }
 
     realign();
     if (m_hidable)

@@ -57,6 +57,11 @@ class UKUIPanelLayout;
 
 class PanelPluginsModel;
 class WindowNotifier;
+namespace KWayland {
+namespace Client {
+class PlasmaShellSurface;
+}
+}
 
 /*! \brief The UKUIPanel class provides a single ukui-panel. All UKUIPanel
  * instances should be created and handled by UKUIPanelApplication. In turn,
@@ -92,6 +97,8 @@ public:
     void configWatch(KScreen::ConfigOperation *op);
     QRect m_primaryScreenGeometry;
     QRect m_lastDockGeometry;
+    QPointer<KWayland::Client::PlasmaShellSurface> m_dockShellSurface;
+    bool m_lastDockReserveSpace = false;
     QString m_outputName;
     QString m_secondaryOutput;
     /**
