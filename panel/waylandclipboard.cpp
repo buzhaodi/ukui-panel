@@ -88,6 +88,11 @@ bool WaylandClipboard::isAvailable() const
     return m_display != nullptr && m_manager != nullptr && m_device != nullptr;
 }
 
+void WaylandClipboard::setIgnorePredicate(std::function<bool()> pred)
+{
+    m_ignorePredicate = std::move(pred);
+}
+
 void WaylandClipboard::onRegistryGlobal(void *data, wl_registry *registry, uint32_t name,
                                         const char *interface, uint32_t version)
 {
@@ -168,6 +173,11 @@ void WaylandClipboard::onSelection(void *data, zwlr_data_control_device_v1 *,
 
     if (self->m_settingOwnSelection) {
         self->m_settingOwnSelection = false;
+        zwlr_data_control_offer_v1_destroy(offer);
+        return;
+    }
+
+    if (self->m_ignorePredicate && self->m_ignorePredicate()) {
         zwlr_data_control_offer_v1_destroy(offer);
         return;
     }

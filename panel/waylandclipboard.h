@@ -5,6 +5,7 @@
 #include <QByteArray>
 #include <QString>
 #include <QStringList>
+#include <functional>
 
 struct wl_display;
 struct wl_registry;
@@ -24,6 +25,7 @@ public:
 
     bool isAvailable() const;
     bool setText(const QString &text);
+    void setIgnorePredicate(std::function<bool()> pred);
 
 Q_SIGNALS:
     void textCopied(const QString &text);
@@ -66,6 +68,7 @@ private:
 
     QByteArray m_ownedUtf8;
     bool m_settingOwnSelection = false;
+    std::function<bool()> m_ignorePredicate;
 };
 
 #endif // WAYLANDCLIPBOARD_H

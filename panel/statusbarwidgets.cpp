@@ -108,29 +108,88 @@ StatusBarWidgets::StatusBarWidgets(QWidget *parent)
     m_pomoTimer.setInterval(1000);
     connect(&m_pomoTimer, &QTimer::timeout, this, &StatusBarWidgets::onPomodoroTick);
 
-    // Clipboard watcher: prefer Wayland wlr-data-control (works reliably without focus)
-    m_wlClipboard = new WaylandClipboard(this);
-    if (m_wlClipboard->isAvailable()) {
-        connect(m_wlClipboard, &WaylandClipboard::textCopied, this, &StatusBarWidgets::recordClipboardText);
-        connect(m_wlClipboard, &WaylandClipboard::imageCopied, this, [this] {
-            m_lastClipText.clear();
-            refreshClipboardButton(QStringLiteral("[图片]"), QStringLiteral("剪贴板中为图片内容"));
-        });
-    } else if (auto *cb = QApplication::clipboard()) {
-        connect(cb, &QClipboard::dataChanged, this, &StatusBarWidgets::updateClipboardPreview);
-    }
+    if (m_showClipboard)
+        startClipboardWatcher();
 
     applyTheme();
     updateActiveWindow();
     updateSystemMonitor();
     updatePomodoroLabel();
-    if (!m_wlClipboard->isAvailable())
+    if (!m_wlClipboard || !m_wlClipboard->isAvailable())
         updateClipboardPreview();
     else
         refreshClipboardButton(QStringLiteral("剪贴板空"), QStringLiteral("点击查看剪贴板历史"));
 
     if (m_showSysMonitor)
         m_sysTimer.start();
+}
+
+bool StatusBarWidgets::isRemoteDesktopActive()
+{
+    const kdk::WindowId wid = kdk::WindowManager::currentActiveWindow();
+    if (!wid.isValid() || wid.toUInt() == 0)
+        return false;
+    const QString group = kdk::WindowManager::getWindowGroup(wid).toLower();
+    const QString title = kdk::WindowManager::getWindowTitle(wid).toLower();
+    static const QStringList kRemoteDesktopKeywords = {
+        QStringLiteral("remmina"),
+        QStringLiteral("krdc"),
+        QStringLiteral("hdpclient"),
+        QStringLiteral("cloudclient"),
+        QStringLiteral("qrdclient"),
+        QStringLiteral("fusionaccess"),
+        QStringLiteral("remote-viewer"),
+        QStringLiteral("spicy"),
+        QStringLiteral("wfica"),
+        QStringLiteral("vdi"),
+        QStringLiteral("usmartview"),
+        QStringLiteral("vmware"),
+        QStringLiteral("qemu"),
+        QStringLiteral("freerdp"),
+        QStringLiteral("rdesktop"),
+        QStringLiteral("rustdesk"),
+        QStringLiteral("todesk"),
+        QStringLiteral("sunlogin"),
+        QStringLiteral("cmosclouddesktop"),
+    };
+    for (const QString &kw : kRemoteDesktopKeywords) {
+        if (group.contains(kw) || title.contains(kw))
+            return true;
+    }
+    return false;
+}
+
+void StatusBarWidgets::startClipboardWatcher()
+{
+    if (m_wlClipboard)
+        return;
+
+    m_wlClipboard = new WaylandClipboard(this);
+    if (m_wlClipboard->isAvailable()) {
+        m_wlClipboard->setIgnorePredicate(&StatusBarWidgets::isRemoteDesktopActive);
+        connect(m_wlClipboard, &WaylandClipboard::textCopied, this, &StatusBarWidgets::recordClipboardText);
+        connect(m_wlClipboard, &WaylandClipboard::imageCopied, this, [this] {
+            m_lastClipText.clear();
+            refreshClipboardButton(QStringLiteral("[图片]"), QStringLiteral("剪贴板中为图片内容"));
+        });
+    } else {
+        delete m_wlClipboard;
+        m_wlClipboard = nullptr;
+        if (auto *cb = QApplication::clipboard()) {
+            connect(cb, &QClipboard::dataChanged, this, &StatusBarWidgets::updateClipboardPreview, Qt::UniqueConnection);
+        }
+    }
+}
+
+void StatusBarWidgets::stopClipboardWatcher()
+{
+    if (m_wlClipboard) {
+        delete m_wlClipboard;
+        m_wlClipboard = nullptr;
+    }
+    if (auto *cb = QApplication::clipboard()) {
+        disconnect(cb, &QClipboard::dataChanged, this, &StatusBarWidgets::updateClipboardPreview);
+    }
 }
 
 bool StatusBarWidgets::hasAnyVisible() const
@@ -183,8 +242,12 @@ void StatusBarWidgets::setShowClipboard(bool show)
 {
     m_showClipboard = show;
     m_clipboardBtn->setVisible(show);
-    if (show)
+    if (show) {
+        startClipboardWatcher();
         updateClipboardPreview();
+    } else {
+        stopClipboardWatcher();
+    }
     setVisible(hasAnyVisible());
     emit layoutUpdated();
 }

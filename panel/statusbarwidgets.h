@@ -53,6 +53,9 @@ private:
     void setPomodoroMinutes(int minutes);
     void recordClipboardText(const QString &raw);
     void refreshClipboardButton(const QString &preview, const QString &tooltip);
+    void startClipboardWatcher();
+    void stopClipboardWatcher();
+    static bool isRemoteDesktopActive();
     static QString formatSpeed(double bytesPerSec);
     static QIcon makeDotIcon(const QColor &color);
 

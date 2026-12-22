@@ -160,11 +160,11 @@ void StatusNotiferScrollArea::realign()
         m_layout->setColumnCount(0);
         m_layout->setEnabled(true);
         int widgetWidth;
-        if(m_gsettings && m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool()) {
-            widgetWidth = (m_activeButtons.size()+1)*uint(panel->panelSize()*0.7);
-        } else {
-            widgetWidth = (m_activeButtons.size()-m_hideButtons.size()+1)*uint(panel->panelSize()*0.7);
-        }
+        const bool showAll = m_gsettings && m_gsettings->get(SHOW_STATUSNOTIFIER_BUTTON).toBool();
+        const int visibleCount = showAll
+            ? (m_activeButtons.size() + 1)
+            : (qMax(0, m_activeButtons.size() - m_hideButtons.size()) + 1);
+        widgetWidth = visibleCount * uint(panel->panelSize() * 0.7);
         m_statusNotifierWidget->setFixedSize(widgetWidth, panel->panelSize());
         int margins = panel->panelSize()*0.15;
         m_statusNotifierWidget->setContentsMargins(0,margins,0,margins);
@@ -324,10 +324,20 @@ void StatusNotiferScrollArea::resetLayout()
     //更新托盘活动区布局
     QStringList show=readSettings().at(0);
     show.removeAll("");
+    show.removeDuplicates();
     QStringList hide=readSettings().at(1);
     hide.removeAll("");
+    hide.removeDuplicates();
     QStringList fixed=readFixedAppSettings();
     fixed.removeAll("");
+    fixed.removeDuplicates();
+    for (const QString &id : show) {
+        hide.removeAll(id);
+    }
+    for (const QString &id : fixed) {
+        hide.removeAll(id);
+        show.removeAll(id);
+    }
     m_activeButtons.clear();
     m_layoutButtons.clear();
     for(int i=0;i<m_statusNotifierButtons.size();i++) {
@@ -367,6 +377,7 @@ void StatusNotiferScrollArea::resetLayout()
     for(int i=0;i<show.size();i++) {
         if(!m_activeButtons.value(show.at(i))==NULL) {
             if(m_activeButtons.keys().contains(show.at(i))) {
+                m_activeButtons.value(show.at(i))->setVisible(true);
                 m_activeButtons.value(show.at(i))->setActionArea(SHOW);
                 m_layout->addWidget(m_activeButtons.value(show.at(i)));
                 m_showButtons.insert(show.at(i),m_activeButtons.value(show.at(i)));
