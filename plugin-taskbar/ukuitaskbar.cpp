@@ -522,6 +522,39 @@ void UKUITaskBar::resolveDesktopFile(const WindowId &window, quint64 request, bo
                     }
                 }
             }
+            if (desktop.isEmpty() && !group.isEmpty()) {
+                const QStringList appDirs = QStandardPaths::locateAll(
+                    QStandardPaths::GenericDataLocation,
+                    QStringLiteral("applications"),
+                    QStandardPaths::LocateDirectory);
+                for (const QString &dirPath : appDirs) {
+                    QDir dir(dirPath);
+                    const QStringList files = dir.entryList({QStringLiteral("*.desktop")}, QDir::Files);
+                    for (const QString &fileName : files) {
+                        const QString fullPath = dir.filePath(fileName);
+                        XdgDesktopFile candidate;
+                        if (!candidate.load(fullPath) || candidate.value(QStringLiteral("NoDisplay")).toBool())
+                            continue;
+                        const QString wmClass = candidate.value(QStringLiteral("StartupWMClass")).toString().trimmed();
+                        const QString execRaw = candidate.value(QStringLiteral("Exec")).toString().trimmed();
+                        QString execBin;
+                        if (!execRaw.isEmpty()) {
+                            QString firstToken = execRaw.startsWith(QLatin1Char('"'))
+                                ? execRaw.section(QLatin1Char('"'), 1, 1)
+                                : execRaw.section(QLatin1Char(' '), 0, 0);
+                            execBin = QFileInfo(firstToken).fileName();
+                        }
+                        if ((!wmClass.isEmpty() && wmClass.compare(group, Qt::CaseInsensitive) == 0)
+                            || (!execBin.isEmpty() && execBin.compare(group, Qt::CaseInsensitive) == 0)
+                            || candidate.name().compare(group, Qt::CaseInsensitive) == 0) {
+                            desktop = fullPath;
+                            break;
+                        }
+                    }
+                    if (!desktop.isEmpty())
+                        break;
+                }
+            }
         }
         m_pendingWindows.remove(window);
         if (acceptWindow(window))

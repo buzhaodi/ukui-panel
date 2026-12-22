@@ -194,6 +194,11 @@ void UKUITaskButton::updateIcon()
             XdgDesktopFile xdg;
             if (xdg.load(m_desktopFileName)) {
                 m_icon = xdg.icon();
+                if (m_icon.isNull()) {
+                    const QString iconPath = xdg.value(QStringLiteral("Icon")).toString();
+                    if (!iconPath.isEmpty() && QFileInfo::exists(iconPath))
+                        m_icon = QIcon(iconPath);
+                }
             }
         }
         if (m_icon.isNull())
