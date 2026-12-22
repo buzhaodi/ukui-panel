@@ -26,6 +26,7 @@
 #include <QObject>
 #include <QAbstractListModel>
 #include <QIcon>
+#include <QRect>
 
 #include <windowmanager/windowmanager.h>
 using namespace kdk;
@@ -107,6 +108,7 @@ public:
      * @return
      */
     Q_INVOKABLE QString getWindowUuid(const QVariant &winId);
+    QRect getWindowGeometry(const QVariant &winId);
 
 //private Q_SLOTS:
 public Q_SLOTS:

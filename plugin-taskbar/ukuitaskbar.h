@@ -42,6 +42,7 @@ class UKUITaskBar : public QScrollArea
 public:
     explicit UKUITaskBar(IUKUIPanelPlugin *plugin, QWidget* parent = 0);
     virtual ~UKUITaskBar();
+    void hideEvent(QHideEvent *event) override;
 
     void securityControlWatcher();
     void initQuickLaunchApps();

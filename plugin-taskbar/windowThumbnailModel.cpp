@@ -23,6 +23,10 @@
 #include <KWindowSystem>
 #include <QVector>
 #include <QDebug>
+#include <QCoreApplication>
+#include <QVariantMap>
+#include <KWindowInfo>
+#include <QX11Info>
 
 #include "windowThumbnailModel.h"
 
@@ -119,9 +123,10 @@ void ThumbnailModel::setModelData(const QList<QVariant> &data, const QString &gr
 
 void ThumbnailModel::clear()
 {
-    beginRemoveRows(QModelIndex(), 0, d->m_thumbnails.count());
+    beginResetModel();
     d->m_thumbnails.clear();
-    endRemoveRows();
+    d->m_currentGroupName.clear();
+    endResetModel();
 }
 
 QList<QVariant> ThumbnailModel::getGroupWIndowList(QString groupName)
@@ -160,8 +165,24 @@ QIcon ThumbnailModel::getWindowIcon(const QVariant &winId)
 
 QString ThumbnailModel::getWindowUuid(const QVariant &winId)
 {
-    //to do 需要等底层实现
-    return QString("WindowUuid");
+    QVariantMap info;
+    QMetaObject::invokeMethod(QCoreApplication::instance(), "waylandWindowInfo",
+                              Qt::DirectConnection, Q_RETURN_ARG(QVariantMap, info),
+                              Q_ARG(quint32, winId.toUInt()));
+    return info.value(QStringLiteral("uuid")).toString();
+}
+
+QRect ThumbnailModel::getWindowGeometry(const QVariant &winId)
+{
+    QVariantMap info;
+    QMetaObject::invokeMethod(QCoreApplication::instance(), "waylandWindowInfo",
+                              Qt::DirectConnection, Q_RETURN_ARG(QVariantMap, info),
+                              Q_ARG(quint32, winId.toUInt()));
+    if (info.contains(QStringLiteral("geometry")))
+        return info.value(QStringLiteral("geometry")).toRect();
+    if (QX11Info::isPlatformX11())
+        return KWindowInfo(winId.toUInt(), NET::WMGeometry).geometry();
+    return {};
 }
 
 void ThumbnailModel::onWIndowAdded(const QVariant &winId, const QString &groupName)

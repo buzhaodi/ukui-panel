@@ -36,8 +36,11 @@ public:
     WindowThumbnailManager(QObject *parent = nullptr);
     ~WindowThumbnailManager() override;
 
-    void show(QList<WindowId> winIdList, QString groupName, int x, int y);
+    void show(QList<WindowId> winIdList, QString groupName, int x, int y, const QRect &dockAnchor = {});
     void hide(QString groupName);
+
+Q_SIGNALS:
+    void visibilityChanged(bool visible);
 
 private:
     bool isHorizontalPanel();

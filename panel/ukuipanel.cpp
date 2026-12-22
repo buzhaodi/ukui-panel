@@ -203,10 +203,12 @@ UKUIPanel::UKUIPanel(const QString &configGroup, UKUi::Settings *settings, const
     //UKUIPanel (inherits QFrame) -> lav (QGridLayout) -> UKUIPanelWidget (QFrame) -> UKUIPanelLayout
     UKUIPanelWidget = new QFrame(this);
     UKUIPanelWidget->setObjectName("BackgroundWidget");
-    QGridLayout* lav = new QGridLayout();
-    lav->setContentsMargins(0, 0, 0, 0);
-    setLayout(lav);
-    this->layout()->addWidget(UKUIPanelWidget);
+    if (!(qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") && m_configGroup == QStringLiteral("dock"))) {
+        QGridLayout* lav = new QGridLayout();
+        lav->setContentsMargins(0, 0, 0, 0);
+        setLayout(lav);
+        this->layout()->addWidget(UKUIPanelWidget);
+    }
 
     m_layout = new UKUIPanelLayout(UKUIPanelWidget);
     connect(m_layout, &UKUIPanelLayout::pluginMoved, this, &UKUIPanel::pluginMoved);
@@ -408,6 +410,10 @@ void UKUIPanel::setFullscreenHidden(bool hidden)
         m_showDelayTimer.stop();
         if (m_animation)
             m_animation->stop();
+        if (m_dockSlideAnimation) {
+            m_dockSlideAnimation->stop();
+            m_dockSlideHeight = m_hidden ? PANEL_HIDE_SIZE : panelSize() + 12;
+        }
         if (isVisible() && !m_isWaylandEnv)
             KWindowSystem::setExtendedStrut(effectiveWinId(), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         QWidget::hide();
@@ -654,7 +660,10 @@ QRect UKUIPanel::caculPanelGeometry(QRect primaryscreen) const
         if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION")) {
             // The transparent bottom margin keeps the edge trigger under the
             // pointer as the Dock expands, preventing an immediate leave event.
-            const int height = m_hidden ? PANEL_HIDE_SIZE : thickness + 12;
+            const int fullHeight = panelSize() + 12;
+            const int height = m_dockSlideHeight >= 0
+                ? qBound(PANEL_HIDE_SIZE, m_dockSlideHeight, fullHeight)
+                : (m_hidden ? PANEL_HIDE_SIZE : fullHeight);
             return QRect(primaryscreen.center().x() - width / 2,
                          primaryscreen.bottom() - height + 1, width, height);
         }
@@ -678,10 +687,16 @@ void UKUIPanel::setPanelGeometry(bool animate)
     if (m_primaryScreenGeometry.isEmpty())
         return;
 
-    UKUIPanelWidget->setVisible(!m_hidden);
     const QRect rect = caculPanelGeometry(m_primaryScreenGeometry);
     const bool formalDock = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") &&
                             m_configGroup == QStringLiteral("dock");
+    const bool dockContentVisible = !m_hidden || (formalDock && rect.height() > PANEL_HIDE_SIZE);
+    UKUIPanelWidget->setVisible(dockContentVisible);
+    if (formalDock) {
+        // Keep the icons at their full size and clip the moving surface at
+        // the screen edge, so the Dock slides without squeezing its contents.
+        UKUIPanelWidget->setGeometry(0, 0, rect.width(), panelSize() + 12);
+    }
     const bool geometryChanged = formalDock ? (rect != m_lastDockGeometry || size() != rect.size())
                                             : rect != geometry();
     if (geometryChanged) {
@@ -698,10 +713,11 @@ void UKUIPanel::setPanelGeometry(bool animate)
             QPainterPath outline;
             const bool formal = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION");
             QRectF glassRect(QPointF(0, 0), QSizeF(rect.size()));
-            if (formal && !m_hidden)
-                glassRect.adjust(0, 0, 0, -12);
+            if (formal)
+                glassRect.setHeight(panelSize());
             outline.addRoundedRect(glassRect, 20, 20);
-            KWindowEffects::enableBlurBehind(winId(), !m_hidden, QRegion(outline.toFillPolygon().toPolygon()));
+            KWindowEffects::enableBlurBehind(winId(), dockContentVisible,
+                QRegion(outline.toFillPolygon().toPolygon()).intersected(QRegion(0, 0, rect.width(), rect.height())));
         }
     }
 
@@ -743,7 +759,9 @@ void UKUIPanel::setPanelAnimation(QRect startrect, QRect endrect)
 /*设置边距*/
 void UKUIPanel::setMargins()
 {
-    if (m_hidden) {
+    const bool sliding = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") &&
+                         m_configGroup == QStringLiteral("dock") && m_dockSlideHeight > PANEL_HIDE_SIZE;
+    if (m_hidden && !sliding) {
         if (isHorizontal()) {
             if (m_position == IUKUIPanel::PositionTop)
                 m_layout->setContentsMargins(0, 0, 0, PANEL_HIDE_SIZE);
@@ -1082,7 +1100,7 @@ void UKUIPanel::paintEvent(QPaintEvent *)
     if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")) {
         const bool dock = m_configGroup == QStringLiteral("dock");
         const bool formal = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION");
-        if (dock && formal && m_hidden)
+        if (dock && formal && m_hidden && height() <= PANEL_HIDE_SIZE)
             return;
         p.setRenderHint(QPainter::Antialiasing);
         const bool dark = palette().color(QPalette::Window).lightness() < 128;
@@ -1090,8 +1108,10 @@ void UKUIPanel::paintEvent(QPaintEvent *)
                             : QColor(240, 243, 249, dock ? 158 : 200);
         p.setBrush(glass);
         p.setPen(QPen(dark ? QColor(255, 255, 255, 100) : QColor(255, 255, 255, 190), 1.2));
-        if (dock)
-            p.drawRoundedRect(QRectF(rect()).adjusted(0.8, 0.8, -0.8, formal ? -12.8 : -0.8), 20, 20);
+        if (dock) {
+            const QRectF glassRect = formal ? QRectF(0, 0, width(), panelSize()) : QRectF(rect());
+            p.drawRoundedRect(glassRect.adjusted(0.8, 0.8, -0.8, -0.8), 20, 20);
+        }
         else
             p.drawRect(QRectF(rect()).adjusted(-1, -1, 1, -0.5));
         return;
@@ -1248,20 +1268,60 @@ void UKUIPanel::pluginMoved(Plugin * plug)
 }
 
 
+void UKUIPanel::animateDockSlide(bool hide)
+{
+    const int fullHeight = panelSize() + 12;
+    const int currentHeight = qBound(PANEL_HIDE_SIZE, height(), fullHeight);
+    if (!m_dockSlideAnimation) {
+        m_dockSlideAnimation = new QVariantAnimation(this);
+        connect(m_dockSlideAnimation, &QVariantAnimation::valueChanged, this, [this](const QVariant &value) {
+            m_dockSlideHeight = value.toInt();
+            setPanelGeometry();
+            update();
+        });
+        connect(m_dockSlideAnimation, &QVariantAnimation::finished, this, [this] {
+            m_dockSlideHeight = m_hidden ? PANEL_HIDE_SIZE : panelSize() + 12;
+            realign();
+        });
+    }
+    m_dockSlideAnimation->stop();
+    m_dockSlideHeight = currentHeight;
+    const int targetHeight = hide ? PANEL_HIDE_SIZE : fullHeight;
+    m_dockSlideAnimation->setDuration(qMax(60, 240 * qAbs(targetHeight - currentHeight) / (fullHeight - PANEL_HIDE_SIZE)));
+    m_dockSlideAnimation->setEasingCurve(hide ? QEasingCurve::InCubic : QEasingCurve::OutCubic);
+    m_dockSlideAnimation->setStartValue(currentHeight);
+    m_dockSlideAnimation->setEndValue(targetHeight);
+    m_dockSlideAnimation->start();
+}
+
+void UKUIPanel::setDockPreviewVisible(bool visible)
+{
+    if (m_configGroup != QStringLiteral("dock"))
+        return;
+    m_dockPreviewVisible = visible;
+    if (visible)
+        showPanel(true);
+    else
+        hidePanel();
+}
+
 void UKUIPanel::showPanel(bool /* animate */)
 {
     if (m_hidable)  {
         m_hideTimer.stop();
         if (m_hidden) {
             m_hidden = false;
-            realign();
+            if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") && m_configGroup == QStringLiteral("dock"))
+                animateDockSlide(false);
+            else
+                realign();
         }
     }
 }
 
 void UKUIPanel::hidePanel()
 {
-    if (m_hidable && !m_hidden
+    if (m_hidable && !m_hidden && !m_dockPreviewVisible
             && !m_standaloneWindows->isAnyWindowShown()
             )
         m_hideTimer.start();
@@ -1273,12 +1333,15 @@ void UKUIPanel::hidePanelWork()
         ? globalGeometry() : geometry();
     const bool pointerInside = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION")
         ? underMouse() : currentGeometry.contains(QCursor::pos());
-    if (!m_hidable || m_hidden || pointerInside
+    if (!m_hidable || m_hidden || pointerInside || m_dockPreviewVisible
         || m_standaloneWindows->isAnyWindowShown())
         return;
 
     m_hidden = true;
-    realign();
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") && m_configGroup == QStringLiteral("dock"))
+        animateDockSlide(true);
+    else
+        realign();
     if (m_secondaryOutput.isEmpty() && !qEnvironmentVariableIsSet("UKUI_PANEL_PREVIEW")) {
         const auto message = QDBusMessage::createSignal("/panel", "org.ukui.panel.settings", "PanelHided");
         QDBusConnection::sessionBus().send(message);
@@ -1298,6 +1361,9 @@ void UKUIPanel::setHidable(bool hidable, bool save)
     const bool formalDock = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") &&
                             m_configGroup == QStringLiteral("dock");
     if (formalDock) {
+        if (m_dockSlideAnimation)
+            m_dockSlideAnimation->stop();
+        m_dockSlideHeight = panelSize() + 12;
         m_reserveSpace = !hidable;
         if (save) {
             m_settings->setValue(m_configGroup + QStringLiteral("/auto-hide"), hidable);

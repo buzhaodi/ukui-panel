@@ -26,9 +26,10 @@
 #include <QScreen>
 #include <QX11Info>
 
-WindowThumbnailManager::WindowThumbnailManager(QObject *parent)
+WindowThumbnailManager::WindowThumbnailManager(QObject *parent) : QObject(parent)
 {
     m_view = new ThumbnailView();
+    connect(m_view, &ThumbnailView::viewVisibleChanged, this, &WindowThumbnailManager::visibilityChanged);
     connect(m_view, &ThumbnailView::viewModelChanged, this, [=]() {
         m_view->setViewPosition(m_panelPosition, m_panelSize, m_x, m_y);
     });
@@ -46,8 +47,13 @@ WindowThumbnailManager::~WindowThumbnailManager()
     }
 }
 
-void WindowThumbnailManager::show(QList<WindowId> winIdList, QString groupName, int x, int y)
+void WindowThumbnailManager::show(QList<WindowId> winIdList, QString groupName, int x, int y, const QRect &dockAnchor)
 {
+    winIdList.removeAll(QVariant(0));
+    if (winIdList.isEmpty())
+        return;
+    const bool sameGroup = m_groupName == groupName && m_winIdList == winIdList && m_view->isVisible();
+    m_view->setDockAnchor(dockAnchor);
     m_winIdList = winIdList;
     m_groupName = groupName;
     m_x = x;
@@ -56,23 +62,37 @@ void WindowThumbnailManager::show(QList<WindowId> winIdList, QString groupName, 
     //get position and size of panel
     const QByteArray id(PANEL_SETTINGS);
     if (QGSettings::isSchemaInstalled(id)) {
-        QGSettings *gsettings = new QGSettings(id, QByteArray(), this);
-        m_panelPosition = (PanelPositionType)gsettings->get(PANEL_POSITION_KEY).toInt();
-        m_panelSize = gsettings->get(PANEL_SIZE_KEY).toInt();
+        QGSettings gsettings(id, QByteArray());
+        m_panelPosition = (PanelPositionType)gsettings.get(PANEL_POSITION_KEY).toInt();
+        m_panelSize = gsettings.get(PANEL_SIZE_KEY).toInt();
     }
-
-    ThumbnailModel::instance()->clear();
-    ThumbnailModel::instance()->setModelData(winIdList, groupName);
-
-    m_view->setShowHorizontalView(isHorizontalPanel());
-    m_view->setViewModel(winIdList);
+    if (dockAnchor.isValid()) {
+        m_panelPosition = PanelPositionType::Bottom;
+        m_panelSize = dockAnchor.height();
+    }
+    if (!sameGroup) {
+        ThumbnailModel::instance()->clear();
+        ThumbnailModel::instance()->setModelData(winIdList, groupName);
+        m_view->setShowHorizontalView(isHorizontalPanel());
+        m_view->setViewModel(winIdList);
+    }
     m_view->setViewPosition(m_panelPosition, m_panelSize, m_x, m_y);
-    m_view->requestActivate();
+    if (!dockAnchor.isValid())
+        m_view->requestActivate();
     m_view->setViewVisible(true);
 }
 
 void WindowThumbnailManager::hide(QString groupName)
 {
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION")) {
+        if (!m_view->isVisible() && !m_view->viewVisible())
+            return;
+        if ((!groupName.isEmpty() && groupName != m_groupName) ||
+            (!groupName.isEmpty() && (m_view->pointerInside() || m_view->menuVisible())))
+            return;
+        m_view->setViewVisible(false);
+        return;
+    }
     Q_UNUSED(groupName);
     if (!m_view->geometry().contains(QCursor::pos())) {
         m_view->setViewVisible(false);

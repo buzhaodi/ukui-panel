@@ -52,7 +52,10 @@ ThumbnailView::ThumbnailView(QWindow *parent)
 
     setResizeMode(QQuickView::SizeViewToRootObject);
     setColor(Qt::transparent);
-    setFlags(Qt::FramelessWindowHint | Qt::Popup);
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION"))
+        setFlags(Qt::FramelessWindowHint | Qt::Tool | Qt::WindowStaysOnTopHint | Qt::WindowDoesNotAcceptFocus);
+    else
+        setFlags(Qt::FramelessWindowHint | Qt::Popup);
 
     engine()->rootContext()->setContextProperty("wThumbnailView", this);
     engine()->rootContext()->setContextProperty("thumbnailModel", ThumbnailModel::instance());
@@ -79,6 +82,12 @@ ThumbnailView::ThumbnailView(QWindow *parent)
 bool ThumbnailView::event(QEvent *event)
 {
     switch (event->type()) {
+    case QEvent::Enter:
+        m_pointerInside = true;
+        break;
+    case QEvent::Leave:
+        m_pointerInside = false;
+        break;
     case QEvent::Expose: {
         if (isExposed()) {
             kdk::WindowManager::setSkipTaskBar(this, true);
@@ -108,11 +117,16 @@ bool ThumbnailView::viewVisible() const
 void ThumbnailView::setViewVisible(const bool &viewVisible)
 {
     m_viewShow = viewVisible;
-
-    if (!m_menuVisible && !m_viewShow && !geometry().contains(QCursor::pos())) {
+    const bool formal = qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION");
+    if (formal && !viewVisible && m_menuVisible)
+        return;
+    if (!m_menuVisible && !m_viewShow && (formal || !geometry().contains(QCursor::pos()))) {
         KWindowEffects::enableBlurBehind(this->winId(), false, QRegion());
         hide();
+        m_pointerInside = false;
         sendCloseSigToKWin();
+        if (formal)
+            ThumbnailModel::instance()->clear();
         m_viewModel.clear();
         setViewModel(m_viewModel);  //clear qml listview.model
     } else {
@@ -176,9 +190,8 @@ QSize ThumbnailView::windowSize(const int &index)
     QVector<QSize> windowsSize = calculateWindowsSize(m_viewModel);
     updateViewMode();
 
-    if (windowsSize.count() == 0) {
-        return {QSize(1, 1)};
-    }
+    if (index < 0 || index >= windowsSize.count())
+        return QSize(NORMAL_WIDTH, NORMAL_HEIGHT);
     return windowsSize[index];
 }
 
@@ -217,20 +230,15 @@ QVector<QSize> ThumbnailView::calculateWindowsSize(const QList<QVariant> &model)
     QVector<QSize> windowsSize;
 
     for (const QVariant win : model) {
-        KWindowInfo info(win.toUInt(), NET::WMGeometry | NET::WMName);
-        int appwidth = info.geometry().width();
-        int appheight =info.geometry().height();  //不包含标题-TITLE_HEIGHT
-        if (appwidth <= 0 || appheight <= 0) {
-            continue;
-        }
+        const QRect geometry = ThumbnailModel::instance()->getWindowGeometry(win);
+        const int appwidth = geometry.isValid() ? geometry.width() : 16;
+        const int appheight = geometry.isValid() ? geometry.height() : 9;
 
         int tmpWidth = 0;
         int tmpHeight = 0;
         if (isShowHorizontalView()) {
             tmpWidth = (float)appwidth / (float)appheight * (NORMAL_HEIGHT - TITLE_HEIGHT);
-            if (tmpWidth > NORMAL_WIDTH) {
-                tmpWidth = NORMAL_WIDTH;
-            }
+            tmpWidth = qBound(148, tmpWidth, NORMAL_WIDTH);
             tmpHeight = NORMAL_HEIGHT;
             m_totalLenth += tmpWidth;
         } else {
@@ -249,9 +257,10 @@ QVector<QSize> ThumbnailView::calculateWindowsSize(const QList<QVariant> &model)
 
 void ThumbnailView::updateViewMode()
 {
-    QRect rect = QApplication::primaryScreen()->geometry();
+    QScreen *screen = m_dockAnchor.isValid() ? QApplication::screenAt(m_dockAnchor.center()) : nullptr;
+    QRect rect = (screen ? screen : QApplication::primaryScreen())->geometry();
     if (isShowHorizontalView()) {
-        if (m_totalLenth > rect.width()) {
+        if (m_totalLenth + qMax(0, m_viewModel.count() - 1) * LIST_SPACING > rect.width() - MARGIN * 2) {
             //to do 窗口大小自适应
             setShowByList(true);
             m_totalLenth = m_viewModel.count() * (LIST_HEIGHT + LIST_SPACING) - LIST_SPACING;
@@ -276,11 +285,23 @@ void ThumbnailView::setViewModel(const QList<QVariant> &model)
     m_viewModel.clear();
     if (model.isEmpty()) {
         Q_EMIT viewModelChanged(m_viewModel);
+        if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") && isVisible())
+            setViewVisible(false);
         return;
     }
     m_viewModel = model;
 
     Q_EMIT viewModelChanged(m_viewModel);
+}
+
+void ThumbnailView::setDockAnchor(const QRect &geometry)
+{
+    m_dockAnchor = geometry;
+}
+
+bool ThumbnailView::pointerInside() const
+{
+    return m_pointerInside;
 }
 
 void ThumbnailView::setViewPosition(PanelPositionType position, int panelSize, int x, int y)
@@ -293,7 +314,18 @@ void ThumbnailView::setViewPosition(PanelPositionType position, int panelSize, i
     updateViewMode();
 
     int margin = 8;
-    QRect rect = QApplication::primaryScreen()->geometry();
+    QScreen *screen = m_dockAnchor.isValid() ? QApplication::screenAt(m_dockAnchor.center()) : nullptr;
+    QRect rect = (screen ? screen : QApplication::primaryScreen())->geometry();
+    if (m_dockAnchor.isValid()) {
+        const int viewWidth = m_isShowList ? LIST_WIDTH : m_totalLenth + qMax(0, m_viewModel.size() - 1) * LIST_SPACING;
+        const int viewHeight = m_isShowList ? m_totalLenth : NORMAL_HEIGHT;
+        x = qBound(rect.left() + margin, x - viewWidth / 2, qMax(rect.left() + margin, rect.right() - viewWidth - margin));
+        y = m_dockAnchor.top() - viewHeight - margin;
+        m_viewPoint = QPoint(x, qMax(rect.top() + margin, y));
+        if (isVisible())
+            kdk::WindowManager::setGeometry(this, QRect(m_viewPoint, QSize(width(), height())));
+        return;
+    }
 
     int viewWidth = m_isShowList ? LIST_WIDTH : m_totalLenth;
     int viewHeight;
@@ -447,6 +479,7 @@ void ThumbnailView::openMenu(const QVariant &winId)
     connect(menu, &QMenu::aboutToHide, this, [=]() {
         menu->close();
         setMenuVisible(false);
-        setViewVisible(geometry().contains(QCursor::pos()));
+        setViewVisible(qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") ? pointerInside()
+                                                                          : geometry().contains(QCursor::pos()));
     });
 }

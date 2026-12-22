@@ -63,6 +63,8 @@ public:
     int radius();
     void setRadius(int radius);
     void setViewPosition(PanelPositionType position, int panelSize, int x, int y);
+    void setDockAnchor(const QRect &geometry);
+    bool pointerInside() const;
     void updataWindowRegion();
 
     Q_INVOKABLE QVector<QSize> calculateWindowsSize(const QList<QVariant> &model);
@@ -93,6 +95,8 @@ private:
     int m_totalLenth;
     int m_panelSize = 24;
     QPoint m_viewPoint;
+    QRect m_dockAnchor;
+    bool m_pointerInside = false;
     QVector<QSize> m_winSizeVector;
     QRegion m_windowRegion;
 

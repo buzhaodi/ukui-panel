@@ -95,6 +95,7 @@ Q_SIGNALS:
     void pinToTaskbar(QString desktopFile);
     void unPinFromTaskbar(QString desktopFile);
     void closeGroup();
+    void requestWindowSelection();
     void enterButton(QList<WindowId>winIdList, QString groupName, int x, int y);
     void leaveButton(QList<WindowId>winIdList, QString groupName, int x, int y);
 

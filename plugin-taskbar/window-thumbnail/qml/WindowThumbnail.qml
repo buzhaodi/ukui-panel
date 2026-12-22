@@ -6,6 +6,7 @@ Item {
     clip: true
 
     property var winId
+    property string windowUuid: ""
     property string desktopEntry: ""
     property alias thumbnailMprisModel: mprisModel
 

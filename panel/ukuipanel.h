@@ -97,6 +97,9 @@ public:
     void configWatch(KScreen::ConfigOperation *op);
     QRect m_primaryScreenGeometry;
     QRect m_lastDockGeometry;
+    QVariantAnimation *m_dockSlideAnimation = nullptr;
+    int m_dockSlideHeight = -1;
+    bool m_dockPreviewVisible = false;
     QPointer<KWayland::Client::PlasmaShellSurface> m_dockShellSurface;
     bool m_lastDockReserveSpace = false;
     QString m_outputName;
@@ -156,6 +159,7 @@ public:
      * context menu.
      */
     void showPopupMenu();
+    Q_INVOKABLE void setDockPreviewVisible(bool visible);
 
     // IUKUIPanel overrides ........
     IUKUIPanel::Position position() const override { return m_position; }
@@ -490,6 +494,7 @@ private:
      * \param animate flag if showing/hiding the panel should be animated.
      */
     void setPanelGeometry(bool animate = false);
+    void animateDockSlide(bool hide);
     QRect caculPanelGeometry(QRect primaryscreen) const;
     void setPanelAnimation(QRect startrect, QRect endrect);
     /**

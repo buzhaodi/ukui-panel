@@ -277,6 +277,18 @@ void UKUIPanelApplication::setupFullscreenTracking()
     scheduleUpdate();
 }
 
+QVariantMap UKUIPanelApplication::waylandWindowInfo(quint32 windowId) const
+{
+    if (m_windowManagement) {
+        for (auto *window : m_windowManagement->windows()) {
+            if (window->isValid() && window->internalId() == windowId)
+                return {{QStringLiteral("uuid"), QString::fromUtf8(window->uuid())},
+                        {QStringLiteral("geometry"), window->geometry()}};
+        }
+    }
+    return {};
+}
+
 void UKUIPanelApplication::updateFullscreenPanels()
 {
     QRect fullscreenGeometry;

@@ -445,7 +445,7 @@ void UKUITaskButton::mouseReleaseEvent(QMouseEvent* event)
                     activeWindow();
                 }
             } else {
-                // TODO: show thumbnails
+                emit requestWindowSelection();
             }
         }
     }

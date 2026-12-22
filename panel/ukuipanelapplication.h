@@ -78,6 +78,7 @@ public:
      * \return the current number of UKUIPanel objects
      */
     int count() const { return m_panels.count(); }
+    Q_INVOKABLE QVariantMap waylandWindowInfo(quint32 windowId) const;
 
     /*!
      * \brief Checks if a given Plugin is running and has the

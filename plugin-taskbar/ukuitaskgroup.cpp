@@ -128,6 +128,11 @@ void UKUITaskGroup::addWindow(WindowId window)
     connect(btn.get(), &UKUITaskButton::pinToTaskbar, this, [&](){ emit pinToTaskbarSignal(m_desktopFileName);});
     connect(btn.get(), &UKUITaskButton::unPinFromTaskbar, this, [&](){ emit unpinFromTaskbarSignal(m_desktopFileName);});
     connect(btn.get(), &UKUITaskButton::closeGroup, this, &UKUITaskGroup::closeAllWindowInGroup);
+    connect(btn.get(), &UKUITaskButton::requestWindowSelection, this, [this] {
+        m_timer->stop();
+        emit enterGroup(m_currentDesktopWindowIdList, m_groupName,
+                        mapToGlobal(QPoint(width() / 2, height() / 2)).x(), 0);
+    });
     connect(btn.get(), &UKUITaskButton::enterButton, this, [=](QList<WindowId> winIdList, QString groupName, int x, int y){
         emit enterGroup(winIdList, groupName, x, y);
     });
@@ -163,6 +168,7 @@ void UKUITaskGroup::removeWindow(WindowId window)
     }
     changeButtonsCount();
     calculGroupSize();
+    refreshButtonsVisible();
     //固定且所有打开窗口已关闭，则显示出固定按钮
     if (isOnlyPinned()) {
         m_buttonsMap.begin().value()->setVisible(true);
@@ -199,6 +205,13 @@ void UKUITaskGroup::refreshButtonsVisible()
     }
 
     if (m_isGrouping) {
+        if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION")) {
+            const WindowId representative = m_currentDesktopWindowIdList.isEmpty()
+                ? WindowId(0) : m_currentDesktopWindowIdList.first();
+            for (auto i = m_buttonsMap.cbegin(); i != m_buttonsMap.cend(); ++i)
+                i.value()->setVisible(i.key() == representative);
+            return;
+        }
         //合并且打开，仅显示当前桌面的Leader Window;
         for (QMap<WindowId, std::shared_ptr<UKUITaskButton>>::const_iterator i = m_buttonsMap.begin(); i != m_buttonsMap.end(); i++) {
             std::shared_ptr<UKUITaskButton> btn = i.value();
@@ -450,6 +463,7 @@ void UKUITaskGroup::newKbage()
 
 void UKUITaskGroup::enterEvent(QEvent *e)
 {
+    QWidget::enterEvent(e);
     m_taskGroupEvent = ENTEREVENT;
 
     if (m_currentDesktopWindowIdList.isEmpty() && !m_desktopFileName.isEmpty()) {
@@ -463,7 +477,6 @@ void UKUITaskGroup::enterEvent(QEvent *e)
     if (m_isGrouping && !m_currentDesktopWindowIdList.isEmpty()) {
         qDebug() << "all windows' id in this group is :" << m_currentDesktopWindowIdList;
         this->setToolTip("");
-        m_event = e;
         if (m_timer->isActive()) {
             m_timer->stop();
         }
@@ -476,9 +489,9 @@ void UKUITaskGroup::enterEvent(QEvent *e)
 
 void UKUITaskGroup::leaveEvent(QEvent *e)
 {
+    QWidget::leaveEvent(e);
     m_taskGroupEvent = LEAVEEVENT;
     if (m_isGrouping && !m_currentDesktopWindowIdList.isEmpty()) {
-        m_event = e;
         if (m_timer->isActive()) {
             m_timer->stop();
         }
@@ -505,7 +518,6 @@ void UKUITaskGroup::timeToEmit()
             int groupCenterPositionY = abs.y() + this->height() / 2;
             emit enterGroup(m_currentDesktopWindowIdList, m_groupName, 0, groupCenterPositionY);
         }
-        QWidget::enterEvent(m_event);
         break;
 
     case LEAVEEVENT:
@@ -516,7 +528,6 @@ void UKUITaskGroup::timeToEmit()
             int groupCenterPositionY = abs.y() + this->height() / 2;
             emit leaveGroup(m_groupName);
         }
-        QWidget::leaveEvent(m_event);
         break;
 
     case OTHEREVENT:
@@ -562,6 +573,8 @@ void UKUITaskGroup::onCurrentDesktopChanged()
     if(!m_currentDesktopWindowIdList.isEmpty() && !m_isPinned) {
         this->setVisible(true);
     }
+    changeButtonsCount();
+    refreshButtonsVisible();
     changeButtonsSize();
     setCornerMarkSize();
     for (WindowId window : qAsConst(m_currentDesktopWindowIdList)) {

@@ -107,7 +107,6 @@ private:
     bool m_isPinned = false;
     enum TaskGroupEvent {ENTEREVENT, LEAVEEVENT, OTHEREVENT};
     TaskGroupEvent  m_taskGroupEvent;
-    QEvent * m_event;
     QTimer *m_timer;
 
     //Corner mark

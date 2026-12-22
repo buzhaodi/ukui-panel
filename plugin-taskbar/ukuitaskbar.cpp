@@ -99,7 +99,13 @@ UKUITaskBar::UKUITaskBar(IUKUIPanelPlugin *plugin, QWidget *parent) :
     QDBusConnection::sessionBus().connect(QString(), QString("/taskbar/quicklaunch"), "org.ukui.panel.taskbar", "AddToTaskbar", this, SLOT(pinToTaskbar(QString)));
     QDBusConnection::sessionBus().connect(QString(), QString("/taskbar/quicklaunch"), "org.ukui.panel.taskbar", "RemoveFromTaskbar", this, SLOT(unpinFromTaskbar(QString)));
 
-    m_windowThumbnailManager = new WindowThumbnailManager();
+    m_windowThumbnailManager = new WindowThumbnailManager(this);
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION")) {
+        connect(m_windowThumbnailManager, &WindowThumbnailManager::visibilityChanged, this, [this](bool visible) {
+            QMetaObject::invokeMethod(window(), "setDockPreviewVisible",
+                                      Qt::DirectConnection, Q_ARG(bool, visible));
+        });
+    }
     horizontalScrollBar()->setStyleSheet("QScrollBar {height:0px;}");
     verticalScrollBar()->setStyleSheet("QScrollBar {width:0px;}");
 
@@ -260,7 +266,20 @@ void UKUITaskBar::unpinFromTaskbar(QString desktopFileName)
 
 void UKUITaskBar::enterGroupSlot(QList<WindowId> winIdList, QString groupName, int x, int y)
 {
-    m_windowThumbnailManager->show(winIdList, groupName, x, y);
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION")) {
+        const QRect dockAnchor = m_plugin->panel()->globalGeometry();
+        x += dockAnchor.left() - window()->geometry().left();
+        m_windowThumbnailManager->show(winIdList, groupName, x, y, dockAnchor);
+    } else {
+        m_windowThumbnailManager->show(winIdList, groupName, x, y);
+    }
+}
+
+void UKUITaskBar::hideEvent(QHideEvent *event)
+{
+    if (m_windowThumbnailManager && qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION"))
+        m_windowThumbnailManager->hide(QString());
+    QScrollArea::hideEvent(event);
 }
 
 void UKUITaskBar::leaveGroupSlot(QString groupName)
@@ -702,6 +721,8 @@ void UKUITaskBar::addResolvedWindow(const WindowId &window, const QString &deskt
         return;
     }
     m_windowId2GroupName.insert(window, groupName);
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION"))
+        ThumbnailModel::instance()->onWIndowAdded(window, groupName);
     for (int i = 0; i < m_groupList.size(); i++) {
         if (!m_groupList.at(i)->getGroupName().isEmpty() && m_groupList.at(i)->getGroupName() != groupName) {
             continue;
@@ -714,8 +735,11 @@ void UKUITaskBar::addResolvedWindow(const WindowId &window, const QString &deskt
             }
             this->realign();
             return;
-        } else if (m_groupList.at(i)->getDesktopFileName() == desktopFileName
-                   && desktopFileName != "" && m_groupList.at(i)->isPinned()) {
+        } else if (!desktopFileName.isEmpty() && m_groupList.at(i)->isPinned()
+                   && (m_groupList.at(i)->getDesktopFileName() == desktopFileName ||
+                       (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") &&
+                        QFileInfo(m_groupList.at(i)->getDesktopFileName()).fileName() ==
+                        QFileInfo(desktopFileName).fileName()))) {
             m_groupList.at(i)->addWindow(window);
             if(m_groupList.at(i)->isHaveCornerMark()) {
                 m_groupList.at(i)->appsCornerMarkChangedSlot(m_groupList.at(i)->getDesktopFileName(), m_groupList.at(i)->getKbadge()->value());
@@ -742,6 +766,8 @@ void UKUITaskBar::addResolvedWindow(const WindowId &window, const QString &deskt
 
 void UKUITaskBar::onWindowRemove(const WindowId& window)
 {
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION"))
+        ThumbnailModel::instance()->onWindowRemoved(window);
     m_pendingWindows.remove(window);
     if (!m_windowId2GroupName.contains(window))
         return;
