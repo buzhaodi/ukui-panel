@@ -318,47 +318,47 @@ void ThumbnailView::setViewPosition(PanelPositionType position, int panelSize, i
     int margin = 8;
     QScreen *screen = m_dockAnchor.isValid() ? QApplication::screenAt(m_dockAnchor.center()) : nullptr;
     QRect rect = (screen ? screen : QApplication::primaryScreen())->geometry();
-    if (m_dockAnchor.isValid()) {
-        const int viewWidth = m_isShowList ? LIST_WIDTH : m_totalLenth + qMax(0, m_viewModel.size() - 1) * LIST_SPACING;
-        const int viewHeight = m_isShowList ? m_totalLenth : NORMAL_HEIGHT;
-        x = qBound(rect.left() + margin, x - viewWidth / 2, qMax(rect.left() + margin, rect.right() - viewWidth - margin));
-        y = m_dockAnchor.top() - viewHeight - margin;
-        m_viewPoint = QPoint(x, qMax(rect.top() + margin, y));
-        if (isVisible())
-            kdk::WindowManager::setGeometry(this, QRect(m_viewPoint, QSize(width(), height())));
-        return;
-    }
+    const int viewWidth = m_isShowList
+        ? LIST_WIDTH
+        : (isShowHorizontalView()
+            ? m_totalLenth + qMax(0, m_viewModel.size() - 1) * LIST_SPACING
+            : NORMAL_WIDTH);
+    const int viewHeight = m_isShowList
+        ? m_totalLenth
+        : (isShowHorizontalView()
+            ? NORMAL_HEIGHT
+            : m_totalLenth + qMax(0, m_viewModel.size() - 1) * LIST_SPACING);
 
-    int viewWidth = m_isShowList ? LIST_WIDTH : m_totalLenth;
-    int viewHeight;
     switch (position) {
     case PanelPositionType::Top:
-        x = x - (float)viewWidth / 2;  //m_totalLenth == this->width()
-        x = x < margin ? margin : x;
-        y = y + margin + panelSize;
+        x = qBound(rect.left() + margin, x - viewWidth / 2,
+                   qMax(rect.left() + margin, rect.right() - viewWidth - margin));
+        y = (m_dockAnchor.isValid() ? m_dockAnchor.bottom() + 1 : rect.top() + panelSize) + margin;
         break;
     case PanelPositionType::Bottom:
-        viewHeight = m_isShowList ? m_totalLenth : NORMAL_HEIGHT;
-        x = x - (float)viewWidth / 2;
-        x = x < margin ? margin : x;
-        y = rect.height() - margin - panelSize - viewHeight;
+        x = qBound(rect.left() + margin, x - viewWidth / 2,
+                   qMax(rect.left() + margin, rect.right() - viewWidth - margin));
+        y = (m_dockAnchor.isValid() ? m_dockAnchor.top() : rect.bottom() + 1 - panelSize) - viewHeight - margin;
+        y = qMax(rect.top() + margin, y);
         break;
     case PanelPositionType::Left:
-        x = x + margin + panelSize;
-        y = y - (float)m_totalLenth / 2;  //this->height()返回的不是view整体高度，所以用m_totalLenth
-        y = y < margin ? margin : y;
+        x = (m_dockAnchor.isValid() ? m_dockAnchor.right() + 1 : rect.left() + panelSize) + margin;
+        y = qBound(rect.top() + margin, y - viewHeight / 2,
+                   qMax(rect.top() + margin, rect.bottom() - viewHeight - margin));
         break;
     case PanelPositionType::Right:
-        viewWidth = m_isShowList ? LIST_WIDTH : NORMAL_WIDTH;
-        x = rect.width() - margin - panelSize - viewWidth;
-        y = y - (float)m_totalLenth / 2;
-        y = y < margin ? margin : y;
+        x = (m_dockAnchor.isValid() ? m_dockAnchor.left() : rect.right() + 1 - panelSize) - viewWidth - margin;
+        x = qMax(rect.left() + margin, x);
+        y = qBound(rect.top() + margin, y - viewHeight / 2,
+                   qMax(rect.top() + margin, rect.bottom() - viewHeight - margin));
         break;
     default:
         break;
     }
 
     m_viewPoint = QPoint(x, y);
+    if (isVisible())
+        kdk::WindowManager::setGeometry(this, QRect(m_viewPoint, QSize(width(), height())));
 }
 
 void ThumbnailView::updataWindowRegion()

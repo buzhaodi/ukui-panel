@@ -281,13 +281,14 @@ void UKUITaskBar::unpinFromTaskbar(QString desktopFileName)
 
 void UKUITaskBar::enterGroupSlot(QList<WindowId> winIdList, QString groupName, int x, int y)
 {
-    if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION")) {
-        const QRect dockAnchor = m_plugin->panel()->globalGeometry();
-        x += dockAnchor.left() - window()->geometry().left();
-        m_windowThumbnailManager->show(winIdList, groupName, x, y, dockAnchor);
-    } else {
-        m_windowThumbnailManager->show(winIdList, groupName, x, y);
+    const QRect panelAnchor = m_plugin->panel()->globalGeometry();
+    if (panelAnchor.isValid() && window()) {
+        if (m_plugin->panel()->isHorizontal())
+            x += panelAnchor.left() - window()->geometry().left();
+        else
+            y += panelAnchor.top() - window()->geometry().top();
     }
+    m_windowThumbnailManager->show(winIdList, groupName, x, y, panelAnchor);
 }
 
 void UKUITaskBar::hideEvent(QHideEvent *event)

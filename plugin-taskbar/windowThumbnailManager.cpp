@@ -66,7 +66,7 @@ void WindowThumbnailManager::show(QList<WindowId> winIdList, QString groupName, 
         m_panelPosition = (PanelPositionType)gsettings.get(PANEL_POSITION_KEY).toInt();
         m_panelSize = gsettings.get(PANEL_SIZE_KEY).toInt();
     }
-    if (dockAnchor.isValid()) {
+    if (qEnvironmentVariableIsSet("UKUI_PANEL_DOCK_SESSION") && dockAnchor.isValid()) {
         m_panelPosition = PanelPositionType::Bottom;
         m_panelSize = dockAnchor.height();
     }

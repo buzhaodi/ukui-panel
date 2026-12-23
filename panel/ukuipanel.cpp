@@ -1022,7 +1022,9 @@ void UKUIPanel::setAlignment(Alignment value, bool save)
 QRect UKUIPanel::globalGeometry() const
 {
     // The Wayland plugin cannot report global position of a top-level surface.
-    if (qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW"))
+    if ((QGuiApplication::platformName().startsWith(QLatin1String("wayland")) ||
+         qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")) &&
+        !m_primaryScreenGeometry.isEmpty())
         return caculPanelGeometry(m_primaryScreenGeometry);
     return geometry();
 }
