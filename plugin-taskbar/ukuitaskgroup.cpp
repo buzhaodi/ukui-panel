@@ -128,7 +128,13 @@ void UKUITaskGroup::addWindow(WindowId window)
     }
     if (m_buttonsMap.contains(0) && m_buttonsMap.value(0))
         m_buttonsMap.value(0)->stopDockLaunchBounce();
-    std::shared_ptr<UKUITaskButton> btn(new UKUITaskButton(window, ""));
+    std::shared_ptr<UKUITaskButton> btn(new UKUITaskButton(window, ""), [](UKUITaskButton *b) {
+        if (!b)
+            return;
+        b->hide();
+        b->setParent(nullptr);
+        b->deleteLater();
+    });
     connect(btn.get(), &UKUITaskButton::pinToTaskbar, this, [&](){ emit pinToTaskbarSignal(m_desktopFileName);});
     connect(btn.get(), &UKUITaskButton::unPinFromTaskbar, this, [&](){ emit unpinFromTaskbarSignal(m_desktopFileName);});
     connect(btn.get(), &UKUITaskButton::closeGroup, this, &UKUITaskGroup::closeAllWindowInGroup);
@@ -257,7 +263,13 @@ void UKUITaskGroup::pinToTaskbar(QString desktopFileName)
         return;
     }
 
-    std::shared_ptr<UKUITaskButton> pinBtn(new UKUITaskButton(0, desktopFileName));
+    std::shared_ptr<UKUITaskButton> pinBtn(new UKUITaskButton(0, desktopFileName), [](UKUITaskButton *b) {
+        if (!b)
+            return;
+        b->hide();
+        b->setParent(nullptr);
+        b->deleteLater();
+    });
     connect(pinBtn.get(), &UKUITaskButton::pinToTaskbar, this, [&](){ emit pinToTaskbarSignal(m_desktopFileName);});
     connect(pinBtn.get(), &UKUITaskButton::unPinFromTaskbar, this, [&](){ emit unpinFromTaskbarSignal(m_desktopFileName);});
     auto *button = pinBtn.get();

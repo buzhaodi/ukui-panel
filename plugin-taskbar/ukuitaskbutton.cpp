@@ -24,6 +24,7 @@
 #include <QtConcurrentRun>
 #include <KWindowSystem>
 #include "ukuitaskbutton.h"
+#include <QPointer>
 #include <QPropertyAnimation>
 #include <QtMath>
 #include "../panel/common/common.h"
@@ -426,10 +427,12 @@ void UKUITaskButton::paintEvent(QPaintEvent *event)
         QPainter painter(this);
         painter.setRenderHint(QPainter::Antialiasing);
         painter.setRenderHint(QPainter::SmoothPixmapTransform);
-        const QSize baseSize = iconSize().boundedTo(QSize(width() - 4, height() - 12));
+        const QSize baseSize = iconSize().boundedTo(QSize(qMax(1, width() - 4), qMax(1, height() - 12)));
+        const int maxW = qMax(16, width() - 2);
+        const int maxH = qMax(16, height() - 10);
         const QSize size(
-            qBound(16, qRound(baseSize.width() * m_clickScale), width() - 2),
-            qBound(16, qRound(baseSize.height() * m_clickScale), height() - 10));
+            qBound(16, qRound(baseSize.width() * m_clickScale), maxW),
+            qBound(16, qRound(baseSize.height() * m_clickScale), maxH));
         const int baseY = (height() - size.height()) / 2 - 4;
         const int y = qBound(0, baseY - qRound(m_bounceOffset + m_clickOffset),
                              qMax(0, height() - size.height() - 9));
@@ -567,8 +570,20 @@ void UKUITaskButton::leaveEvent(QEvent *e)
 void UKUITaskButton::contextMenuEvent(QContextMenuEvent *e)
 {
     emit leaveButton(m_windowId.toList(), "", 0, 0);
-    QMenu *rightMenu = new QMenu(this);
+    // Do NOT parent rightMenu to `this`: closing an app via the menu can remove
+    // this UKUITaskButton during Wayland roundtrip while QMenuPrivate::activateAction
+    // is still on the call stack, causing a use-after-free on QMenuPrivate.
+    QMenu *rightMenu = new QMenu();
     rightMenu->setAttribute(Qt::WA_DeleteOnClose);
+
+    QPointer<UKUITaskButton> self(this);
+    QObject::connect(rightMenu, &QMenu::aboutToHide, this, [self]() {
+        if (self) {
+            self->setAttribute(Qt::WA_UnderMouse, false);
+            self->setDown(false);
+            self->update();
+        }
+    });
 
     //desktop文件无法解析,不存在或者NoDisplay值为true，右键菜单仅显示退出
     XdgDesktopFile xdg;
@@ -591,20 +606,25 @@ void UKUITaskButton::contextMenuEvent(QContextMenuEvent *e)
     }
     rightMenu->addSeparator();
 
+    const QString desktopFile = m_desktopFileName;
     if (m_isPinned) {
         QAction *unpinAct = rightMenu->addAction(QIcon::fromTheme("ukui-unfixed-symbolic"), tr("Unpin from taskbar"));
-        connect(unpinAct, &QAction::triggered, [this](){ emit unPinFromTaskbar(m_desktopFileName);});
+        connect(unpinAct, &QAction::triggered, this, [self, desktopFile]() {
+            QTimer::singleShot(0, self.data(), [self, desktopFile]() {
+                if (self)
+                    emit self->unPinFromTaskbar(desktopFile);
+            });
+        });
     } else {
         QAction *pinAct = rightMenu->addAction(QIcon::fromTheme("ukui-fixed-symbolic"), tr("Pin to taskbar"));
-        connect(pinAct, &QAction::triggered, [this](){ emit pinToTaskbar(m_desktopFileName);});
+        connect(pinAct, &QAction::triggered, this, [self, desktopFile]() {
+            QTimer::singleShot(0, self.data(), [self, desktopFile]() {
+                if (self)
+                    emit self->pinToTaskbar(desktopFile);
+            });
+        });
     }
     rightMenuCloseAction(rightMenu, e->pos());
-    QObject::connect(rightMenu, &QMenu::destroyed, this, [&](){
-        this->setAttribute(Qt::WA_UnderMouse, false);
-        this->setDown(false);
-        this->update();
-    });
-
 }
 
 void UKUITaskButton::timeToEmit()
@@ -649,7 +669,13 @@ void UKUITaskButton::rightMenuCloseAction(QMenu *menu, QPoint pos)
     if (m_buttonsCount > 0) {
         menu->addSeparator();
         QAction *closeAct = menu->addAction(QIcon::fromTheme("application-exit-symbolic"), tr("close"));
-        connect(closeAct, &QAction::triggered, [this](){ emit closeGroup();});
+        QPointer<UKUITaskButton> self(this);
+        connect(closeAct, &QAction::triggered, this, [self]() {
+            QTimer::singleShot(0, self.data(), [self]() {
+                if (self)
+                    emit self->closeGroup();
+            });
+        });
     }
     menu->setGeometry(caculateMenuPosition(mapToGlobal(pos), menu->sizeHint()));
     menu->show();

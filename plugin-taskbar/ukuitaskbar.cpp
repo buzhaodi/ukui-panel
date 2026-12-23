@@ -100,9 +100,9 @@ UKUITaskBar::UKUITaskBar(IUKUIPanelPlugin *plugin, QWidget *parent) :
         const QVariant prop = qApp ? qApp->property("dockBounceOnMessage") : QVariant();
         m_dockBounceEnabled = prop.isValid() ? prop.toBool() : true;
         connect(kdk::WindowManager::self(), &WindowManager::demandsAttentionChanged,
-                this, &UKUITaskBar::onDemandsAttentionChanged);
+                this, &UKUITaskBar::onDemandsAttentionChanged, Qt::QueuedConnection);
         connect(kdk::WindowManager::self(), &WindowManager::activeChanged,
-                this, &UKUITaskBar::onActiveWindowChanged);
+                this, &UKUITaskBar::onActiveWindowChanged, Qt::QueuedConnection);
     }
 
     QDBusConnection::sessionBus().connect(QString(), QString("/taskbar/quicklaunch"), "org.ukui.panel.taskbar", "AddToTaskbar", this, SLOT(pinToTaskbar(QString)));
@@ -243,7 +243,13 @@ void UKUITaskBar::pinToTaskbar(QString desktopFileName)
             return;
         }
     }
-    std::shared_ptr<UKUITaskGroup> group(new UKUITaskGroup("", desktopFileName, this));
+    std::shared_ptr<UKUITaskGroup> group(new UKUITaskGroup("", desktopFileName, this), [](UKUITaskGroup *g) {
+        if (!g)
+            return;
+        g->hide();
+        g->setParent(nullptr);
+        g->deleteLater();
+    });
     connect(group.get(), &UKUITaskGroup::unpinFromTaskbarSignal, this, &UKUITaskBar::unpinFromTaskbar, Qt::QueuedConnection);
     connect(group.get(), &UKUITaskGroup::enterGroup, this, &UKUITaskBar::enterGroupSlot);
     connect(group.get(), &UKUITaskGroup::leaveGroup, this, &UKUITaskBar::leaveGroupSlot);
@@ -801,7 +807,13 @@ void UKUITaskBar::addResolvedWindow(const WindowId &window, const QString &deskt
             return;
         }
     }
-    std::shared_ptr<UKUITaskGroup> group(new UKUITaskGroup(groupName, "", this));
+    std::shared_ptr<UKUITaskGroup> group(new UKUITaskGroup(groupName, "", this), [](UKUITaskGroup *g) {
+        if (!g)
+            return;
+        g->hide();
+        g->setParent(nullptr);
+        g->deleteLater();
+    });
     group->setDesktopFileName(desktopFileName);
     connect(group.get(), &UKUITaskGroup::pinToTaskbarSignal, this, &UKUITaskBar::pinToTaskbar);
     connect(group.get(), &UKUITaskGroup::unpinFromTaskbarSignal, this, &UKUITaskBar::unpinFromTaskbar, Qt::QueuedConnection);
@@ -935,6 +947,8 @@ void UKUITaskBar::onDemandsAttentionChanged(const WindowId &window)
 {
     if (!qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW"))
         return;
+    if (!m_windowId2GroupName.contains(window))
+        return;
     if (kdk::WindowManager::getwindowInfo(window).isActive())
         return;
     if (!m_demandingWindows.contains(window))
@@ -945,6 +959,8 @@ void UKUITaskBar::onDemandsAttentionChanged(const WindowId &window)
 void UKUITaskBar::onActiveWindowChanged(const WindowId &window)
 {
     if (!qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW"))
+        return;
+    if (!m_windowId2GroupName.contains(window))
         return;
     if (!kdk::WindowManager::getwindowInfo(window).isActive())
         return;

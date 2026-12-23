@@ -12,12 +12,12 @@
 <context>
     <name>CalendarActiveLabel</name>
     <message>
-        <location filename="../ukuicalendar.cpp" line="630"/>
+        <location filename="../ukuicalendar.cpp" line="631"/>
         <source>Time and Date</source>
         <translation>ཟླ་ཚེས་དང་དུས་ཚོད།</translation>
     </message>
     <message>
-        <location filename="../ukuicalendar.cpp" line="681"/>
+        <location filename="../ukuicalendar.cpp" line="682"/>
         <source>Time and Date Setting</source>
         <translation>དུས་ཚོད་དང་ཚེས་གྲངས་སྒྲིག་འགོད།</translation>
     </message>
@@ -37,82 +37,82 @@
 <context>
     <name>ContextMenu</name>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="27"/>
+        <location filename="../../panel/contextmenu.cpp" line="36"/>
         <source>Set Panel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="34"/>
+        <location filename="../../panel/contextmenu.cpp" line="43"/>
         <source>Show Taskview</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="41"/>
+        <location filename="../../panel/contextmenu.cpp" line="50"/>
         <source>Show Desktop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="48"/>
+        <location filename="../../panel/contextmenu.cpp" line="57"/>
         <source>Show System Monitor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="57"/>
+        <location filename="../../panel/contextmenu.cpp" line="66"/>
         <source>Lock This Panel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="66"/>
+        <location filename="../../panel/contextmenu.cpp" line="75"/>
         <source>About Kylin</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="90"/>
+        <location filename="../../panel/contextmenu.cpp" line="99"/>
         <source>Small</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="92"/>
+        <location filename="../../panel/contextmenu.cpp" line="101"/>
         <source>Medium</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="94"/>
+        <location filename="../../panel/contextmenu.cpp" line="103"/>
         <source>Large</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="99"/>
+        <location filename="../../panel/contextmenu.cpp" line="108"/>
         <source>Adjustment Size</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="134"/>
+        <location filename="../../panel/contextmenu.cpp" line="143"/>
         <source>Up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="136"/>
+        <location filename="../../panel/contextmenu.cpp" line="145"/>
         <source>Bottom</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="138"/>
+        <location filename="../../panel/contextmenu.cpp" line="147"/>
         <source>Left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="140"/>
+        <location filename="../../panel/contextmenu.cpp" line="149"/>
         <source>Right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="143"/>
+        <location filename="../../panel/contextmenu.cpp" line="152"/>
         <source>Adjustment Position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/contextmenu.cpp" line="168"/>
+        <location filename="../../panel/contextmenu.cpp" line="177"/>
         <source>Hide Panel</source>
         <translation type="unfinished"></translation>
     </message>
@@ -499,32 +499,32 @@
 <context>
     <name>ThumbnailView</name>
     <message>
-        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="388"/>
+        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="421"/>
         <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="396"/>
+        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="429"/>
         <source>Restore</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="404"/>
+        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="437"/>
         <source>Maximize</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="413"/>
+        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="446"/>
         <source>Minimize</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="420"/>
+        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="453"/>
         <source>Keep above</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="430"/>
+        <location filename="../../plugin-taskbar/windowThumbnailView.cpp" line="463"/>
         <source>Unset keep above</source>
         <translation type="unfinished"></translation>
     </message>
@@ -532,17 +532,17 @@
 <context>
     <name>UKUITaskButton</name>
     <message>
-        <location filename="../../plugin-taskbar/ukuitaskbutton.cpp" line="537"/>
+        <location filename="../../plugin-taskbar/ukuitaskbutton.cpp" line="597"/>
         <source>Unpin from taskbar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../plugin-taskbar/ukuitaskbutton.cpp" line="540"/>
+        <location filename="../../plugin-taskbar/ukuitaskbutton.cpp" line="600"/>
         <source>Pin to taskbar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../plugin-taskbar/ukuitaskbutton.cpp" line="593"/>
+        <location filename="../../plugin-taskbar/ukuitaskbutton.cpp" line="653"/>
         <source>close</source>
         <translation type="unfinished"></translation>
     </message>
@@ -650,22 +650,22 @@
 <context>
     <name>main</name>
     <message>
-        <location filename="../../panel/ukuipanelapplication.cpp" line="87"/>
+        <location filename="../../panel/ukuipanelapplication.cpp" line="96"/>
         <source>Use alternate configuration file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/ukuipanelapplication.cpp" line="88"/>
+        <location filename="../../panel/ukuipanelapplication.cpp" line="97"/>
         <source>Configuration file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/ukuipanelapplication.cpp" line="93"/>
+        <location filename="../../panel/ukuipanelapplication.cpp" line="102"/>
         <source>ukui-panel set mode </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../panel/ukuipanelapplication.cpp" line="94"/>
+        <location filename="../../panel/ukuipanelapplication.cpp" line="103"/>
         <source>panel set option</source>
         <translation type="unfinished"></translation>
     </message>

@@ -31,6 +31,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QPointer>
 #include <QApplication>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
@@ -528,11 +529,18 @@ void StatusNotifierButton::systemThemeChanges()
 
 void StatusNotifierButton::updataItemMenu()
 {
-    m_menu = m_menuImporter->menu();
+    m_menu = m_menuImporter ? m_menuImporter->menu() : nullptr;
     if (m_menu && !m_menu->isEmpty()) {
         m_plugin->willShowWindow(m_menu);
-        m_menu->exec(m_menuImporter->menu()->actions(), m_plugin->panel()->calculatePopupWindowPos(m_cursorLeftPos, m_menu->sizeHint()).topLeft(), nullptr, this); //任务栏显示右键菜单
-        qDebug()<<"Tray display "<<m_id<<"contextMenu.";
+        const QPoint popupPos = m_plugin->panel()->calculatePopupWindowPos(m_cursorLeftPos, m_menu->sizeHint()).topLeft();
+        const QString itemId = m_id;
+        QPointer<StatusNotifierButton> self(this);
+        // Pass nullptr as parent so QMenu::exec's stack-allocated temporary QMenu
+        // is never parented to `this` (which can be deleteLater'd inside the nested
+        // event loop if the tray application exits on menu click).
+        QMenu::exec(m_menu->actions(), popupPos, nullptr, nullptr);
+        if (self)
+            qDebug()<<"Tray display "<<itemId<<"contextMenu.";
     } else {
         m_interface->ContextMenu(m_cursorLeftPos.x(), m_cursorLeftPos.y()); //应用显示右键菜单
         qDebug()<<"Tray proxy "<<m_id<<"contextMenu event.";

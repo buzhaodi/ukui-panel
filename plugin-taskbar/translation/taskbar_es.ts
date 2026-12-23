@@ -22,32 +22,32 @@
 <context>
     <name>ThumbnailView</name>
     <message>
-        <location filename="../windowThumbnailView.cpp" line="388"/>
+        <location filename="../windowThumbnailView.cpp" line="421"/>
         <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../windowThumbnailView.cpp" line="396"/>
+        <location filename="../windowThumbnailView.cpp" line="429"/>
         <source>Restore</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../windowThumbnailView.cpp" line="404"/>
+        <location filename="../windowThumbnailView.cpp" line="437"/>
         <source>Maximize</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../windowThumbnailView.cpp" line="413"/>
+        <location filename="../windowThumbnailView.cpp" line="446"/>
         <source>Minimize</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../windowThumbnailView.cpp" line="420"/>
+        <location filename="../windowThumbnailView.cpp" line="453"/>
         <source>Keep above</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../windowThumbnailView.cpp" line="430"/>
+        <location filename="../windowThumbnailView.cpp" line="463"/>
         <source>Unset keep above</source>
         <translation type="unfinished"></translation>
     </message>
@@ -66,17 +66,17 @@
 <context>
     <name>UKUITaskButton</name>
     <message>
-        <location filename="../ukuitaskbutton.cpp" line="537"/>
+        <location filename="../ukuitaskbutton.cpp" line="597"/>
         <source>Unpin from taskbar</source>
         <translation>Desanclar de la barra de tareas</translation>
     </message>
     <message>
-        <location filename="../ukuitaskbutton.cpp" line="540"/>
+        <location filename="../ukuitaskbutton.cpp" line="600"/>
         <source>Pin to taskbar</source>
         <translation type="unfinished">Anclar a la barra de tareas</translation>
     </message>
     <message>
-        <location filename="../ukuitaskbutton.cpp" line="593"/>
+        <location filename="../ukuitaskbutton.cpp" line="653"/>
         <source>close</source>
         <translation type="unfinished">cerrar</translation>
     </message>

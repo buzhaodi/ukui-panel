@@ -33,6 +33,7 @@
 #include <QDBusConnection>
 #include <QAction>
 #include <QMenu>
+#include <QTimer>
 #include <QDebug>
 #include <QPainterPath>
 #include "../panel/common/common.h"
@@ -421,12 +422,14 @@ void ThumbnailView::openMenu(const QVariant &winId)
     QAction *closeAction = new QAction(QIcon::fromTheme("window-close-symbolic"), tr("Close"), menu);
     closeAction->setEnabled(true);
     connect(closeAction, &QAction::triggered, this, [=] {
-        kdk::WindowManager::closeWindow(winId);
-        ThumbnailModel::instance()->onWindowRemoved(winId);
+        QTimer::singleShot(0, this, [=] {
+            kdk::WindowManager::closeWindow(winId);
+            ThumbnailModel::instance()->onWindowRemoved(winId);
+        });
     });
 
     //恢复窗口
-    QAction *restoreAction = new QAction(QIcon::fromTheme("window-restore-symbolic"), tr("Restore"));
+    QAction *restoreAction = new QAction(QIcon::fromTheme("window-restore-symbolic"), tr("Restore"), menu);
     restoreAction->setEnabled(info.isMaximized() || info.isMinimized());
     connect(restoreAction, &QAction::triggered, this, [=] {
         KWindowSystem::clearState(winId.toUInt(), NET::Max);

@@ -22,32 +22,32 @@
 <context>
     <name>ThumbnailView</name>
     <message>
-        <location filename="../windowThumbnailView.cpp" line="388"/>
+        <location filename="../windowThumbnailView.cpp" line="421"/>
         <source>Close</source>
         <translation>退出</translation>
     </message>
     <message>
-        <location filename="../windowThumbnailView.cpp" line="396"/>
+        <location filename="../windowThumbnailView.cpp" line="429"/>
         <source>Restore</source>
         <translation>恢复</translation>
     </message>
     <message>
-        <location filename="../windowThumbnailView.cpp" line="404"/>
+        <location filename="../windowThumbnailView.cpp" line="437"/>
         <source>Maximize</source>
         <translation>最大化</translation>
     </message>
     <message>
-        <location filename="../windowThumbnailView.cpp" line="413"/>
+        <location filename="../windowThumbnailView.cpp" line="446"/>
         <source>Minimize</source>
         <translation>最小化</translation>
     </message>
     <message>
-        <location filename="../windowThumbnailView.cpp" line="420"/>
+        <location filename="../windowThumbnailView.cpp" line="453"/>
         <source>Keep above</source>
         <translation>置顶</translation>
     </message>
     <message>
-        <location filename="../windowThumbnailView.cpp" line="430"/>
+        <location filename="../windowThumbnailView.cpp" line="463"/>
         <source>Unset keep above</source>
         <translation>取消置顶</translation>
     </message>
@@ -59,17 +59,17 @@
         <translation type="obsolete">从任务栏取消固定</translation>
     </message>
     <message>
-        <location filename="../ukuitaskbutton.cpp" line="537"/>
+        <location filename="../ukuitaskbutton.cpp" line="597"/>
         <source>Unpin from taskbar</source>
         <translation>从任务栏取消固定</translation>
     </message>
     <message>
-        <location filename="../ukuitaskbutton.cpp" line="540"/>
+        <location filename="../ukuitaskbutton.cpp" line="600"/>
         <source>Pin to taskbar</source>
         <translation>固定到任务栏</translation>
     </message>
     <message>
-        <location filename="../ukuitaskbutton.cpp" line="593"/>
+        <location filename="../ukuitaskbutton.cpp" line="653"/>
         <source>close</source>
         <translation>退出</translation>
     </message>
