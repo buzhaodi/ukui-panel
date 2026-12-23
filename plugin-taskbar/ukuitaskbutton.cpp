@@ -570,10 +570,15 @@ void UKUITaskButton::leaveEvent(QEvent *e)
 void UKUITaskButton::contextMenuEvent(QContextMenuEvent *e)
 {
     emit leaveButton(m_windowId.toList(), "", 0, 0);
-    // Do NOT parent rightMenu to `this`: closing an app via the menu can remove
-    // this UKUITaskButton during Wayland roundtrip while QMenuPrivate::activateAction
-    // is still on the call stack, causing a use-after-free on QMenuPrivate.
-    QMenu *rightMenu = new QMenu();
+    // Parent rightMenu to the top-level panel window (NOT `this`):
+    // 1. On Wayland, QMenu needs a parent widget in the panel window so QtWayland
+    //    creates a proper xdg_popup anchored to the panel (a null parent falls back
+    //    to a decorated xdg_toplevel window with titlebar buttons and wrong position).
+    // 2. Parenting to `window()` instead of `this` avoids use-after-free on
+    //    QMenuPrivate when closing/unpinning removes this UKUITaskButton while
+    //    QMenuPrivate::activateAction is still on the call stack.
+    QWidget *menuParent = (window() && window() != this) ? window() : nullptr;
+    QMenu *rightMenu = new QMenu(menuParent);
     rightMenu->setAttribute(Qt::WA_DeleteOnClose);
 
     QPointer<UKUITaskButton> self(this);

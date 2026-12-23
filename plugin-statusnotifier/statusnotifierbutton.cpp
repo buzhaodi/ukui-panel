@@ -535,10 +535,12 @@ void StatusNotifierButton::updataItemMenu()
         const QPoint popupPos = m_plugin->panel()->calculatePopupWindowPos(m_cursorLeftPos, m_menu->sizeHint()).topLeft();
         const QString itemId = m_id;
         QPointer<StatusNotifierButton> self(this);
-        // Pass nullptr as parent so QMenu::exec's stack-allocated temporary QMenu
-        // is never parented to `this` (which can be deleteLater'd inside the nested
-        // event loop if the tray application exits on menu click).
-        QMenu::exec(m_menu->actions(), popupPos, nullptr, nullptr);
+        // Parent the temporary QMenu to the top-level panel window (NOT `this`):
+        // QtWayland needs a parent in the panel window to create a proper xdg_popup
+        // without window decorations, while avoiding destruction of the stack-allocated
+        // QMenu if `this` is deleteLater'd inside the nested event loop on app exit.
+        QWidget *menuParent = (window() && window() != this) ? window() : nullptr;
+        QMenu::exec(m_menu->actions(), popupPos, nullptr, menuParent);
         if (self)
             qDebug()<<"Tray display "<<itemId<<"contextMenu.";
     } else {
