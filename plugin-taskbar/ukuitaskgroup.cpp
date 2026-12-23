@@ -156,16 +156,8 @@ void UKUITaskGroup::addWindow(WindowId window)
     if (m_dockBouncing)
         btn->setDockBouncing(true);
     m_buttonsMap.insert(window, btn);
-    if (btn->isOnCurrentDesktop()) {
-        m_currentDesktopWindowIdList.append(window);
-        this->setVisible(true);
-    }
     m_layout->addWidget(btn.get());
-    realign();
-    changeButtonsCount();
-    refreshButtonsVisible();
-    setButtonsStyle(btn);
-    changeButtonsSize();
+    onCurrentDesktopChanged();
 }
 
 void UKUITaskGroup::removeWindow(WindowId window)
@@ -178,15 +170,7 @@ void UKUITaskGroup::removeWindow(WindowId window)
             m_currentDesktopWindowIdList.removeAll(window);
         btn.reset();
     }
-    changeButtonsCount();
-    calculGroupSize();
-    refreshButtonsVisible();
-    //固定且所有打开窗口已关闭，则显示出固定按钮
-    if (isOnlyPinned()) {
-        m_buttonsMap.begin().value()->setVisible(true);
-    } else if (m_currentDesktopWindowIdList.isEmpty()) {
-        this->setVisible(false);
-    }
+    onCurrentDesktopChanged();
 }
 
 void UKUITaskGroup::changeButtonsCount()
@@ -560,12 +544,29 @@ void UKUITaskGroup::onCurrentDesktopChanged()
 {
     qDebug() << __func__ << kdk::WindowManager::currentDesktop();
     m_currentDesktopWindowIdList.clear();
+    QList<WindowId> otherDesktopWindows;
     for (QMap<WindowId, std::shared_ptr<UKUITaskButton>>::const_iterator i = m_buttonsMap.begin(); i != m_buttonsMap.end(); i++) {
+        if (i.key() == 0) {
+            i.value()->setVisible(false);
+            continue;
+        }
         if (i.value()->isOnCurrentDesktop()) {
             m_currentDesktopWindowIdList.append(i.key());
             i.value()->setVisible(true);
         } else {
+            otherDesktopWindows.append(i.key());
             i.value()->setVisible(false);
+        }
+    }
+
+    // In Dock mode, keep apps running on other workspaces represented on the Dock
+    // so clicking their icon switches to that workspace and activates the window.
+    if (m_currentDesktopWindowIdList.isEmpty() && !otherDesktopWindows.isEmpty()
+        && qEnvironmentVariableIsSet("UKUI_PANEL_DUAL_PREVIEW")) {
+        m_currentDesktopWindowIdList = otherDesktopWindows;
+        for (const WindowId &wid : qAsConst(m_currentDesktopWindowIdList)) {
+            if (m_buttonsMap.contains(wid) && m_buttonsMap.value(wid))
+                m_buttonsMap.value(wid)->setVisible(true);
         }
     }
 

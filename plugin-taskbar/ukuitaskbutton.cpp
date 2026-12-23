@@ -26,6 +26,9 @@
 #include "ukuitaskbutton.h"
 #include <QPointer>
 #include <QPropertyAnimation>
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusVariant>
 #include <QtMath>
 #include "../panel/common/common.h"
 #include "../panel/customstyle.h"
@@ -271,9 +274,39 @@ void UKUITaskButton::refreshIconGeometry()
 
 void UKUITaskButton::activeWindow()
 {
-    if (this->isActiveWindow()) {
+    if (this->isActiveWindow() && isOnCurrentDesktop()) {
         minimizeWindow();
     } else {
+        if (!isOnCurrentDesktop()) {
+            const kdk::WindowInfo info = kdk::WindowManager::getwindowInfo(m_windowId);
+            if (info.isValid() && !info.isOnAllDesktops()) {
+                const QStringList desktops = info.desktops();
+                if (!desktops.isEmpty()) {
+                    const QString targetDesktop = desktops.first();
+                    bool isNum = false;
+                    const int num = targetDesktop.toInt(&isNum);
+                    if (isNum && num > 0) {
+                        QDBusMessage msg = QDBusMessage::createMethodCall(
+                            QStringLiteral("org.ukui.KWin"),
+                            QStringLiteral("/KWin"),
+                            QStringLiteral("org.ukui.KWin"),
+                            QStringLiteral("setCurrentDesktop"));
+                        msg << num;
+                        QDBusConnection::sessionBus().call(msg, QDBus::NoBlock);
+                    } else {
+                        QDBusMessage msg = QDBusMessage::createMethodCall(
+                            QStringLiteral("org.ukui.KWin"),
+                            QStringLiteral("/VirtualDesktopManager"),
+                            QStringLiteral("org.freedesktop.DBus.Properties"),
+                            QStringLiteral("Set"));
+                        msg << QStringLiteral("org.ukui.KWin.VirtualDesktopManager")
+                            << QStringLiteral("current")
+                            << QVariant::fromValue(QDBusVariant(targetDesktop));
+                        QDBusConnection::sessionBus().call(msg, QDBus::NoBlock);
+                    }
+                }
+            }
+        }
         kdk::WindowManager::activateWindow(m_windowId);
         setUrgencyHint(false);
     }
@@ -486,7 +519,7 @@ void UKUITaskButton::mouseReleaseEvent(QMouseEvent* event)
         } else {
             if (m_buttonsCount == 1 || !m_isGrouping) {
                 refreshIconGeometry();
-                if (isActiveWindow()) {
+                if (isActiveWindow() && isOnCurrentDesktop()) {
                     minimizeWindow();
                 } else {
                     activeWindow();

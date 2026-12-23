@@ -29,6 +29,9 @@
 #include <QX11Info>
 #include <QStandardPaths>
 #include <QFileInfo>
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusVariant>
 #include <XdgDesktopFile>
 
 #include "windowThumbnailModel.h"
@@ -153,6 +156,36 @@ void ThumbnailModel::closeWindow(const QVariant &winId)
 
 void ThumbnailModel::activateWindow(const QVariant &winId)
 {
+    if (!kdk::WindowManager::isOnCurrentDesktop(winId)) {
+        const kdk::WindowInfo info = kdk::WindowManager::getwindowInfo(winId);
+        if (info.isValid() && !info.isOnAllDesktops()) {
+            const QStringList desktops = info.desktops();
+            if (!desktops.isEmpty()) {
+                const QString targetDesktop = desktops.first();
+                bool isNum = false;
+                const int num = targetDesktop.toInt(&isNum);
+                if (isNum && num > 0) {
+                    QDBusMessage msg = QDBusMessage::createMethodCall(
+                        QStringLiteral("org.ukui.KWin"),
+                        QStringLiteral("/KWin"),
+                        QStringLiteral("org.ukui.KWin"),
+                        QStringLiteral("setCurrentDesktop"));
+                    msg << num;
+                    QDBusConnection::sessionBus().call(msg, QDBus::NoBlock);
+                } else {
+                    QDBusMessage msg = QDBusMessage::createMethodCall(
+                        QStringLiteral("org.ukui.KWin"),
+                        QStringLiteral("/VirtualDesktopManager"),
+                        QStringLiteral("org.freedesktop.DBus.Properties"),
+                        QStringLiteral("Set"));
+                    msg << QStringLiteral("org.ukui.KWin.VirtualDesktopManager")
+                        << QStringLiteral("current")
+                        << QVariant::fromValue(QDBusVariant(targetDesktop));
+                    QDBusConnection::sessionBus().call(msg, QDBus::NoBlock);
+                }
+            }
+        }
+    }
     kdk::WindowManager::activateWindow(winId);
 }
 
