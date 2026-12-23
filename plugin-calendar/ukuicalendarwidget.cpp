@@ -22,6 +22,7 @@
 #include <QApplication>
 #include <QDesktopWidget>
 #include <QScreen>
+#include <QWindow>
 
 #define WEBVIEW_WIDTH (454)
 #define WEBVIEW_MAX_HEIGHT (704)
@@ -106,8 +107,16 @@ void UKUICalendarWidget::translator()
 /* 显示新版日历窗口 */
 void UKUICalendarWidget::changeWidowpos(bool restore)
 {
-    int totalHeight = qApp->primaryScreen()->size().height() + qApp->primaryScreen()->geometry().y();
-    int totalWidth = qApp->primaryScreen()->size().width() + qApp->primaryScreen()->geometry().x();
+    const QRect panelGeom = m_plugin->panel()->globalGeometry();
+    QScreen *targetScreen = panelGeom.isValid() ? QGuiApplication::screenAt(panelGeom.center()) : nullptr;
+    if (!targetScreen && window() && window()->windowHandle())
+        targetScreen = window()->windowHandle()->screen();
+    if (!targetScreen)
+        targetScreen = qApp->primaryScreen();
+
+    const QRect screenGeom = targetScreen ? targetScreen->geometry() : QRect();
+    int totalHeight = screenGeom.y() + screenGeom.height();
+    int totalWidth = screenGeom.x() + screenGeom.width();
     QRect rect;
     switch (m_plugin->panel()->position()) {
     case IUKUIPanel::PositionBottom:
@@ -119,17 +128,16 @@ void UKUICalendarWidget::changeWidowpos(bool restore)
     case IUKUIPanel::PositionTop: {
         int popupX = totalWidth - m_frmLunarWidget->width() - WIDGET_GAP;
         if (qApp && qApp->property("statusCenterClock").toBool()) {
-            const QRect screenGeom = qApp->primaryScreen()->geometry();
             popupX = screenGeom.x() + (screenGeom.width() - m_frmLunarWidget->width()) / 2;
         }
         rect.setRect(popupX,
-                     qApp->primaryScreen()->geometry().y()+m_plugin->panel()->panelSize()+WIDGET_GAP,
+                     screenGeom.y()+m_plugin->panel()->panelSize()+WIDGET_GAP,
                      m_frmLunarWidget->width(),
                      m_frmLunarWidget->height());
         break;
     }
     case IUKUIPanel::PositionLeft:
-        rect.setRect(qApp->primaryScreen()->geometry().x()+m_plugin->panel()->panelSize()+WIDGET_GAP,
+        rect.setRect(screenGeom.x()+m_plugin->panel()->panelSize()+WIDGET_GAP,
                      totalHeight-m_frmLunarWidget->height()-WIDGET_GAP,
                      m_frmLunarWidget->width(),
                      m_frmLunarWidget->height());
@@ -141,7 +149,7 @@ void UKUICalendarWidget::changeWidowpos(bool restore)
                      m_frmLunarWidget->height());
         break;
     default:
-        rect.setRect(qApp->primaryScreen()->geometry().x()+m_plugin->panel()->panelSize()+WIDGET_GAP,
+        rect.setRect(screenGeom.x()+m_plugin->panel()->panelSize()+WIDGET_GAP,
                      totalHeight-m_frmLunarWidget->height(),
                      m_frmLunarWidget->width(),
                      m_frmLunarWidget->height());
@@ -155,6 +163,7 @@ void UKUICalendarWidget::changeWidowpos(bool restore)
         m_widget->showCalendar(false);
     }
 
-
+    if (targetScreen && m_widget->windowHandle())
+        m_widget->windowHandle()->setScreen(targetScreen);
     kdk::WindowManager::setGeometry(m_widget->windowHandle(),rect);
 }
