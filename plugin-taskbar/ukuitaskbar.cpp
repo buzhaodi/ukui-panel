@@ -543,6 +543,7 @@ void UKUITaskBar::resolveDesktopFile(const WindowId &window, quint64 request, bo
                     QStandardPaths::GenericDataLocation,
                     QStringLiteral("applications"),
                     QStandardPaths::LocateDirectory);
+                QString fallbackDesktop;
                 for (const QString &dirPath : appDirs) {
                     QDir dir(dirPath);
                     const QStringList files = dir.entryList({QStringLiteral("*.desktop")}, QDir::Files);
@@ -552,24 +553,30 @@ void UKUITaskBar::resolveDesktopFile(const WindowId &window, quint64 request, bo
                         if (!candidate.load(fullPath) || candidate.value(QStringLiteral("NoDisplay")).toBool())
                             continue;
                         const QString wmClass = candidate.value(QStringLiteral("StartupWMClass")).toString().trimmed();
-                        const QString execRaw = candidate.value(QStringLiteral("Exec")).toString().trimmed();
-                        QString execBin;
-                        if (!execRaw.isEmpty()) {
-                            QString firstToken = execRaw.startsWith(QLatin1Char('"'))
-                                ? execRaw.section(QLatin1Char('"'), 1, 1)
-                                : execRaw.section(QLatin1Char(' '), 0, 0);
-                            execBin = QFileInfo(firstToken).fileName();
-                        }
-                        if ((!wmClass.isEmpty() && wmClass.compare(group, Qt::CaseInsensitive) == 0)
-                            || (!execBin.isEmpty() && execBin.compare(group, Qt::CaseInsensitive) == 0)
-                            || candidate.name().compare(group, Qt::CaseInsensitive) == 0) {
+                        if (!wmClass.isEmpty() && wmClass.compare(group, Qt::CaseInsensitive) == 0) {
                             desktop = fullPath;
                             break;
+                        }
+                        if (fallbackDesktop.isEmpty()) {
+                            const QString execRaw = candidate.value(QStringLiteral("Exec")).toString().trimmed();
+                            QString execBin;
+                            if (!execRaw.isEmpty()) {
+                                QString firstToken = execRaw.startsWith(QLatin1Char('"'))
+                                    ? execRaw.section(QLatin1Char('"'), 1, 1)
+                                    : execRaw.section(QLatin1Char(' '), 0, 0);
+                                execBin = QFileInfo(firstToken).fileName();
+                            }
+                            if ((!execBin.isEmpty() && execBin.compare(group, Qt::CaseInsensitive) == 0)
+                                || candidate.name().compare(group, Qt::CaseInsensitive) == 0) {
+                                fallbackDesktop = fullPath;
+                            }
                         }
                     }
                     if (!desktop.isEmpty())
                         break;
                 }
+                if (desktop.isEmpty())
+                    desktop = fallbackDesktop;
             }
         }
         m_pendingWindows.remove(window);
