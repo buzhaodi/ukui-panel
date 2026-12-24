@@ -564,7 +564,8 @@ void UKUITaskButton::animateDockIcon(int size)
 
 void UKUITaskButton::enterEvent(QEvent *e)
 {
-    animateDockIcon(55);
+    if (!m_dockLaunchBouncing)
+        animateDockIcon(55);
     if (m_isGrouping) {
         e->setAccepted(false);
         return;
@@ -855,6 +856,7 @@ void UKUITaskButton::playDockClickAnimation(bool launching)
         m_launchBounceTimeout->stop();
 
     if (launching) {
+        animateDockIcon(m_iconSize);
         if (!m_launchBounceTimeout) {
             m_launchBounceTimeout = new QTimer(this);
             m_launchBounceTimeout->setSingleShot(true);
@@ -939,4 +941,6 @@ void UKUITaskButton::stopDockLaunchBounce()
         m_clickScale = 1.0;
         update();
     }
+    if (underMouse())
+        animateDockIcon(55);
 }
